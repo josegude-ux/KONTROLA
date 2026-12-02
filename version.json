@@ -1,4 +1,4 @@
 {
-  "version": "0.3.54",
-  "notes": "Impresión R7 en Administración > Impresión (solo administración): motor original PRUEBA_3 R7 embebido, lectura de PDF compartidos de VISURA y comparación de estados, todo en solo lectura. PDF.js local 6.4.299, sin CDN ni SQL; la escritura R7 sigue desactivada. Ejecuta la orden 200-017 sobre el trabajo de 215 (0436d9f)."
+  "version": "0.3.55",
+  "notes": "Control horario (línea 400) en PREPARA → OPERACIONES, solo administración, en demostración con datos ficticios. Impresión R7 en Administración > Impresión (solo administración): motor original PRUEBA_3 R7 embebido, lectura de PDF compartidos de VISURA y comparación de estados, todo en solo lectura. PDF.js local 6.4.299, sin CDN ni SQL; la escritura R7 sigue desactivada. Ejecuta la orden 200-017 sobre el trabajo de 215 (0436d9f)."
 }

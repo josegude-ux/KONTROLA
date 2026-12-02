@@ -1,0 +1,51 @@
+/* Component only. Host 200 owns header, container, navigation and common tokens. */
+[data-visura-labor] {
+  --lab-space:var(--visura-space,16px);--lab-card:var(--visura-radius-card,20px);
+  --lab-control:var(--visura-radius-control,12px);--lab-ink:#183449;--lab-muted:#465c6d;
+  --lab-accent:#086772;--lab-border:#c8d7df;--lab-paper:#fff;--lab-bg:#f1f6f8;
+  color:var(--lab-ink);font:inherit;min-width:0;line-height:1.5;
+}
+[data-visura-labor] *{box-sizing:border-box}
+[data-visura-labor] .vl-header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;flex-wrap:wrap;margin-bottom:var(--lab-space)}
+[data-visura-labor] h2,[data-visura-labor] h3,[data-visura-labor] p{margin:0}
+[data-visura-labor] h2{font-size:clamp(1.35rem,2.7vw,1.9rem);line-height:1.2;letter-spacing:-.025em}
+[data-visura-labor] h3{font-size:1.05rem;font-weight:700}
+[data-visura-labor] .vl-eyebrow{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--lab-accent)}
+[data-visura-labor] .vl-caption{font-size:.88rem;color:var(--lab-muted);overflow-wrap:anywhere}
+[data-visura-labor] .vl-stack{display:grid;gap:var(--lab-space);min-width:0}
+[data-visura-labor] .vl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--lab-space)}
+[data-visura-labor] .vl-card{display:grid;align-content:start;gap:12px;min-width:0;background:var(--lab-paper);border:1px solid var(--lab-border);border-radius:var(--lab-card);padding:var(--lab-space);box-shadow:var(--visura-shadow-card,0 2px 12px #1834490a)}
+[data-visura-labor] .vl-card strong{font-size:1.28rem;overflow-wrap:anywhere}
+[data-visura-labor] .vl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+[data-visura-labor] .vl-tag{font-size:.81rem;font-weight:650;border:1px solid var(--lab-border);border-radius:999px;padding:4px 10px;color:var(--lab-ink);background:#e9f3f5;overflow-wrap:anywhere}
+[data-visura-labor] .vl-tag.warn{background:#fff4df;color:#744000;border-color:#d6b56d}
+[data-visura-labor] .vl-button,[data-visura-labor] input,[data-visura-labor] select,[data-visura-labor] textarea,[data-visura-labor] summary{
+  font:inherit;min-height:44px;max-width:100%;border:1px solid #718b9b;border-radius:var(--lab-control);padding:9px 12px;color:var(--lab-ink);background:#fff
+}
+[data-visura-labor] .vl-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-weight:650;text-align:center}
+[data-visura-labor] .vl-button.primary{background:var(--lab-accent);color:white;border-color:var(--lab-accent)}
+[data-visura-labor] .vl-button:disabled{cursor:not-allowed;opacity:.65}
+[data-visura-labor] :focus-visible{outline:3px solid #bd6500;outline-offset:3px}
+[data-visura-labor] label{display:grid;gap:6px;min-width:0;font-size:.9rem;font-weight:600}
+[data-visura-labor] .vl-form{display:grid;gap:12px;min-width:0}
+[data-visura-labor] .vl-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+[data-visura-labor] .vl-list{display:grid;gap:8px}
+[data-visura-labor] .vl-item{padding:12px 0;border-top:1px solid var(--lab-border);overflow-wrap:anywhere}
+[data-visura-labor] .vl-item:first-child{border-top:0}
+[data-visura-labor] details{min-width:0}
+[data-visura-labor] summary{cursor:pointer;display:list-item;line-height:1.6}
+[data-visura-labor] details[open] summary{margin-bottom:12px}
+[data-visura-labor] .vl-value{font-size:1.45rem;font-weight:750;line-height:1.25;overflow-wrap:anywhere}
+[data-visura-labor] .vl-status{min-height:24px;color:var(--lab-muted);font-size:.9rem;overflow-wrap:anywhere}
+[data-visura-labor] .vl-alert{border:1px solid #d6b56d;background:#fff8eb;color:#744000;padding:12px;border-radius:var(--lab-control);overflow-wrap:anywhere}
+[data-visura-labor] svg{flex:none;width:20px;height:20px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+[data-visura-labor] .vl-mark{font:inherit;font-size:.85rem;overflow-wrap:anywhere}
+[data-visura-labor] .vl-kv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:6px 12px;font-size:.9rem}
+[data-visura-labor] .vl-kv dt{color:var(--lab-muted)}[data-visura-labor] .vl-kv dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:900px){[data-visura-labor] .vl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){[data-visura-labor] .vl-grid,[data-visura-labor] .vl-fields{grid-template-columns:minmax(0,1fr)}[data-visura-labor] .vl-header{align-items:start}[data-visura-labor] .vl-button{flex:1 1 auto}[data-visura-labor] .vl-kv{grid-template-columns:minmax(0,1fr)}[data-visura-labor] .vl-kv dd{margin-bottom:6px}}
+@media(prefers-reduced-motion:reduce){[data-visura-labor] *{scroll-behavior:auto!important;transition:none!important}}
+/* 0.12.1 · documentos de vacaciones (texto ficticio, solo en memoria de la vista) */
+[data-visura-labor] .vl-doc{white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85rem;padding:12px;border:1px solid var(--lab-border);border-radius:var(--lab-control);max-height:24rem;overflow:auto}
+[data-visura-labor] fieldset.vl-stack{border:1px solid var(--lab-border);border-radius:8px;padding:8px 12px;margin:0}
+[data-visura-labor] fieldset.vl-stack label{display:flex;gap:8px;align-items:center;min-height:44px}

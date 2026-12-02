@@ -1,3 +1,4 @@
+import {mountControlHorario} from "./control-horario/control-horario.mjs";
 import {fechaAlmacen} from "./business-date.mjs";
 import {fechaOperativa,fechaCargaAcreditada,fechaRecepcionAcreditada,verificablesHoy,sinFechaVerificables,pendientesRecepcion,resetJornada} from "./control-cargas-jornada.mjs";
 import {articulosDeCargas,buscarArticulosDeCargas,ubicacionesEnCargas,validarVistaPreviaMovimiento} from "./prepara-consulta.mjs";
@@ -50,6 +51,7 @@ function switchView(id,{force=false}={}){
   return true;
 }
 function loggedOut(message=""){
+  desmontarControlHorario();
   checklistUi?.clear?.();checklistUi=null;
   const cargasFrame=$("prueba3Frame");if(cargasFrame){cargasFrame.src="about:blank";delete cargasFrame.dataset.scope;}
   user=null;profile=null;loads=[];historyRows=[];historyReady=false;current=null;currentPreparation=null;currentReadOnly=false;reviewLoads=[];recepcionRows=[];jornadaFecha=fechaOperativa();currentVerification=null;verificationLines=[];
@@ -96,6 +98,7 @@ async function authorize(authUser){
   visible($("cargasImportar"),ownProfile.rol==="administrador");
   visible($("recepcionIncidenciasAdmin"),ownProfile.rol==="administrador");
   visible($("importLoadsShortcut"),ownProfile.rol==="administrador");
+  visible($("preparacionControlHorario"),ownProfile.rol==="administrador");
   visible($("loginView"),false);visible($("shell"),true);switchView("homeView");
   await loadWarehouses();
   await refreshOperatorDashboard().catch(()=>{});
@@ -716,6 +719,7 @@ $("globalBack").addEventListener("click",()=>{
   const view=document.querySelector("#shell .view:not([hidden])")?.id;
   const backButtons={
     controlChecklistView:"backFromChecklist",
+    controlHorarioView:"backFromControlHorario",
     preparacionArticulosView:"backFromPreparacionArticulos",
     preparacionMovimientosView:"backFromPreparacionMovimientos",
     cargasHistoryView:"backFromHistory",
@@ -1313,3 +1317,31 @@ window.addEventListener("offline",()=>{renderConnection();global("Sin conexión.
 renderConnection();
 if(!RECEPCION_LAB&&"serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{});
 initialize();
+
+// CONTROL HORARIO (línea 400) · montaje en PREPARA → OPERACIONES, solo administración.
+// Modo demostración: puertos con datos ficticios; no lee ni escribe datos reales.
+let controlHorarioUnmount=null;
+function desmontarControlHorario(){if(controlHorarioUnmount){controlHorarioUnmount();controlHorarioUnmount=null}}
+function puertosDemoControlHorario(data){
+  const respuesta=(name,req)=>name==="fetch_vacation_document"?data["fetch:"+req.document_id]:name==="vacation_document_preview"?data["preview:"+req.kind]:data[name];
+  return {
+    query:async(name,req)=>structuredClone(respuesta(name,req)),
+    command:async()=>({schema:"DEMO-LOCAL",outcome:"DEMO_NO_PERSISTIDO",version:0,replayed:false})
+  };
+}
+$("preparacionControlHorario").addEventListener("click",async()=>{
+  if(profile?.rol!=="administrador")return;
+  if(!switchView("controlHorarioView"))return;
+  desmontarControlHorario();
+  const {acreditado:data}=await fetch("./src/control-horario/fixtures-demo.json").then(r=>r.json());
+  const sesion=crypto.randomUUID();
+  const sujeto=user?.id||"demo";
+  const context={scope:"DEMO-PREPARA",subject:sujeto,session:sesion,period:data.home.period,worker_id:data.home.worker_id,resource:data.fichajes.resource};
+  controlHorarioUnmount=mountControlHorario({
+    container:$("controlHorarioHost"),context,view:"inicio",
+    authorize:async({context:c})=>profile?.rol==="administrador"&&c.session===sesion&&c.subject===sujeto,
+    ports:puertosDemoControlHorario(data),
+    onNavigate:()=>{},onDocument:()=>{}
+  });
+});
+$("backFromControlHorario").addEventListener("click",()=>{desmontarControlHorario();switchView("preparacionMenuView")});
