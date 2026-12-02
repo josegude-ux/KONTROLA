@@ -159,16 +159,16 @@
 .frio-individual.fic-ultra .fic-producto{padding:.3mm .4mm;font-size:calc(var(--fic-item) * .7)}
 @media screen{.frio-individual{margin:16px auto;box-shadow:0 8px 30px #0002}}
 /* Cabecera ajena al contenido de BC: ambas ciudades y observación, sin tapar mercancía. */
-.cabecera-destino{box-sizing:border-box;width:100%;min-height:10mm;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;background:#e7eff6;color:#163a57;padding:1mm 5mm;margin:0 0 1.5mm}
-.cabecera-destino .nombre-destino{font:900 21pt Arial,sans-serif;letter-spacing:1.4px;line-height:1.05}
-.cabecera-destino .cabecera-comentario{font:700 9pt Arial,sans-serif;max-width:100%;overflow-wrap:anywhere;line-height:1.2;text-align:right}
+.cabecera-destino{box-sizing:border-box;width:100%;min-height:10mm;display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;background:#e7eff6;color:#163a57;padding:1mm 5mm;margin:0 0 1.5mm}
+.cabecera-destino .nombre-destino,.cabecera-destino .cabecera-comentario{font:900 21pt Arial,sans-serif;letter-spacing:1.4px;line-height:1.05}
+.cabecera-destino .nombre-destino{grid-column:3;grid-row:1;justify-self:end}.cabecera-destino .cabecera-comentario{grid-column:2;grid-row:1;min-width:0;overflow-wrap:anywhere;text-align:center}
 .destino-editor{border:1px solid #d9e5ef;border-radius:10px;padding:10px 12px;margin:10px 0;background:#f8fbfe}
 .destino-editor .formlabel{margin:4px 0 6px}.destino-editor small{display:block;font-size:11px;color:#57728c;margin-top:5px}
 .destino-grupo{border:1px solid #cadbe9;border-radius:12px;margin:12px 0;overflow:hidden;background:#f8fbfe}.destino-grupo>summary{background:#e1edf6;color:#153952;padding:13px 14px;cursor:pointer;font-size:16px;font-weight:850}.destino-grupo>div{padding:0 10px 8px}.destino-grupo[data-city="FERROL"]>summary{background:#f1e7d7;color:#674a23}.destino-grupo[data-city="PENDIENTE"]>summary{background:#fff3df;color:#77531b}
 .review-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.review-buttons button{font-size:13px;padding:9px 12px;min-height:42px}.review-buttons button[aria-pressed="true"]{background:#173e5d;color:white;border:2px solid #173e5d}.review-buttons button:focus-visible{outline:3px solid #64a9e1;outline-offset:2px}
 .lst-page{font:11px Arial,sans-serif;color:#111;background:#fff;padding:0 2mm;margin:0 0 15px;break-after:page;page-break-after:always;break-inside:avoid}.lst-page:last-child{break-after:auto;page-break-after:auto}.lst-page h1{text-align:center;font-size:20px;margin:7px 0}.lst-date{text-align:center;font-weight:700;font-size:13px;margin:5px 0 16px}.lst-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px}.lst-table th,.lst-table td{border:1px solid #333;padding:7px 5px;overflow-wrap:anywhere}.lst-table th{background:#d4dde5}.lst-table td.c,.lst-table th.c{text-align:center}.lst-table td.n,.lst-table th.n{text-align:right}.lst-sum,.lst-band{padding:9px 10px;background:#e0e8ef;margin:10px 0;font-weight:800}.lst-band{background:#d7e6f3}.lst-band.sum{background:#cbdcd0}.lst-empty{font-style:italic;margin:12px}.lst-page li{margin-bottom:5px}
 @media print{.lst-page{break-after:page;page-break-after:always}.lst-page:last-child{break-after:auto;page-break-after:auto}}
-@media print{.original-print-page .cabecera-destino+img{max-height:257mm!important}.original-print-page:has(.cabecera-comentario) .cabecera-destino+img{max-height:248mm!important}}
+@media print{.original-print-page:has(.cabecera-destino){height:272mm;display:grid;grid-template-rows:auto minmax(0,1fr)}.original-print-page .cabecera-destino+img{min-height:0;max-height:100%!important;max-width:100%;align-self:center;justify-self:center}}
 
 </style>
 <style id="visura-r7-integration-theme">
@@ -721,11 +721,11 @@ html,body{margin:0;padding:0;background:#fff;color:#111;font:11px Arial,sans-ser
 .duplex-page.blank{background:#fff}
 .duplex-page.blank *{display:none}
 .duplex-page.goods .original-image{display:block;margin:0 auto;max-width:100%;max-height:271mm;width:auto;height:auto;object-fit:contain}
-.duplex-page.goods .cabecera-destino{box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;width:100%;min-height:10mm;max-height:18mm;margin-bottom:2mm;padding:1mm 4mm;background:#e7eff6;color:#173e5b}
-.duplex-page.goods .cabecera-destino .nombre-destino{font:900 21pt Arial,sans-serif;letter-spacing:1.2px;line-height:1.05}
-.duplex-page.goods .cabecera-destino .cabecera-comentario{font:700 9pt Arial,sans-serif;letter-spacing:0;max-width:100%;line-height:1.15;overflow-wrap:anywhere;text-align:right}
-.duplex-page.goods:has(.cabecera-destino) .original-image{max-height:258mm}
-.duplex-page.goods:has(.cabecera-comentario) .original-image{max-height:249mm}
+.duplex-page.goods .cabecera-destino{box-sizing:border-box;display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;width:100%;min-height:10mm;margin-bottom:2mm;padding:1mm 4mm;background:#e7eff6;color:#173e5b}
+.duplex-page.goods .cabecera-destino .nombre-destino,.duplex-page.goods .cabecera-destino .cabecera-comentario{font:900 21pt Arial,sans-serif;letter-spacing:1.2px;line-height:1.05}
+.duplex-page.goods .cabecera-destino .nombre-destino{grid-column:3;grid-row:1;justify-self:end}.duplex-page.goods .cabecera-destino .cabecera-comentario{grid-column:2;grid-row:1;min-width:0;overflow-wrap:anywhere;text-align:center}
+.duplex-page.goods:has(.cabecera-destino){display:grid;grid-template-rows:auto minmax(0,1fr)}
+.duplex-page.goods:has(.cabecera-destino) .original-image{min-height:0;max-height:100%;max-width:100%;align-self:center;justify-self:center}
 .duplex-page.summary .report-paper{margin:0!important;padding:0!important;min-height:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;width:100%!important;background:white!important;color:#111}
 .duplex-page.summary .report-paper h1{font-size:16px!important;margin:0 0 5px}
 .duplex-page.summary .report-paper h2{font-size:12px!important;margin:13px 0 6px}
