@@ -1,0 +1,41 @@
+name: VISURA R1L7 PostgreSQL17 desechable
+on:
+  push:
+    branches:
+      - lab/215-retorno-r1l7-20261203
+    paths:
+      - .github/workflows/visura-r1l7-pg17-ephemeral.yml
+permissions:
+  contents: read
+jobs:
+  pg17-only-fictitious:
+    if: github.ref == 'refs/heads/lab/215-retorno-r1l7-20261203'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: VISURA_EPHEMERAL_FAKE_ONLY
+          POSTGRES_DB: visura_r1l7_qa
+        options: >-
+          --health-cmd 'pg_isready -U postgres -d visura_r1l7_qa'
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 15
+    steps:
+      - name: Checkout solo contenido del LAB
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Preflight aislamiento y PostgreSQL 17
+        env:
+          VISURA_PG17_EPHEMERAL: SOLO_FICTICIOS
+          PG17_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -Eeuo pipefail
+          test "${{ github.repository }}" = "josegude-ux/KONTROLA"
+          test "${{ github.ref }}" = "refs/heads/lab/215-retorno-r1l7-20261203"
+          test -n "$PG17_CONTAINER"
+          bash scripts/qa-r1l7-pg17-ephemeral.sh
