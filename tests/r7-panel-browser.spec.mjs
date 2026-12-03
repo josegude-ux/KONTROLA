@@ -106,3 +106,44 @@ test('36+ controles interactivos, frío, originales y recuperación IDB - sin da
  expect(browserErrors).toEqual([]);
  console.log('VISURA_PR115_CONTROLES='+clicked.size+' FRIO=PASS ORIGINALES=PASS IDB=PASS');
 });
+
+
+test('DIAGNOSTICO_IDB_WEBKIT: almacenamiento texto, bytes, blob y file',async({page})=>{
+ await page.goto(url);
+ const probe=await page.evaluate(async()=>{
+  const results={url:location.href,secure:isSecureContext,hasIndexedDB:typeof indexedDB!=='undefined'};
+  for(const [kind,value] of [
+   ['texto','PRUEBA'],
+   ['bytes',new Uint8Array([37,80,68,70,45])],
+   ['blob',new Blob([new Uint8Array([37,80,68,70,45])],{type:'application/pdf'})],
+   ['file',new File([new Uint8Array([37,80,68,70,45])],'prueba.pdf',{type:'application/pdf'})]
+  ]){
+   let db;
+   try{
+    db=await new Promise((ok,fail)=>{
+     const q=indexedDB.open('visura_r7_diag_'+kind,1);
+     q.onupgradeneeded=()=>q.result.createObjectStore('originales');
+     q.onsuccess=()=>ok(q.result);
+     q.onerror=()=>fail(new Error('open '+(q.error?.name||'unknown')+' '+(q.error?.message||'')));
+     q.onblocked=()=>fail(new Error('open blocked'));
+    });
+    results[kind]=await new Promise(ok=>{
+     let t,req;let settled=false;
+     const done=x=>{if(settled)return;settled=true;ok(x)};
+     try{
+      t=db.transaction('originales','readwrite');
+      req=t.objectStore('originales').put(value,'id');
+      req.onerror=()=>done('REQUEST_FAIL '+(req.error?.name||'null')+' '+(req.error?.message||''));
+      t.onerror=()=>done('TX_FAIL '+(t.error?.name||'null')+' '+(t.error?.message||''));
+      t.onabort=()=>done('TX_ABORT '+(t.error?.name||'null')+' '+(t.error?.message||''));
+      t.oncomplete=()=>done('PASS');
+     }catch(e){done('SYNC_FAIL '+(e?.name||'null')+' '+(e?.message||''))}
+    });
+   }catch(e){results[kind]='OPEN_FAIL '+(e?.name||'null')+' '+(e?.message||'')}
+   finally{db?.close()}
+  }
+  return results;
+ });
+ console.log('VISURA_IDB_DIAG='+JSON.stringify(probe));
+ expect(probe.texto).toBe('PASS');
+});
