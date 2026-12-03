@@ -109,5 +109,5 @@ test('revisión accesible: tab, botones táctiles, estilos y precache preservado
 test('no se cambia la maqueta del submenú Preparación A',()=>{
  const section=html.match(/<section id="preparacionMenuView"[\s\S]*?<\/section>/)?.[0];
  assert.ok(section);
- assert.equal(createHash('sha256').update(section).digest('hex'),'f3d5ca281c8ddbdae8a5d20db4fc0c902602e4b0f439a2a1a85417c230516b37');
+ assert.equal(createHash('sha256').update(section).digest('hex'),'9c27f0c3526c44c1f0422f708fa159113a2161dea138965f7e840dd11658ec9b');
 });

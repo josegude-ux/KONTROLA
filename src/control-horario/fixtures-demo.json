@@ -1,0 +1,5044 @@
+{
+  "_origen": "Copia congelada de fixtures-cp008.json «acreditado» y fixtures-cp015.json «documentado» del commit 1dbd083 (0.13.0). Las suites históricas regeneran esos archivos durante la regresión; el banco usa esta copia propia.",
+  "acreditado": {
+    "calendar": {
+      "days": [
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-01",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-09-28",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-02",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-09-28",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-03",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-09-28",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-04",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-09-28",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-05",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-05",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-06",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-05",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-07",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-05",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-08",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-05",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-09",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-05",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-10",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-05",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-11",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-05",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-12",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-12",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-13",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-12",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-14",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-12",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-15",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-12",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-16",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-12",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-17",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-12",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-18",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-12",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-19",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-19",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-20",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-19",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-21",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-19",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-22",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-19",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-23",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-19",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-24",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-19",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-25",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-19",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-26",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-26",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-27",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-26",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-28",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-26",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-29",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-26",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "UNSCHEDULED",
+          "coverage": [],
+          "day": "2026-10-30",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": null,
+          "quantities": {
+            "actual_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-26",
+          "worker_id": "W001"
+        },
+        {
+          "attendance_complete": true,
+          "calendar_version": "C1",
+          "claims": [],
+          "classification": "ORDINARY",
+          "coverage": [
+            {
+              "kind": "work",
+              "quantity": {
+                "display": "8:00:00",
+                "exact": {
+                  "denominator": "1",
+                  "numerator": "28800000000",
+                  "unit": "microsecond"
+                }
+              }
+            }
+          ],
+          "day": "2026-10-31",
+          "history": [
+            [
+              "ATTENDANCE_EVIDENCE",
+              "fixture-supervisor",
+              "fixture verified",
+              "fixture-evidence",
+              "2026-11-14T12:00:00+01:00"
+            ]
+          ],
+          "holiday_civil": false,
+          "issues": [],
+          "move_ref": null,
+          "planned_start": "2026-10-31T16:00:00+01:00",
+          "quantities": {
+            "actual_us": {
+              "display": "10:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "36000000000",
+                "unit": "microsecond"
+              }
+            },
+            "confirmed_deficit_us": {
+              "display": "0:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "0",
+                "unit": "microsecond"
+              }
+            },
+            "extra_us": {
+              "display": "2:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "7200000000",
+                "unit": "microsecond"
+              }
+            },
+            "holiday_us": {
+              "display": "2:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "7200000000",
+                "unit": "microsecond"
+              }
+            },
+            "known_work_us": {
+              "display": "10:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "36000000000",
+                "unit": "microsecond"
+              }
+            },
+            "night_us": {
+              "display": "4:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "14400000000",
+                "unit": "microsecond"
+              }
+            },
+            "ordinary_us": {
+              "display": "8:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "28800000000",
+                "unit": "microsecond"
+              }
+            },
+            "programmed_us": {
+              "display": "8:00:00",
+              "exact": {
+                "denominator": "1",
+                "numerator": "28800000000",
+                "unit": "microsecond"
+              }
+            }
+          },
+          "sources": [
+            [
+              "1c19578f32a33a065817064374839628423d48f4817e6049834feb78c1e26f38",
+              1,
+              1,
+              1,
+              1
+            ]
+          ],
+          "state": "CLASSIFIED",
+          "version": 2,
+          "week_start": "2026-10-26",
+          "worker_id": "W001"
+        }
+      ],
+      "period": "2026-10",
+      "period_state": "OPEN",
+      "schema": "VISURA-415-CALENDAR-LAB-1",
+      "worker_id": "W001"
+    },
+    "coverage": {
+      "days": [
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-01",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-02",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-03",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-04",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-05",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-06",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-07",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-08",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-09",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-10",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-11",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-12",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-13",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-14",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": true,
+          "available": 0,
+          "categories": {
+            "sick": 2,
+            "vacation": 1
+          },
+          "complete": true,
+          "confirmed": 1,
+          "day": "2026-10-15",
+          "not_active": 0,
+          "probable": 1,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 1,
+          "categories": {
+            "vacation": 1
+          },
+          "complete": true,
+          "confirmed": 1,
+          "day": "2026-10-16",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-17",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-18",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-19",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-20",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-21",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-22",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-23",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-24",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-25",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-26",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-27",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-28",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-29",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        },
+        {
+          "alert": false,
+          "available": 2,
+          "categories": {},
+          "complete": true,
+          "confirmed": 0,
+          "day": "2026-10-30",
+          "not_active": 0,
+          "probable": 0,
+          "roster_version": "roster-v1",
+          "unknown": 0
+        }
+      ],
+      "definition": "Confirmed and probable unique workers; availability null when inventory incomplete",
+      "period": "2026-10",
+      "schema": "VISURA-415-COVERAGE-LAB-1",
+      "start": "2026-10-01",
+      "worker_id": "W001"
+    },
+    "fichajes": {
+      "document_version": 1,
+      "issues": [],
+      "issues_state": "AVAILABLE",
+      "period": "2026-10",
+      "period_state": "OPEN",
+      "resource": "pdf-A",
+      "rows": [
+        {
+          "batch_id": "14687ed9ba12feb00f2e64eb767e91bdeb8a33e8431c43a7b4f11612cc4396ab",
+          "current": true,
+          "events": [],
+          "external_ref": "UI-FICT",
+          "informative": {
+            "issue_id": "d5c545c063c742c381f887498a84cf50e954e7dbb73d4619cee384758ba106e0",
+            "reason": "Anotación administrativa conciliada",
+            "treatment": "SIN EFECTO CUANTITATIVO",
+            "version": 1
+          },
+          "normalized": {
+            "end": "2026-11-01T02:00:00+01:00",
+            "external_ref": "UI-FICT",
+            "imputed_date": "2026-10-31",
+            "start": "2026-10-31T16:00:00+01:00",
+            "worker_id": "W001"
+          },
+          "original": [
+            "2026-10-31T16:00:00+01:00",
+            "2026-11-01T02:00:00+01:00"
+          ],
+          "raw": "P0|UI-FICT|X001|2026-10-31T16:00:00+01:00|2026-11-01T02:00:00+01:00",
+          "review_version": 1,
+          "source": {
+            "document_hash": "1c19578f32a33a065817064374839628423d48f4817e6049834feb78c1e26f38",
+            "document_version": 1,
+            "ordinal": 1,
+            "page": 1,
+            "resource": "pdf-A"
+          },
+          "status": "RECONCILED",
+          "worker_id": "W001"
+        }
+      ],
+      "schema": "VISURA-415-FICHAJES-LAB-1",
+      "worker_id": "W001"
+    },
+    "home": {
+      "blockers": [],
+      "candidate_sha256": "553a0b2c9d7da945bdc647a07b71b299fa957726dea8d0c29017d786d5af9141",
+      "close_state": "OPEN",
+      "issues": [],
+      "payment": null,
+      "period": "2026-10",
+      "quantities": {
+        "exact": {
+          "compensated_extra_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "covered_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "gross_extra_us": {
+            "denominator": "1",
+            "numerator": "7200000000",
+            "unit": "microsecond"
+          },
+          "holiday_us": {
+            "denominator": "1",
+            "numerator": "7200000000",
+            "unit": "microsecond"
+          },
+          "net_extra_us": {
+            "denominator": "1",
+            "numerator": "7200000000",
+            "unit": "microsecond"
+          },
+          "new_deficit_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "night_us": {
+            "denominator": "1",
+            "numerator": "14400000000",
+            "unit": "microsecond"
+          },
+          "nonrecoverable_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "opening_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "ordinary_us": {
+            "denominator": "1",
+            "numerator": "28800000000",
+            "unit": "microsecond"
+          },
+          "programmed_us": {
+            "denominator": "1",
+            "numerator": "28800000000",
+            "unit": "microsecond"
+          },
+          "remaining_deficit_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "total_deficit_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "worked_us": {
+            "denominator": "1",
+            "numerator": "36000000000",
+            "unit": "microsecond"
+          }
+        },
+        "informative": [
+          {
+            "actor": "fixture-supervisor",
+            "at": "2026-11-14T12:00:00+01:00",
+            "issue_id": "d5c545c063c742c381f887498a84cf50e954e7dbb73d4619cee384758ba106e0",
+            "reason": "Anotación administrativa conciliada",
+            "treatment": "SIN EFECTO CUANTITATIVO",
+            "version": 1
+          }
+        ],
+        "reported": {
+          "holiday": {
+            "decimal_official": "2,00",
+            "h_min": "2:00"
+          },
+          "net_extra": {
+            "decimal_official": "2,00",
+            "h_min": "2:00"
+          },
+          "night": {
+            "decimal_official": "4,00",
+            "h_min": "4:00"
+          }
+        }
+      },
+      "quantity_state": "ACCREDITED_CANDIDATE",
+      "schema": "VISURA-415-HOME-LAB-1",
+      "version": 0,
+      "worker_id": "W001"
+    },
+    "liquidation": {
+      "blockers": [],
+      "candidate_sha256": "553a0b2c9d7da945bdc647a07b71b299fa957726dea8d0c29017d786d5af9141",
+      "carry": null,
+      "close_state": "OPEN",
+      "detail": {
+        "compensated_extra_us": {
+          "exact": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "reported": {
+            "decimal_hundredths": 0,
+            "decimal_official": "0,00",
+            "h_min": "0:00"
+          }
+        },
+        "covered_us": {
+          "exact": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "reported": {
+            "decimal_hundredths": 0,
+            "decimal_official": "0,00",
+            "h_min": "0:00"
+          }
+        },
+        "gross_extra_us": {
+          "exact": {
+            "denominator": "1",
+            "numerator": "7200000000",
+            "unit": "microsecond"
+          },
+          "reported": {
+            "decimal_hundredths": 200,
+            "decimal_official": "2,00",
+            "h_min": "2:00"
+          }
+        },
+        "holiday_us": {
+          "exact": {
+            "denominator": "1",
+            "numerator": "7200000000",
+            "unit": "microsecond"
+          },
+          "reported": {
+            "decimal_hundredths": 200,
+            "decimal_official": "2,00",
+            "h_min": "2:00"
+          }
+        },
+        "net_extra_us": {
+          "exact": {
+            "denominator": "1",
+            "numerator": "7200000000",
+            "unit": "microsecond"
+          },
+          "reported": {
+            "decimal_hundredths": 200,
+            "decimal_official": "2,00",
+            "h_min": "2:00"
+          }
+        },
+        "new_deficit_us": {
+          "exact": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "reported": {
+            "decimal_hundredths": 0,
+            "decimal_official": "0,00",
+            "h_min": "0:00"
+          }
+        },
+        "night_us": {
+          "exact": {
+            "denominator": "1",
+            "numerator": "14400000000",
+            "unit": "microsecond"
+          },
+          "reported": {
+            "decimal_hundredths": 400,
+            "decimal_official": "4,00",
+            "h_min": "4:00"
+          }
+        },
+        "nonrecoverable_us": {
+          "exact": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "reported": {
+            "decimal_hundredths": 0,
+            "decimal_official": "0,00",
+            "h_min": "0:00"
+          }
+        },
+        "opening_us": {
+          "exact": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "reported": {
+            "decimal_hundredths": 0,
+            "decimal_official": "0,00",
+            "h_min": "0:00"
+          }
+        },
+        "ordinary_us": {
+          "exact": {
+            "denominator": "1",
+            "numerator": "28800000000",
+            "unit": "microsecond"
+          },
+          "reported": {
+            "decimal_hundredths": 800,
+            "decimal_official": "8,00",
+            "h_min": "8:00"
+          }
+        },
+        "programmed_us": {
+          "exact": {
+            "denominator": "1",
+            "numerator": "28800000000",
+            "unit": "microsecond"
+          },
+          "reported": {
+            "decimal_hundredths": 800,
+            "decimal_official": "8,00",
+            "h_min": "8:00"
+          }
+        },
+        "remaining_deficit_us": {
+          "exact": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "reported": {
+            "decimal_hundredths": 0,
+            "decimal_official": "0,00",
+            "h_min": "0:00"
+          }
+        },
+        "total_deficit_us": {
+          "exact": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "reported": {
+            "decimal_hundredths": 0,
+            "decimal_official": "0,00",
+            "h_min": "0:00"
+          }
+        },
+        "worked_us": {
+          "exact": {
+            "denominator": "1",
+            "numerator": "36000000000",
+            "unit": "microsecond"
+          },
+          "reported": {
+            "decimal_hundredths": 1000,
+            "decimal_official": "10,00",
+            "h_min": "10:00"
+          }
+        }
+      },
+      "document": null,
+      "issues": [],
+      "payment": null,
+      "period": "2026-10",
+      "quantities": {
+        "exact": {
+          "compensated_extra_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "covered_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "gross_extra_us": {
+            "denominator": "1",
+            "numerator": "7200000000",
+            "unit": "microsecond"
+          },
+          "holiday_us": {
+            "denominator": "1",
+            "numerator": "7200000000",
+            "unit": "microsecond"
+          },
+          "net_extra_us": {
+            "denominator": "1",
+            "numerator": "7200000000",
+            "unit": "microsecond"
+          },
+          "new_deficit_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "night_us": {
+            "denominator": "1",
+            "numerator": "14400000000",
+            "unit": "microsecond"
+          },
+          "nonrecoverable_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "opening_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "ordinary_us": {
+            "denominator": "1",
+            "numerator": "28800000000",
+            "unit": "microsecond"
+          },
+          "programmed_us": {
+            "denominator": "1",
+            "numerator": "28800000000",
+            "unit": "microsecond"
+          },
+          "remaining_deficit_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "total_deficit_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "worked_us": {
+            "denominator": "1",
+            "numerator": "36000000000",
+            "unit": "microsecond"
+          }
+        },
+        "informative": [
+          {
+            "actor": "fixture-supervisor",
+            "at": "2026-11-14T12:00:00+01:00",
+            "issue_id": "d5c545c063c742c381f887498a84cf50e954e7dbb73d4619cee384758ba106e0",
+            "reason": "Anotación administrativa conciliada",
+            "treatment": "SIN EFECTO CUANTITATIVO",
+            "version": 1
+          }
+        ],
+        "reported": {
+          "holiday": {
+            "decimal_official": "2,00",
+            "h_min": "2:00"
+          },
+          "net_extra": {
+            "decimal_official": "2,00",
+            "h_min": "2:00"
+          },
+          "night": {
+            "decimal_official": "4,00",
+            "h_min": "4:00"
+          }
+        }
+      },
+      "quantity_state": "ACCREDITED_CANDIDATE",
+      "schema": "VISURA-415-LIQUIDATION-LAB-1",
+      "version": 0,
+      "worker_id": "W001"
+    },
+    "worker": {
+      "absence_events": [
+        {
+          "end": "2026-10-16",
+          "event_id": "A",
+          "evidence": "FICT-A",
+          "kind": "vacation",
+          "scope": "FICTICIO-A",
+          "start": "2026-10-15",
+          "state": "CONFIRMED",
+          "version": "v1",
+          "worker_id": "W001"
+        },
+        {
+          "end": "2026-10-15",
+          "event_id": "B",
+          "evidence": "FICT-B",
+          "kind": "sick",
+          "scope": "FICTICIO-A",
+          "start": "2026-10-15",
+          "state": "PROBABLE",
+          "version": "v1",
+          "worker_id": "W001"
+        },
+        {
+          "end": "2026-12-31",
+          "event_id": "D",
+          "evidence": "FICT-D",
+          "kind": "vacation",
+          "scope": "FICTICIO-A",
+          "start": "2026-12-30",
+          "state": "PLANNED",
+          "version": "v1",
+          "worker_id": "W001"
+        },
+        {
+          "end": "2026-12-31",
+          "event_id": "E",
+          "evidence": "FICT-E",
+          "kind": "vacation",
+          "scope": "FICTICIO-A",
+          "start": "2026-12-31",
+          "state": "PLANNED",
+          "version": "v1",
+          "worker_id": "W001"
+        },
+        {
+          "end": "2026-08-02",
+          "event_id": "F",
+          "evidence": "FICT-F",
+          "kind": "vacation",
+          "scope": "FICTICIO-A",
+          "start": "2026-08-01",
+          "state": "TAKEN",
+          "version": "v1",
+          "worker_id": "W001"
+        }
+      ],
+      "annual_closed_only": null,
+      "annual_complete": false,
+      "closed_months": 0,
+      "employment": {
+        "end": null,
+        "end_known": true,
+        "evidence": "FICT-EMP",
+        "scope": "FICTICIO-A",
+        "start": "2026-01-01",
+        "version": "E1",
+        "worker_id": "W001"
+      },
+      "employment_state": "ACTIVE",
+      "months": [
+        {
+          "period": "2026-01",
+          "quantities": null,
+          "state": "NOT_ACCREDITED"
+        },
+        {
+          "period": "2026-02",
+          "quantities": null,
+          "state": "NOT_ACCREDITED"
+        },
+        {
+          "period": "2026-03",
+          "quantities": null,
+          "state": "NOT_ACCREDITED"
+        },
+        {
+          "period": "2026-04",
+          "quantities": null,
+          "state": "NOT_ACCREDITED"
+        },
+        {
+          "period": "2026-05",
+          "quantities": null,
+          "state": "NOT_ACCREDITED"
+        },
+        {
+          "period": "2026-06",
+          "quantities": null,
+          "state": "NOT_ACCREDITED"
+        },
+        {
+          "period": "2026-07",
+          "quantities": null,
+          "state": "NOT_ACCREDITED"
+        },
+        {
+          "period": "2026-08",
+          "quantities": null,
+          "state": "NOT_ACCREDITED"
+        },
+        {
+          "period": "2026-09",
+          "quantities": null,
+          "state": "NOT_ACCREDITED"
+        },
+        {
+          "period": "2026-10",
+          "quantities": null,
+          "state": "NOT_ACCREDITED"
+        },
+        {
+          "period": "2026-11",
+          "quantities": null,
+          "state": "NOT_ACCREDITED"
+        },
+        {
+          "period": "2026-12",
+          "quantities": null,
+          "state": "NOT_ACCREDITED"
+        }
+      ],
+      "period": "2026-10",
+      "schema": "VISURA-415-WORKER-LAB-1",
+      "selected_month": {
+        "blockers": [],
+        "candidate_sha256": "553a0b2c9d7da945bdc647a07b71b299fa957726dea8d0c29017d786d5af9141",
+        "close_state": "OPEN",
+        "issues": [],
+        "payment": null,
+        "period": "2026-10",
+        "quantities": {
+          "exact": {
+            "compensated_extra_us": {
+              "denominator": "1",
+              "numerator": "0",
+              "unit": "microsecond"
+            },
+            "covered_us": {
+              "denominator": "1",
+              "numerator": "0",
+              "unit": "microsecond"
+            },
+            "gross_extra_us": {
+              "denominator": "1",
+              "numerator": "7200000000",
+              "unit": "microsecond"
+            },
+            "holiday_us": {
+              "denominator": "1",
+              "numerator": "7200000000",
+              "unit": "microsecond"
+            },
+            "net_extra_us": {
+              "denominator": "1",
+              "numerator": "7200000000",
+              "unit": "microsecond"
+            },
+            "new_deficit_us": {
+              "denominator": "1",
+              "numerator": "0",
+              "unit": "microsecond"
+            },
+            "night_us": {
+              "denominator": "1",
+              "numerator": "14400000000",
+              "unit": "microsecond"
+            },
+            "nonrecoverable_us": {
+              "denominator": "1",
+              "numerator": "0",
+              "unit": "microsecond"
+            },
+            "opening_us": {
+              "denominator": "1",
+              "numerator": "0",
+              "unit": "microsecond"
+            },
+            "ordinary_us": {
+              "denominator": "1",
+              "numerator": "28800000000",
+              "unit": "microsecond"
+            },
+            "programmed_us": {
+              "denominator": "1",
+              "numerator": "28800000000",
+              "unit": "microsecond"
+            },
+            "remaining_deficit_us": {
+              "denominator": "1",
+              "numerator": "0",
+              "unit": "microsecond"
+            },
+            "total_deficit_us": {
+              "denominator": "1",
+              "numerator": "0",
+              "unit": "microsecond"
+            },
+            "worked_us": {
+              "denominator": "1",
+              "numerator": "36000000000",
+              "unit": "microsecond"
+            }
+          },
+          "informative": [
+            {
+              "actor": "fixture-supervisor",
+              "at": "2026-11-14T12:00:00+01:00",
+              "issue_id": "d5c545c063c742c381f887498a84cf50e954e7dbb73d4619cee384758ba106e0",
+              "reason": "Anotación administrativa conciliada",
+              "treatment": "SIN EFECTO CUANTITATIVO",
+              "version": 1
+            }
+          ],
+          "reported": {
+            "holiday": {
+              "decimal_official": "2,00",
+              "h_min": "2:00"
+            },
+            "net_extra": {
+              "decimal_official": "2,00",
+              "h_min": "2:00"
+            },
+            "night": {
+              "decimal_official": "4,00",
+              "h_min": "4:00"
+            }
+          }
+        },
+        "quantity_state": "ACCREDITED_CANDIDATE",
+        "schema": "VISURA-415-HOME-LAB-1",
+        "version": 0,
+        "worker_id": "W001"
+      },
+      "vacation_balance": {
+        "carry_in_days": null,
+        "carry_out_days": null,
+        "cutoff": "2026-10-01",
+        "evidence": "FICT-RIGHT-SUPPLIED",
+        "pending_days": 25,
+        "planned_days": 4,
+        "right_days": 31,
+        "scope": "FICTICIO-A",
+        "taken_days": 2,
+        "version": "B1",
+        "worker_id": "W001",
+        "year": 2026
+      },
+      "vacation_documents": [
+        {
+          "calendar_days": 2,
+          "delivery_at": null,
+          "delivery_evidence": null,
+          "document_id": "VAC-1",
+          "end": "2026-08-02",
+          "evidence": "FICT-DOC",
+          "issued_at": "2026-08-03T12:00:00+02:00",
+          "scope": "FICTICIO-A",
+          "signature_at": null,
+          "signature_evidence": null,
+          "start": "2026-08-01",
+          "state": "ISSUED",
+          "version": 1,
+          "worker_id": "W001"
+        },
+        {
+          "calendar_days": 2,
+          "delivery_at": "2026-08-04T12:00:00+02:00",
+          "delivery_evidence": "FICT-DELIVERY",
+          "document_id": "VAC-1",
+          "end": "2026-08-02",
+          "evidence": "FICT-DOC",
+          "issued_at": "2026-08-03T12:00:00+02:00",
+          "scope": "FICTICIO-A",
+          "signature_at": null,
+          "signature_evidence": null,
+          "start": "2026-08-01",
+          "state": "DELIVERED",
+          "version": 2,
+          "worker_id": "W001"
+        },
+        {
+          "calendar_days": 2,
+          "delivery_at": "2026-08-04T12:00:00+02:00",
+          "delivery_evidence": "FICT-DELIVERY",
+          "document_id": "VAC-1",
+          "end": "2026-08-02",
+          "evidence": "FICT-DOC",
+          "issued_at": "2026-08-03T12:00:00+02:00",
+          "scope": "FICTICIO-A",
+          "signature_at": "2026-08-05T12:00:00+02:00",
+          "signature_evidence": "FICT-SIGNATURE",
+          "start": "2026-08-01",
+          "state": "SIGNED",
+          "version": 3,
+          "worker_id": "W001"
+        }
+      ],
+      "vacation_periods": [
+        {
+          "calendar_days": 2,
+          "end": "2026-08-02",
+          "start": "2026-08-01",
+          "state": "TAKEN"
+        },
+        {
+          "calendar_days": 2,
+          "end": "2026-10-16",
+          "start": "2026-10-15",
+          "state": "CONFIRMED"
+        },
+        {
+          "calendar_days": 2,
+          "end": "2026-12-31",
+          "start": "2026-12-30",
+          "state": "PLANNED"
+        }
+      ],
+      "worker_id": "W001",
+      "year": 2026
+    }
+  },
+  "documentado": {
+    "employment_admin": {
+      "active_adjustment": null,
+      "active_adjustment_stale": false,
+      "adjustment_version": 0,
+      "adjustments": [],
+      "conflicts": [],
+      "employment": {
+        "end": null,
+        "end_known": true,
+        "evidence": "FICT-EMP",
+        "scope": "FICTICIO-A",
+        "start": "2026-01-01",
+        "version": "EMP1",
+        "worker_id": "W001"
+      },
+      "employment_history": [],
+      "employment_source": "SUPPLIED",
+      "employment_version": 0,
+      "entitlement": {
+        "calculated_days": 31,
+        "employment_days": 365,
+        "state": "ACCREDITED"
+      },
+      "pending_proposal": null,
+      "schema": "VISURA-415-ADMIN-LAB-1",
+      "worker_id": "W001",
+      "year": 2026
+    },
+    "fetch:DOC-COM-1": {
+      "content_base64": "VklTVVJBIMK3IENPTlRST0wgSE9SQVJJTyDCtyBET0NVTUVOVE8gRklDVElDSU8gTEFCClRpcG86IENvbXVuaWNhY2nDs24gZGUgcGVyaW9kb3MgZGUgdmFjYWNpb25lcyBwcm9ncmFtYWRvcwpEb2N1bWVudG86IERPQy1DT00tMQpEZXN0aW5hdGFyaW8gKGlkZW50aWRhZCBsYWJvcmFsKTogVzAwMQpFamVyY2ljaW86IDIwMjYKUGVyaW9kb3M6CiAgMjAyNi0wOS0wMSAtPiAyMDI2LTA5LTAyICgyIGTDrWFzIG5hdHVyYWxlcykKICAyMDI2LTEyLTIxIC0+IDIwMjYtMTItMjMgKDMgZMOtYXMgbmF0dXJhbGVzKQpUb3RhbCBkw61hcyBuYXR1cmFsZXMgw7puaWNvczogNQpWZXJzaW9uZXMgZnVlbnRlOiBWQUMtRElDQFZFVi0xIChQTEFOTkVEKSwgVkFDLVNFUEBWRVYtMSAoUExBTk5FRCkKRW1pdGlkbzogMjAyNi0xMS0xNFQxMjowMDowMCswMTowMApTdXN0aXR1eWUgYTogLQpTaW4gZmlybWEgbmkgZW52w61vIHJlYWxlcy4gTm8gZXMgZG9jdW1lbnRvIGRlIG7Ds21pbmEgbmkgYWNyZWRpdGEgcGFnby4K",
+      "document_id": "DOC-COM-1",
+      "kind": "COMMUNICATION",
+      "media_type": "text/plain; charset=utf-8",
+      "schema": "VISURA-415-ADMIN-LAB-1",
+      "sha256": "2c2e670e04c3a202481ab78e6d08badb1ddfc3164beef59119c4a158e40915c9",
+      "size": 513,
+      "state": "ISSUED",
+      "version": 1,
+      "worker_id": "W001"
+    },
+    "fetch:DOC-JUST-1": {
+      "content_base64": "VklTVVJBIMK3IENPTlRST0wgSE9SQVJJTyDCtyBET0NVTUVOVE8gRklDVElDSU8gTEFCClRpcG86IEp1c3RpZmljYW50ZSBkZSBwZXJpb2RvcyBkZSB2YWNhY2lvbmVzIGRpc2ZydXRhZG9zCkRvY3VtZW50bzogRE9DLUpVU1QtMQpEZXN0aW5hdGFyaW8gKGlkZW50aWRhZCBsYWJvcmFsKTogVzAwMQpFamVyY2ljaW86IDIwMjYKUGVyaW9kb3M6CiAgMjAyNi0wNy0yMCAtPiAyMDI2LTA3LTIxICgyIGTDrWFzIG5hdHVyYWxlcykKICAyMDI2LTA4LTAzIC0+IDIwMjYtMDgtMDcgKDUgZMOtYXMgbmF0dXJhbGVzKQpUb3RhbCBkw61hcyBuYXR1cmFsZXMgw7puaWNvczogNwpWZXJzaW9uZXMgZnVlbnRlOiBWQUMtQUdPQFZFVi0yIChUQUtFTiksIFZBQy1KVUxAVkVWLTIgKFRBS0VOKQpFbWl0aWRvOiAyMDI2LTExLTE0VDEyOjAwOjAwKzAxOjAwClN1c3RpdHV5ZSBhOiAtClNpbiBmaXJtYSBuaSBlbnbDrW8gcmVhbGVzLiBObyBlcyBkb2N1bWVudG8gZGUgbsOzbWluYSBuaSBhY3JlZGl0YSBwYWdvLgo=",
+      "document_id": "DOC-JUST-1",
+      "kind": "TAKEN_CERTIFICATE",
+      "media_type": "text/plain; charset=utf-8",
+      "schema": "VISURA-415-ADMIN-LAB-1",
+      "sha256": "662ad8a48870aee7795117b444f961accd69eb6c0ddd3b6f28557548b0825c7c",
+      "size": 509,
+      "state": "ISSUED",
+      "version": 1,
+      "worker_id": "W001"
+    },
+    "fetch:DOC-JUST-2": {
+      "content_base64": "VklTVVJBIMK3IENPTlRST0wgSE9SQVJJTyDCtyBET0NVTUVOVE8gRklDVElDSU8gTEFCClRpcG86IEp1c3RpZmljYW50ZSBkZSBwZXJpb2RvcyBkZSB2YWNhY2lvbmVzIGRpc2ZydXRhZG9zCkRvY3VtZW50bzogRE9DLUpVU1QtMgpEZXN0aW5hdGFyaW8gKGlkZW50aWRhZCBsYWJvcmFsKTogVzAwMQpFamVyY2ljaW86IDIwMjYKUGVyaW9kb3M6CiAgMjAyNi0wOC0wMyAtPiAyMDI2LTA4LTA3ICg1IGTDrWFzIG5hdHVyYWxlcykKVG90YWwgZMOtYXMgbmF0dXJhbGVzIMO6bmljb3M6IDUKVmVyc2lvbmVzIGZ1ZW50ZTogVkFDLUFHT0BWRVYtMiAoVEFLRU4pCkVtaXRpZG86IDIwMjYtMTEtMTRUMTI6MDA6MDArMDE6MDAKU3VzdGl0dXllIGE6IERPQy1KVVNULTEKU2luIGZpcm1hIG5pIGVudsOtbyByZWFsZXMuIE5vIGVzIGRvY3VtZW50byBkZSBuw7NtaW5hIG5pIGFjcmVkaXRhIHBhZ28uCg==",
+      "document_id": "DOC-JUST-2",
+      "kind": "TAKEN_CERTIFICATE",
+      "media_type": "text/plain; charset=utf-8",
+      "schema": "VISURA-415-ADMIN-LAB-1",
+      "sha256": "212e9983f57793d722fa751630289062c8ca95187382572d068738a1ce95a2a4",
+      "size": 448,
+      "state": "DELIVERED",
+      "version": 2,
+      "worker_id": "W001"
+    },
+    "fichajes": {
+      "document_version": null,
+      "issues": [],
+      "issues_state": "AVAILABLE",
+      "period": "2026-10",
+      "period_state": "OPEN",
+      "resource": "pdf-A",
+      "rows": [],
+      "schema": "VISURA-415-FICHAJES-LAB-1",
+      "worker_id": "W001"
+    },
+    "home": {
+      "blockers": [],
+      "candidate_sha256": "943e75a4c00665ad75ed541e850ab03a61e5de8c40f02b2f5aa88a18c6a9c3e2",
+      "close_state": "OPEN",
+      "issues": [],
+      "payment": null,
+      "period": "2026-10",
+      "quantities": {
+        "exact": {
+          "compensated_extra_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "covered_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "gross_extra_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "holiday_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "net_extra_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "new_deficit_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "night_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "nonrecoverable_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "opening_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "ordinary_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "programmed_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "remaining_deficit_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "total_deficit_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          },
+          "worked_us": {
+            "denominator": "1",
+            "numerator": "0",
+            "unit": "microsecond"
+          }
+        },
+        "informative": [],
+        "reported": {
+          "holiday": {
+            "decimal_official": "0,00",
+            "h_min": "0:00"
+          },
+          "net_extra": {
+            "decimal_official": "0,00",
+            "h_min": "0:00"
+          },
+          "night": {
+            "decimal_official": "0,00",
+            "h_min": "0:00"
+          }
+        }
+      },
+      "quantity_state": "ACCREDITED_CANDIDATE",
+      "schema": "VISURA-415-HOME-LAB-1",
+      "version": 0,
+      "worker_id": "W001"
+    },
+    "preview:COMMUNICATION": {
+      "access_periods": [
+        "2026-09",
+        "2026-12"
+      ],
+      "content": "VISURA · CONTROL HORARIO · DOCUMENTO FICTICIO LAB\nTipo: Comunicación de periodos de vacaciones programados\nDocumento: VISTA-PREVIA\nDestinatario (identidad laboral): W001\nEjercicio: 2026\nPeriodos:\n  2026-09-01 -> 2026-09-02 (2 días naturales)\n  2026-12-21 -> 2026-12-23 (3 días naturales)\nTotal días naturales únicos: 5\nVersiones fuente: VAC-DIC@VEV-1 (PLANNED), VAC-SEP@VEV-1 (PLANNED)\nEmitido: 2026-11-14T12:00:00+01:00\nSustituye a: -\nSin firma ni envío reales. No es documento de nómina ni acredita pago.\n",
+      "days": 5,
+      "delivery": null,
+      "intervals": [
+        [
+          "2026-09-01",
+          "2026-09-02"
+        ],
+        [
+          "2026-12-21",
+          "2026-12-23"
+        ]
+      ],
+      "kind": "COMMUNICATION",
+      "schema": "VISURA-415-ADMIN-LAB-1",
+      "signature": null,
+      "sources": [
+        [
+          "VAC-DIC",
+          "VEV-1",
+          "PLANNED"
+        ],
+        [
+          "VAC-SEP",
+          "VEV-1",
+          "PLANNED"
+        ]
+      ],
+      "state": "PREVIEW",
+      "worker_id": "W001",
+      "year": 2026
+    },
+    "preview:TAKEN_CERTIFICATE": {
+      "access_periods": [
+        "2026-07",
+        "2026-08"
+      ],
+      "content": "VISURA · CONTROL HORARIO · DOCUMENTO FICTICIO LAB\nTipo: Justificante de periodos de vacaciones disfrutados\nDocumento: VISTA-PREVIA\nDestinatario (identidad laboral): W001\nEjercicio: 2026\nPeriodos:\n  2026-07-20 -> 2026-07-21 (2 días naturales)\n  2026-08-03 -> 2026-08-07 (5 días naturales)\nTotal días naturales únicos: 7\nVersiones fuente: VAC-AGO@VEV-2 (TAKEN), VAC-JUL@VEV-2 (TAKEN)\nEmitido: 2026-11-14T12:00:00+01:00\nSustituye a: -\nSin firma ni envío reales. No es documento de nómina ni acredita pago.\n",
+      "days": 7,
+      "delivery": null,
+      "intervals": [
+        [
+          "2026-07-20",
+          "2026-07-21"
+        ],
+        [
+          "2026-08-03",
+          "2026-08-07"
+        ]
+      ],
+      "kind": "TAKEN_CERTIFICATE",
+      "schema": "VISURA-415-ADMIN-LAB-1",
+      "signature": null,
+      "sources": [
+        [
+          "VAC-AGO",
+          "VEV-2",
+          "TAKEN"
+        ],
+        [
+          "VAC-JUL",
+          "VEV-2",
+          "TAKEN"
+        ]
+      ],
+      "state": "PREVIEW",
+      "worker_id": "W001",
+      "year": 2026
+    },
+    "vacation_admin": {
+      "access_periods": [
+        "2026-01",
+        "2026-02",
+        "2026-03",
+        "2026-04",
+        "2026-05",
+        "2026-06",
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10",
+        "2026-11",
+        "2026-12"
+      ],
+      "carry": null,
+      "carry_version": 0,
+      "conflicts": [],
+      "events": [
+        {
+          "current": {
+            "end": "2026-08-07",
+            "event_id": "VAC-AGO",
+            "evidence": "FICT-EVIDENCE",
+            "kind": "vacation",
+            "scope": "FICTICIO-A",
+            "start": "2026-08-03",
+            "state": "TAKEN",
+            "version": "VEV-2",
+            "worker_id": "W001"
+          },
+          "event_id": "VAC-AGO",
+          "history": [
+            {
+              "actor": "fixture-supervisor",
+              "at": "2026-11-14T12:00:00+01:00",
+              "event": {
+                "end": "2026-08-07",
+                "event_id": "VAC-AGO",
+                "evidence": "FICT-EVIDENCE",
+                "kind": "vacation",
+                "scope": "FICTICIO-A",
+                "start": "2026-08-03",
+                "state": "PLANNED",
+                "version": "VEV-1",
+                "worker_id": "W001"
+              },
+              "evidence": "FICT-EVIDENCE",
+              "kind": "PLAN",
+              "operation_id": "B-PLAN-VAC-AGO",
+              "previous_version": null,
+              "reason": "FICT-REASON",
+              "revision": 1
+            },
+            {
+              "actor": "fixture-supervisor",
+              "at": "2026-11-14T12:00:00+01:00",
+              "event": {
+                "end": "2026-08-07",
+                "event_id": "VAC-AGO",
+                "evidence": "FICT-EVIDENCE",
+                "kind": "vacation",
+                "scope": "FICTICIO-A",
+                "start": "2026-08-03",
+                "state": "TAKEN",
+                "version": "VEV-2",
+                "worker_id": "W001"
+              },
+              "evidence": "FICT-EVIDENCE",
+              "kind": "CONFIRM_TAKEN",
+              "operation_id": "B-TAK-1",
+              "previous_version": "VEV-1",
+              "reason": "FICT-REASON",
+              "revision": 2
+            }
+          ],
+          "version": 2
+        },
+        {
+          "current": {
+            "end": "2026-12-23",
+            "event_id": "VAC-DIC",
+            "evidence": "FICT-EVIDENCE",
+            "kind": "vacation",
+            "scope": "FICTICIO-A",
+            "start": "2026-12-21",
+            "state": "PLANNED",
+            "version": "VEV-1",
+            "worker_id": "W001"
+          },
+          "event_id": "VAC-DIC",
+          "history": [
+            {
+              "actor": "fixture-supervisor",
+              "at": "2026-11-14T12:00:00+01:00",
+              "event": {
+                "end": "2026-12-23",
+                "event_id": "VAC-DIC",
+                "evidence": "FICT-EVIDENCE",
+                "kind": "vacation",
+                "scope": "FICTICIO-A",
+                "start": "2026-12-21",
+                "state": "PLANNED",
+                "version": "VEV-1",
+                "worker_id": "W001"
+              },
+              "evidence": "FICT-EVIDENCE",
+              "kind": "PLAN",
+              "operation_id": "B-PLAN-VAC-DIC",
+              "previous_version": null,
+              "reason": "FICT-REASON",
+              "revision": 1
+            }
+          ],
+          "version": 1
+        },
+        {
+          "current": {
+            "end": "2026-07-21",
+            "event_id": "VAC-JUL",
+            "evidence": "FICT-EVIDENCE",
+            "kind": "vacation",
+            "scope": "FICTICIO-A",
+            "start": "2026-07-20",
+            "state": "TAKEN",
+            "version": "VEV-2",
+            "worker_id": "W001"
+          },
+          "event_id": "VAC-JUL",
+          "history": [
+            {
+              "actor": "fixture-supervisor",
+              "at": "2026-11-14T12:00:00+01:00",
+              "event": {
+                "end": "2026-07-21",
+                "event_id": "VAC-JUL",
+                "evidence": "FICT-EVIDENCE",
+                "kind": "vacation",
+                "scope": "FICTICIO-A",
+                "start": "2026-07-20",
+                "state": "PLANNED",
+                "version": "VEV-1",
+                "worker_id": "W001"
+              },
+              "evidence": "FICT-EVIDENCE",
+              "kind": "PLAN",
+              "operation_id": "B-PLAN-VAC-JUL",
+              "previous_version": null,
+              "reason": "FICT-REASON",
+              "revision": 1
+            },
+            {
+              "actor": "fixture-supervisor",
+              "at": "2026-11-14T12:00:00+01:00",
+              "event": {
+                "end": "2026-07-21",
+                "event_id": "VAC-JUL",
+                "evidence": "FICT-EVIDENCE",
+                "kind": "vacation",
+                "scope": "FICTICIO-A",
+                "start": "2026-07-20",
+                "state": "TAKEN",
+                "version": "VEV-2",
+                "worker_id": "W001"
+              },
+              "evidence": "FICT-EVIDENCE",
+              "kind": "CONFIRM_TAKEN",
+              "operation_id": "B-TAK-JUL",
+              "previous_version": "VEV-1",
+              "reason": "FICT-REASON",
+              "revision": 2
+            }
+          ],
+          "version": 2
+        },
+        {
+          "current": {
+            "end": "2026-09-02",
+            "event_id": "VAC-SEP",
+            "evidence": "FICT-EVIDENCE",
+            "kind": "vacation",
+            "scope": "FICTICIO-A",
+            "start": "2026-09-01",
+            "state": "PLANNED",
+            "version": "VEV-1",
+            "worker_id": "W001"
+          },
+          "event_id": "VAC-SEP",
+          "history": [
+            {
+              "actor": "fixture-supervisor",
+              "at": "2026-11-14T12:00:00+01:00",
+              "event": {
+                "end": "2026-09-02",
+                "event_id": "VAC-SEP",
+                "evidence": "FICT-EVIDENCE",
+                "kind": "vacation",
+                "scope": "FICTICIO-A",
+                "start": "2026-09-01",
+                "state": "PLANNED",
+                "version": "VEV-1",
+                "worker_id": "W001"
+              },
+              "evidence": "FICT-EVIDENCE",
+              "kind": "PLAN",
+              "operation_id": "B-PLAN-VAC-SEP",
+              "previous_version": null,
+              "reason": "FICT-REASON",
+              "revision": 1
+            }
+          ],
+          "version": 1
+        }
+      ],
+      "inventory": null,
+      "inventory_stale": false,
+      "inventory_version": 0,
+      "m3_note": "Vista previa: los cambios de vacaciones no se escriben en M3 ni en liquidaciones.",
+      "schema": "VISURA-415-ADMIN-LAB-1",
+      "worker_id": "W001",
+      "year": 2026
+    },
+    "vacation_documents_admin": {
+      "access_periods": [
+        "2026-01",
+        "2026-02",
+        "2026-03",
+        "2026-04",
+        "2026-05",
+        "2026-06",
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10",
+        "2026-11",
+        "2026-12"
+      ],
+      "documents": [
+        {
+          "current": true,
+          "days": 5,
+          "delivery": null,
+          "document_id": "DOC-COM-1",
+          "intervals": [
+            [
+              "2026-09-01",
+              "2026-09-02"
+            ],
+            [
+              "2026-12-21",
+              "2026-12-23"
+            ]
+          ],
+          "issued_at": "2026-11-14T12:00:00+01:00",
+          "issued_by": "fixture-supervisor",
+          "kind": "COMMUNICATION",
+          "sha256": "2c2e670e04c3a202481ab78e6d08badb1ddfc3164beef59119c4a158e40915c9",
+          "signature": null,
+          "sources": [
+            [
+              "VAC-DIC",
+              "VEV-1",
+              "PLANNED"
+            ],
+            [
+              "VAC-SEP",
+              "VEV-1",
+              "PLANNED"
+            ]
+          ],
+          "state": "ISSUED",
+          "superseded_by": null,
+          "supersedes": null,
+          "version": 1
+        },
+        {
+          "current": false,
+          "days": 7,
+          "delivery": null,
+          "document_id": "DOC-JUST-1",
+          "intervals": [
+            [
+              "2026-07-20",
+              "2026-07-21"
+            ],
+            [
+              "2026-08-03",
+              "2026-08-07"
+            ]
+          ],
+          "issued_at": "2026-11-14T12:00:00+01:00",
+          "issued_by": "fixture-supervisor",
+          "kind": "TAKEN_CERTIFICATE",
+          "sha256": "662ad8a48870aee7795117b444f961accd69eb6c0ddd3b6f28557548b0825c7c",
+          "signature": null,
+          "sources": [
+            [
+              "VAC-AGO",
+              "VEV-2",
+              "TAKEN"
+            ],
+            [
+              "VAC-JUL",
+              "VEV-2",
+              "TAKEN"
+            ]
+          ],
+          "state": "ISSUED",
+          "superseded_by": "DOC-JUST-2",
+          "supersedes": null,
+          "version": 1
+        },
+        {
+          "current": true,
+          "days": 5,
+          "delivery": {
+            "actor": "fixture-supervisor",
+            "at": "2026-11-14T12:00:00+01:00",
+            "evidence": "FICT-EVIDENCE"
+          },
+          "document_id": "DOC-JUST-2",
+          "intervals": [
+            [
+              "2026-08-03",
+              "2026-08-07"
+            ]
+          ],
+          "issued_at": "2026-11-14T12:00:00+01:00",
+          "issued_by": "fixture-supervisor",
+          "kind": "TAKEN_CERTIFICATE",
+          "sha256": "212e9983f57793d722fa751630289062c8ca95187382572d068738a1ce95a2a4",
+          "signature": null,
+          "sources": [
+            [
+              "VAC-AGO",
+              "VEV-2",
+              "TAKEN"
+            ]
+          ],
+          "state": "DELIVERED",
+          "superseded_by": null,
+          "supersedes": "DOC-JUST-1",
+          "version": 2
+        }
+      ],
+      "note": "Constancia administrativa simulada: sin firma electrónica, envío real ni efecto en nómina.",
+      "schema": "VISURA-415-ADMIN-LAB-1",
+      "worker_id": "W001",
+      "year": 2026
+    },
+    "worker": {
+      "absence_events": [
+        {
+          "end": "2026-08-07",
+          "event_id": "VAC-AGO",
+          "evidence": "FICT-EVIDENCE",
+          "kind": "vacation",
+          "scope": "FICTICIO-A",
+          "start": "2026-08-03",
+          "state": "TAKEN",
+          "version": "VEV-2",
+          "worker_id": "W001"
+        },
+        {
+          "end": "2026-12-23",
+          "event_id": "VAC-DIC",
+          "evidence": "FICT-EVIDENCE",
+          "kind": "vacation",
+          "scope": "FICTICIO-A",
+          "start": "2026-12-21",
+          "state": "PLANNED",
+          "version": "VEV-1",
+          "worker_id": "W001"
+        },
+        {
+          "end": "2026-07-21",
+          "event_id": "VAC-JUL",
+          "evidence": "FICT-EVIDENCE",
+          "kind": "vacation",
+          "scope": "FICTICIO-A",
+          "start": "2026-07-20",
+          "state": "TAKEN",
+          "version": "VEV-2",
+          "worker_id": "W001"
+        },
+        {
+          "end": "2026-09-02",
+          "event_id": "VAC-SEP",
+          "evidence": "FICT-EVIDENCE",
+          "kind": "vacation",
+          "scope": "FICTICIO-A",
+          "start": "2026-09-01",
+          "state": "PLANNED",
+          "version": "VEV-1",
+          "worker_id": "W001"
+        }
+      ],
+      "annual_closed_only": null,
+      "annual_complete": false,
+      "closed_months": 0,
+      "employment": {
+        "end": null,
+        "end_known": true,
+        "evidence": "FICT-EMP",
+        "scope": "FICTICIO-A",
+        "start": "2026-01-01",
+        "version": "EMP1",
+        "worker_id": "W001"
+      },
+      "employment_state": "ACTIVE",
+      "months": [
+        {
+          "period": "2026-01",
+          "quantities": null,
+          "state": "NOT_ACCREDITED"
+        },
+        {
+          "period": "2026-02",
+          "quantities": null,
+          "state": "NOT_ACCREDITED"
+        },
+        {
+          "period": "2026-03",
+          "quantities": null,
+          "state": "NOT_ACCREDITED"
+        },
+        {
+          "period": "2026-04",
+          "quantities": null,
+          "state": "NOT_ACCREDITED"
+        },
+        {
+          "period": "2026-05",
+          "quantities": null,
+          "state": "NOT_ACCREDITED"
+        },
+        {
+          "period": "2026-06",
+          "quantities": null,
+          "state": "NOT_ACCREDITED"
+        },
+        {
+          "period": "2026-07",
+          "quantities": null,
+          "state": "NOT_ACCREDITED"
+        },
+        {
+          "period": "2026-08",
+          "quantities": null,
+          "state": "NOT_ACCREDITED"
+        },
+        {
+          "period": "2026-09",
+          "quantities": null,
+          "state": "NOT_ACCREDITED"
+        },
+        {
+          "period": "2026-10",
+          "quantities": null,
+          "state": "NOT_ACCREDITED"
+        },
+        {
+          "period": "2026-11",
+          "quantities": null,
+          "state": "NOT_ACCREDITED"
+        },
+        {
+          "period": "2026-12",
+          "quantities": null,
+          "state": "NOT_ACCREDITED"
+        }
+      ],
+      "period": "2026-10",
+      "schema": "VISURA-415-WORKER-LAB-1",
+      "selected_month": {
+        "blockers": [],
+        "candidate_sha256": "943e75a4c00665ad75ed541e850ab03a61e5de8c40f02b2f5aa88a18c6a9c3e2",
+        "close_state": "OPEN",
+        "issues": [],
+        "payment": null,
+        "period": "2026-10",
+        "quantities": {
+          "exact": {
+            "compensated_extra_us": {
+              "denominator": "1",
+              "numerator": "0",
+              "unit": "microsecond"
+            },
+            "covered_us": {
+              "denominator": "1",
+              "numerator": "0",
+              "unit": "microsecond"
+            },
+            "gross_extra_us": {
+              "denominator": "1",
+              "numerator": "0",
+              "unit": "microsecond"
+            },
+            "holiday_us": {
+              "denominator": "1",
+              "numerator": "0",
+              "unit": "microsecond"
+            },
+            "net_extra_us": {
+              "denominator": "1",
+              "numerator": "0",
+              "unit": "microsecond"
+            },
+            "new_deficit_us": {
+              "denominator": "1",
+              "numerator": "0",
+              "unit": "microsecond"
+            },
+            "night_us": {
+              "denominator": "1",
+              "numerator": "0",
+              "unit": "microsecond"
+            },
+            "nonrecoverable_us": {
+              "denominator": "1",
+              "numerator": "0",
+              "unit": "microsecond"
+            },
+            "opening_us": {
+              "denominator": "1",
+              "numerator": "0",
+              "unit": "microsecond"
+            },
+            "ordinary_us": {
+              "denominator": "1",
+              "numerator": "0",
+              "unit": "microsecond"
+            },
+            "programmed_us": {
+              "denominator": "1",
+              "numerator": "0",
+              "unit": "microsecond"
+            },
+            "remaining_deficit_us": {
+              "denominator": "1",
+              "numerator": "0",
+              "unit": "microsecond"
+            },
+            "total_deficit_us": {
+              "denominator": "1",
+              "numerator": "0",
+              "unit": "microsecond"
+            },
+            "worked_us": {
+              "denominator": "1",
+              "numerator": "0",
+              "unit": "microsecond"
+            }
+          },
+          "informative": [],
+          "reported": {
+            "holiday": {
+              "decimal_official": "0,00",
+              "h_min": "0:00"
+            },
+            "net_extra": {
+              "decimal_official": "0,00",
+              "h_min": "0:00"
+            },
+            "night": {
+              "decimal_official": "0,00",
+              "h_min": "0:00"
+            }
+          }
+        },
+        "quantity_state": "ACCREDITED_CANDIDATE",
+        "schema": "VISURA-415-HOME-LAB-1",
+        "version": 0,
+        "worker_id": "W001"
+      },
+      "vacation_balance": null,
+      "vacation_documents": [
+        {
+          "calendar_days": 2,
+          "delivery_at": null,
+          "delivery_evidence": null,
+          "document_id": "DOC-COM-1.P1",
+          "end": "2026-09-02",
+          "evidence": "FICT-EVIDENCE",
+          "issued_at": "2026-11-14T12:00:00+01:00",
+          "scope": "FICTICIO-A",
+          "signature_at": null,
+          "signature_evidence": null,
+          "start": "2026-09-01",
+          "state": "ISSUED",
+          "version": 1,
+          "worker_id": "W001"
+        },
+        {
+          "calendar_days": 3,
+          "delivery_at": null,
+          "delivery_evidence": null,
+          "document_id": "DOC-COM-1.P2",
+          "end": "2026-12-23",
+          "evidence": "FICT-EVIDENCE",
+          "issued_at": "2026-11-14T12:00:00+01:00",
+          "scope": "FICTICIO-A",
+          "signature_at": null,
+          "signature_evidence": null,
+          "start": "2026-12-21",
+          "state": "ISSUED",
+          "version": 1,
+          "worker_id": "W001"
+        },
+        {
+          "calendar_days": 5,
+          "delivery_at": null,
+          "delivery_evidence": null,
+          "document_id": "DOC-JUST-2.P1",
+          "end": "2026-08-07",
+          "evidence": "FICT-EVIDENCE",
+          "issued_at": "2026-11-14T12:00:00+01:00",
+          "scope": "FICTICIO-A",
+          "signature_at": null,
+          "signature_evidence": null,
+          "start": "2026-08-03",
+          "state": "ISSUED",
+          "version": 1,
+          "worker_id": "W001"
+        },
+        {
+          "calendar_days": 5,
+          "delivery_at": "2026-11-14T12:00:00+01:00",
+          "delivery_evidence": "FICT-EVIDENCE",
+          "document_id": "DOC-JUST-2.P1",
+          "end": "2026-08-07",
+          "evidence": "FICT-EVIDENCE",
+          "issued_at": "2026-11-14T12:00:00+01:00",
+          "scope": "FICTICIO-A",
+          "signature_at": null,
+          "signature_evidence": null,
+          "start": "2026-08-03",
+          "state": "DELIVERED",
+          "version": 2,
+          "worker_id": "W001"
+        }
+      ],
+      "vacation_periods": [
+        {
+          "calendar_days": 2,
+          "end": "2026-07-21",
+          "start": "2026-07-20",
+          "state": "TAKEN"
+        },
+        {
+          "calendar_days": 5,
+          "end": "2026-08-07",
+          "start": "2026-08-03",
+          "state": "TAKEN"
+        },
+        {
+          "calendar_days": 2,
+          "end": "2026-09-02",
+          "start": "2026-09-01",
+          "state": "PLANNED"
+        },
+        {
+          "calendar_days": 3,
+          "end": "2026-12-23",
+          "start": "2026-12-21",
+          "state": "PLANNED"
+        }
+      ],
+      "vacation_policy": {
+        "access_periods": [
+          "2026-01",
+          "2026-02",
+          "2026-03",
+          "2026-04",
+          "2026-05",
+          "2026-06",
+          "2026-07",
+          "2026-08",
+          "2026-09",
+          "2026-10",
+          "2026-11",
+          "2026-12"
+        ],
+        "adjustment": null,
+        "adjustment_history": [],
+        "calculated_days": 31,
+        "carry_in": null,
+        "counts": {
+          "in_progress_days": null,
+          "planned_days": null,
+          "review_days": null,
+          "taken_days": null
+        },
+        "cutoff": null,
+        "employment_days": 365,
+        "event_history": [],
+        "events": [
+          {
+            "end": "2026-08-07",
+            "event_id": "VAC-AGO",
+            "evidence": "FICT-EVIDENCE",
+            "kind": "vacation",
+            "scope": "FICTICIO-A",
+            "start": "2026-08-03",
+            "state": "TAKEN",
+            "version": "VEV-2",
+            "worker_id": "W001"
+          },
+          {
+            "end": "2026-12-23",
+            "event_id": "VAC-DIC",
+            "evidence": "FICT-EVIDENCE",
+            "kind": "vacation",
+            "scope": "FICTICIO-A",
+            "start": "2026-12-21",
+            "state": "PLANNED",
+            "version": "VEV-1",
+            "worker_id": "W001"
+          },
+          {
+            "end": "2026-07-21",
+            "event_id": "VAC-JUL",
+            "evidence": "FICT-EVIDENCE",
+            "kind": "vacation",
+            "scope": "FICTICIO-A",
+            "start": "2026-07-20",
+            "state": "TAKEN",
+            "version": "VEV-2",
+            "worker_id": "W001"
+          },
+          {
+            "end": "2026-09-02",
+            "event_id": "VAC-SEP",
+            "evidence": "FICT-EVIDENCE",
+            "kind": "vacation",
+            "scope": "FICTICIO-A",
+            "start": "2026-09-01",
+            "state": "PLANNED",
+            "version": "VEV-1",
+            "worker_id": "W001"
+          }
+        ],
+        "excess_days": null,
+        "history_state": "NOT_SUPPLIED",
+        "inventory_evidence": null,
+        "inventory_version": null,
+        "issues": [
+          "INVENTORY_PENDING"
+        ],
+        "known_counts": {},
+        "pending_days": null,
+        "policy": "CP024-19.7-2026-2027",
+        "raw_pending_days": null,
+        "right_days": 31,
+        "right_state": "ACCREDITED",
+        "state": "PENDING",
+        "supplied_balance": null,
+        "supplied_discrepancy": false,
+        "year": 2026
+      },
+      "worker_id": "W001",
+      "year": 2026
+    }
+  }
+}
