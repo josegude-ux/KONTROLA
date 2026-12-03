@@ -182,13 +182,24 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media screen{
 .operational-filters{display:flex;flex-wrap:wrap;gap:8px}.op-filter{border:1px solid #cbd8e5;border-radius:11px;padding:10px 12px;color:#0B2647;font-weight:700;min-height:44px}.op-filter[aria-pressed=true]{outline:2px solid #0B2647;outline-offset:1px}.op-pending{--op:#94a3b8;--op-bg:#f3f5f7}.op-generated{--op:#2563eb;--op-bg:#e5effc}.op-review{--op:#b45309;--op-bg:#fff1d2}.op-closed{--op:#15803d;--op-bg:#e2f2e5}.op-incident{--op:#b91c1c;--op-bg:#fde8e8}.op-filter,.load-entry{background:var(--op-bg,#fff)}.load-entry{border-left:5px solid var(--op,#94a3b8)}.load-entry .list-btn{background:transparent}.op-label{font-size:12px;font-weight:800;color:var(--op,#0B2647)}}
 
-@media(max-width:650px){.head{padding:16px!important}.head h1{font-size:23px!important}.wrap{padding-inline:10px!important}}
+@media screen{
+:root{--visura-paper:#FFFAF6}
+.head{background:transparent!important;border-bottom:1px solid #e6eaef!important;color:#0B2647!important;padding:20px clamp(12px,2.3vw,32px)!important;max-width:1440px;margin:auto}
+.head .eyebrow{color:#D52835!important;font-weight:800;opacity:1}.head h1{color:#0B2647!important;font-size:clamp(23px,3vw,32px);margin-top:7px}
+.wrap{padding-block:20px 32px}.panel,.metric{border:1px solid #e6eaef;box-shadow:0 6px 22px #0b264708}.panel{padding:20px}.metric{text-align:left;padding:16px 18px}.metric span{font-size:12px}
+.btn{background:#0B2647;color:white;border-radius:11px}.btn.light{background:#eaf3f9;color:#0B2647}.btn.ghost{color:#0B2647;border-color:#dbe4ec}.filter.active,.review-buttons button[aria-pressed=true]{background:#0B2647;border-color:#0B2647}
+.operational-panel .line{flex-wrap:wrap}.operational-panel h3{margin:0}.operational-filters{margin-top:12px}.op-filter{flex:1 1 145px;display:flex;justify-content:space-between;align-items:center;gap:8px}.op-label{overflow-wrap:anywhere}
+.load-entry{border-radius:14px;overflow:hidden;margin:10px 0}.load-entry .list-btn{margin:0;border:0;min-width:0}.load-entry .line{flex-wrap:wrap}.load-entry .name{flex:1}.load-entry .op-label{margin-right:8px}
+#detail,#statsScreen{background:#FFFAF6}.detail-head{background:#0B2647}.stats-filter input,.stats-filter select{min-width:0;width:100%}
+@media(min-width:1000px){main.wrap>section[aria-label="Resumen diario"] .two{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:650px){.head{padding:16px!important}.wrap{padding-inline:10px!important}.panel{padding:13px}.op-filter{flex-basis:125px}.metric{padding:12px 8px}.toolbar .stats-toolbar{flex-wrap:wrap}.btn{white-space:normal}}
+}
 </style>
 </head>
 <body>
-<header class="head"><div class="eyebrow">VISURA PREPARA · ALMACÉN · R7 LAB</div><h1>Documentación e impresión</h1></header>
+<header class="head"><div class="eyebrow">VISURA PREPARA · ALMACÉN · R7 LAB</div><h1>Panel de control de cargas</h1></header>
 <main class="wrap">
-<div class="toolbar"><div><h2>Preparación de cargas</h2><div class="muted">CORUÑA por peso · FERROL por TOTAL de mercancía del PDF · Datos locales · LAB R6</div></div><div class="stats-toolbar"><button class="btn light" type="button" id="openStats">▥ Estadísticas</button><label class="btn" for="pdfs">＋ Importar PDF</label><input id="pdfs" type="file" accept="application/pdf,.pdf" multiple class="hidden"></div></div>
+<div class="toolbar"><div><h2>Preparación de cargas</h2><div class="muted">CORUÑA por peso · FERROL por TOTAL de mercancía del PDF · Datos locales · LAB R6</div></div><div class="stats-toolbar"><button class="btn light" type="button" id="openStats">▥ Estadísticas</button><label class="btn" for="pdfs">＋ Añadir PDF local</label><input id="pdfs" type="file" accept="application/pdf,.pdf" multiple class="hidden"></div></div>
 
 <div class="notice"><strong id="installedVersion">PRUEBA INTEGRADA 3</strong> · Una importación, todos los listados.</div>
 <div id="feedback" class="notice" role="status" aria-live="polite">Puedes seleccionar varias hojas de carga desde Archivos o OneDrive.</div>
