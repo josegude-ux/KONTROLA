@@ -33,4 +33,6 @@ test('integración UI P3: remotas filtradas y acceso directo para Safari',()=>{
  assert.match(app,/iPhone\|iPad\|iPod/);
  assert.match(app,/window.location.assign\(standalone.href\)/);
  assert.match(sw,/prueba3-filtros.mjs/);
+ assert.match(h,/filter\(matchesState\)\.filter\(matchesLoadSearch\)/);
+ assert.match(h,/\['dailyDate','dailyOperator','dailyRoute','dailyPlate','loadSearch'\]/);
 });

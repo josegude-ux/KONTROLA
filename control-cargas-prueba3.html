@@ -670,9 +670,13 @@ function dailySummary(){
 for(const id of ['dailyDate','dailyOperator','dailyRoute','dailyPlate'])$(id).addEventListener('change',list);
 $('dailyDate').addEventListener('input',list);$('loadSearch').addEventListener('input',list);
 $('dailyToday').addEventListener('click',()=>{const d=new Date();$('dailyDate').value=new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);filter='Todas';list()});
-$('dailyReset').addEventListener('click',()=>{for(const id of ['dailyDate','dailyOperator','dailyRoute','dailyPlate'])$(id).value='';filter='Todas';list()});
+$('dailyReset').addEventListener('click',()=>{for(const id of ['dailyDate','dailyOperator','dailyRoute','dailyPlate','loadSearch'])$(id).value='';filter='Todas';list()});
 // Por defecto el historial completo: las copias compartidas carecen de fecha de carga fiable.
 $('dailyDate').value='';
+function matchesLoadSearch(r){
+ const term=$('loadSearch').value.trim().toLocaleLowerCase('es-ES');
+ return !term||[r.id||r.codigo,r.route||r.ruta,r.plate||r.matricula].some(v=>String(v||'').toLocaleLowerCase('es-ES').includes(term));
+}
 function list(){
  for(const id of selectedIds)if(!loads.some(r=>r.id===id))selectedIds.delete(id);
  const prio={'En preparación':0,'Sin iniciar':1,'Finalizada':2};loads.sort((a,b)=>(prio[p3Controller?.status(a)||'Sin iniciar']??1)-(prio[p3Controller?.status(b)||'Sin iniciar']??1)||(Number(b.weight)||0)-(Number(a.weight)||0));
@@ -683,8 +687,7 @@ function list(){
  const issues=loads.length-verified;
  $('validationOverview').textContent=verified+' cargas verificadas · '+issues+' con incidencias. '+loads.filter(r=>r.hasCor===false).length+' sin mercancía COR_01_COR.';
  dailySummary();
- const term=$('loadSearch').value.trim().toLocaleLowerCase('es-ES');
- const matchSearch=r=>!term||[r.id||r.codigo,r.route||r.ruta,r.plate||r.matricula].some(v=>String(v||'').toLocaleLowerCase('es-ES').includes(term));
+ const matchSearch=matchesLoadSearch;
  const localVisible=dailyScope().filter(matchesState).filter(matchSearch);
  const remoteAll=p3Controller?.remoteRows()||[];
  const remoteVisible=remoteP3Filtered(remoteAll,activeDailyFilters()).filter(matchesState).filter(matchSearch);
@@ -717,7 +720,7 @@ $('loadList').addEventListener('change',e=>{
 });
 $('selectAll').addEventListener('click',()=>{for(const r of loads)selectedIds.add(r.id);list()});
 $('selectVisible').addEventListener('click',()=>{
- for(const r of dailyScope().filter(matchesState))selectedIds.add(r.id);
+ for(const r of dailyScope().filter(matchesState).filter(matchesLoadSearch))selectedIds.add(r.id);
  list();
 });
 $('clearSelection').addEventListener('click',()=>{selectedIds.clear();list()});
