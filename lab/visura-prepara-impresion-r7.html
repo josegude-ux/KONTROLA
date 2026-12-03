@@ -179,21 +179,35 @@ body{background:var(--visura-paper)!important;color:var(--visura-ink)}
 .head h1{color:#fff!important}
 .wrap{max-width:1440px!important;margin-inline:auto!important;padding-inline:clamp(12px,2.3vw,32px)!important}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d52835!important;outline-offset:2px}
-@media(max-width:650px){.head{padding:16px!important}.head h1{font-size:23px!important}.wrap{padding-inline:10px!important}}
+@media screen{
+.operational-filters{display:flex;flex-wrap:wrap;gap:8px}.op-filter{border:1px solid #cbd8e5;border-radius:11px;padding:10px 12px;color:#0B2647;font-weight:700;min-height:44px}.op-filter[aria-pressed=true]{outline:2px solid #0B2647;outline-offset:1px}.op-pending{--op:#94a3b8;--op-bg:#f3f5f7}.op-generated{--op:#2563eb;--op-bg:#e5effc}.op-review{--op:#b45309;--op-bg:#fff1d2}.op-closed{--op:#15803d;--op-bg:#e2f2e5}.op-incident{--op:#b91c1c;--op-bg:#fde8e8}.op-filter,.load-entry{background:var(--op-bg,#fff)}.load-entry{border-left:5px solid var(--op,#94a3b8)}.load-entry .list-btn{background:transparent}.op-label{font-size:12px;font-weight:800;color:var(--op,#0B2647)}}
+
+@media screen{
+:root{--visura-paper:#FFFAF6}
+.head{background:transparent!important;border-bottom:1px solid #e6eaef!important;color:#0B2647!important;padding:20px clamp(12px,2.3vw,32px)!important;max-width:1440px;margin:auto}
+.head .eyebrow{color:#D52835!important;font-weight:800;opacity:1}.head h1{color:#0B2647!important;font-size:clamp(23px,3vw,32px);margin-top:7px}
+.wrap{padding-block:20px 32px}.panel,.metric{border:1px solid #e6eaef;box-shadow:0 6px 22px #0b264708}.panel{padding:20px}.metric{text-align:left;padding:16px 18px}.metric span{font-size:12px}
+.btn{background:#0B2647;color:white;border-radius:11px}.btn.light{background:#eaf3f9;color:#0B2647}.btn.ghost{color:#0B2647;border-color:#dbe4ec}.filter.active,.review-buttons button[aria-pressed=true]{background:#0B2647;border-color:#0B2647}
+.operational-panel .line{flex-wrap:wrap}.operational-panel h3{margin:0}.operational-filters{margin-top:12px}.op-filter{flex:1 1 145px;display:flex;justify-content:space-between;align-items:center;gap:8px}.op-label{overflow-wrap:anywhere}
+.load-entry{border-radius:14px;overflow:hidden;margin:10px 0}.load-entry .list-btn{margin:0;border:0;min-width:0}.load-entry .line{flex-wrap:wrap}.load-entry .name{flex:1}.load-entry .op-label{margin-right:8px}
+#detail,#statsScreen{background:#FFFAF6}.detail-head{background:#0B2647}.stats-filter input,.stats-filter select{min-width:0;width:100%}
+@media(min-width:1000px){main.wrap>section[aria-label="Resumen diario"] .two{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:650px){.head{padding:16px!important}.wrap{padding-inline:10px!important}.panel{padding:13px}.op-filter{flex-basis:125px}.metric{padding:12px 8px}.toolbar .stats-toolbar{flex-wrap:wrap}.btn{white-space:normal}}
+}
 </style>
 </head>
 <body>
-<header class="head"><div class="eyebrow">VISURA PREPARA · ALMACÉN · R7 LAB</div><h1>Documentación e impresión</h1></header>
+<header class="head"><div class="eyebrow">VISURA PREPARA · ALMACÉN · R7 LAB</div><h1>Panel de control de cargas</h1></header>
 <main class="wrap">
-<div class="toolbar"><div><h2>Preparación de cargas</h2><div class="muted">CORUÑA por peso · FERROL por TOTAL de mercancía del PDF · Datos locales · LAB R6</div></div><div class="stats-toolbar"><button class="btn light" type="button" id="openStats">▥ Estadísticas</button><label class="btn" for="pdfs">＋ Importar PDF</label><input id="pdfs" type="file" accept="application/pdf,.pdf" multiple class="hidden"></div></div>
+<div class="toolbar"><div><h2>Preparación de cargas</h2><div class="muted">CORUÑA por peso · FERROL por TOTAL de mercancía del PDF · Datos locales · LAB R6</div></div><div class="stats-toolbar"><button class="btn light" type="button" id="openStats">▥ Estadísticas</button><label class="btn" for="pdfs">＋ Añadir PDF local</label><input id="pdfs" type="file" accept="application/pdf,.pdf" multiple class="hidden"></div></div>
 
 <div class="notice"><strong id="installedVersion">PRUEBA INTEGRADA 3</strong> · Una importación, todos los listados.</div>
 <div id="feedback" class="notice" role="status" aria-live="polite">Puedes seleccionar varias hojas de carga desde Archivos o OneDrive.</div>
 <div class="cards"><div class="metric"><strong id="nLoads">0</strong><span>Cargas</span></div><div class="metric"><strong id="nRefs">0</strong><span>Referencias</span></div><div class="metric"><strong id="nWeight">0</strong><span>Kg totales</span></div></div>
 <div id="validationOverview" class="validation-overview" aria-live="polite"></div>
 <section class="panel" style="margin-top:14px" aria-label="Resumen diario"><h3>Resumen diario</h3><p class="muted">Por fecha de carga del PDF. Los filtros también se aplican al listado.</p><div class="two"><div class="stats-filter"><label for="dailyDate">Fecha de carga</label><input type="date" id="dailyDate"></div><div class="stats-filter"><label for="dailyOperator">Operario</label><select id="dailyOperator"></select></div><div class="stats-filter"><label for="dailyRoute">Ruta</label><select id="dailyRoute"></select></div><div class="stats-filter"><label for="dailyPlate">Matrícula</label><select id="dailyPlate"></select></div></div><div class="actions"><button class="btn light" id="dailyToday">Hoy</button><button class="btn ghost" id="dailyReset">Todo el historial</button></div><div class="d-grid" id="dailyCounts" aria-live="polite"></div><p class="thin" id="dailyNote"></p></section>
-<div class="filters" id="filters"><button class="filter active" data-filter="Todas">Todas</button><button class="filter" data-filter="Verificadas">✓ Verificadas</button><button class="filter" data-filter="Con incidencias">⚠ Con incidencias</button><button class="filter" data-filter="Pendiente">Pendientes</button><button class="filter" data-filter="En curso">En curso</button><button class="filter" data-filter="Finalizada">Finalizadas</button></div>
-<section class="panel"><div class="line"><div><h3>Cargas importadas</h3><div class="muted">Pulsa una carga para registrar su preparación.</div></div></div><div class="batch-toolbar"><button class="btn light" id="selectAll" type="button">☑ Seleccionar todas</button><button class="btn light" id="selectVisible" type="button">Marcar visibles</button><button class="btn ghost" id="clearSelection" type="button">Desmarcar</button><button class="btn" id="printSelected" type="button" disabled>▤ Imprimir seleccionadas (0)</button></div><div class="bottom"><button class="btn" id="generateAll" disabled>Generar todos los listados (0)</button><button class="btn light" id="printPlates" type="button" disabled>Matrículas por peso · Coruña</button><button class="btn light" id="printDelivery" type="button" disabled>Hoja de reparto · Coruña</button></div><p class="thin" id="printSelectionNote">Las nuevas cargas se seleccionan al importar. Al generar las hojas de carga se registran como impresas y se desmarcan. Para reimprimir, marca la LP manualmente.</p><div class="review-buttons" id="reviewDestinationControls" role="group" aria-label="Revisar cargas por destino"><button type="button" class="btn light" id="reviewCoruna" data-review-destination="CORUÑA" aria-pressed="false">Revisar CORUÑA</button><button type="button" class="btn light" id="reviewFerrol" data-review-destination="FERROL" aria-pressed="false">Revisar FERROL</button><button type="button" class="btn ghost" id="reviewAll" data-review-destination="TODOS" aria-pressed="true">Ver todas / pendientes</button></div><details id="revisarDestinos"><summary style="margin:12px 0;cursor:pointer">Revisar destinos — CORUÑA / FERROL</summary><div id="coldDestinations"></div></details><div id="loadList"></div><div class="bottom"><button class="btn light" id="backup">Guardar copia</button><label class="btn ghost" for="restoreInput">Restaurar copia</label><input id="restoreInput" type="file" accept="application/json,.json" class="hidden"><button class="btn ghost" id="clear">Eliminar cargas</button></div></section>
+<section class="panel operational-panel"><div class="line"><h3>Seguimiento operativo</h3><button type="button" class="btn light" id="refreshOperational">Actualizar estados</button></div><div id="operationalFilters" class="operational-filters" aria-label="Estados operativos"></div><p class="thin">Control local acreditado por documento. Sin coincidencia de revisión, no se presume cierre. Listado generado no confirma impresión física.</p></section><div class="filters" id="filters"><button class="filter active" data-filter="Todas">Todas</button><button class="filter" data-filter="Verificadas">✓ Verificadas</button><button class="filter" data-filter="Con incidencias">⚠ Con incidencias</button><button class="filter" data-filter="Pendiente">Pendientes</button><button class="filter" data-filter="En curso">En curso</button><button class="filter" data-filter="Finalizada">Finalizadas</button></div>
+<section class="panel"><div class="line"><div><h3>Cargas importadas</h3><div class="muted">Pulsa una carga para registrar su preparación.</div></div></div><div class="batch-toolbar"><button class="btn light" id="selectAll" type="button">☑ Seleccionar todas</button><button class="btn light" id="selectVisible" type="button">Marcar visibles</button><button class="btn ghost" id="clearSelection" type="button">Desmarcar</button><button class="btn" id="printSelected" type="button" disabled>▤ Imprimir seleccionadas (0)</button></div><div class="bottom"><button class="btn" id="generateAll" disabled>Generar todos los listados (0)</button><button class="btn light" id="printPlates" type="button" disabled>Matrículas por peso · Coruña</button><button class="btn light" id="printDelivery" type="button" disabled>Hoja de reparto · Coruña</button></div><p class="thin" id="printSelectionNote">Las nuevas cargas se seleccionan al importar. Al generar las hojas de carga se registran como impresas y se desmarcan. Para reimprimir, marca la LP manualmente.</p><div class="review-buttons" id="reviewDestinationControls" role="group" aria-label="Revisar cargas por destino"><button type="button" class="btn light" id="reviewCoruna" data-review-destination="CORUÑA" aria-pressed="false">Revisar CORUÑA</button><button type="button" class="btn light" id="reviewFerrol" data-review-destination="FERROL" aria-pressed="false">Revisar FERROL</button><button type="button" class="btn ghost" id="reviewAll" data-review-destination="TODOS" aria-pressed="true">Todos</button><button type="button" class="btn ghost" data-review-destination="PENDIENTE" aria-pressed="false">Sin destino</button></div><details id="revisarDestinos"><summary style="margin:12px 0;cursor:pointer">Revisar destinos — CORUÑA / FERROL</summary><div id="coldDestinations"></div></details><div id="loadList"></div><div class="bottom"><button class="btn light" id="backup">Guardar copia</button><label class="btn ghost" for="restoreInput">Restaurar copia</label><input id="restoreInput" type="file" accept="application/json,.json" class="hidden"><button class="btn ghost" id="clear">Retirar seleccionadas</button><button type="button" class="btn light" id="restoreRetired">Recuperar retiradas</button></div></section>
 <p class="smallprint">Prueba local · Guarda el PDF generado · Las copias JSON no incluyen los PDF originales</p>
 </main>
 
@@ -229,6 +243,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   <main class="report-preview"><div id="originalPages"></div><div id="reportPaper" class="report-paper"></div></main>
 </div>
 <script type="module">
+import {operationalState} from '../src/r7-operational-state.mjs';
+import {sourceSignature,readReviews,validScope} from '../src/control-cargas-checklist.mjs';
 const VISURA_SCOPE = new URLSearchParams(location.search).get("visura_scope");
 if(!/^[a-f0-9]{24}$/.test(VISURA_SCOPE||""))throw new Error("Impresión R7 debe abrirse desde una sesión de VISURA PREPARA.");
 // Datos locales aislados por usuario/almacén. NO equivale a sincronización.
@@ -400,7 +416,7 @@ function revised(old,incoming,hash,now=new Date().toISOString()){
 return {dayOf,dailyRows,counts,fingerprint,revised};
 })();
 function textoComentarioImpresion(valor){return String(valor??'').replace(/\s+/g,' ').trim().slice(0,120)}
-const {guardarOriginal,prepararMercancia,limpiarVista,borrarTodosOriginales,leerOriginal,marcarDestinoYComentarioOriginal}=(()=>{
+const {guardarOriginal,prepararMercancia,limpiarVista,borrarTodosOriginales,leerOriginal,marcarDestinoYComentarioOriginal,exportarOriginales,importarOriginales}=(()=>{
 // Impresión del PDF original: únicamente MERCANCÍA, sin envases, palés ni firmas.
 // Los PDF se almacenan localmente en IndexedDB, separados de los registros de preparación.
 const DB_NAME='visura_prepara_r7_originales_'+VISURA_SCOPE, STORE='originales';
@@ -429,6 +445,24 @@ async function borrarTodosOriginales(){
   tx.oncomplete=()=>{db.close();resolve()};
   tx.onerror=()=>{db.close();reject(tx.error||new Error('No se pudieron eliminar los PDF'))};
   tx.onabort=()=>{db.close();reject(tx.error||new Error('Eliminación cancelada'))};
+ });
+}
+async function exportarOriginales(){
+ const db=await openDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(STORE,'readonly'),rows=[],req=tx.objectStore(STORE).openCursor();
+  req.onsuccess=()=>{const cursor=req.result;if(cursor){rows.push([cursor.key,cursor.value]);cursor.continue()}};
+  tx.oncomplete=()=>{db.close();resolve(rows)};
+  tx.onabort=tx.onerror=()=>{db.close();reject(tx.error||Error('No se pudieron leer los originales'))};
+ });
+}
+async function importarOriginales(rows){
+ const db=await openDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(STORE,'readwrite'),store=tx.objectStore(STORE);
+  for(const [key,file] of rows){const req=store.get(key);req.onsuccess=()=>{if(req.result===undefined)store.add(file,key)}}
+  tx.oncomplete=()=>{db.close();resolve()};
+  tx.onabort=tx.onerror=()=>{db.close();reject(tx.error||Error('No se pudieron recuperar los originales'))};
  });
 }
 async function leerOriginal(id){
@@ -555,7 +589,7 @@ async function prepararMercancia(id,contenedor,{append=false}={}){
 }
 
 
-return {guardarOriginal,prepararMercancia,limpiarVista,borrarTodosOriginales,leerOriginal,marcarDestinoYComentarioOriginal};
+return {guardarOriginal,prepararMercancia,limpiarVista,borrarTodosOriginales,leerOriginal,marcarDestinoYComentarioOriginal,exportarOriginales,importarOriginales};
 })();
 const {coldLoad,reportHTML,leerObservacionesCabecera}=(()=>{
 // Reutiliza la lectura de cabecera ya implementada en KONTROLA: no confundir con el comentario manual R4.
@@ -926,7 +960,15 @@ try{const raw=JSON.parse(localStorage.getItem(OPKEY)||'[]');operators=Array.isAr
 const fmt=n=>Number(n||0).toLocaleString('es-ES',{maximumFractionDigits:2});
 const fmtQty=n=>Number(n||0).toLocaleString('es-ES',{maximumFractionDigits:3});
 const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(loads));localStorage.setItem(OPKEY,JSON.stringify(operators));return true}catch(e){notify('No se ha podido guardar: '+e.message,'warn');return false}}
+function persist(){try{const old=localStorage.getItem(OPKEY);localStorage.setItem(OPKEY,JSON.stringify(operators));try{localStorage.setItem(KEY,JSON.stringify(loads))}catch(e){if(old===null)localStorage.removeItem(OPKEY);else localStorage.setItem(OPKEY,old);throw e}return true}catch(e){notify('No se ha podido guardar: '+e.message,'warn');return false}}
+function mutateLocal(change){
+ const before=JSON.stringify(loads),ops=JSON.stringify(operators),id=chosen?.id;
+ change();
+ if(persist())return true;
+ loads=JSON.parse(before);operators=JSON.parse(ops);chosen=loads.find(r=>r.id===id)||null;
+ list();if(chosen&&$('detail').classList.contains('show'))openDetail(chosen.id);
+ return false;
+}
 function notify(msg,t=''){const el=$('feedback');el.className='notice '+t;el.textContent=msg}
 const stateOf=r=>r.status==='En preparación'?'En curso':r.status||'Pendiente';
 const isVerified=r=>r.verified===true&&Array.isArray(r.products)&&(r.products.length>0||r.hasCor===false);
@@ -981,6 +1023,27 @@ function ordenarCargasR4(rows){
  let index=0;return peso.map(r=>r.destination==='FERROL'?ferrol[index++]:r);
 }
 let reviewDestination='TODOS'; // UI efímera; no modifica destinos, cargas ni almacenamiento.
+function matchesDestination(r,city){return city==='TODOS'||(city==='PENDIENTE'?!['CORUÑA','FERROL'].includes(r.destination):r.destination===city)}
+const operationalLabels={pending:'Pendiente',generated:'Listado generado',review:'Control en curso',closed:'Control cerrado',incident:'Con incidencias'};
+let operationalFilter='all',controlReviews={};
+function refreshControlReviews(){
+ try{const frame=window.frameElement,scope=frame?.dataset.reviewScope;
+  controlReviews=frame?.dataset.scope===VISURA_SCOPE&&validScope(scope)?readReviews(localStorage,scope):{};
+ }catch{controlReviews={}}
+}
+function operationalFor(r){try{return operationalState(r,Object.hasOwn(controlReviews,r.id)?controlReviews[r.id]:null,sourceSignature(r))}catch{return {state:listadoGenerado(r)?'generated':'pending',control:'unknown'}}}
+function operationalBase(){return dailyScope().filter(matchesState).filter(r=>matchesDestination(r,reviewDestination))}
+function visibleRows(){return operationalBase().filter(r=>operationalFilter==='all'||operationalFor(r).state===operationalFilter)}
+function renderOperational(){
+ const rows=operationalBase(),counts={pending:0,generated:0,review:0,closed:0,incident:0};
+ for(const r of rows)counts[operationalFor(r).state]++;
+ $('operationalFilters').innerHTML=['all',...Object.keys(counts)].map(k=>'<button type="button" class="op-filter op-'+k+'" data-operational="'+k+'" aria-pressed="'+(k===operationalFilter)+'">'+(k==='all'?'Todas':operationalLabels[k])+' <strong>'+(k==='all'?rows.length:counts[k])+'</strong></button>').join('');
+}
+$('operationalFilters').addEventListener('click',e=>{const b=e.target.closest('[data-operational]');if(!b)return;operationalFilter=b.dataset.operational;list()});
+window.addEventListener('storage',e=>{if(e.key?.startsWith('visura_control_revision_v1'))list()});
+window.addEventListener('focus',()=>list());
+$('refreshOperational').addEventListener('click',()=>list());
+function confirmHiddenSelection(){const visible=new Set(visibleRows().map(r=>r.id));const hidden=[...selectedIds].filter(id=>!visible.has(id));return !hidden.length||confirm('Hay '+hidden.length+' cargas seleccionadas fuera de los filtros visibles. ¿Continuar con todas las seleccionadas?')}
 function syncSelectionUI(){
  const btn=$('printSelected');const n=selectedIds.size;
  btn.disabled=n===0;btn.textContent='Preparación + frío ('+n+')';
@@ -990,12 +1053,12 @@ function syncSelectionUI(){
   return '<section class="destino-grupo" data-city="'+city+'"><h4>'+city+' ('+rows.length+')</h4><div>'+ (entries||'<p class="muted">No hay cargas para este destino.</p>')+'</div></section>';
  };
  const counts={CORUÑA:loads.filter(r=>r.destination==='CORUÑA').length,FERROL:loads.filter(r=>r.destination==='FERROL').length};
- for(const city of ['CORUÑA','FERROL','TODOS']){
+ for(const city of ['CORUÑA','FERROL','TODOS','PENDIENTE']){
   const btn=$('reviewDestinationControls').querySelector('[data-review-destination="'+city+'"]');
   btn.setAttribute('aria-pressed',String(reviewDestination===city));
-  btn.textContent=city==='TODOS'?'Ver todas / pendientes ('+loads.length+')':'Revisar '+city+' ('+counts[city]+')';
+  btn.textContent=city==='TODOS'?'Todos ('+loads.length+')':city==='PENDIENTE'?'Sin destino ('+loads.filter(r=>matchesDestination(r,city)).length+')':city+' ('+counts[city]+')';
  }
- $('coldDestinations').innerHTML=(reviewDestination==='TODOS'||reviewDestination==='CORUÑA'?destinationSection('CORUÑA',loads.filter(r=>r.destination==='CORUÑA')):'')+(reviewDestination==='TODOS'||reviewDestination==='FERROL'?destinationSection('FERROL',loads.filter(r=>r.destination==='FERROL')):'')+(reviewDestination==='TODOS'?destinationSection('PENDIENTE',loads.filter(r=>!['CORUÑA','FERROL'].includes(r.destination))):'');
+ $('coldDestinations').innerHTML=(reviewDestination==='TODOS'||reviewDestination==='CORUÑA'?destinationSection('CORUÑA',loads.filter(r=>r.destination==='CORUÑA')):'')+(reviewDestination==='TODOS'||reviewDestination==='FERROL'?destinationSection('FERROL',loads.filter(r=>r.destination==='FERROL')):'')+(reviewDestination==='TODOS'||reviewDestination==='PENDIENTE'?destinationSection('PENDIENTE',loads.filter(r=>matchesDestination(r,'PENDIENTE'))):'');
  $('printPlates').disabled=n===0||importing||generating;
  $('printDelivery').disabled=n===0||importing||generating;
 }
@@ -1012,9 +1075,10 @@ function dailySummary(){
 }
 for(const id of ['dailyDate','dailyOperator','dailyRoute','dailyPlate'])$(id).addEventListener('change',list);
 $('dailyToday').addEventListener('click',()=>{const d=new Date();$('dailyDate').value=new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);filter='Todas';list()});
-$('dailyReset').addEventListener('click',()=>{for(const id of ['dailyDate','dailyOperator','dailyRoute','dailyPlate'])$(id).value='';filter='Todas';list()});
+$('dailyReset').addEventListener('click',()=>{for(const id of ['dailyDate','dailyOperator','dailyRoute','dailyPlate'])$(id).value='';filter='Todas';reviewDestination='TODOS';operationalFilter='all';list()});
 const today=new Date();$('dailyDate').value=new Date(today-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
 function list(){
+ refreshControlReviews();
  for(const id of selectedIds)if(!loads.some(r=>r.id===id))selectedIds.delete(id);
  loads=ordenarCargasR4(loads);
  $('nLoads').textContent=loads.length;
@@ -1024,13 +1088,14 @@ function list(){
  const issues=loads.length-verified;
  $('validationOverview').textContent=verified+' cargas verificadas · '+issues+' con incidencias. '+loads.filter(r=>r.hasCor===false).length+' sin mercancía COR_01_COR. '+loads.filter(listadoGenerado).length+' LP con listado generado.';
  dailySummary();
- const visible=dailyScope().filter(matchesState);
+ renderOperational();
+ const visible=visibleRows();
  $('loadList').innerHTML=visible.map(r=>{
   const status=stateOf(r);
-  const valid=isVerified(r);
-  return '<div class="load-entry"><label class="load-check" title="Marcar para imprimir"><input type="checkbox" data-select-id="'+html(r.id)+'" aria-label="Imprimir carga '+html(r.id)+'" '+(selectedIds.has(r.id)?'checked':'')+'></label><div class="list-btn" role="button" tabindex="0" data-load="'+html(r.id)+'" aria-label="Abrir carga '+html(r.id)+'">'+
-   '<div class="line"><span class="name">'+html(r.id)+'</span><span class="kg">'+fmt(r.weight)+' kg</span></div>'+
-   '<div class="mini">'+html(r.driver||'Repartidor pendiente')+' · '+html(r.plate||'Sin matrícula')+(r.destination==='FERROL'?' · <b>TOTAL mercancía PDF: '+(totalFerrolAcreditado(r)===null?'NO ACREDITADO':fmtQty(totalFerrolAcreditado(r)))+'</b>':'')+'</div>'+
+  const valid=isVerified(r),op=operationalFor(r);
+  return '<div class="load-entry op-'+op.state+'"><label class="load-check" title="Marcar para imprimir"><input type="checkbox" data-select-id="'+html(r.id)+'" aria-label="Imprimir carga '+html(r.id)+'" '+(selectedIds.has(r.id)?'checked':'')+'></label><div class="list-btn" role="button" tabindex="0" data-load="'+html(r.id)+'" aria-label="Abrir carga '+html(r.id)+'">'+
+   '<div class="line"><span class="name">'+html(r.id)+'</span><span class="op-label">'+operationalLabels[op.state]+'</span><span class="kg">'+fmt(r.weight)+' kg</span></div>'+
+   '<div class="mini">'+html(r.driver||'Repartidor pendiente')+' · '+html(r.plate||'Sin matrícula')+' · '+html(r.destination||'Sin destino')+(r.destination==='FERROL'?' · <b>TOTAL mercancía PDF: '+(totalFerrolAcreditado(r)===null?'NO ACREDITADO':fmtQty(totalFerrolAcreditado(r)))+'</b>':'')+'</div>'+
    '<div class="footrow"><span style="font-size:13px">'+(r.refs==null?'Referencias sin verificar':r.refs+' referencias')+(listadoGenerado(r)?' · ✓ Listado generado':'')+'</span><span class="tag '+(status==='En curso'?'running':status==='Finalizada'?'done':'')+'">'+html(status)+'</span></div>'+
    (valid?'<div class="validation-line"><span class="ok">✓ Verificada · Lista para imprimir</span></div>':'<div class="validation-line"><span class="error">⚠ Con incidencias · Imprimible con aviso</span></div><div class="validation-message">'+html(firstIncident(r))+'</div>')+
    '<div class="card-actions"><button type="button" class="btn light" data-action="report" data-id="'+html(r.id)+'">▤ Generar listado'+(valid?'':' (provisional)')+'</button>'+
@@ -1046,9 +1111,9 @@ $('loadList').addEventListener('change',e=>{
  if(el.checked)selectedIds.add(el.dataset.selectId);else selectedIds.delete(el.dataset.selectId);
  syncSelectionUI();
 });
-$('selectAll').addEventListener('click',()=>{for(const r of loads)selectedIds.add(r.id);list()});
+$('selectAll').addEventListener('click',()=>{if(loads.length>visibleRows().length&&!confirm('Seleccionar todas incluye cargas fuera de los filtros activos. ¿Continuar?'))return;for(const r of loads)selectedIds.add(r.id);list()});
 $('selectVisible').addEventListener('click',()=>{
- for(const r of dailyScope().filter(matchesState))selectedIds.add(r.id);
+ for(const r of visibleRows())selectedIds.add(r.id);
  list();
 });
 $('clearSelection').addEventListener('click',()=>{selectedIds.clear();list()});
@@ -1087,8 +1152,8 @@ function openDetail(id){chosen=loads.find(r=>r.id===id);if(!chosen)return;
 $('saveRoute').addEventListener('click',()=>{if(!chosen)return;const previous=chosen.route;chosen.route=$('loadRoute').value.trim();if(!persist())chosen.route=previous;list();openDetail(chosen.id)});
 $('back').addEventListener('click',()=>{$('detail').classList.remove('show');list()});
 $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;list()});
-$('operator').addEventListener('change',()=>{if(chosen){chosen.operator=$('operator').value;persist()}});
-$('addOperator').addEventListener('click',()=>{if(!chosen)return;const name=$('newOperator').value.trim();if(!name)return alert('Indica un nombre');if(!operators.some(n=>n.toLowerCase()===name.toLowerCase()))operators.push(name);chosen.operator=name;persist();$('newOperator').value='';openDetail(chosen.id)});
+$('operator').addEventListener('change',()=>{if(chosen)mutateLocal(()=>{chosen.operator=$('operator').value})});
+$('addOperator').addEventListener('click',()=>{if(!chosen)return;const name=$('newOperator').value.trim();if(!name)return alert('Indica un nombre');if(!mutateLocal(()=>{if(!operators.some(n=>n.toLowerCase()===name.toLowerCase()))operators.push(name);chosen.operator=name}))return;$('newOperator').value='';openDetail(chosen.id)});
 function finalizeLoad(r,stamp,{automatic=false,reason=''}={}){
  if(!r||!r.started||r.finished)return false;
  r.finished=stamp;
@@ -1100,7 +1165,7 @@ function quickFinish(r){
  if(!r||stateOf(r)!=='En curso'||r.finished)return alert('Esta carga no está en curso.');
  if(!r.started)return alert('Esta carga no tiene hora de inicio registrada.');
  if(!confirm('¿Finalizar la carga '+r.id+' ahora?'))return;
- finalizeLoad(r,new Date().toISOString());persist();list();
+ if(!mutateLocal(()=>finalizeLoad(r,new Date().toISOString())))return;list();
  if(chosen?.id===r.id&&$('detail').classList.contains('show'))openDetail(r.id);
  notify('Carga '+r.id+' finalizada correctamente.','ok');
 }
@@ -1113,17 +1178,17 @@ $('start').addEventListener('click',()=>{
  const now=new Date().toISOString();
  const other=loads.filter(r=>r.id!==chosen.id&&r.started&&!r.finished&&stateOf(r)==='En curso'&&String(r.operator||'').trim().toLocaleLowerCase('es-ES')===operator.toLocaleLowerCase('es-ES'));
  // El inicio de una nueva carga cierra las otras del mismo operario con el mismo instante exacto.
- for(const r of other)finalizeLoad(r,now,{automatic:true,reason:'Inicio de '+chosen.id});
- chosen.operator=operator;chosen.started=now;chosen.finished=null;chosen.status='En curso';
- persist();list();openDetail(chosen.id);
+ if(!mutateLocal(()=>{for(const r of other)finalizeLoad(r,now,{automatic:true,reason:'Inicio de '+chosen.id});
+ chosen.operator=operator;chosen.started=now;chosen.finished=null;chosen.status='En curso';}))return;
+ list();openDetail(chosen.id);
  if(other.length)alert('Se ha finalizado automáticamente '+other.map(r=>r.id).join(', ')+' al comenzar '+chosen.id+'.');
 });
 $('finish').addEventListener('click',()=>{
  if(!chosen)return;if(!chosen.started)return alert('Inicia primero la preparación');
  if(chosen.finished)return alert('Ya consta como finalizada');
- finalizeLoad(chosen,new Date().toISOString());persist();list();openDetail(chosen.id);
+ if(!mutateLocal(()=>finalizeLoad(chosen,new Date().toISOString())))return;list();openDetail(chosen.id);
 });
-$('saveHours').addEventListener('click',()=>{if(!chosen)return;let a=$('editStart').value,b=$('editEnd').value;if(b&&!a)return alert('Introduce primero el inicio');if(a&&b&&new Date(b)<new Date(a))return alert('La hora final no puede ser anterior al inicio');chosen.started=a?new Date(a).toISOString():null;chosen.finished=b?new Date(b).toISOString():null;chosen.status=chosen.finished?'Finalizada':chosen.started?'En curso':'Pendiente';chosen.automaticEnd=false;chosen.automaticEndReason='';chosen.manualTimeEdited=true;persist();list();openDetail(chosen.id)});
+$('saveHours').addEventListener('click',()=>{if(!chosen)return;let a=$('editStart').value,b=$('editEnd').value;if(b&&!a)return alert('Introduce primero el inicio');if(a&&b&&new Date(b)<new Date(a))return alert('La hora final no puede ser anterior al inicio');if(!mutateLocal(()=>{chosen.started=a?new Date(a).toISOString():null;chosen.finished=b?new Date(b).toISOString():null;chosen.status=chosen.finished?'Finalizada':chosen.started?'En curso':'Pendiente';chosen.automaticEnd=false;chosen.automaticEndReason='';chosen.manualTimeEdited=true;}))return;list();openDetail(chosen.id)});
 
 // ESTADÍSTICAS: cada carga corresponde a un único preparador.
 // Nunca se reparten kg, referencias ni minutos entre distintos operarios.
@@ -1311,20 +1376,22 @@ $('reviewDestinationControls').addEventListener('click',event=>{
  const btn=event.target.closest('[data-review-destination]');if(!btn)return;
  reviewDestination=btn.dataset.reviewDestination;
  $('revisarDestinos').open=true;
- syncSelectionUI();
+ list();
 });
 $('coldDestinations').addEventListener('change',e=>{
  const el=e.target;
  const id=el.dataset.destinationId||el.dataset.printCommentId;
  if(!id)return;
  const r=loads.find(x=>x.id===id);if(!r)return;
+ const previous={destination:r.destination,printComment:r.printComment};
  if(el.dataset.destinationId)r.destination=el.value;
  if(el.dataset.printCommentId)r.printComment=textoComentarioImpresion(el.value);
- persist();list();
+ if(!persist())Object.assign(r,previous);list();
 });
 $('generateAll').addEventListener('click',async()=>{
  if(importing||generating)return;
  if(lastImportErrors.length){alert('Hay PDF que no se han podido importar. Repite la importación corrigiendo estos archivos antes de generar el conjunto:\n'+lastImportErrors.join('\n'));return;}
+ if(!confirmHiddenSelection())return;
  let plan;
  try{plan=planCombined(loads.filter(r=>selectedIds.has(r.id)));plan.hojasFrioCoruna=planHojasFrioCoruna(plan);}catch(e){alert(e.message);return;}
  generating=true;syncSelectionUI();const btn=$('generateAll');btn.textContent='Preparando todos los listados…';
@@ -1421,7 +1488,7 @@ function deliverySheetHTML(){
  return {html:pages,summary:'Hoja de reparto · Coruña: '+filas.length+' repartidores · Con frío: '+filas.filter(f=>f.hasCold).length+' · Incidencias: '+incidencias.length+(skipped?' · '+skipped+' de Ferrol omitidas':'')+(excluidas.length?' · '+excluidas.length+' excluidas':'')};
 }
 function openExtraList(build,kind){
- if(importing||generating)return;
+ if(importing||generating||!confirmHiddenSelection())return;
  let out;try{out=build()}catch(error){alert(error.message);return;}
  const target=$('originalPages');limpiarVista(target);$('reportPaper').replaceChildren();
  reportMode=kind;reportId=null;target.innerHTML=out.html;
@@ -1560,15 +1627,92 @@ $('pdfs').addEventListener('change',async e=>{
  const selected=loads.filter(r=>selectedIds.has(r.id));const dates=[...new Set(selected.map(dayOf))];if(dates.length===1)$('dailyDate').value=dates[0];list();}
  notify(added+' nuevas seleccionadas · '+updated+' actualizadas sin selección automática · '+duplicates+' duplicadas sin selección automática · '+recuperadas+' observaciones recuperadas · '+cancelled+' canceladas.'+(errors.length?'\nNo importados:\n'+errors.join('\n'):''),errors.length?'warn':'ok');
 });
-$('clear').addEventListener('click',async()=>{
- if(!confirm('Se eliminarán todas las cargas, sus PDF originales y los registros de tiempos de este dispositivo. ¿Continuar?'))return;
+const RETIRED_KEY=KEY+'_retiradas_v1';
+function readRetired(){const raw=JSON.parse(localStorage.getItem(RETIRED_KEY)||'[]');if(!Array.isArray(raw))throw Error('Registro de retiradas inválido');return raw}
+$('clear').addEventListener('click',()=>{
+ if(importing||generating)return;
+ const ids=new Set(selectedIds);
+ if(!ids.size)return alert('Marca primero las cargas que deseas retirar del panel.');
+ if(!confirmHiddenSelection())return;
+ const rows=loads.filter(r=>ids.has(r.id));
+ if(!rows.length)return;
+ if(!confirm('Retirar '+rows.length+' cargas seleccionadas de este panel local. Se conservarán sus PDF, horarios y registros para recuperarlos. No se modificará CONTROLA ni el servidor. ¿Continuar?'))return;
  try{
-  await borrarTodosOriginales();
-  loads=[];lastImportErrors=[];selectedIds.clear();persist();list();notify('Cargas, PDF originales y registros eliminados de este dispositivo.','warn');
- }catch(e){notify('No se han eliminado las cargas: '+(e.message||e),'warn')}
+  const retired=readRetired(),stamp=new Date().toISOString();
+  localStorage.setItem(RETIRED_KEY,JSON.stringify([...retired,...rows.map(row=>({row,stamp}))]));
+  if(!mutateLocal(()=>{loads=loads.filter(r=>!ids.has(r.id))}))throw Error('No se guardó la retirada; se conserva la copia preventiva.');
+  for(const id of ids)selectedIds.delete(id);
+  chosen=null;list();notify(rows.length+' cargas retiradas localmente; originales conservados.','ok');
+ }catch(e){notify('No se pudo completar la retirada: '+e.message,'warn')}
 });
-$('backup').addEventListener('click',()=>{const content={format:'control-cargas-backup',version:'0.5.15',created:new Date().toISOString(),loads,operators};const blob=new Blob([JSON.stringify(content,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Control_Cargas_Copia_'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});
-$('restoreInput').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const parsed=JSON.parse(await file.text());if(parsed.format!=='control-cargas-backup'||!Array.isArray(parsed.loads)||!Array.isArray(parsed.operators))throw new Error('Archivo de copia no compatible');if(!confirm('¿Restaurar la copia? Reemplazará las cargas guardadas en este iPhone.'))return;loads=parsed.loads;operators=parsed.operators;selectedIds.clear();persist();list();notify('Copia restaurada correctamente.','ok')}catch(err){notify('No se ha restaurado la copia: '+err.message,'warn')}finally{e.target.value=''}});
+$('restoreRetired').addEventListener('click',()=>{
+ if(importing||generating)return;
+ try{
+  const archived=readRetired(),existing=new Set(loads.map(r=>r.id)),recover=[];
+  for(const {row} of [...archived].reverse()){if(row?.id&&!existing.has(row.id)){recover.push(row);existing.add(row.id)}}
+  if(!recover.length)return alert('No hay cargas retiradas que recuperar sin sobrescribir cargas activas.');
+  if(!confirm('Recuperar '+recover.length+' cargas retiradas sin sobrescribir las activas. ¿Continuar?'))return;
+  if(!mutateLocal(()=>{loads=loads.concat(recover)}))return;
+  list();notify(recover.length+' cargas recuperadas.','ok');
+ }catch(e){notify('No se pudieron recuperar: '+e.message,'warn')}
+});
+const PDF64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+function encodePdf(bytes){let out=[];for(let i=0;i<bytes.length;i+=3){const a=bytes[i],b=bytes[i+1]||0,c=bytes[i+2]||0;out.push(PDF64[a>>2]+PDF64[((a&3)<<4)|(b>>4)]+(i+1<bytes.length?PDF64[((b&15)<<2)|(c>>6)]:'=')+(i+2<bytes.length?PDF64[c&63]:'='))}return out.join('')}
+function decodePdf(value){if(typeof value!=='string'||value.length%4||!/^[A-Za-z0-9+/]*={0,2}$/.test(value))throw Error('Codificación PDF inválida');const bytes=new Uint8Array(value.length/4*3-(value.endsWith('==')?2:value.endsWith('=')?1:0));for(let i=0,j=0;i<value.length;i+=4){const a=PDF64.indexOf(value[i]),b=PDF64.indexOf(value[i+1]),c=Math.max(0,PDF64.indexOf(value[i+2])),d=Math.max(0,PDF64.indexOf(value[i+3]));bytes[j++]=(a<<2)|(b>>4);if(j<bytes.length)bytes[j++]=(b<<4)|(c>>2);if(j<bytes.length)bytes[j++]=(c<<6)|d}if(bytes.length<5||String.fromCharCode(...bytes.subarray(0,5))!=='%PDF-'||encodePdf(bytes)!==value)throw Error('Original no válido');return bytes}
+let backingUp=false;
+$('backup').addEventListener('click',async()=>{
+ if(importing||generating||backingUp)return;
+ backingUp=true;$('backup').disabled=true;
+ try{
+  const snapshot=JSON.stringify({loads,operators,retired:readRetired()});
+  const originals=[];
+  for(const [key,file] of await exportarOriginales()){
+   if(typeof key!=='string'||!(file instanceof Blob))throw Error('Original local no compatible');
+   originals.push({key,name:file.name||'original.pdf',sha256:await fingerprint(file),data:encodePdf(new Uint8Array(await file.arrayBuffer()))});
+  }
+  if(snapshot!==JSON.stringify({loads,operators,retired:readRetired()})||importing)throw Error('Los registros cambiaron durante la copia; repite la operación');
+  const data=JSON.parse(snapshot),keys=new Map(originals.map(x=>[x.key,x.sha256]));
+  const missing=[...data.loads,...data.retired.map(x=>x.row)].filter(r=>r.pdfHash&&keys.get(r.id+'::'+r.pdfHash)!==r.pdfHash&&keys.get(r.id)!==r.pdfHash).map(r=>r.id);
+  const content={format:'control-cargas-backup',schema:2,created:new Date().toISOString(),...data,originals,missing};
+  const blob=new Blob([JSON.stringify(content)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='Control_Cargas_Copia_'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  notify('Copia preparada: '+originals.length+' PDF. '+(missing.length?'Faltan originales de '+missing.join(', '):'Originales referenciados comprobados.'),missing.length?'warn':'ok');
+ }catch(e){notify('No se pudo preparar la copia: '+e.message,'warn')}finally{backingUp=false;$('backup').disabled=false}
+});
+$('restoreInput').addEventListener('change',async e=>{
+ const file=e.target.files[0];if(!file)return;
+ if(importing||generating||backingUp){e.target.value='';return}
+ backingUp=true;
+ try{
+  const parsed=JSON.parse(await file.text());
+  if(parsed.format!=='control-cargas-backup'||!Array.isArray(parsed.loads)||!Array.isArray(parsed.operators))throw Error('Archivo de copia no compatible');
+  if(parsed.loads.some(r=>!r||typeof r.id!=='string'||!Array.isArray(r.products))||parsed.operators.some(x=>typeof x!=='string'))throw Error('Registros de copia inválidos');
+  if(parsed.schema===2&&(!Array.isArray(parsed.originals)||!Array.isArray(parsed.retired)||parsed.retired.some(x=>!x?.row||typeof x.row.id!=='string'||!Array.isArray(x.row.products))))throw Error('Copia completa inválida');
+  const current=new Set(loads.map(r=>r.id)),incoming=[],rows=[],keys=new Set();
+  for(const r of parsed.loads){if(!current.has(r.id)){incoming.push(r);current.add(r.id)}}
+  const before=JSON.stringify({loads,operators,retired:readRetired()});
+  if(parsed.schema===2){
+   const existing=new Map(await exportarOriginales());
+   for(const p of parsed.originals){
+    if(typeof p.key!=='string'||keys.has(p.key)||typeof p.data!=='string')throw Error('Clave PDF duplicada o inválida');
+    keys.add(p.key);const original=new File([decodePdf(p.data)],String(p.name||'original.pdf'),{type:'application/pdf'});
+    if(await fingerprint(original)!==p.sha256)throw Error('Integridad PDF incorrecta: '+p.key);
+    if(existing.has(p.key)&&await fingerprint(existing.get(p.key))!==p.sha256)throw Error('Conflicto de original '+p.key+'; no se sobrescribirá');
+    rows.push([p.key,original]);
+   }
+  }
+  if(!confirm('Recuperar '+incoming.length+' cargas no existentes, sin sobrescribir las activas. '+(parsed.schema===2?'Se comprobarán los PDF.':'Copia antigua sin PDF. ¿Continuar?')))return;
+  if(before!==JSON.stringify({loads,operators,retired:readRetired()})||importing)throw Error('Los datos cambiaron durante la revisión');
+  if(rows.length)await importarOriginales(rows);
+  if(before!==JSON.stringify({loads,operators,retired:readRetired()})||importing)throw Error('Los datos cambiaron; se conservan los PDF recuperados sin sobrescribir');
+  if(parsed.schema===2){
+   const retired=readRetired(),seen=new Set(retired.map(x=>JSON.stringify(x)));
+   localStorage.setItem(RETIRED_KEY,JSON.stringify([...retired,...parsed.retired.filter(x=>!seen.has(JSON.stringify(x)))]));
+  }
+  if(!mutateLocal(()=>{loads=loads.concat(incoming);operators=[...new Set([...operators,...parsed.operators])]}))throw Error('No se guardaron las cargas; se conservan las copias preventivas');
+  list();notify('Recuperadas '+incoming.length+' cargas sin sustituir activas. '+(parsed.schema===2?'PDF recuperados sin sobrescritura; comprueba los originales disponibles.':'Copia antigua sin PDF.'),parsed.schema===2?'ok':'warn');
+ }catch(err){notify('Recuperación no completada: '+err.message,'warn')}finally{backingUp=false;e.target.value=''}
+});
 
 list();
 </script>
