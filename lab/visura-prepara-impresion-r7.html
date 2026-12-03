@@ -194,7 +194,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <div id="validationOverview" class="validation-overview" aria-live="polite"></div>
 <section class="panel" style="margin-top:14px" aria-label="Resumen diario"><h3>Resumen diario</h3><p class="muted">Por fecha de carga del PDF. Los filtros también se aplican al listado.</p><div class="two"><div class="stats-filter"><label for="dailyDate">Fecha de carga</label><input type="date" id="dailyDate"></div><div class="stats-filter"><label for="dailyOperator">Operario</label><select id="dailyOperator"></select></div><div class="stats-filter"><label for="dailyRoute">Ruta</label><select id="dailyRoute"></select></div><div class="stats-filter"><label for="dailyPlate">Matrícula</label><select id="dailyPlate"></select></div></div><div class="actions"><button class="btn light" id="dailyToday">Hoy</button><button class="btn ghost" id="dailyReset">Todo el historial</button></div><div class="d-grid" id="dailyCounts" aria-live="polite"></div><p class="thin" id="dailyNote"></p></section>
 <div class="filters" id="filters"><button class="filter active" data-filter="Todas">Todas</button><button class="filter" data-filter="Verificadas">✓ Verificadas</button><button class="filter" data-filter="Con incidencias">⚠ Con incidencias</button><button class="filter" data-filter="Pendiente">Pendientes</button><button class="filter" data-filter="En curso">En curso</button><button class="filter" data-filter="Finalizada">Finalizadas</button></div>
-<section class="panel"><div class="line"><div><h3>Cargas importadas</h3><div class="muted">Pulsa una carga para registrar su preparación.</div></div></div><div class="batch-toolbar"><button class="btn light" id="selectAll" type="button">☑ Seleccionar todas</button><button class="btn light" id="selectVisible" type="button">Marcar visibles</button><button class="btn ghost" id="clearSelection" type="button">Desmarcar</button><button class="btn" id="printSelected" type="button" disabled>▤ Imprimir seleccionadas (0)</button></div><div class="bottom"><button class="btn" id="generateAll" disabled>Generar todos los listados (0)</button><button class="btn light" id="printPlates" type="button" disabled>Matrículas por peso · Coruña</button><button class="btn light" id="printDelivery" type="button" disabled>Hoja de reparto · Coruña</button></div><p class="thin" id="printSelectionNote">Las nuevas cargas se seleccionan al importar. Al generar las hojas de carga se registran como impresas y se desmarcan. Para reimprimir, marca la LP manualmente.</p><div class="review-buttons" id="reviewDestinationControls" role="group" aria-label="Revisar cargas por destino"><button type="button" class="btn light" id="reviewCoruna" data-review-destination="CORUÑA" aria-pressed="false">Revisar CORUÑA</button><button type="button" class="btn light" id="reviewFerrol" data-review-destination="FERROL" aria-pressed="false">Revisar FERROL</button><button type="button" class="btn ghost" id="reviewAll" data-review-destination="TODOS" aria-pressed="true">Todos</button><button type="button" class="btn ghost" data-review-destination="PENDIENTE" aria-pressed="false">Sin destino</button></div><details id="revisarDestinos"><summary style="margin:12px 0;cursor:pointer">Revisar destinos — CORUÑA / FERROL</summary><div id="coldDestinations"></div></details><div id="loadList"></div><div class="bottom"><button class="btn light" id="backup">Guardar copia</button><label class="btn ghost" for="restoreInput">Restaurar copia</label><input id="restoreInput" type="file" accept="application/json,.json" class="hidden"><button class="btn ghost" id="clear">Eliminar cargas</button></div></section>
+<section class="panel"><div class="line"><div><h3>Cargas importadas</h3><div class="muted">Pulsa una carga para registrar su preparación.</div></div></div><div class="batch-toolbar"><button class="btn light" id="selectAll" type="button">☑ Seleccionar todas</button><button class="btn light" id="selectVisible" type="button">Marcar visibles</button><button class="btn ghost" id="clearSelection" type="button">Desmarcar</button><button class="btn" id="printSelected" type="button" disabled>▤ Imprimir seleccionadas (0)</button></div><div class="bottom"><button class="btn" id="generateAll" disabled>Generar todos los listados (0)</button><button class="btn light" id="printPlates" type="button" disabled>Matrículas por peso · Coruña</button><button class="btn light" id="printDelivery" type="button" disabled>Hoja de reparto · Coruña</button></div><p class="thin" id="printSelectionNote">Las nuevas cargas se seleccionan al importar. Al generar las hojas de carga se registran como impresas y se desmarcan. Para reimprimir, marca la LP manualmente.</p><div class="review-buttons" id="reviewDestinationControls" role="group" aria-label="Revisar cargas por destino"><button type="button" class="btn light" id="reviewCoruna" data-review-destination="CORUÑA" aria-pressed="false">Revisar CORUÑA</button><button type="button" class="btn light" id="reviewFerrol" data-review-destination="FERROL" aria-pressed="false">Revisar FERROL</button><button type="button" class="btn ghost" id="reviewAll" data-review-destination="TODOS" aria-pressed="true">Todos</button><button type="button" class="btn ghost" data-review-destination="PENDIENTE" aria-pressed="false">Sin destino</button></div><details id="revisarDestinos"><summary style="margin:12px 0;cursor:pointer">Revisar destinos — CORUÑA / FERROL</summary><div id="coldDestinations"></div></details><div id="loadList"></div><div class="bottom"><button class="btn light" id="backup">Guardar copia</button><label class="btn ghost" for="restoreInput">Restaurar copia</label><input id="restoreInput" type="file" accept="application/json,.json" class="hidden"><button class="btn ghost" id="clear">Retirar seleccionadas</button><button type="button" class="btn light" id="restoreRetired">Recuperar retiradas</button></div></section>
 <p class="smallprint">Prueba local · Guarda el PDF generado · Las copias JSON no incluyen los PDF originales</p>
 </main>
 
@@ -927,7 +927,15 @@ try{const raw=JSON.parse(localStorage.getItem(OPKEY)||'[]');operators=Array.isAr
 const fmt=n=>Number(n||0).toLocaleString('es-ES',{maximumFractionDigits:2});
 const fmtQty=n=>Number(n||0).toLocaleString('es-ES',{maximumFractionDigits:3});
 const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(loads));localStorage.setItem(OPKEY,JSON.stringify(operators));return true}catch(e){notify('No se ha podido guardar: '+e.message,'warn');return false}}
+function persist(){try{const old=localStorage.getItem(OPKEY);localStorage.setItem(OPKEY,JSON.stringify(operators));try{localStorage.setItem(KEY,JSON.stringify(loads))}catch(e){if(old===null)localStorage.removeItem(OPKEY);else localStorage.setItem(OPKEY,old);throw e}return true}catch(e){notify('No se ha podido guardar: '+e.message,'warn');return false}}
+function mutateLocal(change){
+ const before=JSON.stringify(loads),ops=JSON.stringify(operators),id=chosen?.id;
+ change();
+ if(persist())return true;
+ loads=JSON.parse(before);operators=JSON.parse(ops);chosen=loads.find(r=>r.id===id)||null;
+ list();if(chosen&&$('detail').classList.contains('show'))openDetail(chosen.id);
+ return false;
+}
 function notify(msg,t=''){const el=$('feedback');el.className='notice '+t;el.textContent=msg}
 const stateOf=r=>r.status==='En preparación'?'En curso':r.status||'Pendiente';
 const isVerified=r=>r.verified===true&&Array.isArray(r.products)&&(r.products.length>0||r.hasCor===false);
@@ -1091,8 +1099,8 @@ function openDetail(id){chosen=loads.find(r=>r.id===id);if(!chosen)return;
 $('saveRoute').addEventListener('click',()=>{if(!chosen)return;const previous=chosen.route;chosen.route=$('loadRoute').value.trim();if(!persist())chosen.route=previous;list();openDetail(chosen.id)});
 $('back').addEventListener('click',()=>{$('detail').classList.remove('show');list()});
 $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;list()});
-$('operator').addEventListener('change',()=>{if(chosen){chosen.operator=$('operator').value;persist()}});
-$('addOperator').addEventListener('click',()=>{if(!chosen)return;const name=$('newOperator').value.trim();if(!name)return alert('Indica un nombre');if(!operators.some(n=>n.toLowerCase()===name.toLowerCase()))operators.push(name);chosen.operator=name;persist();$('newOperator').value='';openDetail(chosen.id)});
+$('operator').addEventListener('change',()=>{if(chosen)mutateLocal(()=>{chosen.operator=$('operator').value})});
+$('addOperator').addEventListener('click',()=>{if(!chosen)return;const name=$('newOperator').value.trim();if(!name)return alert('Indica un nombre');if(!mutateLocal(()=>{if(!operators.some(n=>n.toLowerCase()===name.toLowerCase()))operators.push(name);chosen.operator=name}))return;$('newOperator').value='';openDetail(chosen.id)});
 function finalizeLoad(r,stamp,{automatic=false,reason=''}={}){
  if(!r||!r.started||r.finished)return false;
  r.finished=stamp;
@@ -1104,7 +1112,7 @@ function quickFinish(r){
  if(!r||stateOf(r)!=='En curso'||r.finished)return alert('Esta carga no está en curso.');
  if(!r.started)return alert('Esta carga no tiene hora de inicio registrada.');
  if(!confirm('¿Finalizar la carga '+r.id+' ahora?'))return;
- finalizeLoad(r,new Date().toISOString());persist();list();
+ if(!mutateLocal(()=>finalizeLoad(r,new Date().toISOString())))return;list();
  if(chosen?.id===r.id&&$('detail').classList.contains('show'))openDetail(r.id);
  notify('Carga '+r.id+' finalizada correctamente.','ok');
 }
@@ -1117,17 +1125,17 @@ $('start').addEventListener('click',()=>{
  const now=new Date().toISOString();
  const other=loads.filter(r=>r.id!==chosen.id&&r.started&&!r.finished&&stateOf(r)==='En curso'&&String(r.operator||'').trim().toLocaleLowerCase('es-ES')===operator.toLocaleLowerCase('es-ES'));
  // El inicio de una nueva carga cierra las otras del mismo operario con el mismo instante exacto.
- for(const r of other)finalizeLoad(r,now,{automatic:true,reason:'Inicio de '+chosen.id});
- chosen.operator=operator;chosen.started=now;chosen.finished=null;chosen.status='En curso';
- persist();list();openDetail(chosen.id);
+ if(!mutateLocal(()=>{for(const r of other)finalizeLoad(r,now,{automatic:true,reason:'Inicio de '+chosen.id});
+ chosen.operator=operator;chosen.started=now;chosen.finished=null;chosen.status='En curso';}))return;
+ list();openDetail(chosen.id);
  if(other.length)alert('Se ha finalizado automáticamente '+other.map(r=>r.id).join(', ')+' al comenzar '+chosen.id+'.');
 });
 $('finish').addEventListener('click',()=>{
  if(!chosen)return;if(!chosen.started)return alert('Inicia primero la preparación');
  if(chosen.finished)return alert('Ya consta como finalizada');
- finalizeLoad(chosen,new Date().toISOString());persist();list();openDetail(chosen.id);
+ if(!mutateLocal(()=>finalizeLoad(chosen,new Date().toISOString())))return;list();openDetail(chosen.id);
 });
-$('saveHours').addEventListener('click',()=>{if(!chosen)return;let a=$('editStart').value,b=$('editEnd').value;if(b&&!a)return alert('Introduce primero el inicio');if(a&&b&&new Date(b)<new Date(a))return alert('La hora final no puede ser anterior al inicio');chosen.started=a?new Date(a).toISOString():null;chosen.finished=b?new Date(b).toISOString():null;chosen.status=chosen.finished?'Finalizada':chosen.started?'En curso':'Pendiente';chosen.automaticEnd=false;chosen.automaticEndReason='';chosen.manualTimeEdited=true;persist();list();openDetail(chosen.id)});
+$('saveHours').addEventListener('click',()=>{if(!chosen)return;let a=$('editStart').value,b=$('editEnd').value;if(b&&!a)return alert('Introduce primero el inicio');if(a&&b&&new Date(b)<new Date(a))return alert('La hora final no puede ser anterior al inicio');if(!mutateLocal(()=>{chosen.started=a?new Date(a).toISOString():null;chosen.finished=b?new Date(b).toISOString():null;chosen.status=chosen.finished?'Finalizada':chosen.started?'En curso':'Pendiente';chosen.automaticEnd=false;chosen.automaticEndReason='';chosen.manualTimeEdited=true;}))return;list();openDetail(chosen.id)});
 
 // ESTADÍSTICAS: cada carga corresponde a un único preparador.
 // Nunca se reparten kg, referencias ni minutos entre distintos operarios.
@@ -1566,15 +1574,37 @@ $('pdfs').addEventListener('change',async e=>{
  const selected=loads.filter(r=>selectedIds.has(r.id));const dates=[...new Set(selected.map(dayOf))];if(dates.length===1)$('dailyDate').value=dates[0];list();}
  notify(added+' nuevas seleccionadas · '+updated+' actualizadas sin selección automática · '+duplicates+' duplicadas sin selección automática · '+recuperadas+' observaciones recuperadas · '+cancelled+' canceladas.'+(errors.length?'\nNo importados:\n'+errors.join('\n'):''),errors.length?'warn':'ok');
 });
-$('clear').addEventListener('click',async()=>{
- if(!confirm('Se eliminarán todas las cargas, sus PDF originales y los registros de tiempos de este dispositivo. ¿Continuar?'))return;
+const RETIRED_KEY=KEY+'_retiradas_v1';
+function readRetired(){const raw=JSON.parse(localStorage.getItem(RETIRED_KEY)||'[]');if(!Array.isArray(raw))throw Error('Registro de retiradas inválido');return raw}
+$('clear').addEventListener('click',()=>{
+ if(importing||generating)return;
+ const ids=new Set(selectedIds);
+ if(!ids.size)return alert('Marca primero las cargas que deseas retirar del panel.');
+ if(!confirmHiddenSelection())return;
+ const rows=loads.filter(r=>ids.has(r.id));
+ if(!rows.length)return;
+ if(!confirm('Retirar '+rows.length+' cargas seleccionadas de este panel local. Se conservarán sus PDF, horarios y registros para recuperarlos. No se modificará CONTROLA ni el servidor. ¿Continuar?'))return;
  try{
-  await borrarTodosOriginales();
-  loads=[];lastImportErrors=[];selectedIds.clear();persist();list();notify('Cargas, PDF originales y registros eliminados de este dispositivo.','warn');
- }catch(e){notify('No se han eliminado las cargas: '+(e.message||e),'warn')}
+  const retired=readRetired(),stamp=new Date().toISOString();
+  localStorage.setItem(RETIRED_KEY,JSON.stringify([...retired,...rows.map(row=>({row,stamp}))]));
+  if(!mutateLocal(()=>{loads=loads.filter(r=>!ids.has(r.id))}))throw Error('No se guardó la retirada; se conserva la copia preventiva.');
+  for(const id of ids)selectedIds.delete(id);
+  chosen=null;list();notify(rows.length+' cargas retiradas localmente; originales conservados.','ok');
+ }catch(e){notify('No se pudo completar la retirada: '+e.message,'warn')}
+});
+$('restoreRetired').addEventListener('click',()=>{
+ if(importing||generating)return;
+ try{
+  const archived=readRetired(),existing=new Set(loads.map(r=>r.id)),recover=[];
+  for(const {row} of [...archived].reverse()){if(row?.id&&!existing.has(row.id)){recover.push(row);existing.add(row.id)}}
+  if(!recover.length)return alert('No hay cargas retiradas que recuperar sin sobrescribir cargas activas.');
+  if(!confirm('Recuperar '+recover.length+' cargas retiradas sin sobrescribir las activas. ¿Continuar?'))return;
+  if(!mutateLocal(()=>{loads=loads.concat(recover)}))return;
+  list();notify(recover.length+' cargas recuperadas.','ok');
+ }catch(e){notify('No se pudieron recuperar: '+e.message,'warn')}
 });
 $('backup').addEventListener('click',()=>{const content={format:'control-cargas-backup',version:'0.5.15',created:new Date().toISOString(),loads,operators};const blob=new Blob([JSON.stringify(content,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Control_Cargas_Copia_'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});
-$('restoreInput').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const parsed=JSON.parse(await file.text());if(parsed.format!=='control-cargas-backup'||!Array.isArray(parsed.loads)||!Array.isArray(parsed.operators))throw new Error('Archivo de copia no compatible');if(!confirm('¿Restaurar la copia? Reemplazará las cargas guardadas en este iPhone.'))return;loads=parsed.loads;operators=parsed.operators;selectedIds.clear();persist();list();notify('Copia restaurada correctamente.','ok')}catch(err){notify('No se ha restaurado la copia: '+err.message,'warn')}finally{e.target.value=''}});
+$('restoreInput').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const parsed=JSON.parse(await file.text());if(parsed.format!=='control-cargas-backup'||!Array.isArray(parsed.loads)||!Array.isArray(parsed.operators))throw new Error('Archivo de copia no compatible');if(!confirm('¿Restaurar la copia? Reemplazará las cargas guardadas en este iPhone.'))return;if(!mutateLocal(()=>{loads=parsed.loads;operators=parsed.operators}))throw Error('No se pudo guardar la copia');selectedIds.clear();list();notify('Copia de registros restaurada; los PDF originales no están incluidos.','warn')}catch(err){notify('No se ha restaurado la copia: '+err.message,'warn')}finally{e.target.value=''}});
 
 list();
 </script>
