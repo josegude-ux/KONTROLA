@@ -664,7 +664,7 @@ async function recoverMissingRoutes(){
    for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n);const content=await page.getTextContent();parts.push(content.items.map(i=>i.str||'').join(' '));}
    const evidence=p3PdfDestination(parts.join(' '),r,original.name||r.source||'');
    if(evidence){recoveredRoutes.set(r,evidence);if(loads.includes(r)&&operationalRoute(r)!==P3_UNKNOWN_ROUTE)changed=true;}
-  }catch{/* Unknown is an explicit safe category; never delete or reimport. */}
+  }catch(error){console.warn('P3 route recovery:',error?.name||'Error',String(error?.message||error).slice(0,200));}
   finally{if(task)try{await task.destroy()}catch{}}
  }}finally{recoveringRoutes=false;if(changed)list();}
 }

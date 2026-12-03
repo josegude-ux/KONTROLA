@@ -56,6 +56,9 @@ test('iPhone PRUEBA_3: fecha, ruta, operario, matrícula, estado y búsqueda fil
 // Regression: 27 existing loads, no legacy route, readonly recovery from original PDF.
 import {PDFDocument,StandardFonts} from 'pdf-lib';
 test('27 cargas sin route: selector fijo, recuperación PDF sin reimportación y datos intactos',async({page})=>{
+ page.on('console',m=>{if(m.type()==='warning'||m.type()==='error')console.log('BROWSER',m.text())});
+ page.on('pageerror',e=>console.log('PAGEERROR',e.message));
+ page.on('requestfailed',q=>console.log('REQUESTFAILED',new URL(q.url()).pathname,q.failure()?.errorText));
  const fixtures=Array.from({length:27},(_,i)=>({id:'LP26-'+(91000+i),date:'03/12/2026',route:'',plate:'1111AAA',operator:'LOCAL',weight:100,refs:1,verified:true,products:[{sku:'A',qty:1}],status:'Pendiente',warehouse:'COR_01_COR',...(i<10?{destination:'CORUÑA'}:i<20?{source:'F'+(91000+i)+'.pdf'}:{}),...(i===0?{destination:'CORUÑA',truck:'FR999'}:{})}));
  const shared=[{codigo:'LP26-92001',ruta:'FERROL',almacen:'COR_01_COR',estado:'sin_iniciar'},{codigo:'LP26-92002',ruta:'',almacen:'COR_01_COR',estado:'sin_iniciar'}];
  const doc=await PDFDocument.create();const pg=doc.addPage();const font=await doc.embedFont(StandardFonts.Helvetica);pg.drawText('LP26-91020 Camion: FR123',{x:40,y:700,font,size:12});const bytes=Array.from(await doc.save());
