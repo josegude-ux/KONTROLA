@@ -64,6 +64,11 @@ export function createAdminController({client,getUser,bucket,global,errorText,on
     const scope=[...new Uint8Array(digest).slice(0,12)]
       .map(x=>x.toString(16).padStart(2,"0")).join("");
     if(getUser()?.id!==current||$("adminWarehouse").value!==warehouse||$("adminSection2").hidden)return;
+    // CONTROLA local usa un ámbito por cuenta; se proyecta solo en COR_01_COR.
+    const reviewDigest=warehouse==="COR_01_COR"?await crypto.subtle.digest("SHA-256",new TextEncoder().encode(current)):null;
+    const reviewScope=reviewDigest?"_visura_"+Array.from(new Uint8Array(reviewDigest).slice(0,12),n=>n.toString(16).padStart(2,"0")).join(""):"";
+    if(getUser()?.id!==current||$("adminWarehouse").value!==warehouse||$("adminSection2").hidden)return;
+    frame.dataset.reviewScope=reviewScope;
     if(frame.dataset.scope!==scope){
       frame.dataset.scope=scope;
       frame.onload=()=>{if(frame.dataset.scope===scope)status.textContent=
@@ -75,7 +80,7 @@ export function createAdminController({client,getUser,bucket,global,errorText,on
   function cerrarMotorR7(){
     const frame=$("visuraR7PrintFrame");
     frame.onload=frame.onerror=null;
-    frame.dataset.scope="";
+    frame.dataset.scope="";delete frame.dataset.reviewScope;
     frame.src="about:blank";
     $("visuraR7FrameStatus").textContent="El motor R7 se cargará cuando vuelvas a Impresión.";
   }
