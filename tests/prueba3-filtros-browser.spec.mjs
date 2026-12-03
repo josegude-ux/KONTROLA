@@ -58,6 +58,7 @@ import {PDFDocument,StandardFonts} from 'pdf-lib';
 test('27 cargas sin route: selector fijo, recuperación PDF sin reimportación y datos intactos',async({page})=>{
  page.on('console',m=>{if(m.type()==='warning'||m.type()==='error')console.log('BROWSER',m.text())});
  page.on('pageerror',e=>console.log('PAGEERROR',e.message));
+ console.log('WEBKIT FEATURES',await page.evaluate(()=>({iterator:typeof globalThis.Iterator,iteratorMap:typeof globalThis.Iterator?.prototype?.map,iteratorToArray:typeof globalThis.Iterator?.prototype?.toArray,fromBase64:typeof Uint8Array.fromBase64,fromHex:typeof Uint8Array.fromHex,withResolvers:typeof Promise.withResolvers,getOrInsert:typeof Map.prototype.getOrInsertComputed,transfer:typeof ArrayBuffer.prototype.transfer})));
  page.on('requestfailed',q=>console.log('REQUESTFAILED',new URL(q.url()).pathname,q.failure()?.errorText));
  const fixtures=Array.from({length:27},(_,i)=>({id:'LP26-'+(91000+i),date:'03/12/2026',route:'',plate:'1111AAA',operator:'LOCAL',weight:100,refs:1,verified:true,products:[{sku:'A',qty:1}],status:'Pendiente',warehouse:'COR_01_COR',...(i<10?{destination:'CORUÑA'}:i<20?{source:'F'+(91000+i)+'.pdf'}:{}),...(i===0?{destination:'CORUÑA',truck:'FR999'}:{})}));
  const shared=[{codigo:'LP26-92001',ruta:'FERROL',almacen:'COR_01_COR',estado:'sin_iniciar'},{codigo:'LP26-92002',ruta:'',almacen:'COR_01_COR',estado:'sin_iniciar'}];

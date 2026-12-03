@@ -653,18 +653,19 @@ async function recoverMissingRoutes(){
   if(routeChecked.has(r)||operationalRoute(r)!==P3_UNKNOWN_ROUTE)continue;
   routeChecked.add(r);
   if(r.destinationManual===true)continue;
-  let task;
+  let task,stage='indexeddb';
   try{
    const stored=await leerOriginal(r.id);if(!stored)continue;
+   stage='bytes';
    const original=stored?.format==='VISURA_R7_PDF_BYTES_V1'?stored:deserializeOriginalPDF(stored);
    const bytes=original.bytes instanceof Uint8Array?new Uint8Array(original.bytes):original.bytes instanceof ArrayBuffer?new Uint8Array(original.bytes):new Uint8Array(await original.arrayBuffer());
    if(r.pdfHash&&Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')!==r.pdfHash)continue;
-   const pdfjs=await loadPdfjs();task=pdfjs.getDocument({data:bytes});
-   const pdf=await task.promise,parts=[];
+   stage='import';const pdfjs=await loadPdfjs();stage='getDocument';task=pdfjs.getDocument({data:bytes});
+   stage='document';const pdf=await task.promise,parts=[];stage='text';
    for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n);const content=await page.getTextContent();parts.push(content.items.map(i=>i.str||'').join(' '));}
-   const evidence=p3PdfDestination(parts.join(' '),r,original.name||r.source||'');
+   stage='evidence';const evidence=p3PdfDestination(parts.join(' '),r,original.name||r.source||'');
    if(evidence){recoveredRoutes.set(r,evidence);if(loads.includes(r)&&operationalRoute(r)!==P3_UNKNOWN_ROUTE)changed=true;}
-  }catch(error){console.warn('P3 route recovery:',error?.name||'Error',String(error?.message||error).slice(0,200));}
+  }catch(error){console.warn('P3 route recovery:',stage,error?.name||'Error',String(error?.stack||error).slice(0,1800));}
   finally{if(task)try{await task.destroy()}catch{}}
  }}finally{recoveringRoutes=false;if(changed)list();}
 }
