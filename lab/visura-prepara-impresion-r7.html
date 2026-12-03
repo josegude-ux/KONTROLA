@@ -159,16 +159,16 @@
 .frio-individual.fic-ultra .fic-producto{padding:.3mm .4mm;font-size:calc(var(--fic-item) * .7)}
 @media screen{.frio-individual{margin:16px auto;box-shadow:0 8px 30px #0002}}
 /* Cabecera ajena al contenido de BC: ambas ciudades y observación, sin tapar mercancía. */
-.cabecera-destino{box-sizing:border-box;width:100%;min-height:10mm;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;background:#e7eff6;color:#163a57;padding:1mm 5mm;margin:0 0 1.5mm}
-.cabecera-destino .nombre-destino{font:900 21pt Arial,sans-serif;letter-spacing:1.4px;line-height:1.05}
-.cabecera-destino .cabecera-comentario{font:700 9pt Arial,sans-serif;max-width:100%;overflow-wrap:anywhere;line-height:1.2;text-align:right}
+.cabecera-destino{box-sizing:border-box;width:100%;min-height:10mm;display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;background:#e7eff6;color:#163a57;padding:1mm 5mm;margin:0 0 1.5mm}
+.cabecera-destino .nombre-destino,.cabecera-destino .cabecera-comentario{font:900 21pt Arial,sans-serif;letter-spacing:1.4px;line-height:1.05}
+.cabecera-destino .nombre-destino{grid-column:3;grid-row:1;justify-self:end}.cabecera-destino .cabecera-comentario{grid-column:2;grid-row:1;min-width:0;overflow-wrap:anywhere;text-align:center}
 .destino-editor{border:1px solid #d9e5ef;border-radius:10px;padding:10px 12px;margin:10px 0;background:#f8fbfe}
 .destino-editor .formlabel{margin:4px 0 6px}.destino-editor small{display:block;font-size:11px;color:#57728c;margin-top:5px}
 .destino-grupo{border:1px solid #cadbe9;border-radius:12px;margin:12px 0;overflow:hidden;background:#f8fbfe}.destino-grupo>summary{background:#e1edf6;color:#153952;padding:13px 14px;cursor:pointer;font-size:16px;font-weight:850}.destino-grupo>div{padding:0 10px 8px}.destino-grupo[data-city="FERROL"]>summary{background:#f1e7d7;color:#674a23}.destino-grupo[data-city="PENDIENTE"]>summary{background:#fff3df;color:#77531b}
 .review-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.review-buttons button{font-size:13px;padding:9px 12px;min-height:42px}.review-buttons button[aria-pressed="true"]{background:#173e5d;color:white;border:2px solid #173e5d}.review-buttons button:focus-visible{outline:3px solid #64a9e1;outline-offset:2px}
 .lst-page{font:11px Arial,sans-serif;color:#111;background:#fff;padding:0 2mm;margin:0 0 15px;break-after:page;page-break-after:always;break-inside:avoid}.lst-page:last-child{break-after:auto;page-break-after:auto}.lst-page h1{text-align:center;font-size:20px;margin:7px 0}.lst-date{text-align:center;font-weight:700;font-size:13px;margin:5px 0 16px}.lst-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px}.lst-table th,.lst-table td{border:1px solid #333;padding:7px 5px;overflow-wrap:anywhere}.lst-table th{background:#d4dde5}.lst-table td.c,.lst-table th.c{text-align:center}.lst-table td.n,.lst-table th.n{text-align:right}.lst-sum,.lst-band{padding:9px 10px;background:#e0e8ef;margin:10px 0;font-weight:800}.lst-band{background:#d7e6f3}.lst-band.sum{background:#cbdcd0}.lst-empty{font-style:italic;margin:12px}.lst-page li{margin-bottom:5px}
 @media print{.lst-page{break-after:page;page-break-after:always}.lst-page:last-child{break-after:auto;page-break-after:auto}}
-@media print{.original-print-page .cabecera-destino+img{max-height:257mm!important}.original-print-page:has(.cabecera-comentario) .cabecera-destino+img{max-height:248mm!important}}
+@media print{.original-print-page:has(.cabecera-destino){height:272mm;display:grid;grid-template-rows:auto minmax(0,1fr)}.original-print-page .cabecera-destino+img{min-height:0;max-height:100%!important;max-width:100%;align-self:center;justify-self:center}}
 
 </style>
 <style id="visura-r7-integration-theme">
@@ -654,51 +654,65 @@ function coldFragment({loads,destination,date}){
 
 return {planCombined,coldFragment};
 })();
-// LAB PRUEBA_3: hojas individuales, EXCLUSIVAMENTE frío CORUÑA. No altera registros.
+// Hojas individuales de frío CORUÑA y FERROL por LP y destino acreditado. No altera registros.
 const escHojaFrio=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function planHojasFrioCoruna(plan){
- const coruna=plan.reports.filter(report=>report.destination==='CORUÑA').flatMap(report=>report.loads);
+ const cargas=plan.reports.filter(report=>['CORUÑA','FERROL'].includes(report.destination)).flatMap(report=>report.loads.map(r=>({r,destino:report.destination})));
  const seen=new Set(), hojas=[];
- for(const r of coruna){
-  if(seen.has(r.id))throw Error('Carga repetida al generar frío Coruña: '+r.id);
+ for(const {r,destino} of cargas){
+  if(seen.has(r.id))throw Error('Carga repetida al generar hoja individual de frío: '+r.id);
   seen.add(r.id);
-  if(r.destination!=='CORUÑA')throw Error('Destino distinto de Coruña en hoja de frío: '+r.id);
+  if(r.destination!==destino)throw Error('Destino no acreditado en hoja de frío: '+r.id);
   if(!Array.isArray(r.cold))throw Error('Desglose de frío ausente para '+r.id+'. Reimporta el PDF.');
   const items=r.cold.filter(p=>p&&p.location==='ZFRIO'&&typeof p.qty==='number'&&Number.isFinite(p.qty)&&p.qty>0);
-  if(!items.length)continue; // Sin frigorífico Coruña no genera folio.
-  if(r.hasCor!==true||r.verified!==true)throw Error('El frío de Coruña no está acreditado en '+r.id+'. Reimporta su PDF.');
+  if(!items.length)continue; // Sin frío no genera folio individual.
+  if(r.hasCor!==true||r.verified!==true)throw Error('El frío de '+destino+' no está acreditado en '+r.id+'. Reimporta su PDF.');
   const driver=String(r.driver??'').split(/[;,]/)[0].replace(/^\s*[A-Z]{1,3}\d{2,4}\s+/i,'').trim();
   if(!driver||!String(r.id||'').trim())throw Error('Falta repartidor o número de carga en '+(r.id||'?'));
-  if(items.length>42)throw Error('La carga '+r.id+' tiene '+items.length+' líneas ZFRIO y no caben con seguridad en un folio: revisar la carga.');
-  hojas.push({driver,plate:String(r.plate||'').trim(),id:r.id,date:r.date,products:items.map(p=>({name:String(p.description||p.sku||'PRODUCTO SIN DESCRIPCIÓN'),qty:p.qty,unit:String(p.unit||'').trim()}))});
+  const products=items.map(p=>({name:String(p.description||p.sku||'PRODUCTO SIN DESCRIPCIÓN'),qty:p.qty,unit:String(p.unit||'').trim()}));
+  for(let offset=0;offset<products.length;offset+=42)hojas.push({driver,plate:String(r.plate||'').trim(),id:r.id,date:r.date,destino,offset,products:products.slice(offset,offset+42)});
  }
  return hojas;
 }
 function htmlHojaFrioCoruna(hoja){
+ if(!['CORUÑA','FERROL'].includes(hoja.destino))throw Error('Destino individual de frío inválido.');
  const n=hoja.products.length,cols=n>24?3:n>10?2:1,size=n>24?12:n>16?14:n>9?16:n>5?19:23;
- const productos=hoja.products.map((p,i)=>'<div class="fic-producto"><span class="fic-orden">'+(i+1)+'.</span><span class="fic-desc">'+escHojaFrio(p.name)+'</span><strong class="fic-cantidad">'+p.qty.toLocaleString('es-ES',{maximumFractionDigits:3})+' '+escHojaFrio(p.unit)+'</strong></div>').join('');
- return '<article class="frio-individual" data-frio-coruna="'+escHojaFrio(hoja.id)+'" style="--fic-cols:'+cols+';--fic-item:'+size+'pt">'+
-  '<div class="fic-sello">REPARTIDOR · FRÍO CORUÑA</div><div class="fic-nombre">'+escHojaFrio(hoja.driver)+'</div>'+
+ const productos=hoja.products.map((p,i)=>'<div class="fic-producto"><span class="fic-orden">'+((hoja.offset||0)+i+1)+'.</span><span class="fic-desc">'+escHojaFrio(p.name)+'</span><strong class="fic-cantidad">'+p.qty.toLocaleString('es-ES',{maximumFractionDigits:3})+' '+escHojaFrio(p.unit)+'</strong></div>').join('');
+ return '<article class="frio-individual" data-frio-coruna="'+escHojaFrio(hoja.id)+'" data-frio-destino="'+escHojaFrio(hoja.destino)+'" style="--fic-cols:'+cols+';--fic-item:'+size+'pt">'+
+  '<div class="fic-sello">REPARTIDOR · FRÍO '+escHojaFrio(hoja.destino)+'</div><div class="fic-nombre">'+escHojaFrio(hoja.driver)+'</div>'+
   '<div class="fic-identificacion"><div><small>MATRÍCULA</small><b>'+escHojaFrio(hoja.plate||'— NO CONSTA —')+'</b></div><div><small>NÚMERO DE CARGA</small><b>'+escHojaFrio(hoja.id)+'</b></div></div>'+
-  '<div class="fic-cabecera"><strong>PRODUCTOS DE FRÍO CORUÑA</strong><span>'+n+' '+(n===1?'REFERENCIA':'REFERENCIAS')+'</span></div>'+
+  '<div class="fic-cabecera"><strong>PRODUCTOS DE FRÍO '+escHojaFrio(hoja.destino)+'</strong><span>'+n+' '+(n===1?'REFERENCIA':'REFERENCIAS')+'</span></div>'+
   '<div class="fic-productos">'+productos+'</div></article>';
 }
 function ajustarHojasFrioCoruna(doc){
  const sheets=[...doc.querySelectorAll('.frio-individual')];
- const errors=[];
- for(const sheet of sheets){
-  const title=sheet.querySelector('.fic-nombre');
-  for(let pts=80;pts>=28;pts-=2){
-   title.style.fontSize=pts+'pt';
-   if(title.scrollWidth<=title.clientWidth+2&&title.scrollHeight<=title.clientHeight+2)break;
-  }
-  const items=sheet.querySelector('.fic-productos');
-  if(items.scrollHeight>items.clientHeight+2)sheet.classList.add('fic-compacto');
-  if(items.scrollHeight>items.clientHeight+2)sheet.classList.add('fic-ultra');
-  if(items.scrollHeight>items.clientHeight+2||title.scrollHeight>title.clientHeight+2)errors.push(sheet.getAttribute('data-frio-coruna'));
- }
- if(errors.length)throw Error('No caben las hojas individuales de frío en un folio: '+errors.join(', ')+'. Impresión cancelada para evitar recortes.');
- return sheets.length;
+ const desborda=node=>node.scrollHeight>node.clientHeight+2||node.scrollWidth>node.clientWidth+2;
+ const ajustar=sheet=>{
+  const title=sheet.querySelector('.fic-nombre'),items=sheet.querySelector('.fic-productos');
+  const n=items.children.length;
+  sheet.style.setProperty('--fic-cols',n>24?3:n>10?2:1);
+  sheet.style.setProperty('--fic-item',(n>24?12:n>16?14:n>9?16:n>5?19:23)+'pt');
+  sheet.querySelector('.fic-cabecera span').textContent=n+' '+(n===1?'REFERENCIA':'REFERENCIAS');
+  sheet.classList.remove('fic-compacto','fic-ultra');
+  for(let pts=80;pts>=28;pts-=2){title.style.fontSize=pts+'pt';if(!desborda(title))break;}
+  if(desborda(title))throw Error('El repartidor no cabe en la hoja de frío '+sheet.dataset.frioCoruna);
+  if(desborda(items))sheet.classList.add('fic-compacto');
+  if(desborda(items))sheet.classList.add('fic-ultra');
+  const overflow=desborda(items)||desborda(sheet);
+  if(!overflow)return;
+  // Partir únicamente dentro del mismo LP/destino, conservando el orden y las cantidades.
+  const page=sheet.closest('.duplex-page.fic'),reverse=page?.nextElementSibling;
+  if(n<2||!page||!reverse?.classList.contains('blank')||reverse.dataset.lp!==page.dataset.lp)
+    throw Error('Una línea de frío no cabe sin recortes en '+sheet.dataset.frioCoruna+'. Impresión cancelada.');
+  const next=page.cloneNode(true),other=next.querySelector('.frio-individual');
+  const split=Math.ceil(n/2);
+  [...items.children].slice(split).forEach(el=>el.remove());
+  [...other.querySelector('.fic-productos').children].slice(0,split).forEach(el=>el.remove());
+  reverse.after(next,reverse.cloneNode(true));
+  ajustar(sheet);ajustar(other);
+ };
+ for(const sheet of sheets)ajustar(sheet);
+ return doc.querySelectorAll('.frio-individual').length;
 }
 
 // LAB R4: dúplex R3 preservado, cabeceras de ambos destinos y comentario por LP.
@@ -721,11 +735,11 @@ html,body{margin:0;padding:0;background:#fff;color:#111;font:11px Arial,sans-ser
 .duplex-page.blank{background:#fff}
 .duplex-page.blank *{display:none}
 .duplex-page.goods .original-image{display:block;margin:0 auto;max-width:100%;max-height:271mm;width:auto;height:auto;object-fit:contain}
-.duplex-page.goods .cabecera-destino{box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;width:100%;min-height:10mm;max-height:18mm;margin-bottom:2mm;padding:1mm 4mm;background:#e7eff6;color:#173e5b}
-.duplex-page.goods .cabecera-destino .nombre-destino{font:900 21pt Arial,sans-serif;letter-spacing:1.2px;line-height:1.05}
-.duplex-page.goods .cabecera-destino .cabecera-comentario{font:700 9pt Arial,sans-serif;letter-spacing:0;max-width:100%;line-height:1.15;overflow-wrap:anywhere;text-align:right}
-.duplex-page.goods:has(.cabecera-destino) .original-image{max-height:258mm}
-.duplex-page.goods:has(.cabecera-comentario) .original-image{max-height:249mm}
+.duplex-page.goods .cabecera-destino{box-sizing:border-box;display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;width:100%;min-height:10mm;margin-bottom:2mm;padding:1mm 4mm;background:#e7eff6;color:#173e5b}
+.duplex-page.goods .cabecera-destino .nombre-destino,.duplex-page.goods .cabecera-destino .cabecera-comentario{font:900 21pt Arial,sans-serif;letter-spacing:1.2px;line-height:1.05}
+.duplex-page.goods .cabecera-destino .nombre-destino{grid-column:3;grid-row:1;justify-self:end}.duplex-page.goods .cabecera-destino .cabecera-comentario{grid-column:2;grid-row:1;min-width:0;overflow-wrap:anywhere;text-align:center}
+.duplex-page.goods:has(.cabecera-destino){display:grid;grid-template-rows:auto minmax(0,1fr)}
+.duplex-page.goods:has(.cabecera-destino) .original-image{min-height:0;max-height:100%;max-width:100%;align-self:center;justify-self:center}
 .duplex-page.summary .report-paper{margin:0!important;padding:0!important;min-height:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;width:100%!important;background:white!important;color:#111}
 .duplex-page.summary .report-paper h1{font-size:16px!important;margin:0 0 5px}
 .duplex-page.summary .report-paper h2{font-size:12px!important;margin:13px 0 6px}
@@ -792,7 +806,7 @@ function crearDocumentoDuplex(doc){
   ids.add(lp);
   const originales=[...batch.querySelectorAll('.original-print-page')];
   const resumen=batch.querySelector('.batch-summary');
-  const individual=batch.querySelector('.frio-individual');
+  const individuales=[...batch.querySelectorAll('.frio-individual')];
   if(!originales.length||!resumen)throw Error('Faltan páginas originales o resumen en '+lp);
   let n=0;
   for(const original of originales){
@@ -808,10 +822,12 @@ function crearDocumentoDuplex(doc){
   }
   const sheetResumen=pagina(doc,'portrait','summary',lp);
   sheetResumen.append(resumen.cloneNode(true));result.append(sheetResumen);n++;
-  if(individual){
-   if(destino!=='CORUÑA'||individual.dataset.frioCoruna!==lp)throw Error('Hoja individual de frío asignada a LP/destino incorrecto: '+lp);
+  if(individuales.length&&n%2){const vacia=pagina(doc,'portrait','blank',lp);vacia.setAttribute('aria-label','Reverso en blanco de documentación '+lp);result.append(vacia);n++;blancas++;}
+  for(const individual of individuales){
+   if(!['CORUÑA','FERROL'].includes(destino)||individual.dataset.frioDestino!==destino||individual.dataset.frioCoruna!==lp)throw Error('Hoja individual de frío asignada a LP/destino incorrecto: '+lp);
    const sheetFrio=pagina(doc,'landscape','fic',lp);
    sheetFrio.append(individual.cloneNode(true));result.append(sheetFrio);n++;
+   const reverso=pagina(doc,'landscape','blank',lp);reverso.setAttribute('aria-label','Reverso libre de hoja individual de frío '+lp);result.append(reverso);n++;blancas++;
   }
   // Número PAR de caras por LP. La siguiente LP comienza siempre en anverso.
   if(n%2){const vacia=pagina(doc,'portrait','blank',lp);vacia.setAttribute('aria-label','Reverso en blanco de '+lp);result.append(vacia);blancas++;}
@@ -877,12 +893,16 @@ async function printPrepared(content,doc=document){
  const result=crearDocumentoDuplex(target);
  await Promise.all([...target.images].map(img=>img.complete?(img.naturalWidth?Promise.resolve():Promise.reject(Error('Imagen de mercancía no disponible'))):new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('No se ha cargado una hoja original'))}))) ;
  if(target.fonts?.ready)await target.fonts.ready;
- ajustarHojasFrioCoruna(target);
+ const prevFichas=target.querySelectorAll('.duplex-page.fic').length;
+ const fichasAjustadas=ajustarHojasFrioCoruna(target);
+ result.paginas+=2*(fichasAjustadas-prevFichas);result.blancas+=fichasAjustadas-prevFichas;
  // Validar después de cargar imágenes y ajustar el nombre del repartidor.
  for(const page of target.querySelectorAll('.duplex-page.summary'))comprobarAjuste(page,'.batch-summary','Resumen '+page.dataset.lp);
  for(const page of target.querySelectorAll('.duplex-page.annex'))comprobarAjuste(page,'.cold-report','Anexo de frío');
  const fichas=[...target.querySelectorAll('.duplex-page.fic')];
  if(fichas.length!==target.querySelectorAll('.frio-individual').length)throw Error('Se ha perdido una hoja individual');
+ const caras=[...target.querySelectorAll('#duplexDocument > .duplex-page')];
+ for(const ficha of fichas){const i=caras.indexOf(ficha);if(i%2!==0||!caras[i+1]?.classList.contains('blank')||caras[i+1].dataset.lp!==ficha.dataset.lp)throw Error('Hoja individual de frío sin folio físico independiente');}
  frame.contentWindow.focus();frame.contentWindow.print();
  return result;
 }
@@ -892,7 +912,7 @@ return {printPrepared,crearDocumentoDuplex,printDocument};
 if(typeof window!=='undefined'){
  window.__VISURA_LAB_R3_PRINT__={crearDocumentoDuplex,printDocument,ajustarHojasFrioCoruna};
  window.__VISURA_LAB_R4_PRINT__={crearDocumentoDuplex,printDocument,ajustarHojasFrioCoruna,ordenarCargasR4,compararFerrolPorTotal,totalFerrolAcreditado,planCombined,parseDocumentPages};
- window.__VISURA_LAB_R5_PRINT__={crearDocumentoDuplex,printDocument,planCombined,ordenarCargasR4,leerObservacionesCabecera};
+ window.__VISURA_LAB_R5_PRINT__={crearDocumentoDuplex,printDocument,planCombined,ordenarCargasR4,leerObservacionesCabecera,planHojasFrioCoruna,htmlHojaFrioCoruna,ajustarHojasFrioCoruna};
 }
 
 const $=id=>document.getElementById(id);
@@ -1320,15 +1340,14 @@ $('generateAll').addEventListener('click',async()=>{
    const summary=document.createElement('article');summary.className='report-paper batch-summary';
    block.append(original,summary);target.appendChild(block);
    await prepararMercancia(r.id,original,{append:true});marcarDestinoYComentarioOriginal(original,r);buildReport(r,summary);
-   const hojaIndividual=plan.hojasFrioCoruna.find(hoja=>hoja.id===r.id);
-   if(hojaIndividual){const tmp=document.createElement('div');tmp.innerHTML=htmlHojaFrioCoruna(hojaIndividual);block.appendChild(tmp.firstElementChild);} 
+   for(const hojaIndividual of plan.hojasFrioCoruna.filter(hoja=>hoja.id===r.id)){const tmp=document.createElement('div');tmp.innerHTML=htmlHojaFrioCoruna(hojaIndividual);block.appendChild(tmp.firstElementChild);}
   }
   for(const report of plan.reports){const block=document.createElement('section');block.innerHTML=coldFragment(report);target.appendChild(block);}
   // Las hojas individuales van ahora con SU PROPIA LP; los informes generales quedan como anexos separados.
-  $('printContents').textContent=plan.preparation.length+' cargas de preparación · '+plan.reports.map(r=>'FRÍO '+r.destination+': '+r.loads.reduce((n,l)=>n+l.cold.length,0)+' líneas'+(r.destination==='FERROL'?' + '+r.loads.reduce((n,l)=>n+l.barrels.length,0)+' líneas de barriles':'')+' ('+r.date+')').join(' · ')+' · '+plan.hojasFrioCoruna.length+' '+(plan.hojasFrioCoruna.length===1?'hoja individual':'hojas individuales')+' de frío Coruña';
+  $('printContents').textContent=plan.preparation.length+' cargas de preparación · '+plan.reports.map(r=>'FRÍO '+r.destination+': '+r.loads.reduce((n,l)=>n+l.cold.length,0)+' líneas'+(r.destination==='FERROL'?' + '+r.loads.reduce((n,l)=>n+l.barrels.length,0)+' líneas de barriles':'')+' ('+r.date+')').join(' · ')+' · '+plan.hojasFrioCoruna.length+' '+(plan.hojasFrioCoruna.length===1?'hoja individual':'hojas individuales')+' de frío Coruña/Ferrol';
   $('printReport').textContent='Imprimir / Guardar TODO en PDF';$('printReport').disabled=false;
   const registrados=registrarListadosGenerados(plan.preparation);
-  notify('Conjunto preparado y '+registrados+' LP registradas como impresas y desmarcadas:  '+plan.preparation.length+' cargas con mercancía COR_01_COR y '+plan.reports.length+' listados de frío y '+plan.hojasFrioCoruna.length+' '+(plan.hojasFrioCoruna.length===1?'folio individual':'folios individuales')+' de frío Coruña.'+(plan.withoutCor.length?' Sin mercancía de Coruña: '+plan.withoutCor.map(r=>r.id).join(', ')+'.':''),'ok');
+  notify('Conjunto preparado y '+registrados+' LP registradas como impresas y desmarcadas:  '+plan.preparation.length+' cargas con mercancía COR_01_COR y '+plan.reports.length+' listados de frío y '+plan.hojasFrioCoruna.length+' '+(plan.hojasFrioCoruna.length===1?'folio individual':'folios individuales')+' de frío Coruña/Ferrol.'+(plan.withoutCor.length?' Sin mercancía de Coruña: '+plan.withoutCor.map(r=>r.id).join(', ')+'.':''),'ok');
  }catch(e){limpiarVista(target);$('reportPaper').replaceChildren();$('reportScreen').classList.remove('show','batch-mode');reportMode='single';alert('No se ha generado el conjunto: '+e.message);}
  finally{generating=false;syncSelectionUI();$('printReport').disabled=false;}
 });
