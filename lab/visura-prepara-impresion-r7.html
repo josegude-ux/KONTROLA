@@ -245,6 +245,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <script type="module">
 import {operationalState} from '../src/r7-operational-state.mjs';
 import {sourceSignature,readReviews,validScope} from '../src/control-cargas-checklist.mjs';
+import {serializeOriginalPDF,deserializeOriginalPDF} from '../src/r7-original-codec.mjs';
 const VISURA_SCOPE = new URLSearchParams(location.search).get("visura_scope");
 if(!/^[a-f0-9]{24}$/.test(VISURA_SCOPE||""))throw new Error("Impresión R7 debe abrirse desde una sesión de VISURA PREPARA.");
 // Datos locales aislados por usuario/almacén. NO equivale a sincronización.
@@ -428,10 +429,11 @@ const openDB=()=>new Promise((resolve,reject)=>{
 });
 async function guardarOriginal(id,file){
  if(!id||!file)throw new Error('Falta el PDF o su número de carga');
+ const packed=await serializeOriginalPDF(file);
  const db=await openDB();
  return new Promise((resolve,reject)=>{
   const tx=db.transaction(STORE,'readwrite');
-  tx.objectStore(STORE).put(file,id);
+  tx.objectStore(STORE).put(packed,id);
   tx.oncomplete=()=>{db.close();resolve(true)};
   tx.onerror=()=>{db.close();reject(tx.error||new Error('Sin espacio para almacenar el PDF'))};
   tx.onabort=()=>{db.close();reject(tx.error||new Error('Guardado cancelado'))};
@@ -451,16 +453,18 @@ async function exportarOriginales(){
  const db=await openDB();
  return new Promise((resolve,reject)=>{
   const tx=db.transaction(STORE,'readonly'),rows=[],req=tx.objectStore(STORE).openCursor();
-  req.onsuccess=()=>{const cursor=req.result;if(cursor){rows.push([cursor.key,cursor.value]);cursor.continue()}};
-  tx.oncomplete=()=>{db.close();resolve(rows)};
+  let problem=null;
+  req.onsuccess=()=>{const cursor=req.result;if(cursor){try{rows.push([cursor.key,deserializeOriginalPDF(cursor.value)])}catch(error){problem=error}cursor.continue()}};
+  tx.oncomplete=()=>{db.close();problem?reject(problem):resolve(rows)};
   tx.onabort=tx.onerror=()=>{db.close();reject(tx.error||Error('No se pudieron leer los originales'))};
  });
 }
 async function importarOriginales(rows){
+ const prepared=await Promise.all(rows.map(async([key,file])=>[key,await serializeOriginalPDF(file)]));
  const db=await openDB();
  return new Promise((resolve,reject)=>{
   const tx=db.transaction(STORE,'readwrite'),store=tx.objectStore(STORE);
-  for(const [key,file] of rows){const req=store.get(key);req.onsuccess=()=>{if(req.result===undefined)store.add(file,key)}}
+  for(const [key,packed] of prepared){const req=store.get(key);req.onsuccess=()=>{if(req.result===undefined)store.add(packed,key)}}
   tx.oncomplete=()=>{db.close();resolve()};
   tx.onabort=tx.onerror=()=>{db.close();reject(tx.error||Error('No se pudieron recuperar los originales'))};
  });
@@ -470,7 +474,7 @@ async function leerOriginal(id){
  return new Promise((resolve,reject)=>{
   const tx=db.transaction(STORE,'readonly');
   const req=tx.objectStore(STORE).get(id);
-  req.onsuccess=()=>resolve(req.result||null);
+  req.onsuccess=()=>{try{resolve(deserializeOriginalPDF(req.result))}catch(error){reject(error)}};
   req.onerror=()=>reject(req.error||new Error('No se puede leer el PDF guardado'));
   tx.oncomplete=()=>db.close();
  });

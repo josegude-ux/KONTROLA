@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {createHash} from 'node:crypto';
+import {readFile as readDownloaded} from 'node:fs/promises';
 const scope='a'.repeat(24),key='visura_prepara_r7_cargas_'+scope,op='visura_prepara_r7_operarios_'+scope;
 const bytes=Buffer.from('%PDF-1.4\n% synthetic fixture, not a renderable document\n%%EOF');
 const hash=createHash('sha256').update(bytes).digest('hex');
@@ -36,8 +37,8 @@ test('filtros, selección, retirada, recuperación y persistencia real',async({p
 });
 test('IndexedDB: originales ficticios tras recarga y reapertura',async({page,context})=>{
  await page.goto(url);
- await page.evaluate(async({scope,bytes})=>{await new Promise((ok,fail)=>{const q=indexedDB.open('visura_prepara_r7_originales_'+scope,1);q.onupgradeneeded=()=>q.result.createObjectStore('originales');q.onerror=()=>fail(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction('originales','readwrite');tx.objectStore('originales').put(new Blob([Uint8Array.from(bytes)],{type:'application/pdf'}),'LP26-10000');tx.oncomplete=()=>{db.close();ok()};tx.onerror=()=>fail(tx.error)}})},{scope,bytes:[...bytes]});
- const read=async p=>p.evaluate(async scope=>{const blob=await new Promise((ok,fail)=>{const q=indexedDB.open('visura_prepara_r7_originales_'+scope,1);q.onerror=()=>fail(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction('originales'),r=tx.objectStore('originales').get('LP26-10000');r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error);tx.oncomplete=()=>db.close()}});return Array.from(new Uint8Array(await blob.arrayBuffer()))},scope);
+ await page.evaluate(async({scope,bytes})=>{const {serializeOriginalPDF}=await import('../src/r7-original-codec.mjs');const packed=await serializeOriginalPDF(new File([Uint8Array.from(bytes)],'original-ficticio.pdf',{type:'application/pdf'}));await new Promise((ok,fail)=>{const q=indexedDB.open('visura_prepara_r7_originales_'+scope,1);q.onupgradeneeded=()=>q.result.createObjectStore('originales');q.onerror=()=>fail(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction('originales','readwrite');tx.objectStore('originales').put(packed,'LP26-10000');tx.oncomplete=()=>{db.close();ok()};tx.onerror=()=>fail(tx.error)}})},{scope,bytes:[...bytes]});
+ const read=async p=>p.evaluate(async scope=>{const blob=await new Promise((ok,fail)=>{const q=indexedDB.open('visura_prepara_r7_originales_'+scope,1);q.onerror=()=>fail(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction('originales'),r=tx.objectStore('originales').get('LP26-10000');r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error);tx.oncomplete=()=>db.close()}});return Array.from(new Uint8Array(await (await import('../src/r7-original-codec.mjs')).deserializeOriginalPDF(blob).arrayBuffer()))},scope);
  await page.reload();expect(await read(page)).toEqual([...bytes]);await page.close();const next=await context.newPage();await next.goto(url);expect(await read(next)).toEqual([...bytes]);
 });
 
@@ -51,11 +52,13 @@ test('36+ controles interactivos, frío, originales y recuperación IDB - sin da
  await page.goto(url);
  await page.evaluate(({key,op,rows})=>{localStorage.setItem(key,JSON.stringify(rows));localStorage.setItem(op,JSON.stringify(['TEST']))},{key,op,rows});
  await page.evaluate(async({scope,bytes})=>{
-  await new Promise((ok,fail)=>{const q=indexedDB.open('visura_prepara_r7_originales_'+scope,1);q.onupgradeneeded=()=>q.result.createObjectStore('originales');q.onerror=()=>fail(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction('originales','readwrite');tx.objectStore('originales').put(new File([Uint8Array.from(bytes)],'original-ficticio.pdf',{type:'application/pdf'}),'LP26-10000');tx.oncomplete=()=>{db.close();ok()};tx.onerror=()=>fail(tx.error)}})
+  const {serializeOriginalPDF}=await import('../src/r7-original-codec.mjs');
+  const packed=await serializeOriginalPDF(new File([Uint8Array.from(bytes)],'original-ficticio.pdf',{type:'application/pdf'}));
+  await new Promise((ok,fail)=>{const q=indexedDB.open('visura_prepara_r7_originales_'+scope,1);q.onupgradeneeded=()=>q.result.createObjectStore('originales');q.onerror=()=>fail(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction('originales','readwrite');tx.objectStore('originales').put(packed,'LP26-10000');tx.oncomplete=()=>{db.close();ok()};tx.onerror=()=>fail(tx.error)}})
  },{scope,bytes:[...bytes]});
  const readOriginal=async p=>p.evaluate(async scope=>{
   const blob=await new Promise((ok,fail)=>{const q=indexedDB.open('visura_prepara_r7_originales_'+scope,1);q.onerror=()=>fail(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction('originales','readonly'),r=tx.objectStore('originales').get('LP26-10000');r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error);tx.oncomplete=()=>db.close()}});
-  return blob?Array.from(new Uint8Array(await blob.arrayBuffer())):null;
+  return blob?Array.from(new Uint8Array(await (await import('../src/r7-original-codec.mjs')).deserializeOriginalPDF(blob).arrayBuffer())):null;
  },scope);
  const original=await readOriginal(page);
  expect(original).toEqual([...bytes]);
@@ -85,7 +88,11 @@ test('36+ controles interactivos, frío, originales y recuperación IDB - sin da
  await page.locator('#closeReport').click();await tap('#back');
  await tap('#openStats');await expect(page.locator('#statsScreen')).toBeVisible();
  await tap('#statsPrint');await tap('#statsExport');await tap('#closeStats');
+ const backupPromise=page.waitForEvent('download');
  await tap('#backup');
+ const archive=JSON.parse(await readDownloaded(await (await backupPromise).path(),'utf8'));
+ expect(archive.originals.find(x=>x.key==='LP26-10000')?.sha256).toBe(hash);
+
  await page.waitForFunction(()=>!document.querySelector('#backup')?.disabled,null,{timeout:10000});
  await page.locator('input[data-select-id="LP26-10000"]').check();
  await tap('#clear');await tap('#restoreRetired');
@@ -105,45 +112,4 @@ test('36+ controles interactivos, frío, originales y recuperación IDB - sin da
  expect(immutable(await reopened.evaluate(k=>JSON.parse(localStorage.getItem(k)),key))).toEqual(immutable(rows));
  expect(browserErrors).toEqual([]);
  console.log('VISURA_PR115_CONTROLES='+clicked.size+' FRIO=PASS ORIGINALES=PASS IDB=PASS');
-});
-
-
-test('DIAGNOSTICO_IDB_WEBKIT: almacenamiento texto, bytes, blob y file',async({page})=>{
- await page.goto(url);
- const probe=await page.evaluate(async()=>{
-  const results={url:location.href,secure:isSecureContext,hasIndexedDB:typeof indexedDB!=='undefined'};
-  for(const [kind,value] of [
-   ['texto','PRUEBA'],
-   ['bytes',new Uint8Array([37,80,68,70,45])],
-   ['blob',new Blob([new Uint8Array([37,80,68,70,45])],{type:'application/pdf'})],
-   ['file',new File([new Uint8Array([37,80,68,70,45])],'prueba.pdf',{type:'application/pdf'})]
-  ]){
-   let db;
-   try{
-    db=await new Promise((ok,fail)=>{
-     const q=indexedDB.open('visura_r7_diag_'+kind,1);
-     q.onupgradeneeded=()=>q.result.createObjectStore('originales');
-     q.onsuccess=()=>ok(q.result);
-     q.onerror=()=>fail(new Error('open '+(q.error?.name||'unknown')+' '+(q.error?.message||'')));
-     q.onblocked=()=>fail(new Error('open blocked'));
-    });
-    results[kind]=await new Promise(ok=>{
-     let t,req;let settled=false;
-     const done=x=>{if(settled)return;settled=true;ok(x)};
-     try{
-      t=db.transaction('originales','readwrite');
-      req=t.objectStore('originales').put(value,'id');
-      req.onerror=()=>done('REQUEST_FAIL '+(req.error?.name||'null')+' '+(req.error?.message||''));
-      t.onerror=()=>done('TX_FAIL '+(t.error?.name||'null')+' '+(t.error?.message||''));
-      t.onabort=()=>done('TX_ABORT '+(t.error?.name||'null')+' '+(t.error?.message||''));
-      t.oncomplete=()=>done('PASS');
-     }catch(e){done('SYNC_FAIL '+(e?.name||'null')+' '+(e?.message||''))}
-    });
-   }catch(e){results[kind]='OPEN_FAIL '+(e?.name||'null')+' '+(e?.message||'')}
-   finally{db?.close()}
-  }
-  return results;
- });
- console.log('VISURA_IDB_DIAG='+JSON.stringify(probe));
- expect(probe.texto).toBe('PASS');
 });
