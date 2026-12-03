@@ -40,3 +40,69 @@ test('IndexedDB: originales ficticios tras recarga y reapertura',async({page,con
  const read=async p=>p.evaluate(async scope=>{const blob=await new Promise((ok,fail)=>{const q=indexedDB.open('visura_prepara_r7_originales_'+scope,1);q.onerror=()=>fail(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction('originales'),r=tx.objectStore('originales').get('LP26-10000');r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error);tx.oncomplete=()=>db.close()}});return Array.from(new Uint8Array(await blob.arrayBuffer()))},scope);
  await page.reload();expect(await read(page)).toEqual([...bytes]);await page.close();const next=await context.newPage();await next.goto(url);expect(await read(next)).toEqual([...bytes]);
 });
+
+
+test('36+ controles interactivos, frío, originales y recuperación IDB - sin datos reales',async({page,context})=>{
+ const browserErrors=[],clicked=new Set();
+ page.on('pageerror',e=>browserErrors.push(e.message));
+ page.on('dialog',d=>d.accept());
+ await page.addInitScript(()=>{window.print=()=>queueMicrotask(()=>window.dispatchEvent(new Event('afterprint')))});
+ await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
+ await page.goto(url);
+ await page.evaluate(({key,op,rows})=>{localStorage.setItem(key,JSON.stringify(rows));localStorage.setItem(op,JSON.stringify(['TEST']))},{key,op,rows});
+ await page.evaluate(async({scope,bytes})=>{
+  await new Promise((ok,fail)=>{const q=indexedDB.open('visura_prepara_r7_originales_'+scope,1);q.onupgradeneeded=()=>q.result.createObjectStore('originales');q.onerror=()=>fail(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction('originales','readwrite');tx.objectStore('originales').put(new File([Uint8Array.from(bytes)],'original-ficticio.pdf',{type:'application/pdf'}),'LP26-10000');tx.oncomplete=()=>{db.close();ok()};tx.onerror=()=>fail(tx.error)}})
+ },{scope,bytes:[...bytes]});
+ const readOriginal=async p=>p.evaluate(async scope=>{
+  const blob=await new Promise((ok,fail)=>{const q=indexedDB.open('visura_prepara_r7_originales_'+scope,1);q.onerror=()=>fail(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction('originales','readonly'),r=tx.objectStore('originales').get('LP26-10000');r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error);tx.oncomplete=()=>db.close()}});
+  return blob?Array.from(new Uint8Array(await blob.arrayBuffer())):null;
+ },scope);
+ const original=await readOriginal(page);
+ expect(original).toEqual([...bytes]);
+ await page.reload();await page.locator('#dailyReset').click();clicked.add('dailyReset');
+ const tap=async(sel,name=sel)=>{await page.locator(sel).first().click({timeout:9000});clicked.add(name)};
+ await tap('#dailyToday');await tap('#refreshOperational');
+ for(const k of ['all','pending','generated','review','closed','incident'])await tap('[data-operational="'+k+'"]');
+ for(const k of ['Todas','Verificadas','Con incidencias','Pendiente','En curso','Finalizada'])await tap('[data-filter="'+k+'"]');
+ for(const k of ['CORUÑA','FERROL','TODOS','PENDIENTE'])await tap('[data-review-destination="'+k+'"]');
+ await tap('#selectAll');await tap('#selectVisible');await tap('#clearSelection');
+ await page.locator('#dailyReset').click();await page.locator('#reviewAll').click();
+ await page.locator('input[data-select-id="LP26-10000"]').check();
+ await tap('#printPlates');await expect(page.locator('#reportScreen')).toBeVisible();
+ await tap('#printReport');await tap('#closeReport');
+ await tap('#printDelivery');await expect(page.locator('#reportScreen')).toBeVisible();
+ const frio=await page.locator('#originalPages').innerHTML();
+ expect(frio).toContain('FICTICIO');
+ await page.locator('#closeReport').click();
+ await tap('[data-load="LP26-10000"]');await expect(page.locator('#detail')).toBeVisible();
+ await page.locator('#loadRoute').fill('RUTA PRUEBA');await tap('#saveRoute');
+ await page.locator('#newOperator').fill('FICTICIO DOS');await tap('#addOperator');
+ await tap('#start');await tap('#finish');
+ await page.locator('#editStart').fill('2026-12-03T08:00');
+ await page.locator('#editEnd').fill('2026-12-03T09:00');
+ await tap('#saveHours');await tap('#detailReport');
+ await expect(page.locator('#reportScreen')).toBeVisible();
+ await page.locator('#closeReport').click();await tap('#back');
+ await tap('#openStats');await expect(page.locator('#statsScreen')).toBeVisible();
+ await tap('#statsPrint');await tap('#statsExport');await tap('#closeStats');
+ await tap('#backup');
+ await page.waitForFunction(()=>!document.querySelector('#backup')?.disabled,null,{timeout:10000});
+ await page.locator('input[data-select-id="LP26-10000"]').check();
+ await tap('#clear');await tap('#restoreRetired');
+ await page.locator('input[data-select-id="LP26-10000"]').check();
+ await tap('#printDelivery');await expect(page.locator('#originalPages')).toContainText('FICTICIO');
+ expect(await page.locator('#originalPages').innerHTML()).toBe(frio);
+ await page.locator('#closeReport').click();
+ expect(clicked.size).toBeGreaterThanOrEqual(36);
+ expect(await readOriginal(page)).toEqual(original);
+ const immutable=x=>x.map(r=>({id:r.id,pdfHash:r.pdfHash,products:r.products,cold:r.cold,driver:r.driver,plate:r.plate,destination:r.destination,weight:r.weight,date:r.date})).sort((a,b)=>a.id.localeCompare(b.id));
+ expect(immutable(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key))).toEqual(immutable(rows));
+ await page.reload();await page.locator('#dailyReset').click();
+ expect(await readOriginal(page)).toEqual(original);
+ await page.close();
+ const reopened=await context.newPage();await reopened.goto(url);await reopened.locator('#dailyReset').click();
+ expect(await readOriginal(reopened)).toEqual(original);
+ expect(immutable(await reopened.evaluate(k=>JSON.parse(localStorage.getItem(k)),key))).toEqual(immutable(rows));
+ expect(browserErrors).toEqual([]);
+ console.log('VISURA_PR115_CONTROLES='+clicked.size+' FRIO=PASS ORIGINALES=PASS IDB=PASS');
+});
