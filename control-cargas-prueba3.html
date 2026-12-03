@@ -656,9 +656,10 @@ async function recoverMissingRoutes(){
   let task;
   try{
    const stored=await leerOriginal(r.id);if(!stored)continue;
-   const original=deserializeOriginalPDF(stored);
-   if(r.pdfHash&&await fingerprint(original)!==r.pdfHash)continue;
-   const pdfjs=await loadPdfjs();task=pdfjs.getDocument({data:new Uint8Array(await original.arrayBuffer())});
+   const original=stored?.format==='VISURA_R7_PDF_BYTES_V1'?stored:deserializeOriginalPDF(stored);
+   const bytes=original.bytes instanceof Uint8Array?new Uint8Array(original.bytes):original.bytes instanceof ArrayBuffer?new Uint8Array(original.bytes):new Uint8Array(await original.arrayBuffer());
+   if(r.pdfHash&&Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')!==r.pdfHash)continue;
+   const pdfjs=await loadPdfjs();task=pdfjs.getDocument({data:bytes});
    const pdf=await task.promise,parts=[];
    for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n);const content=await page.getTextContent();parts.push(content.items.map(i=>i.str||'').join(' '));}
    const evidence=p3PdfDestination(parts.join(' '),r,original.name||r.source||'');
