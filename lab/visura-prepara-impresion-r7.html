@@ -401,7 +401,7 @@ function revised(old,incoming,hash,now=new Date().toISOString()){
 return {dayOf,dailyRows,counts,fingerprint,revised};
 })();
 function textoComentarioImpresion(valor){return String(valor??'').replace(/\s+/g,' ').trim().slice(0,120)}
-const {guardarOriginal,prepararMercancia,limpiarVista,borrarTodosOriginales,leerOriginal,marcarDestinoYComentarioOriginal}=(()=>{
+const {guardarOriginal,prepararMercancia,limpiarVista,borrarTodosOriginales,leerOriginal,marcarDestinoYComentarioOriginal,exportarOriginales,importarOriginales}=(()=>{
 // Impresión del PDF original: únicamente MERCANCÍA, sin envases, palés ni firmas.
 // Los PDF se almacenan localmente en IndexedDB, separados de los registros de preparación.
 const DB_NAME='visura_prepara_r7_originales_'+VISURA_SCOPE, STORE='originales';
@@ -430,6 +430,24 @@ async function borrarTodosOriginales(){
   tx.oncomplete=()=>{db.close();resolve()};
   tx.onerror=()=>{db.close();reject(tx.error||new Error('No se pudieron eliminar los PDF'))};
   tx.onabort=()=>{db.close();reject(tx.error||new Error('Eliminación cancelada'))};
+ });
+}
+async function exportarOriginales(){
+ const db=await openDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(STORE,'readonly'),rows=[],req=tx.objectStore(STORE).openCursor();
+  req.onsuccess=()=>{const cursor=req.result;if(cursor){rows.push([cursor.key,cursor.value]);cursor.continue()}};
+  tx.oncomplete=()=>{db.close();resolve(rows)};
+  tx.onabort=tx.onerror=()=>{db.close();reject(tx.error||Error('No se pudieron leer los originales'))};
+ });
+}
+async function importarOriginales(rows){
+ const db=await openDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(STORE,'readwrite'),store=tx.objectStore(STORE);
+  for(const [key,file] of rows){const req=store.get(key);req.onsuccess=()=>{if(req.result===undefined)store.add(file,key)}}
+  tx.oncomplete=()=>{db.close();resolve()};
+  tx.onabort=tx.onerror=()=>{db.close();reject(tx.error||Error('No se pudieron recuperar los originales'))};
  });
 }
 async function leerOriginal(id){
@@ -556,7 +574,7 @@ async function prepararMercancia(id,contenedor,{append=false}={}){
 }
 
 
-return {guardarOriginal,prepararMercancia,limpiarVista,borrarTodosOriginales,leerOriginal,marcarDestinoYComentarioOriginal};
+return {guardarOriginal,prepararMercancia,limpiarVista,borrarTodosOriginales,leerOriginal,marcarDestinoYComentarioOriginal,exportarOriginales,importarOriginales};
 })();
 const {coldLoad,reportHTML,leerObservacionesCabecera}=(()=>{
 // Reutiliza la lectura de cabecera ya implementada en KONTROLA: no confundir con el comentario manual R4.
@@ -1603,8 +1621,63 @@ $('restoreRetired').addEventListener('click',()=>{
   list();notify(recover.length+' cargas recuperadas.','ok');
  }catch(e){notify('No se pudieron recuperar: '+e.message,'warn')}
 });
-$('backup').addEventListener('click',()=>{const content={format:'control-cargas-backup',version:'0.5.15',created:new Date().toISOString(),loads,operators};const blob=new Blob([JSON.stringify(content,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Control_Cargas_Copia_'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});
-$('restoreInput').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const parsed=JSON.parse(await file.text());if(parsed.format!=='control-cargas-backup'||!Array.isArray(parsed.loads)||!Array.isArray(parsed.operators))throw new Error('Archivo de copia no compatible');if(!confirm('¿Restaurar la copia? Reemplazará las cargas guardadas en este iPhone.'))return;if(!mutateLocal(()=>{loads=parsed.loads;operators=parsed.operators}))throw Error('No se pudo guardar la copia');selectedIds.clear();list();notify('Copia de registros restaurada; los PDF originales no están incluidos.','warn')}catch(err){notify('No se ha restaurado la copia: '+err.message,'warn')}finally{e.target.value=''}});
+const PDF64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+function encodePdf(bytes){let out=[];for(let i=0;i<bytes.length;i+=3){const a=bytes[i],b=bytes[i+1]||0,c=bytes[i+2]||0;out.push(PDF64[a>>2]+PDF64[((a&3)<<4)|(b>>4)]+(i+1<bytes.length?PDF64[((b&15)<<2)|(c>>6)]:'=')+(i+2<bytes.length?PDF64[c&63]:'='))}return out.join('')}
+function decodePdf(value){if(typeof value!=='string'||value.length%4||!/^[A-Za-z0-9+/]*={0,2}$/.test(value))throw Error('Codificación PDF inválida');const bytes=new Uint8Array(value.length/4*3-(value.endsWith('==')?2:value.endsWith('=')?1:0));for(let i=0,j=0;i<value.length;i+=4){const a=PDF64.indexOf(value[i]),b=PDF64.indexOf(value[i+1]),c=Math.max(0,PDF64.indexOf(value[i+2])),d=Math.max(0,PDF64.indexOf(value[i+3]));bytes[j++]=(a<<2)|(b>>4);if(j<bytes.length)bytes[j++]=(b<<4)|(c>>2);if(j<bytes.length)bytes[j++]=(c<<6)|d}if(bytes.length<5||String.fromCharCode(...bytes.subarray(0,5))!=='%PDF-'||encodePdf(bytes)!==value)throw Error('Original no válido');return bytes}
+let backingUp=false;
+$('backup').addEventListener('click',async()=>{
+ if(importing||generating||backingUp)return;
+ backingUp=true;$('backup').disabled=true;
+ try{
+  const snapshot=JSON.stringify({loads,operators,retired:readRetired()});
+  const originals=[];
+  for(const [key,file] of await exportarOriginales()){
+   if(typeof key!=='string'||!(file instanceof Blob))throw Error('Original local no compatible');
+   originals.push({key,name:file.name||'original.pdf',sha256:await fingerprint(file),data:encodePdf(new Uint8Array(await file.arrayBuffer()))});
+  }
+  if(snapshot!==JSON.stringify({loads,operators,retired:readRetired()})||importing)throw Error('Los registros cambiaron durante la copia; repite la operación');
+  const data=JSON.parse(snapshot),keys=new Map(originals.map(x=>[x.key,x.sha256]));
+  const missing=[...data.loads,...data.retired.map(x=>x.row)].filter(r=>r.pdfHash&&keys.get(r.id+'::'+r.pdfHash)!==r.pdfHash&&keys.get(r.id)!==r.pdfHash).map(r=>r.id);
+  const content={format:'control-cargas-backup',schema:2,created:new Date().toISOString(),...data,originals,missing};
+  const blob=new Blob([JSON.stringify(content)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='Control_Cargas_Copia_'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  notify('Copia preparada: '+originals.length+' PDF. '+(missing.length?'Faltan originales de '+missing.join(', '):'Originales referenciados comprobados.'),missing.length?'warn':'ok');
+ }catch(e){notify('No se pudo preparar la copia: '+e.message,'warn')}finally{backingUp=false;$('backup').disabled=false}
+});
+$('restoreInput').addEventListener('change',async e=>{
+ const file=e.target.files[0];if(!file)return;
+ if(importing||generating||backingUp){e.target.value='';return}
+ backingUp=true;
+ try{
+  const parsed=JSON.parse(await file.text());
+  if(parsed.format!=='control-cargas-backup'||!Array.isArray(parsed.loads)||!Array.isArray(parsed.operators))throw Error('Archivo de copia no compatible');
+  if(parsed.loads.some(r=>!r||typeof r.id!=='string'||!Array.isArray(r.products))||parsed.operators.some(x=>typeof x!=='string'))throw Error('Registros de copia inválidos');
+  if(parsed.schema===2&&(!Array.isArray(parsed.originals)||!Array.isArray(parsed.retired)||parsed.retired.some(x=>!x?.row||typeof x.row.id!=='string'||!Array.isArray(x.row.products))))throw Error('Copia completa inválida');
+  const current=new Set(loads.map(r=>r.id)),incoming=[],rows=[],keys=new Set();
+  for(const r of parsed.loads){if(!current.has(r.id)){incoming.push(r);current.add(r.id)}}
+  const before=JSON.stringify({loads,operators,retired:readRetired()});
+  if(parsed.schema===2){
+   const existing=new Map(await exportarOriginales());
+   for(const p of parsed.originals){
+    if(typeof p.key!=='string'||keys.has(p.key)||typeof p.data!=='string')throw Error('Clave PDF duplicada o inválida');
+    keys.add(p.key);const original=new File([decodePdf(p.data)],String(p.name||'original.pdf'),{type:'application/pdf'});
+    if(await fingerprint(original)!==p.sha256)throw Error('Integridad PDF incorrecta: '+p.key);
+    if(existing.has(p.key)&&await fingerprint(existing.get(p.key))!==p.sha256)throw Error('Conflicto de original '+p.key+'; no se sobrescribirá');
+    rows.push([p.key,original]);
+   }
+  }
+  if(!confirm('Recuperar '+incoming.length+' cargas no existentes, sin sobrescribir las activas. '+(parsed.schema===2?'Se comprobarán los PDF.':'Copia antigua sin PDF. ¿Continuar?')))return;
+  if(before!==JSON.stringify({loads,operators,retired:readRetired()})||importing)throw Error('Los datos cambiaron durante la revisión');
+  if(rows.length)await importarOriginales(rows);
+  if(before!==JSON.stringify({loads,operators,retired:readRetired()})||importing)throw Error('Los datos cambiaron; se conservan los PDF recuperados sin sobrescribir');
+  if(parsed.schema===2){
+   const retired=readRetired(),seen=new Set(retired.map(x=>JSON.stringify(x)));
+   localStorage.setItem(RETIRED_KEY,JSON.stringify([...retired,...parsed.retired.filter(x=>!seen.has(JSON.stringify(x)))]));
+  }
+  if(!mutateLocal(()=>{loads=loads.concat(incoming);operators=[...new Set([...operators,...parsed.operators])]}))throw Error('No se guardaron las cargas; se conservan las copias preventivas');
+  list();notify('Recuperadas '+incoming.length+' cargas sin sustituir activas. '+(parsed.schema===2?'PDF recuperados sin sobrescritura; comprueba los originales disponibles.':'Copia antigua sin PDF.'),parsed.schema===2?'ok':'warn');
+ }catch(err){notify('Recuperación no completada: '+err.message,'warn')}finally{backingUp=false;e.target.value=''}
+});
 
 list();
 </script>
