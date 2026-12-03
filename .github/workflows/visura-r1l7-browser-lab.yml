@@ -1,0 +1,48 @@
+name: VISURA R1L7 navegador LAB
+on:
+  push:
+    branches:
+      - lab/215-retorno-r1l7-20261203
+    paths:
+      - .github/workflows/visura-r1l7-browser-lab.yml
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.ref == 'refs/heads/lab/215-retorno-r1l7-20261203'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Aislamiento
+        run: |
+          test "$GITHUB_REPOSITORY" = josegude-ux/KONTROLA
+          test "$GITHUB_REF" = refs/heads/lab/215-retorno-r1l7-20261203
+          git diff --exit-code f4642db73cbfa8fc05648dcb953a806f35ec46b5 HEAD -- lab src tests
+      - name: Preparar navegador
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium webkit
+      - name: Chromium y WebKit, exclusivamente smoke pendiente
+        run: |
+          mkdir -p docs
+          export VISURA_RETORNO_LAB_DIR="$(mktemp -d /tmp/visura-retorno-qa-XXXXXX)"
+          trap 'rm -rf "$VISURA_RETORNO_LAB_DIR"' EXIT
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('tests/browser_smoke_lab.py')
+          s=p.read_text()
+          for engine in ('chromium','webkit'):
+              print('BROWSER',engine,flush=True)
+              code=s.replace("p.chromium.launch(headless=True,executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])",f"p.{engine}.launch(headless=True)").replace("f'retorno_{label}.png'",f"f'retorno_{engine}_{{label}}.png'")
+              exec(compile(code,str(p.resolve()),'exec'),{'__file__':str(p.resolve())})
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r1l7-browser-capturas
+          path: docs/retorno_*.png
+          if-no-files-found: warn
+          retention-days: 7
