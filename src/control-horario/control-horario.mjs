@@ -127,7 +127,8 @@ export function mountControlHorario({container,context,authorize,ports,view,onNa
     const metrics=el("div","vl-grid");
     for(const [k,name] of [["net_extra","Extras netas"],["night","Nocturnidad"],["holiday","Festivo"]]){
       const value=v.quantities?.reported?.[k];
-      metrics.append(card(name,el("div","vl-value",value?value.decimal_official+" h":"Pendiente de acreditar"),cap(value?value.h_min+" h:min · valor comunicado":"Sin cantidad definitiva")));
+      const shown=v.quantities?.display?.[k]??value?.h_min;
+      metrics.append(card(name,el("div","vl-value",value?shown+" h":"Pendiente de acreditar"),cap(value?"h:min exacto · sin redondeo":"Sin cantidad definitiva")));
     }
     const issues=el("div","vl-list");
     for(const i of v.issues||[])issues.append(el("div","vl-item",i.day+" · "+say(i.reason)));
@@ -217,7 +218,7 @@ export function mountControlHorario({container,context,authorize,ports,view,onNa
     body.replaceChildren(importForm(v),teamCard("import_team","Contadores de importación","review"),card("Registros y versiones",lab,hl,unresolved,list),card("Incidencias pendientes",incidents));
   }
 
-  const qtext=q=>q==null?"Pendiente de acreditar":q.display!==undefined?q.display+" h:min:s (exacto)":q.reported.decimal_official+" h · "+q.reported.h_min+" h:min";
+  const qtext=q=>q==null?"Pendiente de acreditar":q.display!==undefined?q.display+" h:min (exacto)":q.reported.h_min+" h:min";
   const vtext=v=>v==null?"Pendiente de acreditar":String(v);
   const absenceLabels={vacation:"Vacaciones",sick:"Baja / enfermedad",paid_leave:"Permiso retribuido",unpaid_nonrecoverable:"Permiso no recuperable",recoverable:"Permiso recuperable",confirmed_unjustified:"Injustificada confirmada",other:"Otra ausencia"};
   const absenceStates={PLANNED:"Programada",PROBABLE:"Probable",CONFIRMED:"Confirmada",IN_PROGRESS:"En curso",TAKEN:"Disfrutada acreditada",REVIEW:"En revisión",CANCELLED:"Cancelada",DRAFT:"Borrador",ISSUED:"Emitido",DELIVERED:"Entregado",SIGNED:"Firmado",UNKNOWN:"Pendiente de acreditar",ACTIVE:"Vigente",NOT_ACTIVE:"No vigente"};
@@ -286,7 +287,7 @@ export function mountControlHorario({container,context,authorize,ports,view,onNa
         if(!await allow("calendar",[worker,"roster"],id,signal))throw {code:"DENIED"};
         if(!isLive(id,signal))return;
         forecast.replaceChildren(...val.days.map(d=>{
-          const box=el("div","vl-item");box.append(row(el("strong",null,d.day),tag(d.alert?"Alerta · 2 o más":"Sin alerta acreditada",d.alert)),
+          const box=el("div","vl-item");box.append(row(el("strong",null,d.day),tag(d.alert_level==="ROJO"?"Alerta roja · más de 3 ausentes":d.alert_level==="AMARILLO"?"Alerta amarilla · 3 ausentes":"Sin alerta acreditada",d.alert)),
            cap(`Confirmadas ${d.confirmed} · Probables ${d.probable} · Vigencia/inventario pendientes ${d.unknown} · No vigentes ${d.not_active}`),
            cap("Disponibilidad estimada: "+vtext(d.available)+(d.complete?" · Inventario completo":" · Inventario incompleto")),cap(Object.entries(d.categories||{}).map(([k,n])=>alabel(k)+": "+n).join(" · ")));return box}));
         status.textContent="Previsión ficticia · no equivale a asistencia real";
@@ -739,9 +740,9 @@ export function mountControlHorario({container,context,authorize,ports,view,onNa
         cap("Plantilla justificante ficticio · sin firma ni envío real. El estado administrativo no acredita disfrute."));docs.append(det)
     }
     const months=el("div","vl-list");for(const m of v.months){
-      const d=el("details");d.append(el("summary",null,m.period+" · "+say(m.state)),kv([["Extras netas",m.quantities?.reported.net_extra.decimal_official??"Pendiente de acreditar"],["Nocturnidad",m.quantities?.reported.night.decimal_official??"Pendiente de acreditar"],["Festivo",m.quantities?.reported.holiday.decimal_official??"Pendiente de acreditar"]]));months.append(d)
+      const d=el("details");d.append(el("summary",null,m.period+" · "+say(m.state)),kv([["Extras netas",(m.quantities?.display?.net_extra??m.quantities?.reported.net_extra.h_min)??"Pendiente de acreditar"],["Nocturnidad",(m.quantities?.display?.night??m.quantities?.reported.night.h_min)??"Pendiente de acreditar"],["Festivo",(m.quantities?.display?.holiday??m.quantities?.reported.holiday.h_min)??"Pendiente de acreditar"]]));months.append(d)
     }
-    const selected=card("Mes seleccionado",cap(v.selected_month?say(v.selected_month.quantity_state):"No disponible"),kv(v.selected_month?.quantities?Object.entries(v.selected_month.quantities.reported).map(([k,q])=>[({net_extra:"Extras netas",night:"Nocturnidad",holiday:"Festivo"})[k],q.decimal_official+" h · "+q.h_min+" h:min"]):[]));
+    const selected=card("Mes seleccionado",cap(v.selected_month?say(v.selected_month.quantity_state):"No disponible"),kv(v.selected_month?.quantities?Object.entries(v.selected_month.quantities.reported).map(([k,q])=>[({net_extra:"Extras netas",night:"Nocturnidad",holiday:"Festivo"})[k],(v.selected_month.quantities.display?.[k]??q.h_min)+" h:min exacto"]):[]));
     const annual=card("Resumen anual · solo cierres acreditados",cap(v.closed_months+" de 12 meses congelados · "+(v.annual_complete?"Completo":"Parcial; no total definitivo")),
       kv(Object.entries(v.annual_closed_only||{}).map(([k,q])=>[quantityLabels[k]||k,qtext(q)])),cap("No se suman aperturas ni remanentes repetidos. El resumen interno se presenta desde la suma exacta; no sustituye cifras mensuales comunicadas."));
     const absences=el("div","vl-list");for(const a of v.absence_events||[])absences.append(row(tag(ast(a.state)),cap(alabel(a.kind)+" · "+a.start+" → "+a.end+" · "+a.evidence)));
