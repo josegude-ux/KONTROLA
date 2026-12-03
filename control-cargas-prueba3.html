@@ -217,7 +217,8 @@
 <script type="module">
 import {renderHojaRepartoUnica} from "./src/prueba3-reparto-unico.mjs";
 import {normalizarLP} from "./src/control-cargas-lp.mjs";
-import {normalizeP3Remote,remoteP3Filtered,countRemoteUndated} from "./src/prueba3-filtros.mjs";
+import {normalizeP3Remote,remoteP3Filtered,countRemoteUndated,P3_ROUTE_OPTIONS,P3_UNKNOWN_ROUTE,p3Destination,p3PdfDestination,p3RouteLabel,p3SearchText} from "./src/prueba3-filtros.mjs";
+import {deserializeOriginalPDF} from "./src/r7-original-codec.mjs";
 import {crearAdaptadorLocalDescarte} from "./src/control-cargas-descarte-adapter.mjs";
 const VISURA_SCOPE=(()=>{const value=new URLSearchParams(location.search).get("visura_scope")||"";return /^[a-f0-9]{24}$/.test(value)?"_visura_"+value:"";})();
 if(!VISURA_SCOPE){document.body.textContent="Abre Control de Cargas desde tu sesión de VISURA PREPARA.";throw Error("Falta contexto de usuario de VISURA");}
@@ -373,14 +374,15 @@ function dayOf(r){
  if(m)return `${m[3].length===2?'20':''}${m[3]}-${m[2]}-${m[1]}`;
  return /^\d{4}-\d{2}-\d{2}$/.test(s)?s:'';
 }
-function dailyRows(rows,f){return rows.filter(r=>(!f.day||dayOf(r)===f.day)&&['operator','route','plate'].every(k=>!f[k]||(r[k]||'')===f[k]));}
+function dailyRows(rows,f,resolveRoute=r=>r.route||''){return rows.filter(r=>(!f.day||dayOf(r)===f.day)&&['operator','plate'].every(k=>!f[k]||(r[k]||'')===f[k])&&(!f.route||resolveRoute(r)===f.route));}
 function counts(rows){return Object.fromEntries(['Pendiente','En curso','Finalizada'].map(s=>[s,rows.filter(r=>stateOf(r)===s).length]));}
 async function fingerprint(file){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('');}
 function revised(old,incoming,hash,now=new Date().toISOString()){
  const next={...old,...incoming,pdfHash:hash,importedAt:old?.importedAt||now,updatedAt:now,warehouseParsingVersion:1};
  for(const k of ['operator','started','finished','status','automaticEnd','automaticEndReason','manualTimeEdited'])next[k]=old?.[k]??({operator:'',status:'Pendiente',started:null,finished:null}[k]??false);
  next.status=stateOf(next);
- if(!incoming.route&&old?.route)next.route=old.route;
+ if(old?.route)next.route=old.route;
+ if(old?.destination||old?.destinationManual===true)next.destination=old.destination;
  next.importHistory=[...(old?.importHistory||[]),{at:now,source:incoming.source,hash,previous:old?{weight:old.weight,refs:old.refs,date:old.date,pdfHash:old.pdfHash||null}:null}];
  return next;
 }
@@ -639,6 +641,32 @@ const OPKEY='control_cargas_operarios_prueba_2'+VISURA_SCOPE;
 const descarteAdapter=crearAdaptadorLocalDescarte({scope:VISURA_SCOPE,storage:localStorage});
 let loads=[],operators=[],chosen=null,filter='Todas',p3Controller=null;
 const selectedIds=new Set();
+const recoveredRoutes=new WeakMap(),routeChecked=new WeakSet();
+let recoveringRoutes=false;
+const operationalRoute=r=>p3Destination(r,recoveredRoutes.get(r)||'');
+const projectedDestination=r=>({...r,destination:operationalRoute(r)===P3_UNKNOWN_ROUTE?'':operationalRoute(r)});
+// Read only the active original from the existing store, never rewrite it or its metadata.
+async function recoverMissingRoutes(){
+ if(recoveringRoutes)return;
+ recoveringRoutes=true;let changed=false;
+ try{for(const r of [...loads]){
+  if(routeChecked.has(r)||operationalRoute(r)!==P3_UNKNOWN_ROUTE)continue;
+  routeChecked.add(r);
+  if(r.destinationManual===true)continue;
+  let task;
+  try{
+   const stored=await leerOriginal(r.id);if(!stored)continue;
+   const original=deserializeOriginalPDF(stored);
+   if(r.pdfHash&&await fingerprint(original)!==r.pdfHash)continue;
+   const pdfjs=await loadPdfjs();task=pdfjs.getDocument({data:new Uint8Array(await original.arrayBuffer())});
+   const pdf=await task.promise,parts=[];
+   for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n);const content=await page.getTextContent();parts.push(content.items.map(i=>i.str||'').join(' '));}
+   const evidence=p3PdfDestination(parts.join(' '),r,original.name||r.source||'');
+   if(evidence){recoveredRoutes.set(r,evidence);if(loads.includes(r)&&operationalRoute(r)!==P3_UNKNOWN_ROUTE)changed=true;}
+  }catch{/* Unknown is an explicit safe category; never delete or reimport. */}
+  finally{if(task)try{await task.destroy()}catch{}}
+ }}finally{recoveringRoutes=false;if(changed)list();}
+}
 try{const raw=JSON.parse(localStorage.getItem(KEY)||'[]');loads=Array.isArray(raw)?raw:[]}catch{}
 try{const raw=JSON.parse(localStorage.getItem(OPKEY)||'[]');operators=Array.isArray(raw)?raw:[]}catch{}
 const fmt=n=>Number(n||0).toLocaleString('es-ES',{maximumFractionDigits:2});
@@ -653,19 +681,19 @@ function syncSelectionUI(){
  const btn=$('printSelected');const n=selectedIds.size;
  btn.disabled=n===0;btn.textContent='Preparación + frío ('+n+')';
  $('generateAll').disabled=n===0||importing||generating; $('printPlates').disabled=$('printDelivery').disabled=n===0||importing||generating; $('generateAll').textContent='Generar todos los listados ('+n+')';
- $('coldDestinations').innerHTML=loads.map(r=>'<label class="formlabel">'+html(r.id)+' · '+html(r.truck||'Camión no identificado')+'<select data-destination-id="'+html(r.id)+'"><option value="">Elegir destino</option>'+['CORUÑA','FERROL'].map(d=>'<option '+(r.destination===d?'selected':'')+'>'+d+'</option>').join('')+'</select></label>').join('');
+ $('coldDestinations').innerHTML=loads.map(r=>'<label class="formlabel">'+html(r.id)+' · '+html(r.truck||'Camión no identificado')+'<select data-destination-id="'+html(r.id)+'"><option value="">Elegir destino</option>'+['CORUÑA','FERROL'].map(d=>'<option '+(operationalRoute(r)===d?'selected':'')+'>'+d+'</option>').join('')+'</select></label>').join('');
 }
 function activeDailyFilters(){return {day:$('dailyDate').value,operator:$('dailyOperator').value,route:$('dailyRoute').value,plate:$('dailyPlate').value}}
-function dailyScope(){return dailyRows(loads,activeDailyFilters())}
+function dailyScope(){return dailyRows(loads,activeDailyFilters(),operationalRoute)}
 function matchesState(r){return filter==='Todas'||(p3Controller?p3Controller.status(r):(r.finished?'Finalizada':'Sin iniciar'))===filter;}
 function dailySummary(){
  for(const [id,key,label] of [['dailyOperator','operator','Todos los operarios'],['dailyRoute','route','Todas las rutas'],['dailyPlate','plate','Todas las matrículas']]){
-  const el=$(id),value=el.value,options=[...new Set([...loads,...(p3Controller?.remoteRows()||[]).map(normalizeP3Remote)].map(r=>r[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
-  el.innerHTML='<option value="">'+label+'</option>'+options.map(v=>'<option value="'+html(v)+'">'+html(v)+'</option>').join('');if(options.includes(value))el.value=value;
+  const el=$(id),value=el.value,options=key==='route'?P3_ROUTE_OPTIONS:[...new Set([...loads,...(p3Controller?.remoteRows()||[]).map(normalizeP3Remote)].map(r=>r[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  el.innerHTML='<option value="">'+label+'</option>'+options.map(v=>'<option value="'+html(v)+'">'+html(key==='route'?p3RouteLabel(v):v)+'</option>').join('');if(options.includes(value))el.value=value;
  }
  const rows=dailyScope(),totals=counts(rows);
  $('dailyCounts').innerHTML=[['Total',rows.length],...Object.entries(totals)].map(([label,n])=>'<div class="d-cell"><small>'+html(label)+'</small><strong>'+n+'</strong></div>').join('');
- $('dailyNote').textContent=loads.filter(r=>!dayOf(r)).length+' cargas sin fecha reconocida (visibles en Todo el historial). '+loads.filter(r=>!r.route).length+' sin ruta indicada.';
+ $('dailyNote').textContent=loads.filter(r=>!dayOf(r)).length+' cargas sin fecha reconocida (visibles en Todo el historial). '+loads.filter(r=>operationalRoute(r)===P3_UNKNOWN_ROUTE).length+' locales sin ruta identificada. '+(p3Controller?.remoteRows()||[]).filter(r=>operationalRoute(r)===P3_UNKNOWN_ROUTE).length+' compartidas sin ruta identificada.';
 }
 for(const id of ['dailyDate','dailyOperator','dailyRoute','dailyPlate'])$(id).addEventListener('change',list);
 $('dailyDate').addEventListener('input',list);$('loadSearch').addEventListener('input',list);
@@ -674,8 +702,8 @@ $('dailyReset').addEventListener('click',()=>{for(const id of ['dailyDate','dail
 // Por defecto el historial completo: las copias compartidas carecen de fecha de carga fiable.
 $('dailyDate').value='';
 function matchesLoadSearch(r){
- const term=$('loadSearch').value.trim().toLocaleLowerCase('es-ES');
- return !term||[r.id||r.codigo,r.route||r.ruta,r.plate||r.matricula].some(v=>String(v||'').toLocaleLowerCase('es-ES').includes(term));
+ const term=p3SearchText($('loadSearch').value);
+ return !term||[r.id||r.codigo,r.route||r.ruta,r.plate||r.matricula,p3RouteLabel(operationalRoute(r))].some(v=>p3SearchText(v).includes(term));
 }
 function list(){
  for(const id of selectedIds)if(!loads.some(r=>r.id===id))selectedIds.delete(id);
@@ -702,7 +730,7 @@ function list(){
   const valid=isVerified(r);
   return '<div class="load-entry"><label class="load-check" title="Marcar para imprimir"><input type="checkbox" data-select-id="'+html(r.id)+'" aria-label="Imprimir carga '+html(r.id)+'" '+(selectedIds.has(r.id)?'checked':'')+'></label><div class="list-btn" role="button" tabindex="0" data-load="'+html(r.id)+'" aria-label="Abrir carga '+html(r.id)+'">'+
    '<div class="line"><span class="name">'+html(r.id)+'</span><span class="kg">'+fmt(r.weight)+' kg</span></div>'+
-   '<div class="mini">'+html(r.driver||'Repartidor pendiente')+' · '+html(r.plate||'Sin matrícula')+'</div>'+
+   '<div class="mini">'+html(r.driver||'Repartidor pendiente')+' · '+html(r.plate||'Sin matrícula')+' · '+html(p3RouteLabel(operationalRoute(r)))+'</div>'+
    '<div class="footrow"><span style="font-size:13px">'+(r.refs==null?'Referencias sin verificar':r.refs+' referencias')+'</span><span>'+(p3Controller?p3Controller.badge(r):'<span class="p3-label">'+html(status)+'</span>')+'</span></div>'+
    (valid?'<div class="validation-line"><span class="ok">✓ Verificada · Lista para imprimir</span></div>':'<div class="validation-line"><span class="error">⚠ Con incidencias · Imprimible con aviso</span></div><div class="validation-message">'+html(firstIncident(r))+'</div>')+
    '<div class="card-actions"><button type="button" class="btn light" data-action="report" data-id="'+html(r.id)+'">▤ Generar listado'+(valid?'':' (provisional)')+'</button>'+
@@ -711,6 +739,7 @@ function list(){
  }).join('')||'<p class="muted">No hay cargas para mostrar.</p>';
  document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
  syncSelectionUI();
+ void recoverMissingRoutes();
 }
 $('loadList').addEventListener('change',e=>{
  const el=e.target.closest('input[data-select-id]');
@@ -742,7 +771,7 @@ const elapsed=(a,b)=>{if(!a||!b)return '';const minutes=Math.round((new Date(b)-
 function openDetail(id){chosen=loads.find(r=>r.id===id);if(!chosen)return;
  $('loadRoute').value=chosen.route||'';
  $('detailId').textContent=chosen.id;$('detailDriver').textContent=chosen.driver||'Repartidor no identificado';
- const values=[['Peso'+(chosen.mixedWarehouse?' del vehículo (global)':''),chosen.weight==null?'Sin verificar':fmt(chosen.weight)+' kg'],['Referencias COR 1',chosen.refs??'Sin verificar'],['Almacén',chosen.warehouse||'No indicado'],['Visitas',chosen.visits??'Sin dato'],['Matrícula',chosen.plate||'Sin dato'],['Palés grandes',Number.isInteger(chosen.palletsLarge)?chosen.palletsLarge:'No indicado'],['Palés pequeños',Number.isInteger(chosen.palletsSmall)?chosen.palletsSmall:'No indicado'],['Ruta',chosen.route||'Sin dato'],['Fecha carga',chosen.date||'Sin dato'],['Versiones importadas',chosen.importHistory?.length||1],['Archivo PDF',chosen.source||'No consta']];
+ const values=[['Peso'+(chosen.mixedWarehouse?' del vehículo (global)':''),chosen.weight==null?'Sin verificar':fmt(chosen.weight)+' kg'],['Referencias COR 1',chosen.refs??'Sin verificar'],['Almacén',chosen.warehouse||'No indicado'],['Visitas',chosen.visits??'Sin dato'],['Matrícula',chosen.plate||'Sin dato'],['Palés grandes',Number.isInteger(chosen.palletsLarge)?chosen.palletsLarge:'No indicado'],['Palés pequeños',Number.isInteger(chosen.palletsSmall)?chosen.palletsSmall:'No indicado'],['Ruta',p3RouteLabel(operationalRoute(chosen))],['Fecha carga',chosen.date||'Sin dato'],['Versiones importadas',chosen.importHistory?.length||1],['Archivo PDF',chosen.source||'No consta']];
  $('detailData').innerHTML=values.map(([label,v])=>'<div class="d-cell"><small>'+html(label)+'</small><strong>'+html(v)+'</strong></div>').join('');
  const p=chosen.products||[];let verified=chosen.verified===true;
  if(verified){
@@ -1118,12 +1147,12 @@ async function printSelectedLoads(){
  }
 }
 
-$('coldDestinations').addEventListener('change',e=>{const id=e.target.dataset.destinationId;const r=loads.find(x=>x.id===id);if(r){r.destination=e.target.value;persist();}});
+$('coldDestinations').addEventListener('change',e=>{const id=e.target.dataset.destinationId;const r=loads.find(x=>x.id===id);if(r){const old=r.destination,manual=r.destinationManual;r.destination=e.target.value;r.destinationManual=true;if(!persist()){r.destination=old;if(manual===undefined)delete r.destinationManual;else r.destinationManual=manual;}list();}});
 $('generateAll').addEventListener('click',async()=>{
  if(importing||generating)return;
  if(lastImportErrors.length){alert('Hay PDF que no se han podido importar. Repite la importación corrigiendo estos archivos antes de generar el conjunto:\n'+lastImportErrors.join('\n'));return;}
  let plan;
- try{plan=planCombined(loads.filter(r=>selectedIds.has(r.id)))}catch(e){alert(e.message);return;}
+ try{plan=planCombined(loads.filter(r=>selectedIds.has(r.id)).map(projectedDestination))}catch(e){alert(e.message);return;}
  generating=true;syncSelectionUI();const btn=$('generateAll');btn.textContent='Preparando todos los listados…';
  const target=$('originalPages');
  try{
@@ -1149,7 +1178,7 @@ $('generateAll').addEventListener('click',async()=>{
 
 // Listado Coruña independiente de preparación: se limita a las cargas seleccionadas.
 function listLoadsCoruna(){
- const picked=loads.filter(r=>selectedIds.has(r.id));
+ const picked=loads.filter(r=>selectedIds.has(r.id)).map(projectedDestination);
  if(!picked.length)throw new Error('Selecciona al menos una carga.');
  for(const r of picked){
   if(!['FERROL','CORUÑA'].includes(r.destination))throw new Error('Selecciona el destino de '+r.id+'.');
