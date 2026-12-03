@@ -160,10 +160,15 @@
  .lst-table tr{break-inside:avoid;page-break-inside:avoid}
  .lst-table thead{display:table-header-group}
 }
+
+.p3-back-visura{display:inline-flex;color:#fff;text-decoration:none;border:1px solid #ffffff80;border-radius:10px;padding:8px 11px;font-size:14px;font-weight:700;margin-bottom:12px}
+.p3-filter-count{font-size:13px;font-weight:750;color:#234965;background:#e6f0f8;border-radius:10px;padding:9px 12px;margin:12px 0 0}
+.p3-filter-note{font-size:12px;color:#764b18;line-height:1.45;margin:5px 0 7px}.p3-filter-note:empty{display:none}
+@media(max-width:650px){#p3StandaloneHead{padding:9px 14px 12px}#p3StandaloneHead h1{font-size:20px;margin-top:3px}.wrap{padding:8px 10px 18px}.cards{margin:8px 0}.notice{padding:9px;margin-top:9px}.panel{padding:12px;margin-top:9px}}
 </style>
 </head>
 <body>
-<header class="head" id="p3StandaloneHead"><div class="eyebrow">VISURA PREPARA</div><h1>Hojas de carga</h1></header>
+<header class="head" id="p3StandaloneHead"><a href="./" id="p3BackToVisura" class="p3-back-visura">← Volver a VISURA</a><div class="eyebrow">VISURA PREPARA</div><h1>Hojas de carga</h1></header>
 <main class="wrap">
 <div class="toolbar"><div><h2>Preparación de cargas</h2><div class="muted">Ordenadas por peso · Datos locales de este dispositivo</div></div><div class="stats-toolbar"><button class="btn light" type="button" id="openStats">▥ Estadísticas locales anteriores</button><label class="btn" for="pdfs">＋ Importar PDF</label><input id="pdfs" type="file" accept="application/pdf,.pdf" multiple class="hidden"></div></div>
 
@@ -171,9 +176,10 @@
 <div id="feedback" class="notice" role="status" aria-live="polite">Puedes seleccionar varias hojas de carga desde Archivos o OneDrive.</div>
 <div class="cards"><div class="metric"><strong id="nLoads">0</strong><span>Cargas</span></div><div class="metric"><strong id="nRefs">0</strong><span>Referencias</span></div><div class="metric"><strong id="nWeight">0</strong><span>Kg totales</span></div></div>
 <div id="validationOverview" class="validation-overview" aria-live="polite"></div>
-<section class="panel" style="margin-top:14px" aria-label="Resumen diario"><h3>Resumen diario</h3><p class="muted">Por fecha de carga del PDF. Los filtros también se aplican al listado.</p><div class="two"><div class="stats-filter"><label for="dailyDate">Fecha de carga</label><input type="date" id="dailyDate"></div><div class="stats-filter"><label for="dailyOperator">Operario</label><select id="dailyOperator"></select></div><div class="stats-filter"><label for="dailyRoute">Ruta</label><select id="dailyRoute"></select></div><div class="stats-filter"><label for="dailyPlate">Matrícula</label><select id="dailyPlate"></select></div></div><div class="actions"><button class="btn light" id="dailyToday">Hoy</button><button class="btn ghost" id="dailyReset">Todo el historial</button></div><div class="d-grid" id="dailyCounts" aria-live="polite"></div><p class="thin" id="dailyNote"></p></section>
+<section class="panel" style="margin-top:14px" aria-label="Resumen diario"><h3>Resumen diario · PDF locales</h3><p class="muted">Este resumen cuenta los PDF de este dispositivo. Las copias compartidas se muestran por separado en el listado filtrado.</p><div class="two"><div class="stats-filter"><label for="dailyDate">Fecha de carga</label><input type="date" id="dailyDate"></div><div class="stats-filter"><label for="dailyOperator">Operario</label><select id="dailyOperator"></select></div><div class="stats-filter"><label for="dailyRoute">Ruta</label><select id="dailyRoute"></select></div><div class="stats-filter"><label for="dailyPlate">Matrícula</label><select id="dailyPlate"></select></div></div><div class="actions"><button class="btn light" id="dailyToday">Hoy</button><button class="btn ghost" id="dailyReset">Todo el historial</button></div><div class="d-grid" id="dailyCounts" aria-live="polite"></div><p class="thin" id="dailyNote"></p></section>
 <label for="loadSearch" class="formlabel">Buscar carga</label><input class="p3-search" id="loadSearch" type="search" placeholder="LP, ruta o matrícula" autocomplete="off"><div class="filters" id="filters"><button class="filter active" data-filter="Todas">Todas</button><button class="filter" data-filter="Sin iniciar">Sin iniciar</button><button class="filter" data-filter="En preparación">En preparación</button><button class="filter" data-filter="Finalizada">Finalizadas</button></div>
-<section class="panel"><div class="line"><div><h3>Cargas importadas</h3><div class="muted">Pulsa una carga para registrar su preparación.</div></div></div><div class="batch-toolbar"><button class="btn light" id="selectAll" type="button">☑ Seleccionar todas</button><button class="btn light" id="selectVisible" type="button">Marcar visibles</button><button class="btn ghost" id="clearSelection" type="button">Desmarcar</button><button class="btn" id="printSelected" type="button" disabled>▤ Imprimir seleccionadas (0)</button></div><div class="bottom"><button class="btn" id="generateAll" disabled>Generar todos los listados (0)</button><button class="btn light" id="printPlates" type="button" disabled>Matrículas por peso · Coruña</button><button class="btn light" id="printDelivery" type="button" disabled>Hoja de reparto · Coruña</button></div><details><summary style="margin:12px 0;cursor:pointer">Revisar destinos Coruña / Ferrol</summary><div id="coldDestinations"></div></details><div id="loadList"></div><div class="bottom"><button class="btn light" id="backup">Guardar copia</button><label class="btn ghost" for="restoreInput">Restaurar copia</label><input id="restoreInput" type="file" accept="application/json,.json" class="hidden"><button class="btn ghost" id="clear">Eliminar cargas</button></div></section>
+<p id="p3FilteredCount" class="p3-filter-count" aria-live="polite"></p><p id="p3UndatedNotice" class="p3-filter-note" aria-live="polite"></p>
+<section class="panel"><div class="line"><div><h3>Cargas importadas</h3><div class="muted">Pulsa una carga para registrar su preparación.</div></div></div><div class="batch-toolbar"><button class="btn light" id="selectAll" type="button">☑ Seleccionar todas</button><button class="btn light" id="selectVisible" type="button">Marcar PDF locales visibles</button><button class="btn ghost" id="clearSelection" type="button">Desmarcar</button><button class="btn" id="printSelected" type="button" disabled>▤ Imprimir seleccionadas (0)</button></div><div class="bottom"><button class="btn" id="generateAll" disabled>Generar todos los listados (0)</button><button class="btn light" id="printPlates" type="button" disabled>Matrículas por peso · Coruña</button><button class="btn light" id="printDelivery" type="button" disabled>Hoja de reparto · Coruña</button></div><details><summary style="margin:12px 0;cursor:pointer">Revisar destinos Coruña / Ferrol</summary><div id="coldDestinations"></div></details><div id="loadList"></div><div class="bottom"><button class="btn light" id="backup">Guardar copia</button><label class="btn ghost" for="restoreInput">Restaurar copia</label><input id="restoreInput" type="file" accept="application/json,.json" class="hidden"><button class="btn ghost" id="clear">Eliminar cargas</button></div></section>
 <p class="smallprint">Prueba local · Guarda el PDF generado · Las copias JSON no incluyen los PDF originales</p>
 </main>
 
@@ -211,6 +217,7 @@
 <script type="module">
 import {renderHojaRepartoUnica} from "./src/prueba3-reparto-unico.mjs";
 import {normalizarLP} from "./src/control-cargas-lp.mjs";
+import {normalizeP3Remote,remoteP3Filtered,countRemoteUndated} from "./src/prueba3-filtros.mjs";
 import {crearAdaptadorLocalDescarte} from "./src/control-cargas-descarte-adapter.mjs";
 const VISURA_SCOPE=(()=>{const value=new URLSearchParams(location.search).get("visura_scope")||"";return /^[a-f0-9]{24}$/.test(value)?"_visura_"+value:"";})();
 if(!VISURA_SCOPE){document.body.textContent="Abre Control de Cargas desde tu sesión de VISURA PREPARA.";throw Error("Falta contexto de usuario de VISURA");}
@@ -648,21 +655,24 @@ function syncSelectionUI(){
  $('generateAll').disabled=n===0||importing||generating; $('printPlates').disabled=$('printDelivery').disabled=n===0||importing||generating; $('generateAll').textContent='Generar todos los listados ('+n+')';
  $('coldDestinations').innerHTML=loads.map(r=>'<label class="formlabel">'+html(r.id)+' · '+html(r.truck||'Camión no identificado')+'<select data-destination-id="'+html(r.id)+'"><option value="">Elegir destino</option>'+['CORUÑA','FERROL'].map(d=>'<option '+(r.destination===d?'selected':'')+'>'+d+'</option>').join('')+'</select></label>').join('');
 }
-function dailyScope(){return dailyRows(loads,{day:$('dailyDate').value,operator:$('dailyOperator').value,route:$('dailyRoute').value,plate:$('dailyPlate').value})}
+function activeDailyFilters(){return {day:$('dailyDate').value,operator:$('dailyOperator').value,route:$('dailyRoute').value,plate:$('dailyPlate').value}}
+function dailyScope(){return dailyRows(loads,activeDailyFilters())}
 function matchesState(r){return filter==='Todas'||(p3Controller?p3Controller.status(r):(r.finished?'Finalizada':'Sin iniciar'))===filter;}
 function dailySummary(){
  for(const [id,key,label] of [['dailyOperator','operator','Todos los operarios'],['dailyRoute','route','Todas las rutas'],['dailyPlate','plate','Todas las matrículas']]){
-  const el=$(id),value=el.value,options=[...new Set(loads.map(r=>r[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  const el=$(id),value=el.value,options=[...new Set([...loads,...(p3Controller?.remoteRows()||[]).map(normalizeP3Remote)].map(r=>r[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
   el.innerHTML='<option value="">'+label+'</option>'+options.map(v=>'<option value="'+html(v)+'">'+html(v)+'</option>').join('');if(options.includes(value))el.value=value;
  }
  const rows=dailyScope(),totals=counts(rows);
  $('dailyCounts').innerHTML=[['Total',rows.length],...Object.entries(totals)].map(([label,n])=>'<div class="d-cell"><small>'+html(label)+'</small><strong>'+n+'</strong></div>').join('');
  $('dailyNote').textContent=loads.filter(r=>!dayOf(r)).length+' cargas sin fecha reconocida (visibles en Todo el historial). '+loads.filter(r=>!r.route).length+' sin ruta indicada.';
 }
-for(const id of ['dailyDate','dailyOperator','dailyRoute','dailyPlate'])$(id).addEventListener('change',list);$('loadSearch').addEventListener('input',list);
+for(const id of ['dailyDate','dailyOperator','dailyRoute','dailyPlate'])$(id).addEventListener('change',list);
+$('dailyDate').addEventListener('input',list);$('loadSearch').addEventListener('input',list);
 $('dailyToday').addEventListener('click',()=>{const d=new Date();$('dailyDate').value=new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);filter='Todas';list()});
 $('dailyReset').addEventListener('click',()=>{for(const id of ['dailyDate','dailyOperator','dailyRoute','dailyPlate'])$(id).value='';filter='Todas';list()});
-const today=new Date();$('dailyDate').value=new Date(today-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+// Por defecto el historial completo: las copias compartidas carecen de fecha de carga fiable.
+$('dailyDate').value='';
 function list(){
  for(const id of selectedIds)if(!loads.some(r=>r.id===id))selectedIds.delete(id);
  const prio={'En preparación':0,'Sin iniciar':1,'Finalizada':2};loads.sort((a,b)=>(prio[p3Controller?.status(a)||'Sin iniciar']??1)-(prio[p3Controller?.status(b)||'Sin iniciar']??1)||(Number(b.weight)||0)-(Number(a.weight)||0));
@@ -673,7 +683,16 @@ function list(){
  const issues=loads.length-verified;
  $('validationOverview').textContent=verified+' cargas verificadas · '+issues+' con incidencias. '+loads.filter(r=>r.hasCor===false).length+' sin mercancía COR_01_COR.';
  dailySummary();
- const term=$('loadSearch').value.trim().toLocaleLowerCase('es-ES');const matchSearch=r=>!term||[r.id||r.codigo,r.route||r.ruta,r.plate||r.matricula].some(v=>String(v||'').toLocaleLowerCase('es-ES').includes(term));const ranking={'En preparación':0,'Sin iniciar':1,'Finalizada':2};const visible=[...dailyScope().filter(matchesState).filter(matchSearch),...(p3Controller?.remoteRows().filter(matchesState).filter(matchSearch)||[])].sort((a,b)=>(ranking[p3Controller?.status(a)||'Sin iniciar']??1)-(ranking[p3Controller?.status(b)||'Sin iniciar']??1)||(Number(b.weight??b.peso_kg)||0)-(Number(a.weight??a.peso_kg)||0));
+ const term=$('loadSearch').value.trim().toLocaleLowerCase('es-ES');
+ const matchSearch=r=>!term||[r.id||r.codigo,r.route||r.ruta,r.plate||r.matricula].some(v=>String(v||'').toLocaleLowerCase('es-ES').includes(term));
+ const localVisible=dailyScope().filter(matchesState).filter(matchSearch);
+ const remoteAll=p3Controller?.remoteRows()||[];
+ const remoteVisible=remoteP3Filtered(remoteAll,activeDailyFilters()).filter(matchesState).filter(matchSearch);
+ const ranking={'En preparación':0,'Sin iniciar':1,'Finalizada':2};
+ const visible=[...localVisible,...remoteVisible].sort((a,b)=>(ranking[p3Controller?.status(a)||'Sin iniciar']??1)-(ranking[p3Controller?.status(b)||'Sin iniciar']??1)||(Number(b.weight??b.peso_kg)||0)-(Number(a.weight??a.peso_kg)||0));
+ $('p3FilteredCount').textContent=visible.length+' visibles: '+localVisible.length+' locales + '+remoteVisible.length+' compartidas · '+($('dailyDate').value?'Fecha '+$('dailyDate').value:'Todo el historial')+' · '+filter;
+ const missing=countRemoteUndated(remoteAll);
+ $('p3UndatedNotice').textContent=$('dailyDate').value&&missing?missing+' copias compartidas sin fecha de carga acreditada quedan fuera del filtro de fecha. Usa «Todo el historial» para consultarlas.':'';
  $('loadList').innerHTML=visible.map(r=>{
   if(r._p3remote)return p3Controller.remoteCard(r);
   const status=p3Controller?.status(r)||(r.finished?'Finalizada':'Sin iniciar');
