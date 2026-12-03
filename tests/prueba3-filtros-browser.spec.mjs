@@ -40,8 +40,11 @@ test('iPhone PRUEBA_3: fecha, ruta, operario, matrícula, estado y búsqueda fil
  await page.locator('#loadSearch').fill('LP26-90001');await expect(cards()).toHaveCount(1);
  await page.locator('#selectVisible').click();
  await expect(page.locator('input[data-select-id]:checked')).toHaveCount(1);
+ await page.locator('#loadSearch').fill('');
  await expect(page.locator('input[data-select-id="LP26-90002"]')).not.toBeChecked();
  await page.locator('#clearSelection').click();
+ await page.locator('#loadSearch').fill('LP26-90001');
+ await expect(cards()).toHaveCount(1);
  await page.locator('#dailyReset').click();
  await expect(page.locator('#loadSearch')).toHaveValue('');
  await expect(cards()).toHaveCount(5);
