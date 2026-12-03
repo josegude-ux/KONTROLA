@@ -1,4 +1,4 @@
 {
-  "version": "0.3.56",
-  "notes": "Panel R7 operativo en PREPARA ALMACÉN: filtros y estados, selección y recuperación de cargas, 41 controles verificados con datos ficticios en Chromium y WebKit, impresión y hojas de frío, almacenamiento de PDF originales mediante bytes compatible IndexedDB WebKit y lectura de copias históricas sin migración. CI 653/653 y Playwright 6/6 PASS; no sincroniza datos entre equipos. CONTROL HORARIO de demostración se conserva."
+  "version": "0.3.57",
+  "notes": "VISURA PREPARA 0.3.57: PRUEBA_3 corrige filtros de fecha, operario, ruta, matrícula, estado y búsqueda sobre cargas locales y copias compartidas; en iPhone/iPad se abre como página completa para evitar doble desplazamiento, conservando el ámbito local. Resultados visibles diferenciados, remotas sin fecha acreditada fuera del filtro de jornada y acceso desde Todo el historial. No modifica datos reales, PDF, IndexedDB ni servidor; mantiene mejoras R7 y CONTROL HORARIO de demostración."
 }

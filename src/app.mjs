@@ -652,6 +652,13 @@ async function openPrueba3Cargas(parent="homeView"){
     const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(accountId));
     if(user?.id!==accountId||$("cargasMenuView").hidden)return;
     const scope=Array.from(new Uint8Array(digest).slice(0,12),n=>n.toString(16).padStart(2,"0")).join("");
+    // iPhone/iPad: abrir PRUEBA_3 directamente en el mismo origen, sin doble scroll.
+    if(/iPhone|iPad|iPod/.test(navigator.userAgent)){
+      const standalone=new URL("./control-cargas-prueba3.html",location.href);
+      standalone.searchParams.set("visura_scope",scope);
+      window.location.assign(standalone.href);
+      return;
+    }
     const frame=$("prueba3Frame");
     if(frame.dataset.scope!==scope){
       frame.dataset.scope=scope;
