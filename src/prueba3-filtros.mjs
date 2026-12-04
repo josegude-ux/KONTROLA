@@ -1,4 +1,21 @@
-// VISURA 200: filtros de presentación de PRUEBA_3, sin modificar datos ni autorización.
+// VISURA 200 · Ruta operativa definida por VISURA, nunca por la etiqueta Ruta del PDF.
+// Funciones puras de presentación: no escriben ni modifican cargas locales o compartidas.
+const canonical=s=>String(s??'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+export function operatingP3Route(row){
+ const explicit=canonical(row?.destination||row?.destino);
+ if(explicit==='CORUNA')return 'CORUÑA';
+ if(explicit==='FERROL')return 'FERROL';
+ const truck=canonical(row?.truck||row?.camion||row?.camión);
+ if(/^CR[A-Z0-9]/.test(truck))return 'CORUÑA';
+ if(/^FR[A-Z0-9]/.test(truck))return 'FERROL';
+ // No inferir el destino desde row.route / row.ruta (texto potencial del PDF).
+ return '';
+}
+export function matchesOperatingP3Route(row,selected){
+ if(!selected)return true;
+ const route=operatingP3Route(row);
+ return selected==='SIN_ASIGNAR'?!route:route===selected;
+}
 export function normalizeP3Remote(row){
  return {...row,date:row.date||row.fecha_carga||row.fecha||"",
   operator:row.operator||row.operario_nombre||"",route:row.route||row.ruta||"",
@@ -10,7 +27,7 @@ export function normalizedP3Date(value){
 }
 export function remoteP3Filtered(rows,f){
  return rows.map(normalizeP3Remote).filter(r=>(!f.day||normalizedP3Date(r.date)===f.day)&&
-  ["operator","route","plate"].every(k=>!f[k]||r[k]===f[k]));
+  ["operator","plate"].every(k=>!f[k]||r[k]===f[k])&&matchesOperatingP3Route(r,f.route));
 }
 export function countRemoteUndated(rows){
  return rows.filter(r=>!normalizedP3Date(normalizeP3Remote(r).date)).length;
