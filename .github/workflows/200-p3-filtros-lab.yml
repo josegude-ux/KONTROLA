@@ -1,7 +1,7 @@
 name: VISURA 200 P3 Filtros iPhone LAB
 on:
   push:
-    branches: [lab/200-p3-filtros-ios-20261203]
+    branches: [lab/200-p3-filtros-ios-20261203, lab/200-p3-destino-ruta-20261204]
 permissions:
   contents: read
 jobs:
