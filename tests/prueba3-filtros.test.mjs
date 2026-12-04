@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {normalizedP3Date,remoteP3Filtered,countRemoteUndated,operatingP3Route,matchesOperatingP3Route} from '../src/prueba3-filtros.mjs';
-const a={codigo:'LP-A',ruta:'NORTE',matricula:'1111AAA',operario_nombre:'ANA',fecha_carga:'03/12/2026'};
-const b={codigo:'LP-B',ruta:'SUR',matricula:'2222BBB',operario_nombre:'LUIS'};
-const c={codigo:'LP-C',ruta:'SUR',matricula:'2222BBB',operario_nombre:'LUIS',fecha_carga:'04/12/2026'};
+const a={codigo:'LP-A',destino:'CORUÑA',ruta:'NORTE',matricula:'1111AAA',operario_nombre:'ANA',fecha_carga:'03/12/2026'};
+const b={codigo:'LP-B',destino:'FERROL',ruta:'SUR',matricula:'2222BBB',operario_nombre:'LUIS'};
+const c={codigo:'LP-C',destino:'FERROL',ruta:'SUR',matricula:'2222BBB',operario_nombre:'LUIS',fecha_carga:'04/12/2026'};
 test('copias remotas sin fecha no aparecen al filtrar jornada, pero sí en histórico',()=>{
  assert.deepEqual(remoteP3Filtered([a,b,c],{day:'2026-12-03'}).map(x=>x.codigo),['LP-A']);
  assert.equal(remoteP3Filtered([a,b,c],{day:'2026-12-05'}).length,0);
@@ -13,8 +13,8 @@ test('copias remotas sin fecha no aparecen al filtrar jornada, pero sí en hist�
 });
 test('filtrar remotas por operario, ruta y matrícula usa alias del servidor',()=>{
  assert.deepEqual(remoteP3Filtered([a,b,c],{operator:'ANA'}).map(x=>x.codigo),['LP-A']);
- assert.deepEqual(remoteP3Filtered([a,b,c],{route:'SUR',plate:'2222BBB'}).map(x=>x.codigo),['LP-B','LP-C']);
- assert.deepEqual(remoteP3Filtered([a,b,c],{route:'SUR',operator:'ANA'}),[]);
+ assert.deepEqual(remoteP3Filtered([a,b,c],{route:'FERROL',plate:'2222BBB'}).map(x=>x.codigo),['LP-B','LP-C']);
+ assert.deepEqual(remoteP3Filtered([a,b,c],{route:'FERROL',operator:'ANA'}),[]);
 });
 test('no inferir fecha de carga desde inicio de cronómetro ni alterar datos',()=>{
  const original=JSON.stringify([a,b,c]);
