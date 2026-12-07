@@ -104,3 +104,11 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Resultado: NO DISPONIBLE; el entorno no pudo resolver `github.com` (error DNS). No se descargó ni ejecutó código localmente.
 - Estado de pruebas: sigue sin existir evidencia ejecutada de Chromium/WebKit, PDF real, IndexedDB o impresión.
 - Siguiente paso: recuperar la ejecución desde GitHub Actions o disponer de un runner con acceso al repositorio. Mantener publicación NO GO.
+
+
+## Disparo controlado de CI LAB · 2026-12-07 21:05 Europe/Madrid
+
+- Actuación: commit documental de checkpoint en la rama LAB para generar un evento push explícito y comprobar si GitHub Actions procesa la rama tras integrar la configuración CI.
+- Alcance: solo este registro documental; sin cambios de aplicación, datos ni publicación.
+- Evidencia inicial: el catálogo de herramientas disponible permite consultar ejecuciones y repetir jobs fallidos, pero no ofrece una acción de workflow_dispatch.
+- Verificación pendiente: consultar ejecuciones asociadas al nuevo commit y confirmar si los jobs comienzan.
