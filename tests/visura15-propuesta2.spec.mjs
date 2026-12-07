@@ -21,6 +21,9 @@ for(const viewport of [{name:'desktop',width:1440,height:1000},{name:'mobile',wi
   await page.setViewportSize({width:viewport.width,height:viewport.height});
   await prepare(page);
   await expect(page.locator('#p3StandaloneHead')).toBeVisible();
+  if(viewport.name==='desktop')await expect(page.locator('.load-table-head')).toBeVisible();
+  else await expect(page.locator('.load-table-head')).toBeHidden();
+  const original=await page.evaluate(key=>localStorage.getItem(key),key);
   await expect(page.locator('#nLoads')).toHaveText('3');
   await expect(page.locator('#nRefs')).toHaveText('35');
   await expect(page.locator('#nWeight')).toHaveText('2.500');
@@ -47,6 +50,7 @@ for(const viewport of [{name:'desktop',width:1440,height:1000},{name:'mobile',wi
   else expect(geometry.daily.y).toBeGreaterThan(geometry.prep.y);
   expect(geometry.loads.width).toBeGreaterThan(250);
   const after=await page.evaluate(key=>localStorage.getItem(key),key);
+  expect(after).toBe(original);
   expect(JSON.parse(after)).toHaveLength(3);
   await page.screenshot({path:'artifacts/visura15-'+viewport.name+'.png',fullPage:true});
  });
