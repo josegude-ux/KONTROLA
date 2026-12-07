@@ -79,3 +79,20 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Checkpoint LAB: no se modifica el código de aplicación ni se rebasea la rama de trabajo.
 - Siguiente paso: esperar que el PR sea integrable según las reglas de protección. Tras integrarse, actualizar el workflow en LAB y provocar un push controlado para ejecutar regresión Node, Chromium y WebKit. Publicación sigue separada y NO GO.
 - Drive: NO SINCRONIZADO.
+
+
+## Continuidad CI ampliada y sincronizada · 2026-12-07 20:54 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN.
+- Orden: autorización expresa del usuario para realizar los cambios necesarios; sin ID de orden comunicado.
+- Actuación:
+  1. PR #120 integrado en `main` (squash), commit `70685bf167fe3ebf00d137316df5c0e83d0150bc`: workflow dedicado registrado en la rama predeterminada.
+  2. Workflow dedicado actualizado también en LAB con `workflow_dispatch`, commit `a8a8a8a6e796f400856ad35c6a971173620d9130`.
+  3. PR #121 integrado en `main` (squash), commit `fd46654eae7270a469ef4c5b3e12bbf6f6fd0c7f`: añade la rama LAB a los eventos push/pull_request del CI existente y un job Playwright Chromium/WebKit condicionado a LAB.
+  4. PR #122 integrado en LAB (merge), commit `fb9656e4e256bc8fbac8082bf1d443e5a5365af7`: sincroniza la configuración CI aprobada desde main hacia la rama LAB.
+- Estado de configuración: integrado y verificado por lectura de GitHub. Los archivos `.github/workflows/ci.yml` y `.github/workflows/visura15-propuesta2-lab.yml` coinciden byte a byte entre main y LAB.
+- Evidencia de alcance: comparación de `main` con base `6db93222f12d186321396f579aa898390cf59491`: exactamente 2 archivos modificados, ambos workflows CI; cero cambios de aplicación en main. Comparación de LAB con esa base: 17 commits ahead, 0 behind; archivos de app limitados al HTML de propuesta 2 y los archivos de pruebas/configuración ya registrados.
+- Pruebas: las consultas de ejecuciones Actions para los commits `a8a8a8a6e796f400856ad35c6a971173620d9130` y `fb9656e4e256bc8fbac8082bf1d443e5a5365af7` devolvieron cero ejecuciones; estado combinado sin checks. Por tanto, CI no ha acreditado ejecución. Causa exacta de ausencia de ejecuciones no confirmada.
+- Seguridad: no se integró el rediseño de aplicación en main; no se tocó TANQUES; no se desplegó ni publicó.
+- Drive: NO SINCRONIZADO.
+- Siguiente paso: obtener una ejecución real de los jobs de regresión y Chromium/WebKit. Hasta entonces, mantener BLOQUEADO / NO GO de publicación. Completar pruebas adicionales de importación PDF, IndexedDB y salida de impresión antes de certificar preservación integral.
