@@ -2,12 +2,12 @@ import {test,expect} from '@playwright/test';
 const scope='a'.repeat(24),key='control_cargas_prueba_integrada_2_visura_'+scope;
 const url='/control-cargas-prueba3.html?visura_scope='+scope;
 const local=[
- {id:'LP26-90001',date:'03/12/2026',route:'NORTE',plate:'1111AAA',operator:'LOCAL',weight:100,refs:1,verified:true,products:[{sku:'A',qty:1}],status:'Pendiente'},
- {id:'LP26-90002',date:'04/12/2026',route:'SUR',plate:'2222BBB',operator:'OTRO',weight:200,refs:2,verified:true,products:[{sku:'B',qty:1}],status:'Finalizada'}
+ {id:'LP26-90001',date:'03/12/2026',truck:'CR009',route:'NORTE',plate:'1111AAA',operator:'LOCAL',weight:100,refs:1,verified:true,products:[{sku:'A',qty:1}],status:'Pendiente'},
+ {id:'LP26-90002',date:'04/12/2026',destination:'FERROL',route:'SUR',plate:'2222BBB',operator:'OTRO',weight:200,refs:2,verified:true,products:[{sku:'B',qty:1}],status:'Finalizada'}
 ];
 const remote=[
- {codigo:'LP26-90003',fecha_carga:'03/12/2026',ruta:'NORTE',matricula:'3333CCC',operario_nombre:'ANA',estado:'sin_iniciar',peso_kg:300},
- {codigo:'LP26-90004',fecha_carga:'04/12/2026',ruta:'SUR',matricula:'4444DDD',operario_nombre:'LUIS',estado:'finalizada',peso_kg:400},
+ {codigo:'LP26-90003',fecha_carga:'03/12/2026',destino:'CORUÑA',ruta:'NORTE',matricula:'3333CCC',operario_nombre:'ANA',estado:'sin_iniciar',peso_kg:300},
+ {codigo:'LP26-90004',fecha_carga:'04/12/2026',destino:'FERROL',ruta:'SUR',matricula:'4444DDD',operario_nombre:'LUIS',estado:'finalizada',peso_kg:400},
  {codigo:'LP26-90005',ruta:'NORTE',matricula:'5555EEE',operario_nombre:'ANA',estado:'en_preparacion',peso_kg:500}
 ];
 test('iPhone PRUEBA_3: fecha, ruta, operario, matrícula, estado y búsqueda filtran locales + compartidas',async({page})=>{
@@ -30,7 +30,13 @@ test('iPhone PRUEBA_3: fecha, ruta, operario, matrícula, estado y búsqueda fil
  await page.locator('#dailyReset').click();await expect(cards()).toHaveCount(5);
  await page.locator('#dailyOperator').selectOption('ANA');await expect(cards()).toHaveCount(2);
  await page.locator('#dailyOperator').selectOption('');
- await page.locator('#dailyRoute').selectOption('SUR');await expect(cards()).toHaveCount(2);
+ await expect(page.locator('#dailyRoute')).toHaveValue('');
+ await expect(page.locator('#dailyRoute option')).toHaveCount(4);
+ await page.locator('#dailyRoute').selectOption('FERROL');await expect(cards()).toHaveCount(2);
+ await expect(page.locator('#p3FilteredCount')).toContainText('Ruta: Ferrol');
+ await page.locator('#dailyRoute').selectOption('CORUÑA');await expect(cards()).toHaveCount(2);
+ await page.locator('#dailyRoute').selectOption('SIN_ASIGNAR');await expect(cards()).toHaveCount(1);
+ await expect(page.locator('#p3FilteredCount')).toContainText('Ruta: Sin asignar');
  await page.locator('#dailyRoute').selectOption('');
  await page.locator('#dailyPlate').selectOption('3333CCC');await expect(cards()).toHaveCount(1);
  await page.locator('#dailyPlate').selectOption('');
