@@ -187,3 +187,24 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Drive: NO SINCRONIZADO; no se ha verificado publicación del checkpoint en la carpeta central.
 - Checkpoint: actualización de este documento existente; no se crea un ID nuevo.
 - Siguiente paso: revisión final del diff y regresiones de impresión/distribución antes de presentar la propuesta para decisión de publicación, que seguirá requiriendo autorización expresa.
+
+
+## Validación integral automatizada · 2026-12-07 21:48:55 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN.
+- Orden: continuidad de la autorización vigente; no se ha comunicado ID de orden. Se conserva el identificador de checkpoint existente, sin crear otro.
+- Actuación: lectura de la transferencia documental `VISURA-KT-TRANSFERENCIA-001 R1`; contraste de límites; corrección de compatibilidad PDF/IndexedDB en LAB; ejecución final de regresiones automatizadas.
+- Hallazgos y correcciones:
+  1. WebKit no ofrecía `ReadableStream.prototype[Symbol.asyncIterator]`; se incorpora polyfill condicional antes de cargar PDF.js, necesario para extraer texto del PDF.
+  2. La persistencia directa de `File` en IndexedDB no era interoperable en WebKit; se guarda el `ArrayBuffer` íntegro junto con nombre y tipo. La lectura mantiene compatibilidad con registros anteriores guardados como File/Blob.
+  3. La prueba de impresión estaba bloqueando sus propias URLs `blob:`/ `data:`; se corrige el filtro de red del test para permitirlas. No era un fallo de la aplicación.
+- Estado de pruebas: PASS. Workflow dedicado #47915507623: 6/6 PASS (Chromium escritorio, Chromium móvil, PDF/IndexedDB/impresión; WebKit escritorio, WebKit móvil, PDF/IndexedDB/impresión). Workflow general #47915507759: PASS en dependencias, sintaxis, regresión general, migraciones/RLS/concurrencia y navegador.
+- Alcance de la prueba PDF: PDF sintético generado para la prueba, carga `LP26-91004`, 1 referencia y 1250 kg; se verificó igualdad SHA-256 entre bytes de entrada y bytes recuperados de IndexedDB. Se generó la imagen recortada de mercancía y se comprobó la invocación de `window.print()` mediante un stub; no se ejecutó impresión física.
+- Evidencia: workflow dedicado https://github.com/josegude-ux/KONTROLA/actions/runs/47915507623 ; workflow general https://github.com/josegude-ux/KONTROLA/actions/runs/47915507759 ; último commit de tests https://github.com/josegude-ux/KONTROLA/commit/43ed08750c1e298b6dab6ccf559174654d40252d ; corrección de persistencia IndexedDB https://github.com/josegude-ux/KONTROLA/commit/77ec2cd01685de03a8c33ced1d61f54ad0e59a76 ; artefacto de evidencias ID `16103130998` (414.816 bytes, 2 capturas PNG), descargable desde https://github.com/josegude-ux/KONTROLA/actions/runs/47915507623/artifacts.
+- Aislamiento: comparación `main` vs base `6db93222f12d186321396f579aa898390cf59491`: exactamente dos archivos CI cambiados (`.github/workflows/ci.yml` y `.github/workflows/visura15-propuesta2-lab.yml`); cero código de aplicación en `main`. El rediseño y sus correcciones permanecen en LAB. PREPARA TANQUES y otros módulos no se modificaron.
+- Límites pendientes: la prueba usa PDF sintético, no un documento operativo real autorizado; falta validación con un PDF real anonimizado/autorizado y comprobación manual de vista previa/salida en dispositivo e impresora objetivo. No se afirma validación física.
+- Publicación: NO GO por ahora; la aprobación de desarrollo LAB no equivale a autorización de publicación. No se ha desplegado el rediseño.
+- Drive: NO SINCRONIZADO; no hay conector Google Drive disponible en esta sesión y no se ha verificado publicación en la carpeta central.
+- Cumplimiento documental: la transferencia R1 mantiene como regla no hacer push/merge/PR/despliegues sin autorización específica; los cambios de aplicación se limitaron a LAB y main contiene solo las dos modificaciones CI previamente autorizadas. No se escribieron datos reales ni se tocaron Supabase/BC.
+- Checkpoint: actualización del documento existente, sin ID nuevo.
+- Siguiente paso: validar el flujo con un PDF operativo anonimizado/autorizado y revisión manual de impresión; después emitir evaluación de publicación para autorización independiente.
