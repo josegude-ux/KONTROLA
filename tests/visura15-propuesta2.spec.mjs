@@ -121,7 +121,7 @@ test('PDF real: importación, original íntegro en IndexedDB y preparación para
    get.onsuccess=async()=>{
     const stored=get.result;
     if(!stored){db.close();reject(new Error('No se guardó el PDF original'));return;}
-    const file=stored.blob||stored;
+    const file=stored.bytes?new Blob([stored.bytes],{type:stored.type||'application/pdf'}):stored.blob||stored;
     const buffer=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsArrayBuffer(file)});
     const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buffer)),b=>b.toString(16).padStart(2,'0')).join('');
     resolve({size:file.size,type:file.type,name:stored.name||file.name||'',digest});
