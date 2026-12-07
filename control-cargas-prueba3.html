@@ -1123,7 +1123,9 @@ $('generateAll').addEventListener('click',async()=>{
  if(importing||generating)return;
  if(lastImportErrors.length){alert('Hay PDF que no se han podido importar. Repite la importación corrigiendo estos archivos antes de generar el conjunto:\n'+lastImportErrors.join('\n'));return;}
  let plan;
- try{plan=planCombined(loads.filter(r=>selectedIds.has(r.id)))}catch(e){alert(e.message);return;}
+ // Se imprimen todas las cargas del mismo día que las seleccionadas, no solo las marcadas.
+ const fechasSeleccionadas=new Set(loads.filter(r=>selectedIds.has(r.id)).map(r=>r.date));
+ try{plan=planCombined(loads.filter(r=>fechasSeleccionadas.has(r.date)))}catch(e){alert(e.message);return;}
  generating=true;syncSelectionUI();const btn=$('generateAll');btn.textContent='Preparando todos los listados…';
  const target=$('originalPages');
  try{
