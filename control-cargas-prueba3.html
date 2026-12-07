@@ -332,7 +332,18 @@ const VISURA_SCOPE=(()=>{const value=new URLSearchParams(location.search).get("v
 if(!VISURA_SCOPE){document.body.textContent="Abre Control de Cargas desde tu sesión de VISURA PREPARA.";throw Error("Falta contexto de usuario de VISURA");}
 // PDF.js publicado con la aplicación (vendor/): funciona sin conexión y sin depender de un CDN externo.
 let pdfjsPromise=null;
+function ensureReadableStreamAsyncIterator(){
+ if(typeof ReadableStream==='undefined')return;
+ const prototype=ReadableStream.prototype;
+ if(typeof prototype[Symbol.asyncIterator]==='function')return;
+ Object.defineProperty(prototype,Symbol.asyncIterator,{configurable:true,writable:true,value:async function*(){
+  const reader=this.getReader();
+  try{while(true){const {value,done}=await reader.read();if(done)return;yield value;}}
+  finally{try{reader.releaseLock()}catch{}}
+ }});
+}
 function loadPdfjs(){
+ ensureReadableStreamAsyncIterator();
  if(!pdfjsPromise)pdfjsPromise=import('./vendor/pdf.min.mjs').then(m=>{m.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.mjs',location.href).href;return m;}).catch(e=>{pdfjsPromise=null;throw e;});
  return pdfjsPromise;
 }
