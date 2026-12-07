@@ -116,6 +116,12 @@ test('PDF real: importación, original íntegro en IndexedDB y preparación para
  await expect(page.locator('#nImported')).toHaveText('1');
  await expect(page.locator('#nIncidents')).toHaveText('0');
  await expect(page.locator('#incidentsLink')).toBeHidden();
+ await expect(page.locator('#loadList')).toContainText('Destino: CORUÑA');
+ await page.locator('[data-action="destination"][data-id="LP26-91001"]').click();
+ const dest=page.locator('select[data-destination-id="LP26-91001"]');
+ await expect(dest).toBeVisible(); await dest.selectOption('FERROL');
+ await expect(page.locator('#destinationCounters .destination-counter.ferrol strong')).toHaveText('2');
+ await page.reload(); await expect(page.locator('#loadList')).toContainText('Destino: FERROL');
  await expect(page.locator('#loadList .load-entry')).toHaveCount(1,{timeout:5000});
  const loads=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'[]'),importKey);
  expect(loads).toHaveLength(1);
