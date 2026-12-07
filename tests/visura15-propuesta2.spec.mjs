@@ -90,12 +90,17 @@ for(const viewport of [{name:'desktop',width:1440,height:1000},{name:'mobile',wi
 }
 
 test('PDF real: importación, original íntegro en IndexedDB y preparación para imprimir',async({page})=>{
+ const diagnostics=[];
+ page.on('pageerror',error=>diagnostics.push('pageerror: '+error.message));
+ page.on('console',message=>{if(message.type()==='error')diagnostics.push('console: '+message.text())});
  await page.setViewportSize({width:1440,height:1000});
  await emptyPage(page);
  const bytes=await makeRealPdf();
  await page.setInputFiles('#pdfs',{name:'LP26-91004.pdf',mimeType:'application/pdf',buffer:bytes});
- await expect(page.locator('#loadList .load-entry')).toHaveCount(1,{timeout:30000});
- await expect(page.locator('#feedback')).toContainText('1 nuevas');
+ await expect.poll(()=>page.locator('#feedback').innerText(),{timeout:10000}).toMatch(/nuevas|No importados/);
+ const feedback=await page.locator('#feedback').innerText();
+ expect(feedback+'\\n'+diagnostics.join('\\n'),'diagnóstico de importación PDF').toContain('1 nuevas');
+ await expect(page.locator('#loadList .load-entry')).toHaveCount(1,{timeout:5000});
  const loads=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'[]'),importKey);
  expect(loads).toHaveLength(1);
  expect(loads[0].id).toBe('LP26-91004');
