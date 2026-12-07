@@ -65,3 +65,17 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Evidencia Drive: NO SINCRONIZADO.
 - Checkpoint: actualización documental del checkpoint existente; no crea un ID nuevo.
 - Siguiente paso: requiere habilitar la ejecución CI desde el flujo de integración autorizado (p. ej., autorización expresa para añadir el disparador necesario en `main` o para abrir un PR de validación). Hasta entonces, mantener NO GO de publicación.
+
+
+## Continuidad CI en main · 2026-12-07 20:49 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN.
+- Orden: autorización expresa del usuario para modificar la configuración CI de `main`; no se proporcionó ID de orden.
+- Actuación: intento de escritura directa en `main` rechazado por regla del repositorio (HTTP 409: cambios mediante Pull Request). No se ha intentado eludir la protección.
+- Estado: PR abierto, pendiente de revisión/integración; `main` aún sin modificar.
+- Evidencia: PR #120, https://github.com/josegude-ux/KONTROLA/pull/120 ; rama `ci/visura15-propuesta2-workflow-20261207`; commit `91bc5b49e13a872e68d23ec6dd7d19d840d8d46a`.
+- Alcance propuesto en PR: un único archivo `.github/workflows/visura15-propuesta2-lab.yml`, 35 líneas; añade `workflow_dispatch` y conserva el disparador `push` limitado a la rama LAB. Permisos `contents: read`. No incorpora código de aplicación, no publica y no modifica datos.
+- Estado PR observado al abrirlo: `open`, `merged=false`, `mergeable=false` (pendiente de actualización/revisión por GitHub).
+- Checkpoint LAB: no se modifica el código de aplicación ni se rebasea la rama de trabajo.
+- Siguiente paso: esperar que el PR sea integrable según las reglas de protección. Tras integrarse, actualizar el workflow en LAB y provocar un push controlado para ejecutar regresión Node, Chromium y WebKit. Publicación sigue separada y NO GO.
+- Drive: NO SINCRONIZADO.
