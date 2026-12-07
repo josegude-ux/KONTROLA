@@ -530,10 +530,13 @@ const openDB=()=>new Promise((resolve,reject)=>{
 });
 async function guardarOriginal(id,file){
  if(!id||!file)throw new Error('Falta el PDF o su número de carga');
+ // Safari/WebKit puede rechazar la serialización de File en IndexedDB; se conserva
+ // el binario íntegro como Blob y el nombre/tipo como metadatos separados.
+ const payload={blob:new Blob([await blobArrayBuffer(file)],{type:file.type||'application/pdf'}),name:file.name||'',type:file.type||'application/pdf'};
  const db=await openDB();
  return new Promise((resolve,reject)=>{
   const tx=db.transaction(STORE,'readwrite');
-  tx.objectStore(STORE).put(file,id);
+  tx.objectStore(STORE).put(payload,id);
   tx.oncomplete=()=>{db.close();resolve(true)};
   tx.onerror=()=>{db.close();reject(tx.error||new Error('Sin espacio para almacenar el PDF'))};
   tx.onabort=()=>{db.close();reject(tx.error||new Error('Guardado cancelado'))};
@@ -554,7 +557,7 @@ async function leerOriginal(id){
  return new Promise((resolve,reject)=>{
   const tx=db.transaction(STORE,'readonly');
   const req=tx.objectStore(STORE).get(id);
-  req.onsuccess=()=>resolve(req.result||null);
+  req.onsuccess=()=>{const value=req.result;resolve(value?.blob instanceof Blob?value.blob:value||null)};
   req.onerror=()=>reject(req.error||new Error('No se puede leer el PDF guardado'));
   tx.oncomplete=()=>db.close();
  });
