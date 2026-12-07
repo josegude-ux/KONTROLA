@@ -484,7 +484,17 @@ function dayOf(r){
 }
 function dailyRows(rows,f){return rows.filter(r=>(!f.day||dayOf(r)===f.day)&&['operator','route','plate'].every(k=>!f[k]||(r[k]||'')===f[k]));}
 function counts(rows){return Object.fromEntries(['Pendiente','En curso','Finalizada'].map(s=>[s,rows.filter(r=>stateOf(r)===s).length]));}
-async function fingerprint(file){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('');}
+function blobArrayBuffer(blob){
+ if(typeof blob.arrayBuffer==='function')return blob.arrayBuffer();
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(reader.result);
+  reader.onerror=()=>reject(reader.error||new Error('No se pudo leer el archivo local.'));
+  reader.onabort=()=>reject(new Error('Lectura del archivo local cancelada.'));
+  reader.readAsArrayBuffer(blob);
+ });
+}
+async function fingerprint(file){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blobArrayBuffer(file))),b=>b.toString(16).padStart(2,'0')).join('');}
 function revised(old,incoming,hash,now=new Date().toISOString()){
  const next={...old,...incoming,pdfHash:hash,importedAt:old?.importedAt||now,updatedAt:now,warehouseParsingVersion:1};
  for(const k of ['operator','started','finished','status','automaticEnd','automaticEndReason','manualTimeEdited'])next[k]=old?.[k]??({operator:'',status:'Pendiente',started:null,finished:null}[k]??false);
@@ -541,7 +551,7 @@ async function leerOriginal(id){
 const norm=s=>String(s||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z]/g,'');
 async function recortarMercancia(original){
  const pdfjs=await loadPdfjs();
- const docTask=pdfjs.getDocument({data:new Uint8Array(await original.arrayBuffer())});const doc=await docTask.promise;
+ const docTask=pdfjs.getDocument({data:new Uint8Array(await blobArrayBuffer(original))});const doc=await docTask.promise;
  const images=[];let found=false;
  try {
   // Localizar PRIMERO los bloques de almacén en todas las páginas: COR_01 puede
@@ -1341,7 +1351,7 @@ $('printReport').addEventListener('click',async()=>{
 });
 async function readPdf(file){
  const pdfjs=await loadPdfjs();
- const pdfTask=pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())});const pdf=await pdfTask.promise;const pages=[];
+ const pdfTask=pdfjs.getDocument({data:new Uint8Array(await blobArrayBuffer(file))});const pdf=await pdfTask.promise;const pages=[];
  for(let n=1;n<=pdf.numPages;n++){const pg=await pdf.getPage(n);const cont=await pg.getTextContent();const h=pg.getViewport({scale:1}).height;const items=cont.items.filter(i=>typeof i.str==='string').map(i=>({text:i.str,x:i.transform?.[4]??0,y:h-(i.transform?.[5]??0)}));pages.push({number:n,width:pg.getViewport({scale:1}).width,items})}
  try{return coldLoad(pages,file.name)}finally{await pdfTask.destroy();}
 }
