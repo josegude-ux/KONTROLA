@@ -97,6 +97,8 @@ test('PDF real: importación, original íntegro en IndexedDB y preparación para
  await emptyPage(page);
  const apis=await page.evaluate(()=>({fileArrayBuffer:typeof File.prototype.arrayBuffer,blobArrayBuffer:typeof Blob.prototype.arrayBuffer,cryptoSubtle:typeof crypto.subtle,digest:typeof crypto.subtle?.digest,matchAll:typeof ''.matchAll,arrayFrom:typeof Array.from,fileReader:typeof FileReader,worker:typeof Worker,readableStream:typeof ReadableStream,readableStreamAsyncIterator:typeof ReadableStream?.prototype?.[Symbol.asyncIterator]}));
  diagnostics.push('apis='+JSON.stringify(apis));
+ const canvasProbe=await page.evaluate(async()=>{const canvas=document.createElement('canvas');canvas.width=8;canvas.height=8;const context=canvas.getContext('2d',{alpha:false});if(!context)return {ok:false,reason:'no 2d context'};context.fillStyle='#fff';context.fillRect(0,0,8,8);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)return {ok:false,reason:'toBlob null'};const url=URL.createObjectURL(blob);const image=new Image();const result=await new Promise(resolve=>{image.onload=()=>resolve({ok:true,type:blob.type,size:blob.size,width:image.naturalWidth});image.onerror=()=>resolve({ok:false,type:blob.type,size:blob.size,url});image.src=url});URL.revokeObjectURL(url);return result});
+ diagnostics.push('canvasProbe='+JSON.stringify(canvasProbe));
  await page.evaluate(()=>{window.__VISURA_TEST_DIAGNOSTICS=true});
  const bytes=await makeRealPdf();
  await page.setInputFiles('#pdfs',{name:'LP26-91004.pdf',mimeType:'application/pdf',buffer:bytes});
