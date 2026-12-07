@@ -135,11 +135,14 @@ test('PDF real: importación, original íntegro en IndexedDB y preparación para
  expect(stored.digest).toBe(createHash('sha256').update(bytes).digest('hex'));
  await page.locator('#loadList .load-entry').click();
  await expect(page.locator('#detail')).toHaveClass(/show/);
- await page.evaluate(()=>{window.__visuraPrintCalled=false;window.print=()=>{window.__visuraPrintCalled=true};});
+ await page.evaluate(()=>{window.__visuraPrintCalled=false;window.__visuraAlert='';window.print=()=>{window.__visuraPrintCalled=true};window.alert=message=>{window.__visuraAlert=String(message)};});
  await page.locator('#detailReport').click();
  await expect(page.locator('#reportScreen')).toHaveClass(/show/);
  await page.locator('#printReport').click();
- await expect(page.locator('#originalPages .original-print-page img')).toHaveCount(1,{timeout:30000});
+ await expect.poll(()=>page.evaluate(()=>!!window.__visuraAlert||document.querySelectorAll('#originalPages .original-print-page img').length>0),{timeout:10000}).toBe(true);
+ const printOutcome=await page.evaluate(()=>({alert:window.__visuraAlert,images:document.querySelectorAll('#originalPages .original-print-page img').length,called:window.__visuraPrintCalled}));
+ expect(printOutcome.alert,'diagnóstico de preparación de impresión').toBe('');
+ expect(printOutcome.images).toBe(1);
  await expect.poll(()=>page.evaluate(()=>window.__visuraPrintCalled)).toBe(true);
  await expect(page.locator('#originalPages img')).toHaveAttribute('alt','Hoja de carga original: mercancía 1');
 });
