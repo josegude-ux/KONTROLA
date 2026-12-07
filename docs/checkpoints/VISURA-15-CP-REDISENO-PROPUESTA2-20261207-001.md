@@ -1,0 +1,51 @@
+# VISURA 15 · PREPARA ALMACÉN · CP-REDISENO-PROPUESTA2-20261207-001
+
+- Fecha: 2026-12-07
+- Estado: LAB implementado; validación automatizada pendiente de ejecución observada
+- Repositorio: josegude-ux/KONTROLA
+- Rama: `lab/visura15-redisenio-propuesta2-20261207`
+- Base recuperada: `main` HEAD `6db93222f12d186321396f579aa898390cf59491`
+- Versión de aplicación recuperada: `0.3.58` (sin bump; no publicar)
+- Primer commit de implementación: `93176e185b1c9d79613c4441ac419b758bf1bd9a`
+- Último commit del checkpoint: pendiente (se actualiza tras esta escritura)
+
+## Alcance implementado
+- Cabecera VISURA PREPARA compacta y fija.
+- Indicadores de cargas locales, referencias, kg e incidencias.
+- Panel de preparación/planificación a la izquierda y resumen diario a la derecha en escritorio.
+- Vista de una columna en móvil.
+- Contadores CORUÑA y FERROL independientes derivados del destino operativo existente (destino o identificación CR/FR); no se infiere desde el texto libre de ruta.
+- Filtros, estados, selección múltiple y acciones de impresión conservan sus IDs y manejadores actuales.
+- Se preservan importación PDF, parsing, cálculos, listados, histórico y persistencia existentes.
+- No se ha modificado código de PREPARA TANQUES ni otros módulos.
+
+## Persistencia y datos
+- Sin cambios en claves de localStorage.
+- Sin cambios en bases/almacenes IndexedDB.
+- No se ha migrado, borrado ni escrito ningún dato real del usuario.
+- Las pruebas usan únicamente datos sintéticos.
+
+## Archivos modificados/añadidos
+- `control-cargas-prueba3.html`: estructura y CSS de la propuesta 2; contador de incidencias y contadores de destino.
+- `tests/visura15-propuesta2.spec.mjs`: pruebas de distribución, indicadores, filtros, selección y conservación de datos.
+- `playwright.visura15-propuesta2.config.mjs`: matriz Chromium/WebKit.
+- `.github/workflows/visura15-propuesta2-lab.yml`: regresión Node y navegador; publica capturas como artefacto cuando se ejecute.
+- `docs/checkpoints/VISURA-15-CP-REDISENO-PROPUESTA2-20261207-001.md`: este checkpoint.
+
+## Verificación
+- Recuperación de rama, HEAD, versión y código: PASS.
+- Aislamiento en rama LAB: PASS.
+- Comprobación estructural de los contenedores de dos columnas y cierre del bloque de planificación: PASS.
+- Pruebas automáticas escritas para Chromium y WebKit, escritorio 1440 px y móvil 390 px: PREPARADAS, NO EJECUTADAS/NO OBSERVADAS.
+- Importación PDF, procesamiento real de PDF, impresión física y IndexedDB en navegador: pendientes de regresión ejecutada.
+- Capturas comparativas: pendientes de ejecución CI; el workflow guardará `visura15-desktop.png` y `visura15-mobile.png` como artefacto.
+- Drive: NO SINCRONIZADO (no se ha confirmado acceso autorizado).
+
+## Límites de seguridad
+- No se ha tocado `main`.
+- No se ha creado PR ni merge.
+- No se ha publicado ni desplegado.
+- No se ha tocado PREPARA TANQUES ni otros módulos.
+
+## Siguiente paso
+Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregir cualquier fallo en esta misma rama. Solo después de validar la homologación completa, presentar recomendación de publicación; esta autorización no permite publicar.
