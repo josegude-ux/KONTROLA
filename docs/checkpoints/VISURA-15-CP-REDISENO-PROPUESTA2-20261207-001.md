@@ -227,15 +227,30 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Siguiente paso: disponer de un entorno de navegador que cargue exactamente el HTML y los recursos vendor de la rama LAB para ejecutar el documento desde la UI; verificar el objeto IndexedDB recuperado byte a byte y revisar las dos ubicaciones pendientes. Después, vista previa/impresión controlada.
 
 
-## Integración en PWA activa · 2026-12-07 22:30:22 Europe/Madrid
+## Resumen compacto de importación e incidencias · 2026-12-07 22:50 Europe/Madrid
 
-- Módulo: 15 · VISURA PREPARA ALMACÉN · Propuesta 2.
-- Orden: autorización expresa del usuario para integrar en la versión activa. Se conserva el checkpoint existente; no se crea ID nuevo.
-- Actuación: PR #124 integrada mediante squash en `main`; commit `eab582277e769294bc7a1d2b0cf39a6dab508096`.
-- Alcance integrado: único archivo de aplicación `control-cargas-prueba3.html`; además, pruebas Playwright y documentación. Sin cambios en TANQUES, Supabase, Business Central ni datos reales. El PDF operativo no se publicó.
-- Verificación previa: CI de rama LAB PASS (regresión y navegador) y workflow dedicado Propuesta 2 PASS (Chromium/WebKit desktop/móvil).
-- Publicación: GitHub Pages workflow `Publicar KONTROLA de pruebas`, ejecución #47923542067, estado SUCCESS. Build y deploy completados.
-- Verificación posterior: `main` apunta al commit de integración; el archivo de aplicación en main tiene el mismo blob que la rama LAB aprobada.
-- Estado: INTEGRADA Y DESPLEGADA en el GitHub Pages configurado para el repositorio. La denominación del workflow sigue siendo “de pruebas”; no se han modificado Supabase, BC ni los sistemas de almacén.
-- Drive: NO SINCRONIZADO; conector Google Drive deshabilitado por administrador.
-- Siguiente paso: prueba manual del usuario desde la PWA instalada, entrando en Operaciones → Control de Cargas e importando el PDF desde Archivos. Revisar visualización, recuento, ubicaciones K079/RET-10, persistencia local y vista previa/impresión.
+- Módulo: 15 · PREPARA ALMACÉN · Propuesta 2.
+- Orden: autorización del usuario recibida el 07/12/2026; no se proporcionó ID de orden. Se conserva el checkpoint existente, sin crear un identificador nuevo.
+- Actuación: en la rama LAB se añadió el KPI «Importadas sin incidencias», se convirtió «Incidencias» en acceso al detalle y se compactó el aviso de importación para mostrar un resumen. El detalle conserva los PDF no importados, incidencias de cargas y avisos de descartes. Duplicadas omitidas y canceladas no se contabilizan como importadas.
+- Código: `control-cargas-prueba3.html`, commit `d024eb72da02ffccf3c974e5fa239200d543f642`.
+- Pruebas: ampliación `tests/visura15-propuesta2.spec.mjs`, commit `73d3859537db33a0c8454f6740219e041666d338`. Workflow dedicado run `47927591728`: job regression SUCCESS; job browser IN_PROGRESS al registrar este checkpoint. CI general run `47927591336` también en curso.
+- Estado: LAB implementado; homologación de navegador pendiente. No se ha modificado main ni publicado.
+- Datos: solo fixtures sintéticos; no se modifican claves localStorage, IndexedDB, PDFs originales ni datos reales.
+- Drive: NO SINCRONIZADO (sin acceso confirmado).
+- Siguiente paso: esperar resultado de Chromium/WebKit, corregir fallos si aparecen y entregar evidencia. La publicación requerirá autorización independiente.
+
+
+## Homologación de mejoras de importación, destino y observaciones · 2026-12-07 23:44 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN · Propuesta 2 LAB.
+- Orden: continuidad de la autorización vigente para las tres mejoras; no consta ID explícito de orden. Se conserva este checkpoint y no se crea un identificador nuevo.
+- Actuación: cierre de la corrección del selector de destino individual y verificación de los workflows CI asociados al commit LAB `ada1767b9b27fecc1023b5156ac22c4165de1fda`.
+- Estado: PASS automatizado. Workflow dedicado #47929387746: jobs `visura15-browser` y `test` SUCCESS. Workflow general #47929387743: jobs `browser` y `regression` SUCCESS.
+- Evidencia Playwright: 8/8 PASS en Chromium y WebKit. En ambos motores pasó «destino individual: edición, contadores y persistencia»; también pasó «PDF real: importación, original íntegro en IndexedDB y preparación para imprimir». El run de navegador subió el artefacto `visura15-propuesta2-evidencias`, ID `16108732683`, 431.394 bytes.
+- Evidencia de código: `operatingP3Route(row)` prioriza `destination/destino` explícito CORUÑA/FERROL y, si no existe, conserva la clasificación por prefijo de camión CR/FR; no infiere desde el texto libre de ruta. El cambio individual persiste en el objeto de carga y, si falla `persist()`, revierte el valor. El panel de incidencias solo muestra el enlace cuando hay cargas no verificadas o errores de importación; los avisos informativos aislados no lo activan.
+- Observaciones: el importador extrae `observations` mediante `leerObservacionesCabecera(pages)`; la carga y el listado generado muestran ese contenido. Se reutiliza la acción existente «Generar listado». No se ha añadido un editor independiente ni un nuevo generador de documentos porque no se ha identificado otro mecanismo existente en este módulo.
+- Pruebas y límites: el PDF procesado por el test de CI es un fixture sintético, no el PDF operativo del usuario. IndexedDB se verifica byte a byte con el original sintético; la preparación de impresión comprueba la llamada a `window.print()` mediante stub, no impresión física. El PDF operativo aportado anteriormente no se ha subido a CI ni a servicios externos; su importación desde la UI y la impresión en el iPhone/dispositivo objetivo siguen pendientes de comprobación manual.
+- Seguridad: los cambios permanecen en la rama LAB `lab/visura15-redisenio-propuesta2-20261207`. No se ha creado PR, no se ha fusionado el rediseño en `main`, no se ha desplegado ni publicado. No se ha tocado PREPARA TANQUES, Supabase, BC ni datos productivos.
+- Evidencias: workflow dedicado https://github.com/josegude-ux/KONTROLA/actions/runs/47929387746 ; workflow general https://github.com/josegude-ux/KONTROLA/actions/runs/47929387743 ; artefacto https://github.com/josegude-ux/KONTROLA/actions/runs/47929387746/artifacts/16108732683 ; commit LAB https://github.com/josegude-ux/KONTROLA/commit/ada1767b9b27fecc1023b5156ac22c4165de1fda.
+- Drive: NO SINCRONIZADO; conector Google Drive deshabilitado por administrador. No se afirma publicación en la carpeta central.
+- Siguiente paso: revisión manual en iPhone de importación del PDF operativo, edición individual de destino, recuentos y generación del listado; revisar vista previa e impresión en el dispositivo objetivo. Tras esa comprobación, emitir recomendación para solicitar autorización independiente de publicación.
