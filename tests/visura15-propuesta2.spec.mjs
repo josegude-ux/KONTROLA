@@ -1,15 +1,48 @@
 import {test,expect} from '@playwright/test';
+import {PDFDocument,StandardFonts} from 'pdf-lib';
+import {createHash} from 'node:crypto';
 const scope='b'.repeat(24),key='control_cargas_prueba_integrada_2_visura_'+scope;
 const url='/control-cargas-prueba3.html?visura_scope='+scope;
+const importScope='c'.repeat(24),importKey='control_cargas_prueba_integrada_2_visura_'+importScope;
+const importUrl='/control-cargas-prueba3.html?visura_scope='+importScope;
 const loads=[
  {id:'LP26-91001',date:'07/12/2026',truck:'CR009',destination:'CORUÑA',route:'NORTE',plate:'1111AAA',operator:'ANA',weight:1250,refs:18,verified:true,products:[{sku:'A',qty:1}],status:'Pendiente'},
  {id:'LP26-91002',date:'07/12/2026',truck:'FR012',destination:'FERROL',route:'SUR',plate:'2222BBB',operator:'LUIS',weight:850,refs:12,verified:true,products:[{sku:'B',qty:1}],status:'Finalizada'},
  {id:'LP26-91003',date:'07/12/2026',truck:'CR010',destination:'CORUÑA',route:'CENTRO',plate:'3333CCC',operator:'ANA',weight:400,refs:5,verified:false,products:[],warnings:['Referencia sin verificar'],status:'En preparación'}
 ];
+
+async function emptyPage(page){
+ await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
+ await page.route('**/src/prueba3-tiempos.mjs',r=>r.fulfill({status:200,contentType:'text/javascript',body:
+  "export async function iniciarTiemposPrueba3(){return {remoteRows(){return []},status(r){return r.status==='Finalizada'?'Finalizada':r.status==='En preparación'?'En preparación':'Sin iniciar'},badge(r){return '<span>'+r.status+'</span>'},remoteCard(r){return '<div>'+r.codigo+'</div>'},syncCopies(){return Promise.resolve()},beforeOpen(r,open){open()}}}"
+ }));
+ await page.goto(importUrl);
+}
+async function makeRealPdf(){
+ const pdf=await PDFDocument.create();
+ const font=await pdf.embedFont(StandardFonts.Helvetica);
+ const page=pdf.addPage([1000,800]);
+ const line=(value,x,y,size=11)=>page.drawText(value,{x,y,size,font});
+ line('Almacén: COR_01_COR',20,770);
+ line('Fecha carga: 07/12/2026',20,750);
+ line('LP26-91004',20,735);
+ line('Camion: CR009',20,720);
+ line('Peso carga: 1250',20,705);
+ line('M E R C A N C I A',20,680,14);
+ line('A101-1 PRD0000001',90,630);
+ line('Producto de prueba',300,630);
+ line('2',700,630);
+ line('CAJA',900,630);
+ line('Total referencias prod. 1',20,560);
+ line('TOTAL:',500,560);
+ line('2',700,560);
+ return Buffer.from(await pdf.save());
+}
+
 async function prepare(page){
  await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
  await page.route('**/src/prueba3-tiempos.mjs',r=>r.fulfill({status:200,contentType:'text/javascript',body:
- "export async function iniciarTiemposPrueba3(){return {remoteRows(){return []},status(r){return r.status==='Finalizada'?'Finalizada':r.status==='En preparación'?'En preparación':'Sin iniciar'},badge(r){return '<span>'+r.status+'</span>'},remoteCard(r){return '<div>'+r.codigo+'</div>'}}}"
+ "export async function iniciarTiemposPrueba3(){return {remoteRows(){return []},status(r){return r.status==='Finalizada'?'Finalizada':r.status==='En preparación'?'En preparación':'Sin iniciar'},badge(r){return '<span>'+r.status+'</span>'},remoteCard(r){return '<div>'+r.codigo+'</div>'},syncCopies(){return Promise.resolve()},beforeOpen(r,open){open()}}}"
  }));
  await page.goto(url);
  await page.evaluate(({key,loads})=>localStorage.setItem(key,JSON.stringify(loads)),{key,loads});
@@ -55,3 +88,48 @@ for(const viewport of [{name:'desktop',width:1440,height:1000},{name:'mobile',wi
   await page.screenshot({path:'artifacts/visura15-'+viewport.name+'.png',fullPage:true});
  });
 }
+
+test('PDF real: importación, original íntegro en IndexedDB y preparación para imprimir',async({page})=>{
+ await page.setViewportSize({width:1440,height:1000});
+ await emptyPage(page);
+ const bytes=await makeRealPdf();
+ await page.setInputFiles('#pdfs',{name:'LP26-91004.pdf',mimeType:'application/pdf',buffer:bytes});
+ await expect(page.locator('#loadList .load-entry')).toHaveCount(1,{timeout:30000});
+ await expect(page.locator('#feedback')).toContainText('1 nuevas');
+ const loads=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'[]'),importKey);
+ expect(loads).toHaveLength(1);
+ expect(loads[0].id).toBe('LP26-91004');
+ expect(loads[0].verified).toBe(true);
+ expect(loads[0].weight).toBe(1250);
+ const stored=await page.evaluate(async({scope,id})=>new Promise((resolve,reject)=>{
+  const request=indexedDB.open('control_cargas_originales_prueba_integrada_2_visura_'+scope,1);
+  request.onerror=()=>reject(request.error);
+  request.onsuccess=()=>{
+   const db=request.result;
+   if(!db.objectStoreNames.contains('originales')){db.close();reject(new Error('No existe el almacén originales'));return;}
+   const tx=db.transaction('originales','readonly');
+   const get=tx.objectStore('originales').get(id);
+   get.onerror=()=>{db.close();reject(get.error)};
+   get.onsuccess=async()=>{
+    const file=get.result;
+    if(!file){db.close();reject(new Error('No se guardó el PDF original'));return;}
+    const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('');
+    resolve({size:file.size,type:file.type,name:file.name,digest});
+    db.close();
+   };
+  };
+ }),{scope:importScope,id:'LP26-91004'});
+ expect(stored.size).toBe(bytes.length);
+ expect(stored.type).toBe('application/pdf');
+ expect(stored.name).toBe('LP26-91004.pdf');
+ expect(stored.digest).toBe(createHash('sha256').update(bytes).digest('hex'));
+ await page.locator('#loadList .load-entry').click();
+ await expect(page.locator('#detail')).toHaveClass(/show/);
+ await page.evaluate(()=>{window.__visuraPrintCalled=false;window.print=()=>{window.__visuraPrintCalled=true};});
+ await page.locator('#detailReport').click();
+ await expect(page.locator('#reportScreen')).toHaveClass(/show/);
+ await page.locator('#printReport').click();
+ await expect(page.locator('#originalPages .original-print-page img')).toHaveCount(1,{timeout:30000});
+ await expect.poll(()=>page.evaluate(()=>window.__visuraPrintCalled)).toBe(true);
+ await expect(page.locator('#originalPages img')).toHaveAttribute('alt','Hoja de carga original: mercancía 1');
+});
