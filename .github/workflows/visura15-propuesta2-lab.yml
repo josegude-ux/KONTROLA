@@ -1,5 +1,6 @@
 name: VISURA 15 PREPARA ALMACÉN · Propuesta 2 LAB
 on:
+  workflow_dispatch:
   push:
     branches: [lab/visura15-redisenio-propuesta2-20261207]
 permissions:
