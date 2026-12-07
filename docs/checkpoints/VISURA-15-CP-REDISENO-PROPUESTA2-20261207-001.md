@@ -225,3 +225,17 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Publicación: NO GO. Sin cambios en main, sin despliegue y sin cambios en PREPARA TANQUES.
 - Drive: NO SINCRONIZADO; conector Google Drive deshabilitado por administrador.
 - Siguiente paso: disponer de un entorno de navegador que cargue exactamente el HTML y los recursos vendor de la rama LAB para ejecutar el documento desde la UI; verificar el objeto IndexedDB recuperado byte a byte y revisar las dos ubicaciones pendientes. Después, vista previa/impresión controlada.
+
+
+## Integración en PWA activa · 2026-12-07 22:30:22 Europe/Madrid
+
+- Módulo: 15 · VISURA PREPARA ALMACÉN · Propuesta 2.
+- Orden: autorización expresa del usuario para integrar en la versión activa. Se conserva el checkpoint existente; no se crea ID nuevo.
+- Actuación: PR #124 integrada mediante squash en `main`; commit `eab582277e769294bc7a1d2b0cf39a6dab508096`.
+- Alcance integrado: único archivo de aplicación `control-cargas-prueba3.html`; además, pruebas Playwright y documentación. Sin cambios en TANQUES, Supabase, Business Central ni datos reales. El PDF operativo no se publicó.
+- Verificación previa: CI de rama LAB PASS (regresión y navegador) y workflow dedicado Propuesta 2 PASS (Chromium/WebKit desktop/móvil).
+- Publicación: GitHub Pages workflow `Publicar KONTROLA de pruebas`, ejecución #47923542067, estado SUCCESS. Build y deploy completados.
+- Verificación posterior: `main` apunta al commit de integración; el archivo de aplicación en main tiene el mismo blob que la rama LAB aprobada.
+- Estado: INTEGRADA Y DESPLEGADA en el GitHub Pages configurado para el repositorio. La denominación del workflow sigue siendo “de pruebas”; no se han modificado Supabase, BC ni los sistemas de almacén.
+- Drive: NO SINCRONIZADO; conector Google Drive deshabilitado por administrador.
+- Siguiente paso: prueba manual del usuario desde la PWA instalada, entrando en Operaciones → Control de Cargas e importando el PDF desde Archivos. Revisar visualización, recuento, ubicaciones K079/RET-10, persistencia local y vista previa/impresión.
