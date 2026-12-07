@@ -177,7 +177,7 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Aislamiento: comparación `main` vs base `6db93222f12d186321396f579aa898390cf59491`: exactamente dos archivos CI cambiados (`.github/workflows/ci.yml` y `.github/workflows/visura15-propuesta2-lab.yml`); cero código de aplicación en `main`. El rediseño y sus correcciones permanecen en LAB. PREPARA TANQUES y otros módulos no se modificaron.
 - Límites pendientes: la prueba usa PDF sintético, no un documento operativo real autorizado; falta validación con un PDF real anonimizado/autorizado y comprobación manual de vista previa/salida en dispositivo e impresora objetivo. No se afirma validación física.
 - Publicación: NO GO por ahora; la aprobación de desarrollo LAB no equivale a autorización de publicación. No se ha desplegado el rediseño.
-- Drive: NO SINCRONIZADO; no hay conector Google Drive disponible en esta sesión y no se ha verificado publicación en la carpeta central.
+- Drive: NO SINCRONIZADO · revisión 2026-12-07 21:50:34 Europe/Madrid; el conector Google Drive figura instalado pero DISABLED_BY_ADMIN, no invocable en esta sesión. No se ha publicado ni verificado el checkpoint en la carpeta central.
 - Cumplimiento documental: la transferencia R1 mantiene como regla no hacer push/merge/PR/despliegues sin autorización específica; los cambios de aplicación se limitaron a LAB y main contiene solo las dos modificaciones CI previamente autorizadas. No se escribieron datos reales ni se tocaron Supabase/BC.
 - Checkpoint: actualización del documento existente, sin ID nuevo.
 - Siguiente paso: validar el flujo con un PDF operativo anonimizado/autorizado y revisión manual de impresión; después emitir evaluación de publicación para autorización independiente.
