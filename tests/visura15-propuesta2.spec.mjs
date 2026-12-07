@@ -61,6 +61,13 @@ for(const viewport of [{name:'desktop',width:1440,height:1000},{name:'mobile',wi
   await expect(page.locator('#nRefs')).toHaveText('35');
   await expect(page.locator('#nWeight')).toHaveText('2500');
   await expect(page.locator('#nIncidents')).toHaveText('1');
+  await expect(page.locator('#nImported')).toHaveText('2');
+  await expect(page.locator('#incidentsLink')).toBeVisible();
+  await page.locator('#incidentsLink').click();
+  await expect(page.locator('#incidentPanel')).toBeVisible();
+  await expect(page.locator('#incidentPanelContent')).toContainText('LP26-91003');
+  await page.locator('#closeIncidentPanel').click();
+  await expect(page.locator('#incidentPanel')).toBeHidden();
   await expect(page.locator('#destinationCounters')).toContainText('CORUÑA');
   await expect(page.locator('#destinationCounters')).toContainText('FERROL');
   await expect(page.locator('#destinationCounters .destination-counter.coruna strong')).toHaveText('2');
@@ -105,6 +112,10 @@ test('PDF real: importación, original íntegro en IndexedDB y preparación para
  await expect.poll(()=>page.locator('#feedback').innerText(),{timeout:10000}).toMatch(/nuevas|No importados/);
  const feedback=await page.locator('#feedback').innerText();
  expect(feedback+'\\n'+diagnostics.join('\\n'),'diagnóstico de importación PDF').toContain('1 nuevas');
+ expect(feedback).toContain('1 importadas sin incidencias');
+ await expect(page.locator('#nImported')).toHaveText('1');
+ await expect(page.locator('#nIncidents')).toHaveText('0');
+ await expect(page.locator('#incidentsLink')).toBeHidden();
  await expect(page.locator('#loadList .load-entry')).toHaveCount(1,{timeout:5000});
  const loads=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'[]'),importKey);
  expect(loads).toHaveLength(1);
