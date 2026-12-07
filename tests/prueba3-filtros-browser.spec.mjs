@@ -58,3 +58,32 @@ test('iPhone PRUEBA_3: fecha, ruta, operario, matrícula, estado y búsqueda fil
  expect(await page.evaluate(key=>localStorage.getItem(key),key)).toBe(initial);
  expect(await page.evaluate(()=>document.querySelectorAll('iframe').length)).toBe(0);
 });
+
+
+test('hoja de reparto y matrículas por peso respetan los filtros activos además de la selección manual',async({page})=>{
+ await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
+ const rows=[
+  {id:'LP26-91001',date:'03/12/2026',truck:'CR001',destination:'CORUÑA',plate:'1111AAA',operator:'ANA',driver:'ANA',warehouse:'COR_01_COR',hasCor:true,weight:1200,refs:1,verified:true,mixedWarehouse:false,cold:[],barrels:[],products:[{sku:'A',qty:1}],status:'Pendiente'},
+  {id:'LP26-91002',date:'04/12/2026',truck:'CR002',destination:'CORUÑA',plate:'2222BBB',operator:'LUIS',driver:'LUIS',warehouse:'COR_01_COR',hasCor:true,weight:1400,refs:1,verified:true,mixedWarehouse:false,cold:[],barrels:[],products:[{sku:'B',qty:1}],status:'Pendiente'},
+  {id:'LP26-91003',date:'03/12/2026',truck:'FR003',destination:'FERROL',plate:'3333CCC',operator:'ANA',driver:'ANA DOS',warehouse:'COR_01_COR',hasCor:true,weight:1300,refs:1,verified:true,mixedWarehouse:false,cold:[],barrels:[],products:[{sku:'C',qty:1}],status:'Pendiente'}
+ ];
+ await page.goto(url);
+ await page.evaluate(({key,rows})=>localStorage.setItem(key,JSON.stringify(rows)),{key,rows});
+ await page.reload();
+ await page.locator('#selectAll').click();
+ await page.locator('#dailyDate').fill('2026-12-03');
+ await page.locator('#dailyOperator').selectOption('ANA');
+ await page.locator('#dailyRoute').selectOption('CORUÑA');
+ await page.locator('#dailyPlate').selectOption('1111AAA');
+ await page.locator('#loadSearch').fill('LP26-91001');
+ await page.locator('#printPlates').click();
+ await expect(page.locator('#originalPages')).toContainText('1111AAA');
+ await expect(page.locator('#originalPages')).not.toContainText('2222BBB');
+ await expect(page.locator('#originalPages')).not.toContainText('3333CCC');
+ await page.locator('#closeReport').click();
+ await page.locator('#printDelivery').click();
+ await expect(page.locator('#originalPages')).toContainText('CR001');
+ await expect(page.locator('#originalPages')).toContainText('ANA');
+ await expect(page.locator('#originalPages')).not.toContainText('CR002');
+ await expect(page.locator('#originalPages')).not.toContainText('FR003');
+});
