@@ -1404,7 +1404,7 @@ $('pdfs').addEventListener('change',async e=>{
    }
    selectedIds.add(next.id);
    if(old)updated++;else added++;
-  }catch(err){errors.push(file.name+': '+(err.message||err))}
+  }catch(err){errors.push(file.name+': '+(err.message||err)+(window.__VISURA_TEST_DIAGNOSTICS&&err.stack?'\\n'+err.stack:''))}
   list();
  }}finally{lastImportErrors=errors;importing=false;e.target.disabled=false;e.target.value='';
  const selected=loads.filter(r=>selectedIds.has(r.id));const dates=[...new Set(selected.map(dayOf))];if(dates.length===1)$('dailyDate').value=dates[0];list();}
