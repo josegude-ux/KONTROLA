@@ -254,3 +254,19 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Evidencias: workflow dedicado https://github.com/josegude-ux/KONTROLA/actions/runs/47929387746 ; workflow general https://github.com/josegude-ux/KONTROLA/actions/runs/47929387743 ; artefacto https://github.com/josegude-ux/KONTROLA/actions/runs/47929387746/artifacts/16108732683 ; commit LAB https://github.com/josegude-ux/KONTROLA/commit/ada1767b9b27fecc1023b5156ac22c4165de1fda.
 - Drive: NO SINCRONIZADO; conector Google Drive deshabilitado por administrador. No se afirma publicación en la carpeta central.
 - Siguiente paso: revisión manual en iPhone de importación del PDF operativo, edición individual de destino, recuentos y generación del listado; revisar vista previa e impresión en el dispositivo objetivo. Tras esa comprobación, emitir recomendación para solicitar autorización independiente de publicación.
+
+
+## Publicación y fusión controlada · 2026-12-07 23:49:15 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN · Propuesta 2.
+- Orden: autorización explícita del usuario «Publica y fusiona», recibida el 07/12/2026. No se comunicó ID de orden; se conserva el checkpoint existente.
+- Control de duplicidades: la PR inicial #127 quedó cerrada sin merge al detectarse divergencia de main y solapamiento con la corrección de filtros ya publicada. Se preparó una rama limpia desde main vigente que conserva ese cambio. La PR efectiva es #128; no duplicar integración.
+- Actuación: PR #128 fusionada mediante squash. Commit de main y merge: `3f0a7c9c531c991fdfd965a6d1177fc99f230b37`.
+- Alcance integrado en main: resumen compacto de importación/incidencias; edición individual de destino CORUÑA/FERROL con persistencia, contadores y filtros; extracción/presentación de observaciones PDF en carga y listado; pruebas y este checkpoint. Se conserva el fix concurrente de filtros de Hoja de reparto y Matrículas por peso.
+- CI PR: workflow general #47937853127 PASS (dependencias, sintaxis, regresión general, migraciones/RLS/concurrencia). Job Playwright de esta PR fue SKIPPED por la condición de rama; la matriz completa Chromium/WebKit 8/8 PASS está acreditada por el workflow dedicado #47929387746 sobre el código de aplicación equivalente en LAB, junto con #47929387743 general PASS.
+- Publicación: GitHub Pages workflow #47937984376, build SUCCESS y deploy SUCCESS. GitHub reportó «Reported success» para el commit publicado. Artefacto Pages ID `16111669150`. URL de entorno confirmada por el workflow: https://josegude-ux.github.io/KONTROLA/.
+- Estado: MERGED + PUBLISHED. Main HEAD verificado como `3f0a7c9c531c991fdfd965a6d1177fc99f230b37`.
+- Límites: los PDFs de pruebas son sintéticos; no se ha hecho comprobación manual en iPhone ni impresión física. No se declara homologación física. No se modificaron PREPARA TANQUES, Supabase, Business Central ni datos operativos.
+- Drive: NO SINCRONIZADO; conector Google Drive deshabilitado por administrador. El checkpoint está guardado en GitHub; no se afirma copia en Drive.
+- Evidencias: PR fusionada https://github.com/josegude-ux/KONTROLA/pull/128 ; CI PR https://github.com/josegude-ux/KONTROLA/actions/runs/47937853127 ; CI Chromium/WebKit https://github.com/josegude-ux/KONTROLA/actions/runs/47929387746 ; Pages deploy https://github.com/josegude-ux/KONTROLA/actions/runs/47937984376 ; commit https://github.com/josegude-ux/KONTROLA/commit/3f0a7c9c531c991fdfd965a6d1177fc99f230b37.
+- Siguiente paso: prueba de aceptación manual en iPhone con una hoja PDF operativa autorizada y verificación de vista previa/impresión; recoger incidencias sin alterar los datos operativos.
