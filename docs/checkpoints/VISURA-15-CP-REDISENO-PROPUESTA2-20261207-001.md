@@ -210,3 +210,18 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Publicación: NO GO. Sin cambios en main, sin despliegue y sin cambios en TANQUES.
 - Drive: NO SINCRONIZADO; conector Google Drive deshabilitado por administrador.
 - Siguiente paso: ejecutar el mismo PDF en el importador real de LAB con navegador, verificar que el aviso de lectura es verificado, contrastar las 85 referencias/251 unidades, persistencia del binario y relectura, y revisar las dos ubicaciones no normalizadas. Después, revisar vista previa e impresión sin publicar el documento.
+
+
+## Conciliación técnica del PDF operativo · 2026-12-07 22:21:36 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN · Propuesta 2 LAB.
+- Orden: continuidad de la autorización vigente; sin ID de orden comunicado. Se mantiene el checkpoint existente.
+- Actuación: revisión estática del flujo real `readPdf → coldLoad → parseDocumentPages → IndexedDB` y reconstrucción local independiente de filas/columnas del PDF aportado, sin transferir el original a servicios externos.
+- Resultado de conciliación: 85 códigos de producto y 251 unidades; coincide con los valores declarados en la hoja. Las tres celdas de cantidad vacías se mantienen como cero conforme a la lógica existente; no se toma el campo de devoluciones previstas como cantidad de mercancía.
+- Ubicaciones: `K079` y `RET-10` no encajan en el patrón de ubicación actual. Se conservan como no ubicadas; no se les asigna pasillo. El resto de ubicaciones normalizadas se reconocen en la reconstrucción local.
+- Código revisado: el importador exige almacén `COR_01_COR`, valida recuento y suma, y solo después persiste el PDF original como ArrayBuffer en IndexedDB bajo la clave de carga y su hash. La lectura mantiene compatibilidad con registros File/Blob anteriores.
+- Estado: PASS de conciliación local y revisión estática del flujo. IMPORTACIÓN REAL EN UI / PDF.js, confirmación de persistencia y relectura IndexedDB, y vista/impresión del original: PENDIENTES. No se simula ni se certifica una ejecución de navegador que no se ha realizado.
+- Privacidad: PDF operativo permanece en el adjunto de la conversación; no se incorpora al repositorio, artefactos CI, Drive, Supabase ni BC. No se registran conductor, matrícula ni otros datos identificativos.
+- Publicación: NO GO. Sin cambios en main, sin despliegue y sin cambios en PREPARA TANQUES.
+- Drive: NO SINCRONIZADO; conector Google Drive deshabilitado por administrador.
+- Siguiente paso: disponer de un entorno de navegador que cargue exactamente el HTML y los recursos vendor de la rama LAB para ejecutar el documento desde la UI; verificar el objeto IndexedDB recuperado byte a byte y revisar las dos ubicaciones pendientes. Después, vista previa/impresión controlada.
