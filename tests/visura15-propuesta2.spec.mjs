@@ -95,7 +95,7 @@ test('PDF real: importación, original íntegro en IndexedDB y preparación para
  page.on('console',message=>{if(message.type()==='error')diagnostics.push('console: '+message.text())});
  await page.setViewportSize({width:1440,height:1000});
  await emptyPage(page);
- const apis=await page.evaluate(()=>({fileArrayBuffer:typeof File.prototype.arrayBuffer,blobArrayBuffer:typeof Blob.prototype.arrayBuffer,cryptoSubtle:typeof crypto.subtle,digest:typeof crypto.subtle?.digest,matchAll:typeof ''.matchAll,arrayFrom:typeof Array.from,fileReader:typeof FileReader,worker:typeof Worker}));
+ const apis=await page.evaluate(()=>({fileArrayBuffer:typeof File.prototype.arrayBuffer,blobArrayBuffer:typeof Blob.prototype.arrayBuffer,cryptoSubtle:typeof crypto.subtle,digest:typeof crypto.subtle?.digest,matchAll:typeof ''.matchAll,arrayFrom:typeof Array.from,fileReader:typeof FileReader,worker:typeof Worker,readableStream:typeof ReadableStream,readableStreamAsyncIterator:typeof ReadableStream?.prototype?.[Symbol.asyncIterator]}));
  diagnostics.push('apis='+JSON.stringify(apis));
  await page.evaluate(()=>{window.__VISURA_TEST_DIAGNOSTICS=true});
  const bytes=await makeRealPdf();
