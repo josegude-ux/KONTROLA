@@ -225,3 +225,16 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Publicación: NO GO. Sin cambios en main, sin despliegue y sin cambios en PREPARA TANQUES.
 - Drive: NO SINCRONIZADO; conector Google Drive deshabilitado por administrador.
 - Siguiente paso: disponer de un entorno de navegador que cargue exactamente el HTML y los recursos vendor de la rama LAB para ejecutar el documento desde la UI; verificar el objeto IndexedDB recuperado byte a byte y revisar las dos ubicaciones pendientes. Después, vista previa/impresión controlada.
+
+
+## Resumen compacto de importación e incidencias · 2026-12-07 22:50 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN · Propuesta 2.
+- Orden: autorización del usuario recibida el 07/12/2026; no se proporcionó ID de orden. Se conserva el checkpoint existente, sin crear un identificador nuevo.
+- Actuación: en la rama LAB se añadió el KPI «Importadas sin incidencias», se convirtió «Incidencias» en acceso al detalle y se compactó el aviso de importación para mostrar un resumen. El detalle conserva los PDF no importados, incidencias de cargas y avisos de descartes. Duplicadas omitidas y canceladas no se contabilizan como importadas.
+- Código: `control-cargas-prueba3.html`, commit `d024eb72da02ffccf3c974e5fa239200d543f642`.
+- Pruebas: ampliación `tests/visura15-propuesta2.spec.mjs`, commit `73d3859537db33a0c8454f6740219e041666d338`. Workflow dedicado run `47927591728`: job regression SUCCESS; job browser IN_PROGRESS al registrar este checkpoint. CI general run `47927591336` también en curso.
+- Estado: LAB implementado; homologación de navegador pendiente. No se ha modificado main ni publicado.
+- Datos: solo fixtures sintéticos; no se modifican claves localStorage, IndexedDB, PDFs originales ni datos reales.
+- Drive: NO SINCRONIZADO (sin acceso confirmado).
+- Siguiente paso: esperar resultado de Chromium/WebKit, corregir fallos si aparecen y entregar evidencia. La publicación requerirá autorización independiente.
