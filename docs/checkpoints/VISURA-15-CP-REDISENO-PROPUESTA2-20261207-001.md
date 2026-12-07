@@ -112,3 +112,19 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Alcance: solo este registro documental; sin cambios de aplicación, datos ni publicación.
 - Evidencia inicial: el catálogo de herramientas disponible permite consultar ejecuciones y repetir jobs fallidos, pero no ofrece una acción de workflow_dispatch.
 - Verificación pendiente: consultar ejecuciones asociadas al nuevo commit y confirmar si los jobs comienzan.
+
+
+## Revisión adicional de pruebas y disparo PR · 2026-12-07 21:06 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN.
+- Orden: continuidad de la autorización vigente; sin ID de orden comunicado.
+- Actuación:
+  - Se generó un push documental controlado en LAB, commit `9429f7bdef54d8a3d343ef553ad60e3a5c9a8c72`; consulta de Actions devolvió cero runs y cero status checks.
+  - Se abrió PR técnico #123 contra LAB para provocar evento `pull_request`; consulta por SHA `62d21c2deab5f4216c1c842f7c4f4a4549348008` devolvió cero runs y cero status checks. PR #123 cerrado sin merge; no contiene código de aplicación.
+  - Revisión estática adicional de `tests/visura15-propuesta2.spec.mjs`: detectada expectativa incorrecta del KPI de peso. En `es-ES`, 2500 se representa como `2500`, no `2.500`. Corregida en LAB, commit `b425184775c0680c8c8d55e8f68891e0f7b2ae26`.
+  - Verificación local de sintaxis `node --check` del spec actualizado: PASS. No equivale a ejecución Playwright.
+- Estado: test corregido y sintaxis verificada; ejecución de navegador sigue NO VERIFICADA. No se afirma PASS funcional.
+- Evidencia: PR técnico cerrado https://github.com/josegude-ux/KONTROLA/pull/123 ; rama LAB https://github.com/josegude-ux/KONTROLA/tree/lab/visura15-redisenio-propuesta2-20261207.
+- Límites pendientes: ejecución real Actions; pruebas Chromium/WebKit; importación PDF real; persistencia IndexedDB de PDF originales; regresión de impresión. No se ha modificado la app fuera del HTML ya existente ni se ha publicado.
+- Drive: NO SINCRONIZADO.
+- Siguiente paso: habilitar/verificar ejecución de Actions en GitHub o usar runner autorizado con navegador. Mantener publicación NO GO hasta superar esas pruebas.
