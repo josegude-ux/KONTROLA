@@ -50,3 +50,18 @@
 
 ## Siguiente paso
 Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregir cualquier fallo en esta misma rama. Solo después de validar la homologación completa, presentar recomendación de publicación; esta autorización no permite publicar.
+
+
+## Revisión de continuidad · 2026-12-07 20:47 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN.
+- ID de orden: VISURA-15-REDISENO-PROPUESTA2-20261207-001 (continuidad del mismo encargo; sin ID nuevo).
+- Actuación: inspección del workflow, configuración Playwright, fixtures sintéticos y selectores del rediseño.
+- Estado: LAB conservado; pruebas de navegador NO EJECUTADAS.
+- Evidencia: el workflow `.github/workflows/visura15-propuesta2-lab.yml` está en la rama LAB, pero no figura en el catálogo de workflows de la rama predeterminada `main`; la consulta de ejecuciones para HEAD `9f2e72e4360ceaf19a374cbb1978e23c4a7deec1` devuelve cero ejecuciones `push`. La consulta del workflow por nombre devuelve 404. La rama `main` conserva su conjunto de workflows previo; no se modificó.
+- Diagnóstico: no se dispone de una vía autorizada desde las herramientas conectadas para despachar manualmente un workflow que no está registrado en `main`. No se altera `main`, no se abre PR y no se cambia el alcance para forzar CI.
+- Pruebas: revisados estáticamente fixture, clave localStorage, contadores CORUÑA/FERROL y orden responsive. Esto NO sustituye ejecución Chromium/WebKit. Persisten pendientes regresión PDF/impresión e IndexedDB real.
+- Capturas: no generadas; sin ejecución de Playwright.
+- Evidencia Drive: NO SINCRONIZADO.
+- Checkpoint: actualización documental del checkpoint existente; no crea un ID nuevo.
+- Siguiente paso: requiere habilitar la ejecución CI desde el flujo de integración autorizado (p. ej., autorización expresa para añadir el disparador necesario en `main` o para abrir un PR de validación). Hasta entonces, mantener NO GO de publicación.
