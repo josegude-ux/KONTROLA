@@ -143,3 +143,20 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Drive: NO SINCRONIZADO; no se ha confirmado acceso autorizado al destino.
 - Checkpoint: actualización del documento existente, sin crear un ID nuevo.
 - Siguiente paso: recoger el resultado del run #47911375221; si Chromium/WebKit falla, corregir la causa en LAB y volver a probar. Si pasa, ampliar validación PDF/IndexedDB/impresión antes de recomendar publicación.
+
+
+## Homologación automatizada Chromium/WebKit · 2026-12-07 21:27 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN.
+- Orden: continuidad de la autorización vigente; sin ID de orden comunicado.
+- Actuación: verificación de los dos workflows CI disparados por el commit correctivo `cbbf0b496a57c0aeef847ac70e8136be7f43e192`.
+- Estado: PASS en ambas ejecuciones. Workflow general #47911375221: jobs `test` y `visura15-browser` completados con éxito; dependencias, vendor, sintaxis, regresión general, migraciones/RLS/concurrencia y navegador completados. Workflow dedicado #47911375198: jobs `regression` y `browser` completados con éxito.
+- Evidencia de navegador: Playwright ejecutó 4 pruebas, 4 PASS (Chromium escritorio 1440 px, Chromium móvil 390 px, WebKit escritorio 1440 px y WebKit móvil 390 px). Comprobados contadores (3 cargas, 35 referencias, 2500 kg, 1 incidencia; CORUÑA 2 / FERROL 1), filtros, selección múltiple, geometría responsive y conservación exacta del localStorage sintético.
+- Capturas: artefacto `visura15-propuesta2-evidencias`, ID `16101266919`, 414.816 bytes, dos PNG (escritorio y móvil), caduca 2027-03-07. Artefacto adicional del workflow dedicado ID `16101590748`. Evidencia visual descargada y revisada.
+- Evidencia: workflow general https://github.com/josegude-ux/KONTROLA/actions/runs/47911375221 ; workflow dedicado https://github.com/josegude-ux/KONTROLA/actions/runs/47911375198 ; commit correctivo https://github.com/josegude-ux/KONTROLA/commit/cbbf0b496a57c0aeef847ac70e8136be7f43e192 ; artefacto https://github.com/josegude-ux/KONTROLA/actions/runs/47911375221#artifacts.
+- Aislamiento: comparación `main` vs base `6db93222f12d186321396f579aa898390cf59491`: exactamente dos archivos CI cambiados (`.github/workflows/ci.yml` y `.github/workflows/visura15-propuesta2-lab.yml`); cero código de aplicación en `main`. El rediseño permanece en LAB.
+- Límites de validación: las cuatro pruebas cubren UI, datos sintéticos, filtros, selección, responsive y localStorage. No prueban importación/lectura de PDF real, conservación de PDF originales en IndexedDB, persistencia IndexedDB real ni salida física/impresión; esas regresiones siguen pendientes.
+- Publicación: NO GO; no se ha integrado ni desplegado el rediseño. PREPARA TANQUES permanece intacto.
+- Drive: NO SINCRONIZADO; no hay conector Google Drive disponible en esta sesión, por lo que no se ha podido publicar ni verificar el checkpoint en la carpeta central.
+- Checkpoint: actualización del documento existente, sin crear un ID nuevo.
+- Siguiente paso: ampliar pruebas de importación PDF real, persistencia IndexedDB de originales y regresión de impresión. Solo tras PASS de esos escenarios presentar evaluación de publicación para autorización independiente.
