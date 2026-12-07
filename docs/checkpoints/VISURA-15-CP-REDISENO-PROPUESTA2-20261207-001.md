@@ -7,10 +7,11 @@
 - Base recuperada: `main` HEAD `6db93222f12d186321396f579aa898390cf59491`
 - Versión de aplicación recuperada: `0.3.58` (sin bump; no publicar)
 - Primer commit de implementación: `93176e185b1c9d79613c4441ac419b758bf1bd9a`
-- Commit del registro inicial del checkpoint: `94da62c4281fdecf9093e93ea49bdf3f6d65df55` (el HEAD posterior incorpora esta actualización documental).
+- Commit del registro inicial del checkpoint: `94da62c4281fdecf9093e93ea49bdf3f6d65df55`; HEAD LAB posterior incluye la ampliación de tabla operativa y aserciones visuales.
 
 ## Alcance implementado
 - Cabecera VISURA PREPARA compacta y fija.
+- Tabla operativa compacta en escritorio (hoja/peso, datos logísticos, estado/acciones); se transforma en tarjetas táctiles en móvil.
 - Indicadores de cargas locales, referencias, kg e incidencias.
 - Panel de preparación/planificación a la izquierda y resumen diario a la derecha en escritorio.
 - Vista de una columna en móvil.
@@ -27,7 +28,7 @@
 
 ## Archivos modificados/añadidos
 - `control-cargas-prueba3.html`: estructura y CSS de la propuesta 2; contador de incidencias y contadores de destino.
-- `tests/visura15-propuesta2.spec.mjs`: pruebas de distribución, indicadores, filtros, selección y conservación de datos.
+- `tests/visura15-propuesta2.spec.mjs`: pruebas de distribución, tabla/tarjetas, indicadores, filtros, selección y conservación exacta de localStorage.
 - `playwright.visura15-propuesta2.config.mjs`: matriz Chromium/WebKit.
 - `.github/workflows/visura15-propuesta2-lab.yml`: regresión Node y navegador; publica capturas como artefacto cuando se ejecute.
 - `docs/checkpoints/VISURA-15-CP-REDISENO-PROPUESTA2-20261207-001.md`: este checkpoint.
