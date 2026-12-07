@@ -143,7 +143,7 @@ test('PDF real: importación, original íntegro en IndexedDB y preparación para
  await page.locator('#printReport').click();
  await expect.poll(()=>page.evaluate(()=>!!window.__visuraAlert||document.querySelectorAll('#originalPages .original-print-page img').length>0),{timeout:10000}).toBe(true);
  const printOutcome=await page.evaluate(()=>({alert:window.__visuraAlert,images:document.querySelectorAll('#originalPages .original-print-page img').length,called:window.__visuraPrintCalled}));
- expect(printOutcome.alert+'\\n'+diagnostics.join('\\n'),'diagnóstico de preparación de impresión').toBe('');
+ expect(printOutcome.alert,'diagnóstico de preparación de impresión: '+diagnostics.join('\\n')).toBe('');
  expect(printOutcome.images).toBe(1);
  await expect.poll(()=>page.evaluate(()=>window.__visuraPrintCalled)).toBe(true);
  await expect(page.locator('#originalPages img')).toHaveAttribute('alt','Hoja de carga original: mercancía 1');
