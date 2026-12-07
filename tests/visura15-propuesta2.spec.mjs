@@ -101,7 +101,7 @@ test('destino individual: edición, contadores y persistencia',async({page})=>{
  await page.setViewportSize({width:390,height:844}); await prepare(page);
  await expect(page.locator('#loadList')).toContainText('Destino: CORUÑA');
  await page.locator('[data-action="destination"][data-id="LP26-91001"]').click();
- const dest=page.locator('select[data-destination-id="LP26-91001"]');
+ const dest=page.locator('select.load-destination[data-destination-id="LP26-91001"]');
  await expect(dest).toBeVisible(); await dest.selectOption('FERROL');
  await expect(page.locator('#destinationCounters .destination-counter.ferrol strong')).toHaveText('2');
  await page.reload(); await expect(page.locator('#loadList')).toContainText('Destino: FERROL');
