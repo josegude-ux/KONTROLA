@@ -160,3 +160,30 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Drive: NO SINCRONIZADO; no hay conector Google Drive disponible en esta sesión, por lo que no se ha podido publicar ni verificar el checkpoint en la carpeta central.
 - Checkpoint: actualización del documento existente, sin crear un ID nuevo.
 - Siguiente paso: ampliar pruebas de importación PDF real, persistencia IndexedDB de originales y regresión de impresión. Solo tras PASS de esos escenarios presentar evaluación de publicación para autorización independiente.
+
+
+## Homologación PDF, IndexedDB e impresión en Chromium/WebKit · 2026-12-07 21:48 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN · Propuesta 2 LAB.
+- Orden: continuidad de la autorización vigente; no se ha facilitado ID de orden. No se crea uno nuevo.
+- Actuación:
+  - Se corrigió la lectura de archivos PDF con alternativa FileReader cuando Blob.arrayBuffer() no está disponible.
+  - Se añadió compatibilidad del iterador asíncrono de ReadableStream para el motor PDF en WebKit.
+  - Se adaptó el almacenamiento del original en IndexedDB a bytes binarios y metadatos separados; la lectura reconstruye el PDF como Blob, conservando el contenido.
+  - Se ajustó el test para permitir las URL blob: y data: necesarias en el flujo de impresión y verificar el original mediante SHA-256.
+- Estado: PASS en ambos workflows sobre el commit LAB 43ed08750c1e298b6dab6ccf559174654d40252d.
+  - Workflow dedicado #47915507623: regression PASS y browser PASS.
+  - Workflow general #47915507759: test PASS y visura15-browser PASS.
+  - Playwright: 6/6 PASS — Chromium escritorio/móvil, WebKit escritorio/móvil y prueba PDF real en Chromium y WebKit.
+  - PDF: importación de una hoja de carga sintética; validación de ID, referencias y peso; original persistido en IndexedDB, recuperado y verificado por tamaño, tipo, nombre y SHA-256 coincidente con el archivo de entrada; preparación de la hoja de mercancía e invocación del flujo de impresión comprobadas en ambos motores.
+- Evidencias:
+  - Workflow dedicado: https://github.com/josegude-ux/KONTROLA/actions/runs/47915507623
+  - Workflow general: https://github.com/josegude-ux/KONTROLA/actions/runs/47915507759
+  - Commit LAB: https://github.com/josegude-ux/KONTROLA/commit/43ed08750c1e298b6dab6ccf559174654d40252d
+  - Artefacto de evidencias visura15-propuesta2-evidencias, ID 16103130998, 414.816 bytes: https://github.com/josegude-ux/KONTROLA/actions/runs/47915507623#artifacts
+- Alcance y límites: pruebas automatizadas con PDF sintético y navegador; la invocación de window.print() está interceptada por el test, por lo que no equivale a certificar una impresión física en impresora. No se han utilizado documentos ni datos reales.
+- Aislamiento: el cambio de aplicación y sus pruebas permanecen en la rama LAB. No se ha integrado el rediseño en main, no se ha desplegado y no se ha modificado TANQUES.
+- Publicación: NO GO / pendiente de autorización independiente. La homologación técnica LAB no autoriza publicación.
+- Drive: NO SINCRONIZADO; no se ha verificado publicación del checkpoint en la carpeta central.
+- Checkpoint: actualización de este documento existente; no se crea un ID nuevo.
+- Siguiente paso: revisión final del diff y regresiones de impresión/distribución antes de presentar la propuesta para decisión de publicación, que seguirá requiriendo autorización expresa.
