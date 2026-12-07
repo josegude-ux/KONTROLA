@@ -128,3 +128,18 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Límites pendientes: ejecución real Actions; pruebas Chromium/WebKit; importación PDF real; persistencia IndexedDB de PDF originales; regresión de impresión. No se ha modificado la app fuera del HTML ya existente ni se ha publicado.
 - Drive: NO SINCRONIZADO.
 - Siguiente paso: habilitar/verificar ejecución de Actions en GitHub o usar runner autorizado con navegador. Mantener publicación NO GO hasta superar esas pruebas.
+
+
+## Corrección del mock y primera ejecución real de navegadores · 2026-12-07 21:26 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN.
+- Orden: continuidad de la autorización vigente; no se ha facilitado ID de orden. No se genera uno nuevo.
+- Actuación: revisión de logs de GitHub Actions y corrección en LAB del mock del módulo `src/prueba3-tiempos.mjs` en el spec Playwright.
+- Hallazgo verificable: los dos workflows sí estaban ejecutándose. En el run general #47907564359, el job `test` terminó PASS (dependencias, sintaxis, pruebas de regresión y migraciones/RLS/concurrencia); el job `visura15-browser` falló en la línea 12 de `tests/visura15-propuesta2.spec.mjs` por una cadena HTML mal escapada en el mock, antes de descubrir/ejecutar los tests (`No tests found`). El run dedicado #47905322205 presentó el mismo fallo de parseo.
+- Corrección aplicada exclusivamente en LAB: se simplifica el HTML devuelto por `badge(r)` a `<span>…</span>`, eliminando el atributo con comillas escapadas que rompía el parser. Commit: `cbbf0b496a57c0aeef847ac70e8136be7f43e192`.
+- Estado CI del commit de corrección: run #47911375221 observado en curso; jobs `test` y `visura15-browser` iniciados. No se declara aún PASS ni se presume resultado.
+- Evidencia: run anterior general https://github.com/josegude-ux/KONTROLA/actions/runs/47907564359 ; run anterior dedicado https://github.com/josegude-ux/KONTROLA/actions/runs/47905322205 ; commit correctivo https://github.com/josegude-ux/KONTROLA/commit/cbbf0b496a57c0aeef847ac70e8136be7f43e192 ; ejecución en curso https://github.com/josegude-ux/KONTROLA/actions/runs/47911375221.
+- Límites: solo se modificó el spec de pruebas en LAB. No se tocó código de aplicación, `main` ni TANQUES. Sin publicación ni despliegue. PDF real, persistencia IndexedDB del PDF original e impresión siguen pendientes de pruebas específicas.
+- Drive: NO SINCRONIZADO; no se ha confirmado acceso autorizado al destino.
+- Checkpoint: actualización del documento existente, sin crear un ID nuevo.
+- Siguiente paso: recoger el resultado del run #47911375221; si Chromium/WebKit falla, corregir la causa en LAB y volver a probar. Si pasa, ampliar validación PDF/IndexedDB/impresión antes de recomendar publicación.
