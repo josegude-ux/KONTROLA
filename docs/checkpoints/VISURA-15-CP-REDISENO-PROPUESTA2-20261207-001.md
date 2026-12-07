@@ -195,3 +195,18 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Checkpoint: actualización del documento existente `VISURA-15-CP-REDISENO-PROPUESTA2-20261207-001`, sin crear identificador nuevo.
 - Drive: NO SINCRONIZADO; conector Google Drive deshabilitado por administrador.
 - Siguiente paso: aportar una hoja de carga PDF real con datos personales/empresariales anonimizados, o confirmar un PDF de prueba representativo autorizado. Después se ejecutará importación, conciliación de campos, persistencia y revisión de impresión en dispositivo.
+
+
+## Primera validación con hoja de carga operativa · 2026-12-07 22:17:41 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN · Propuesta 2 LAB.
+- Orden: continuidad de la autorización vigente; no se ha facilitado ID de orden. Se conserva el checkpoint existente.
+- Actuación: análisis local del PDF operativo aportado por el usuario; no se copia el archivo ni sus datos identificativos al repositorio, CI ni Drive.
+- Evidencia del documento: PDF de 4 páginas. La lectura estructural identifica el almacén COR_01_COR; el documento declara 85 referencias de producto y total 251. La reconstrucción de filas por coordenadas detecta 85 códigos de producto y suma 251 unidades; unidades reconocidas: CAJA, BOTELLA, PACK, BARRIL y KG. No se incluyen datos de conductor, matrícula ni empresa en este checkpoint.
+- Estado: PASS preliminar de estructura, recuento y suma mediante extracción local por coordenadas (PyMuPDF/pdfplumber). NO equivale aún a ejecutar la función PDF.js de la aplicación en Chromium/WebKit ni a confirmar la persistencia real IndexedDB desde la UI.
+- Hallazgos: dos referencias presentan ubicación no normalizada por el patrón actual (una ubicación impresa como K079 y una referencia RET-10); deben conservarse sin asignar pasillo artificialmente y comprobarse visualmente en la importación real. No se detectaron diferencias en recuento ni total.
+- Privacidad: PDF original permanece únicamente como adjunto de esta conversación; no se ha subido a GitHub Actions, repositorio, Drive, Supabase ni BC. No se incorporan datos operativos identificables al checkpoint.
+- Pruebas previas Chromium/WebKit y pruebas sintéticas: permanecen PASS según ejecuciones #47915507623 y #47915507759. La prueba operativa en navegador, IndexedDB y vista/impresión del dispositivo sigue pendiente.
+- Publicación: NO GO. Sin cambios en main, sin despliegue y sin cambios en TANQUES.
+- Drive: NO SINCRONIZADO; conector Google Drive deshabilitado por administrador.
+- Siguiente paso: ejecutar el mismo PDF en el importador real de LAB con navegador, verificar que el aviso de lectura es verificado, contrastar las 85 referencias/251 unidades, persistencia del binario y relectura, y revisar las dos ubicaciones no normalizadas. Después, revisar vista previa e impresión sin publicar el documento.
