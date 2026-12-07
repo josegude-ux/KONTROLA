@@ -95,6 +95,8 @@ test('PDF real: importación, original íntegro en IndexedDB y preparación para
  page.on('console',message=>{if(message.type()==='error')diagnostics.push('console: '+message.text())});
  await page.setViewportSize({width:1440,height:1000});
  await emptyPage(page);
+ const apis=await page.evaluate(()=>({fileArrayBuffer:typeof File.prototype.arrayBuffer,blobArrayBuffer:typeof Blob.prototype.arrayBuffer,cryptoSubtle:typeof crypto.subtle,digest:typeof crypto.subtle?.digest,matchAll:typeof ''.matchAll,arrayFrom:typeof Array.from,fileReader:typeof FileReader,worker:typeof Worker}));
+ diagnostics.push('apis='+JSON.stringify(apis));
  const bytes=await makeRealPdf();
  await page.setInputFiles('#pdfs',{name:'LP26-91004.pdf',mimeType:'application/pdf',buffer:bytes});
  await expect.poll(()=>page.locator('#feedback').innerText(),{timeout:10000}).toMatch(/nuevas|No importados/);
