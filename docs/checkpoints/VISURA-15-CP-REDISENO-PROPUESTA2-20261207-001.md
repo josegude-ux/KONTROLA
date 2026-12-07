@@ -112,3 +112,10 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Alcance: solo este registro documental; sin cambios de aplicación, datos ni publicación.
 - Evidencia inicial: el catálogo de herramientas disponible permite consultar ejecuciones y repetir jobs fallidos, pero no ofrece una acción de workflow_dispatch.
 - Verificación pendiente: consultar ejecuciones asociadas al nuevo commit y confirmar si los jobs comienzan.
+
+
+## Validación de disparo pull_request · 2026-12-07
+
+- Actuación: preparar un PR técnico dirigido a la rama LAB para activar el evento `pull_request` del workflow CI existente, al no aparecer ejecuciones en los eventos push consultados.
+- Alcance: registro documental exclusivamente; no se modifica código de aplicación ni producción.
+- Cierre: este PR se utilizará solo para comprobar el disparo y la ejecución del pipeline; no autoriza publicación.
