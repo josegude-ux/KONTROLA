@@ -328,6 +328,7 @@ import {renderHojaRepartoUnica} from "./src/prueba3-reparto-unico.mjs";
 import {normalizarLP} from "./src/control-cargas-lp.mjs";
 import {normalizeP3Remote,remoteP3Filtered,countRemoteUndated,operatingP3Route,matchesOperatingP3Route} from "./src/prueba3-filtros.mjs";
 import {crearAdaptadorLocalDescarte} from "./src/control-cargas-descarte-adapter.mjs";
+import {leerObservacionesCabecera} from "./src/core.mjs";
 const VISURA_SCOPE=(()=>{const value=new URLSearchParams(location.search).get("visura_scope")||"";return /^[a-f0-9]{24}$/.test(value)?"_visura_"+value:"";})();
 if(!VISURA_SCOPE){document.body.textContent="Abre Control de Cargas desde tu sesión de VISURA PREPARA.";throw Error("Falta contexto de usuario de VISURA");}
 // PDF.js publicado con la aplicación (vendor/): funciona sin conexión y sin depender de un CDN externo.
@@ -663,7 +664,7 @@ function coldLoad(pages, fileName){
  const date=data.date?.replace(/\/(\d{2})$/,'/20$1')||'';
  if(!date)throw new Error(fileName+': no se reconoce la fecha de carga.');
  const crew=String(data.driver||'').split(/[;,]/).map(value=>value.replace(/^\s*[A-Z]{1,3}\d{2,4}\s+/,'').trim()).filter(Boolean);
- return {...data,driver:crew[0]||'',companion:crew.slice(1).join(' / '),date,truck,destination,hasCor,source:fileName,cold:data.products.filter(p=>p.location==='ZFRIO'&&p.qty>0),barrels:data.products.filter(p=>p.unit==='BARRIL'&&p.qty>0&&p.location!=='ZFRIO')};
+ return {...data,driver:crew[0]||'',companion:crew.slice(1).join(' / '),date,truck,destination,observations:leerObservacionesCabecera(pages),hasCor,source:fileName,cold:data.products.filter(p=>p.location==='ZFRIO'&&p.qty>0),barrels:data.products.filter(p=>p.unit==='BARRIL'&&p.qty>0&&p.location!=='ZFRIO')};
 }
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function reportHTML(loads,destination,date){
@@ -779,7 +780,7 @@ const fmtQty=n=>Number(n||0).toLocaleString('es-ES',{maximumFractionDigits:3});
 const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(loads));localStorage.setItem(OPKEY,JSON.stringify(operators));return true}catch(e){notify('No se ha podido guardar: '+e.message,'warn');return false}}
 function notify(msg,t=''){const el=$('feedback');el.className='notice '+t;el.textContent=msg}
-function renderIncidentPanel(){const records=loads.filter(r=>!isVerified(r));const errors=lastImportErrors||[];const notices=lastImportNotices||[];const panel=$('incidentPanel');const link=$('incidentsLink');const has=records.length+errors.length+notices.length>0;link.hidden=!has;const rows=records.map(r=>'<p><b>'+html(r.id)+'</b> · '+html(firstIncident(r))+'</p>').join('');const fileErrors=errors.map(x=>'<p>'+html(x)+'</p>').join('');const notes=notices.map(x=>'<p>'+html(x)+'</p>').join('');$('incidentPanelContent').innerHTML=(rows||fileErrors||notes)?rows+fileErrors+notes:'<p class="muted">No hay incidencias pendientes.</p>';if(!has)panel.classList.add('hidden')}
+function renderIncidentPanel(){const records=loads.filter(r=>!isVerified(r));const errors=lastImportErrors||[];const notices=lastImportNotices||[];const panel=$('incidentPanel');const link=$('incidentsLink');const has=records.length+errors.length>0;link.hidden=!has;const rows=records.map(r=>'<p><b>'+html(r.id)+'</b> · '+html(firstIncident(r))+'</p>').join('');const fileErrors=errors.map(x=>'<p>'+html(x)+'</p>').join('');const notes=notices.map(x=>'<p>'+html(x)+'</p>').join('');$('incidentPanelContent').innerHTML=(rows||fileErrors||notes)?rows+fileErrors+notes:'<p class="muted">No hay incidencias pendientes.</p>';if(!has)panel.classList.add('hidden')}
 $('incidentsLink').addEventListener('click',e=>{e.preventDefault();$('incidentPanel').classList.remove('hidden');$('incidentPanel').scrollIntoView({behavior:'smooth',block:'start'})});$('closeIncidentPanel').addEventListener('click',()=>$('incidentPanel').classList.add('hidden'));
 const stateOf=r=>r.status==='En preparación'?'En curso':r.status||'Pendiente';
 const isVerified=r=>r.verified===true&&Array.isArray(r.products)&&(r.products.length>0||r.hasCor===false);
@@ -843,10 +844,10 @@ function list(){
   const valid=isVerified(r);
   return '<div class="load-entry"><label class="load-check" title="Marcar para imprimir"><input type="checkbox" data-select-id="'+html(r.id)+'" aria-label="Imprimir carga '+html(r.id)+'" '+(selectedIds.has(r.id)?'checked':'')+'></label><div class="list-btn" role="button" tabindex="0" data-load="'+html(r.id)+'" aria-label="Abrir carga '+html(r.id)+'">'+
    '<div class="line"><span class="name">'+html(r.id)+'</span><span class="kg">'+fmt(r.weight)+' kg</span></div>'+
-   '<div class="mini">'+html(r.driver||'Repartidor pendiente')+' · '+html(r.plate||'Sin matrícula')+' · Ruta: '+html(operatingP3Route(r)||'Sin asignar')+'</div>'+
+   '<div class="mini">'+html(r.driver||'Repartidor pendiente')+' · '+html(r.plate||'Sin matrícula')+' · Destino: '+html(operatingP3Route(r)||'Sin asignar')+' · Ruta: '+html(r.route||'Sin dato')+'</div>'+ (r.observations?'<div class="p3-meta">Observaciones: '+html(r.observations)+'</div>':'')+
    '<div class="footrow"><span style="font-size:13px">'+(r.refs==null?'Referencias sin verificar':r.refs+' referencias')+'</span><span>'+(p3Controller?p3Controller.badge(r):'<span class="p3-label">'+html(status)+'</span>')+'</span></div>'+
    (valid?'<div class="validation-line"><span class="ok">✓ Verificada · Lista para imprimir</span></div>':'<div class="validation-line"><span class="error">⚠ Con incidencias · Imprimible con aviso</span></div><div class="validation-message">'+html(firstIncident(r))+'</div>')+
-   '<div class="card-actions"><button type="button" class="btn light" data-action="report" data-id="'+html(r.id)+'">▤ Generar listado'+(valid?'':' (provisional)')+'</button>'+
+   '<div class="card-actions"><button type="button" class="btn light" data-action="destination" data-id="'+html(r.id)+'">Destino: '+html(operatingP3Route(r)||'Sin asignar')+' ▾</button><select class="load-destination hidden" data-destination-id="'+html(r.id)+'" aria-label="Destino individual de '+html(r.id)+'"><option value="CORUÑA" '+(operatingP3Route(r)==='CORUÑA'?'selected':'')+'>CORUÑA</option><option value="FERROL" '+(operatingP3Route(r)==='FERROL'?'selected':'')+'>FERROL</option></select><button type="button" class="btn light" data-action="report" data-id="'+html(r.id)+'">▤ Generar listado'+(valid?'':' (provisional)')+'</button>'+ 
    ''+
    '</div></div></div>';
  }).join('')||'<p class="muted">No hay cargas para mostrar.</p>';
@@ -854,6 +855,7 @@ function list(){
  syncSelectionUI();
 }
 $('loadList').addEventListener('change',e=>{
+ const destination=e.target.closest('select[data-destination-id]');if(destination){const r=loads.find(x=>x.id===destination.dataset.destinationId);if(!r)return;const old=r.destination;r.destination=destination.value;if(!persist())r.destination=old;list();return;}
  const el=e.target.closest('input[data-select-id]');
  if(!el)return;
  if(el.checked)selectedIds.add(el.dataset.selectId);else selectedIds.delete(el.dataset.selectId);
@@ -873,7 +875,7 @@ $('loadList').addEventListener('click',async e=>{
  if(p3Moved){p3Moved=false;return;}
  const remote=e.target.closest('[data-p3-remote]');if(remote&&p3Controller){const r=p3Controller.remoteByKey(remote.dataset.p3Remote);if(r)p3Controller.remoteOpen(r);return;}
  const action=e.target.closest('[data-action]');
- if(action){const r=loads.find(x=>x.id===action.dataset.id);if(!r)return;if(action.dataset.action==='report')openReport(r);return;}
+ if(action){const r=loads.find(x=>x.id===action.dataset.id);if(!r)return;if(action.dataset.action==='destination'){const select=action.parentElement.querySelector('[data-destination-id]');select.classList.toggle('hidden');if(!select.classList.contains('hidden'))select.focus();return;}if(action.dataset.action==='report')openReport(r);return;}
  const card=e.target.closest('[data-load]');if(card){const r=loads.find(x=>x.id===card.dataset.load);if(!r)return;if(p3Controller)await p3Controller.beforeOpen(r,()=>openDetail(r.id));else{notify('No se ha podido conectar el control de tiempos al servidor. Apertura en modo consulta.','warn');openDetail(r.id);}}
 });
 $('loadList').addEventListener('keydown',async e=>{if(e.target.matches('[data-load],[data-p3-remote]')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const r=loads.find(x=>x.id===e.target.dataset.load);if(r){if(p3Controller)await p3Controller.beforeOpen(r,()=>openDetail(r.id));else openDetail(r.id);}else if(p3Controller){const remote=p3Controller.remoteByKey(e.target.dataset.p3Remote);if(remote)p3Controller.remoteOpen(remote);}}});
@@ -1199,7 +1201,7 @@ function buildReport(r,target=$('reportPaper')){
  const rows=aisles.map(aisle=>'<tr class="aisle-row"><td class="aisle-code">'+html(aisle)+'</td>'+formats.map(k=>'<td>'+(summary.aisles[aisle][k]>0?fmtQty(summary.aisles[aisle][k]):'')+'</td>').join('')+'</tr>').join('');
  const totals='<tr class="aisle-total"><th>TOTAL</th>'+formats.map(k=>'<th>'+fmtQty(summary.units[k])+'</th>').join('')+'</tr>';
  const miss=summary.unlocated.filter(p=>p.qty>0);
- const facts=[['Nº de carga',r.id],['Peso'+(r.mixedWarehouse?' global vehículo':''),r.weight==null?'Pendiente':fmt(r.weight)+' kg'],['Referencias COR 1',r.refs],['Almacén',r.warehouse||'No indicado'],['Fecha de carga',r.date||'Sin dato'],['Repartidor',r.driver||'Sin dato']];
+ const facts=[['Nº de carga',r.id],['Peso'+(r.mixedWarehouse?' global vehículo':''),r.weight==null?'Pendiente':fmt(r.weight)+' kg'],['Referencias COR 1',r.refs],['Almacén',r.warehouse||'No indicado'],['Fecha de carga',r.date||'Sin dato'],['Destino operativo',operatingP3Route(r)||'Sin asignar'],['Observaciones PDF',r.observations||'Sin observaciones'],['Repartidor',r.driver||'Sin dato']];
  const palletLabel=Number.isInteger(r.palletsLarge)?r.palletsLarge+' grandes'+(Number.isInteger(r.palletsSmall)?' · '+r.palletsSmall+' pequeños':''):'No indicado';
  target.innerHTML='<h1>LISTADO DE PREPARACIÓN POR PASILLOS'+(isVerified(r)?'':' · PROVISIONAL')+'</h1><div class="sub">Control de Cargas · Exclusivamente MERCANCÍA de COR_01_COR · Sin líneas de envases ni palés</div>'+
   '<div class="report-logistics"><div class="report-logistics-cell"><small>MATRÍCULA</small><b>'+html(r.plate||'No indicada')+'</b></div><div class="report-logistics-cell"><small>PALÉS DE LA HOJA DE CARGA</small><b>'+html(palletLabel)+'</b></div></div>'+
@@ -1208,7 +1210,7 @@ function buildReport(r,target=$('reportPaper')){
   '<h2>RESUMEN POR TIPO DE UNIDAD</h2><table><thead><tr><th>Formato</th><th>Cantidad</th></tr></thead><tbody>'+formats.map(k=>'<tr><td>'+html(k)+'</td><td>'+fmtQty(summary.units[k])+'</td></tr>').join('')+'</tbody></table>'+
   '<h2>PREPARACIÓN POR PASILLOS</h2><table class="aisle-table"><thead><tr><th>Pasillo</th>'+cols+'</tr></thead><tbody>'+rows+totals+'</tbody></table>'+
   (miss.length?'<div class="report-warning"><b>SIN UBICACIÓN - localizar antes de preparar</b>'+miss.map(p=>'<p class="report-missing">'+html(p.sku)+' · '+html(p.description||'Sin descripción')+' · '+p.qty+' '+html(p.unit)+'</p>').join('')+'</div>':'')+
-  '<div class="report-foot">'+r.products.length+' referencias'+(isVerified(r)?' verificadas':' detectadas (SIN VERIFICAR)')+' · '+fmtQty(r.actualTotal)+' (suma '+(isVerified(r)?'de formatos distintos':'PROVISIONAL, NO CONFIRMADA')+'). Documento generado '+new Date().toLocaleString('es-ES')+'.</div>';
+  '<div class="report-foot">'+(r.observations?'<b>Observaciones de cabecera:</b> '+html(r.observations)+' · ':'')+r.products.length+' referencias'+(isVerified(r)?' verificadas':' detectadas (SIN VERIFICAR)')+' · '+fmtQty(r.actualTotal)+' (suma '+(isVerified(r)?'de formatos distintos':'PROVISIONAL, NO CONFIRMADA')+'). Documento generado '+new Date().toLocaleString('es-ES')+'.</div>';
 }
 let reportId=null,reportMode='single';
 function openReport(r){
