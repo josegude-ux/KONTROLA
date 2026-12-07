@@ -1,0 +1,75 @@
+name: LAB R7 - homologacion aislada de cabecera
+on:
+  push:
+    branches:
+      - lab/200-impresion-r7-20261121
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Regresiones Node
+        run: npm run check
+      - name: Instalar navegadores de prueba
+        if: always()
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium webkit
+      - name: Motor R7 completo, sin conexiones externas
+        if: always()
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/r7-server.log 2>&1 &
+          cat > .r7-browser-check.mjs <<'EOF'
+          import assert from 'node:assert/strict';
+          import {chromium,webkit} from 'playwright';
+          for (const [name,engine] of Object.entries({chromium,webkit})) {
+            const browser=await engine.launch({headless:true});
+            try {
+              const page=await browser.newPage({viewport:{width:1100,height:1000}});
+              await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8765/')||r.request().url().startsWith('data:')?r.continue():r.abort());
+              await page.goto('http://127.0.0.1:8765/lab/visura-prepara-impresion-r7.html');
+              await page.waitForFunction(()=>window.__VISURA_LAB_R5_PRINT__?.crearDocumentoDuplex);
+              const result=await page.evaluate(async()=>{
+                const api=window.__VISURA_LAB_R5_PRINT__;
+                const canvas=document.createElement('canvas');canvas.width=800;canvas.height=1120;
+                const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,800,1120);
+                ctx.fillStyle='black';ctx.font='24px Arial';ctx.fillText('OBSERVACION INFERIOR FICTICIA',25,100);ctx.fillText('FIN DE PAGINA',25,1080);
+                const src=canvas.toDataURL();
+                const data=[['LP-FICT-A','CORUÑA','EN DOS PALETS EUROPEOS',2],['LP-FICT-B','FERROL','',1],['LP-FICT-C','CORUÑA','X'.repeat(120),1]];
+                const fixture=data.map(([id,city,note,n])=>'<div class="batch-load" data-lp="'+id+'" data-destino="'+city+'" data-comentario="'+note+'">'+('<div class="original-print-page"><img src="'+src+'"></div>').repeat(n)+'<article class="batch-summary">RESUMEN FICTICIO</article></div>').join('');
+                const frame=document.createElement('iframe');frame.style.cssText='width:1100px;height:1100px';
+                const loaded=new Promise(resolve=>frame.onload=resolve);frame.srcdoc=api.printDocument(fixture);document.body.append(frame);await loaded;
+                const doc=frame.contentDocument;const stats=api.crearDocumentoDuplex(doc);
+                await Promise.all([...doc.images].map(i=>i.decode()));
+                const win=frame.contentWindow;
+                const rows=[...doc.querySelectorAll('.duplex-page.goods')].map(sheet=>{
+                  const h=sheet.querySelector('.cabecera-destino'),c=h.querySelector('.cabecera-comentario'),d=h.querySelector('.nombre-destino'),im=sheet.querySelector('img');
+                  const hr=h.getBoundingClientRect(),cr=c?.getBoundingClientRect(),dr=d.getBoundingClientRect(),ir=im.getBoundingClientRect(),sr=sheet.getBoundingClientRect();
+                  return {city:d.textContent,note:c?.textContent||'',center:!c||Math.abs((cr.left+cr.right-hr.left-hr.right)/2)<1,font:!c||['fontSize','fontFamily','fontWeight','color','letterSpacing'].every(k=>win.getComputedStyle(c)[k]===win.getComputedStyle(d)[k]),overlap:!!c&&cr.right>dr.left+1,fit:ir.top>=hr.bottom-1&&ir.bottom<=sr.bottom+1,original:im.src===src};
+                });
+                return {rows,stats,html:doc.documentElement.outerHTML};
+              });
+              assert.equal(result.stats.cargas,3);
+              assert.equal(result.stats.paginas,8);
+              assert.equal(result.stats.blancas,1);
+              assert.equal(result.rows.length,4);
+              assert.deepEqual(result.rows.map(r=>r.note),['EN DOS PALETS EUROPEOS','EN DOS PALETS EUROPEOS','','X'.repeat(120)]);
+              for(const r of result.rows) assert.ok(r.center&&r.font&&!r.overlap&&r.fit&&r.original,JSON.stringify(r));
+              if(name==='chromium'){
+                const print=await browser.newPage();await print.setContent(result.html);await print.evaluate(()=>Promise.all([...document.images].map(i=>i.decode())));
+                const pdf=await print.pdf({path:'/tmp/r7-ficticio.pdf',preferCSSPageSize:true,printBackground:true});
+                assert.ok(pdf.length>1000);
+                const {PDFDocument}=await import('pdf-lib');assert.equal((await PDFDocument.load(pdf)).getPageCount(),8);
+              }
+              console.log(name,JSON.stringify({stats:result.stats,rows:result.rows}));
+            } finally {await browser.close();}
+          }
+          EOF
+          node .r7-browser-check.mjs
