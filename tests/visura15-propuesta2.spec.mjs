@@ -26,7 +26,7 @@ for(const viewport of [{name:'desktop',width:1440,height:1000},{name:'mobile',wi
   const original=await page.evaluate(key=>localStorage.getItem(key),key);
   await expect(page.locator('#nLoads')).toHaveText('3');
   await expect(page.locator('#nRefs')).toHaveText('35');
-  await expect(page.locator('#nWeight')).toHaveText('2.500');
+  await expect(page.locator('#nWeight')).toHaveText('2500');
   await expect(page.locator('#nIncidents')).toHaveText('1');
   await expect(page.locator('#destinationCounters')).toContainText('CORUÑA');
   await expect(page.locator('#destinationCounters')).toContainText('FERROL');
