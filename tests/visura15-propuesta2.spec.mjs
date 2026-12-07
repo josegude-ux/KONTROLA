@@ -9,7 +9,7 @@ const loads=[
 async function prepare(page){
  await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
  await page.route('**/src/prueba3-tiempos.mjs',r=>r.fulfill({status:200,contentType:'text/javascript',body:
- "export async function iniciarTiemposPrueba3(){return {remoteRows(){return []},status(r){return r.status==='Finalizada'?'Finalizada':r.status==='En preparación'?'En preparación':'Sin iniciar'},badge(r){return '<span class=\\"p3-label\\">'+r.status+'</span>'},remoteCard(r){return '<div>'+r.codigo+'</div>'}}}"
+ "export async function iniciarTiemposPrueba3(){return {remoteRows(){return []},status(r){return r.status==='Finalizada'?'Finalizada':r.status==='En preparación'?'En preparación':'Sin iniciar'},badge(r){return '<span>'+r.status+'</span>'},remoteCard(r){return '<div>'+r.codigo+'</div>'}}}"
  }));
  await page.goto(url);
  await page.evaluate(({key,loads})=>localStorage.setItem(key,JSON.stringify(loads)),{key,loads});
