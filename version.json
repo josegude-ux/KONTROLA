@@ -1,4 +1,4 @@
 {
-  "version": "0.3.57",
-  "notes": "VISURA PREPARA 0.3.57: PRUEBA_3 corrige filtros de fecha, operario, ruta, matrícula, estado y búsqueda sobre cargas locales y copias compartidas; en iPhone/iPad se abre como página completa para evitar doble desplazamiento, conservando el ámbito local. Resultados visibles diferenciados, remotas sin fecha acreditada fuera del filtro de jornada y acceso desde Todo el historial. No modifica datos reales, PDF, IndexedDB ni servidor; mantiene mejoras R7 y CONTROL HORARIO de demostración."
+  "version": "0.3.58",
+  "notes": "VISURA PREPARA 0.3.58: PRUEBA_3 toma la ruta operativa Coruña/Ferrol del destino de impresión (y del prefijo del camión si falta), nunca de la etiqueta Ruta del PDF; sin reimportar ni modificar cargas. Anterior · VISURA PREPARA 0.3.57: PRUEBA_3 corrige filtros de fecha, operario, ruta, matrícula, estado y búsqueda sobre cargas locales y copias compartidas; en iPhone/iPad se abre como página completa para evitar doble desplazamiento, conservando el ámbito local. Resultados visibles diferenciados, remotas sin fecha acreditada fuera del filtro de jornada y acceso desde Todo el historial. No modifica datos reales, PDF, IndexedDB ni servidor; mantiene mejoras R7 y CONTROL HORARIO de demostración."
 }
