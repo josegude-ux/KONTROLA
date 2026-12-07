@@ -3,7 +3,7 @@ on:
   push:
     branches: [main, desarrollo/fase-1-operario, cursor/verificacion-fisica-cargas-8ba0, lab/visura15-redisenio-propuesta2-20261207]
   pull_request:
-    branches: [main, desarrollo/fase-1-operario, cursor/verificacion-fisica-cargas-8ba0]
+    branches: [main, desarrollo/fase-1-operario, cursor/verificacion-fisica-cargas-8ba0, lab/visura15-redisenio-propuesta2-20261207]
 permissions:
   contents: read
 jobs:
