@@ -536,10 +536,10 @@ async function guardarOriginal(id,file){
  const db=await openDB();
  return new Promise((resolve,reject)=>{
   const tx=db.transaction(STORE,'readwrite');
-  tx.objectStore(STORE).put(payload,id);
+  const request=tx.objectStore(STORE).put(payload,id);
+  request.onerror=()=>{const error=request.error;db.close();reject(error||new Error('No se pudo persistir el PDF original'))};
   tx.oncomplete=()=>{db.close();resolve(true)};
-  tx.onerror=()=>{db.close();reject(tx.error||new Error('Sin espacio para almacenar el PDF'))};
-  tx.onabort=()=>{db.close();reject(tx.error||new Error('Guardado cancelado'))};
+  tx.onabort=()=>{const error=tx.error;db.close();reject(error||new Error('Guardado cancelado'))};
  });
 }
 async function borrarTodosOriginales(){
