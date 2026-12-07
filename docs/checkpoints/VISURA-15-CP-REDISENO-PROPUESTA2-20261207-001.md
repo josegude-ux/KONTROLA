@@ -7,7 +7,7 @@
 - Base recuperada: `main` HEAD `6db93222f12d186321396f579aa898390cf59491`
 - Versión de aplicación recuperada: `0.3.58` (sin bump; no publicar)
 - Primer commit de implementación: `93176e185b1c9d79613c4441ac419b758bf1bd9a`
-- Último commit del checkpoint: pendiente (se actualiza tras esta escritura)
+- Commit del registro inicial del checkpoint: `94da62c4281fdecf9093e93ea49bdf3f6d65df55` (el HEAD posterior incorpora esta actualización documental).
 
 ## Alcance implementado
 - Cabecera VISURA PREPARA compacta y fija.
@@ -36,9 +36,9 @@
 - Recuperación de rama, HEAD, versión y código: PASS.
 - Aislamiento en rama LAB: PASS.
 - Comprobación estructural de los contenedores de dos columnas y cierre del bloque de planificación: PASS.
-- Pruebas automáticas escritas para Chromium y WebKit, escritorio 1440 px y móvil 390 px: PREPARADAS, NO EJECUTADAS/NO OBSERVADAS.
+- Pruebas automáticas escritas para Chromium y WebKit, escritorio 1440 px y móvil 390 px: PREPARADAS. GitHub Actions no ha devuelto ninguna ejecución asociada a la rama; por tanto, NO EJECUTADAS/NO OBSERVADAS.
 - Importación PDF, procesamiento real de PDF, impresión física y IndexedDB en navegador: pendientes de regresión ejecutada.
-- Capturas comparativas: pendientes de ejecución CI; el workflow guardará `visura15-desktop.png` y `visura15-mobile.png` como artefacto.
+- Capturas comparativas: pendientes; el test crea `visura15-desktop.png` y `visura15-mobile.png` y el workflow está configurado para adjuntar `artifacts/` como artefacto, pero no existe ejecución CI observada.
 - Drive: NO SINCRONIZADO (no se ha confirmado acceso autorizado).
 
 ## Límites de seguridad
