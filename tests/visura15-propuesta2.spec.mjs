@@ -27,6 +27,7 @@ async function makeRealPdf(){
  line('Fecha carga: 07/12/2026',20,750);
  line('LP26-91004',20,735);
  line('Camion: CR009',20,720);
+ line('Observaciones: Acceso lateral',20,690);
  line('Peso carga: 1250',20,705);
  line('M E R C A N C I A',20,680,14);
  line('A101-1 PRD0000001',90,630);
@@ -114,6 +115,7 @@ test('PDF real: importación, original íntegro en IndexedDB y preparación para
  expect(feedback+'\\n'+diagnostics.join('\\n'),'diagnóstico de importación PDF').toContain('1 nuevas');
  expect(feedback).toContain('1 importadas sin incidencias');
  await expect(page.locator('#nImported')).toHaveText('1');
+ await expect(page.locator('#loadList')).toContainText('Observaciones: Acceso lateral');
  await expect(page.locator('#nIncidents')).toHaveText('0');
  await expect(page.locator('#incidentsLink')).toBeHidden();
  await expect(page.locator('#loadList')).toContainText('Destino: CORUÑA');
