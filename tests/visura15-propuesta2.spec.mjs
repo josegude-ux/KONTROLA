@@ -12,7 +12,7 @@ const loads=[
 ];
 
 async function emptyPage(page){
- await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
+ await page.route('**/*',r=>{const url=new URL(r.request().url());return url.hostname==='127.0.0.1'||url.protocol==='blob:'||url.protocol==='data:'?r.continue():r.abort()});
  await page.route('**/src/prueba3-tiempos.mjs',r=>r.fulfill({status:200,contentType:'text/javascript',body:
   "export async function iniciarTiemposPrueba3(){return {remoteRows(){return []},status(r){return r.status==='Finalizada'?'Finalizada':r.status==='En preparación'?'En preparación':'Sin iniciar'},badge(r){return '<span>'+r.status+'</span>'},remoteCard(r){return '<div>'+r.codigo+'</div>'},syncCopies(){return Promise.resolve()},beforeOpen(r,open){open()}}}"
  }));
@@ -40,7 +40,7 @@ async function makeRealPdf(){
 }
 
 async function prepare(page){
- await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
+ await page.route('**/*',r=>{const url=new URL(r.request().url());return url.hostname==='127.0.0.1'||url.protocol==='blob:'||url.protocol==='data:'?r.continue():r.abort()});
  await page.route('**/src/prueba3-tiempos.mjs',r=>r.fulfill({status:200,contentType:'text/javascript',body:
  "export async function iniciarTiemposPrueba3(){return {remoteRows(){return []},status(r){return r.status==='Finalizada'?'Finalizada':r.status==='En preparación'?'En preparación':'Sin iniciar'},badge(r){return '<span>'+r.status+'</span>'},remoteCard(r){return '<div>'+r.codigo+'</div>'},syncCopies(){return Promise.resolve()},beforeOpen(r,open){open()}}}"
  }));
