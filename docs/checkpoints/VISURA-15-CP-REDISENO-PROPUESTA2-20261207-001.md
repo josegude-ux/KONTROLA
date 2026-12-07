@@ -181,3 +181,17 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Cumplimiento documental: la transferencia R1 mantiene como regla no hacer push/merge/PR/despliegues sin autorización específica; los cambios de aplicación se limitaron a LAB y main contiene solo las dos modificaciones CI previamente autorizadas. No se escribieron datos reales ni se tocaron Supabase/BC.
 - Checkpoint: actualización del documento existente, sin ID nuevo.
 - Siguiente paso: validar el flujo con un PDF operativo anonimizado/autorizado y revisión manual de impresión; después emitir evaluación de publicación para autorización independiente.
+
+
+## Revisión de disponibilidad de PDF operativo · 2026-12-07 22:13 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN · Propuesta 2 LAB.
+- Orden: continuidad de la autorización vigente; sin ID de orden comunicado y sin ID nuevo.
+- Actuación: revisión del documento de transferencia R1 y búsqueda de archivos PDF en los adjuntos de esta conversación y en el árbol Git del repositorio KONTROLA.
+- Hallazgo: no se ha localizado ningún PDF operativo anonimizado/autorizado. En el repositorio solo aparecen cuatro documentos identificados expresamente como ficticios: `matriculas.pdf`, `matriculas_2dias.pdf`, `reparto.pdf` y `reparto_2dias.pdf`, bajo `docs/evidencias/impresion-ficticia-20261117/`. El único adjunto documental disponible en esta conversación es la transferencia R1; no contiene una hoja de carga real.
+- Restricción: la transferencia R1 exige autorización específica para push, merge, PR, despliegues y escrituras productivas; se mantiene el rediseño solo en LAB, sin despliegue, sin escrituras a Supabase/BC y sin modificación de TANQUES.
+- Estado: BLOQUEADO para validación con PDF operativo real por falta de documento fuente. Las pruebas sintéticas Chromium/WebKit permanecen PASS; no se sustituyen por fixtures ficticios ni se presentan como evidencia operativa.
+- Evidencia: árbol Git del commit LAB previo `6b0c19291cac52859e1b78a5c73a8de70674a98a`; transferencia `VISURA-KT-TRANSFERENCIA-001 R1` (adjunto de esta conversación).
+- Checkpoint: actualización del documento existente `VISURA-15-CP-REDISENO-PROPUESTA2-20261207-001`, sin crear identificador nuevo.
+- Drive: NO SINCRONIZADO; conector Google Drive deshabilitado por administrador.
+- Siguiente paso: aportar una hoja de carga PDF real con datos personales/empresariales anonimizados, o confirmar un PDF de prueba representativo autorizado. Después se ejecutará importación, conciliación de campos, persistencia y revisión de impresión en dispositivo.
