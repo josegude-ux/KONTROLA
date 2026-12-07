@@ -55,7 +55,7 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 ## Revisión de continuidad · 2026-12-07 20:47 Europe/Madrid
 
 - Módulo: 15 · PREPARA ALMACÉN.
-- ID de orden: VISURA-15-REDISENO-PROPUESTA2-20261207-001 (continuidad del mismo encargo; sin ID nuevo).
+- ID de orden: no consta un identificador explícito en la orden original; se conserva el identificador de checkpoint existente y no se crea un ID de orden nuevo.
 - Actuación: inspección del workflow, configuración Playwright, fixtures sintéticos y selectores del rediseño.
 - Estado: LAB conservado; pruebas de navegador NO EJECUTADAS.
 - Evidencia: el workflow `.github/workflows/visura15-propuesta2-lab.yml` está en la rama LAB, pero no figura en el catálogo de workflows de la rama predeterminada `main`; la consulta de ejecuciones para HEAD `9f2e72e4360ceaf19a374cbb1978e23c4a7deec1` devuelve cero ejecuciones `push`. La consulta del workflow por nombre devuelve 404. La rama `main` conserva su conjunto de workflows previo; no se modificó.
