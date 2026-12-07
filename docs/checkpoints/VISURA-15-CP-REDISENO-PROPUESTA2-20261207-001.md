@@ -96,3 +96,11 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Seguridad: no se integró el rediseño de aplicación en main; no se tocó TANQUES; no se desplegó ni publicó.
 - Drive: NO SINCRONIZADO.
 - Siguiente paso: obtener una ejecución real de los jobs de regresión y Chromium/WebKit. Hasta entonces, mantener BLOQUEADO / NO GO de publicación. Completar pruebas adicionales de importación PDF, IndexedDB y salida de impresión antes de certificar preservación integral.
+
+
+## Límite de ejecución local · 2026-12-07 20:54 Europe/Madrid
+
+- Actuación: se intentó obtener el repositorio LAB en el entorno local para ejecutar Playwright fuera de Actions.
+- Resultado: NO DISPONIBLE; el entorno no pudo resolver `github.com` (error DNS). No se descargó ni ejecutó código localmente.
+- Estado de pruebas: sigue sin existir evidencia ejecutada de Chromium/WebKit, PDF real, IndexedDB o impresión.
+- Siguiente paso: recuperar la ejecución desde GitHub Actions o disponer de un runner con acceso al repositorio. Mantener publicación NO GO.
