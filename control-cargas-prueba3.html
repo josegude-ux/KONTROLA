@@ -165,21 +165,130 @@
 .p3-filter-count{font-size:13px;font-weight:750;color:#234965;background:#e6f0f8;border-radius:10px;padding:9px 12px;margin:12px 0 0}
 .p3-filter-note{font-size:12px;color:#764b18;line-height:1.45;margin:5px 0 7px}.p3-filter-note:empty{display:none}
 @media(max-width:650px){#p3StandaloneHead{padding:9px 14px 12px}#p3StandaloneHead h1{font-size:20px;margin-top:3px}.wrap{padding:8px 10px 18px}.cards{margin:8px 0}.notice{padding:9px;margin-top:9px}.panel{padding:12px;margin-top:9px}}
+
+/* VISURA PREPARA · propuesta 2: capa visual de la pantalla principal */
+:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#142d43;background:#f2f5f8}
+body{background:#f2f5f8;color:#142d43}
+#p3StandaloneHead{position:sticky;top:0;z-index:15;padding:calc(10px + env(safe-area-inset-top,0px)) clamp(16px,3vw,34px) 17px;background:#102d45;border-bottom:3px solid #e87532;box-shadow:0 5px 18px #102d4524}
+.brand-row{display:flex;align-items:center;gap:15px;max-width:1440px;margin:0 auto 9px}
+.brand-mark{font-size:17px;font-weight:900;letter-spacing:1.2px;color:#fff}.brand-mark span{color:#f18a48;font-weight:700}
+.head-context{margin-left:auto;color:#b9c9d5;font-size:10px;font-weight:750;letter-spacing:1.3px}
+#p3StandaloneHead .p3-back-visura{margin:0;padding:7px 10px;border-color:#7890a3;color:#eaf1f6;font-size:12px}
+#p3StandaloneHead .eyebrow,#p3StandaloneHead h1{max-width:1440px;margin-left:auto;margin-right:auto}
+#p3StandaloneHead .eyebrow{font-size:10px;color:#f5a16c;letter-spacing:1.6px}
+#p3StandaloneHead h1{font-size:clamp(21px,2.1vw,29px);letter-spacing:-.7px;margin-top:3px}
+main.wrap{max-width:1440px;padding:17px 32px 28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,390px);grid-template-areas:"toolbar toolbar" "version version" "feedback feedback" "metrics metrics" "validation validation" "prep daily" "loads daily" "foot foot";align-items:start;gap:0 18px}
+main.wrap>.toolbar{grid-area:toolbar;align-items:center;margin-bottom:8px}
+main.wrap>.toolbar h2{font-size:19px;color:#163b56}
+main.wrap>.toolbar .muted{font-size:12px}
+main.wrap>.notice:not(#feedback){grid-area:version;margin:0 0 8px;padding:9px 13px;border-left:4px solid #e87532;border-radius:8px;background:#e8eef3;color:#38556b}
+#feedback{grid-area:feedback;margin:0 0 10px;padding:8px 12px;border-radius:8px}
+.cards{grid-area:metrics;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:0 0 9px}
+.metric{border:1px solid #e0e7ed;border-top:3px solid #e87532;border-radius:12px;padding:11px 15px;text-align:left;box-shadow:0 3px 12px #163b5609}
+.metric strong{font-size:25px;color:#163b56}.metric span{font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.65px}
+.metric-alert{border-top-color:#c45c45}.metric-alert strong{color:#b94f3e}
+#validationOverview{grid-area:validation;margin:0 0 10px;padding:8px 12px;border-radius:8px;background:#fff;border:1px solid #e1e8ed}
+#dailyPanel{grid-area:daily;position:sticky;top:116px;margin:0!important;padding:17px;border:1px solid #dfe7ed;border-radius:13px;box-shadow:0 4px 16px #163b560a}
+.section-kicker{font-size:9px;font-weight:850;letter-spacing:1.2px;color:#dc7339;margin-bottom:5px}
+#dailyPanel h3{font-size:17px;margin-bottom:10px}
+.destination-counters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 13px}
+.destination-counter{display:flex;flex-direction:column;gap:2px;border-radius:10px;padding:10px;background:#eaf1f6;border-left:3px solid #e87532}
+.destination-counter.ferrol{border-left-color:#3e7895}
+.destination-counter small{font-size:10px;font-weight:900;letter-spacing:.8px;color:#264d67}
+.destination-counter strong{font-size:25px;line-height:1.15;color:#153a55}
+.destination-counter span{font-size:10px;color:#607789}
+#dailyPanel .muted{font-size:11px;margin:0 0 10px}
+#dailyPanel .two{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#dailyPanel .stats-filter label{font-size:10px}
+#dailyPanel input[type=date],#dailyPanel select{min-height:39px;font-size:13px;padding:8px}
+#dailyPanel .actions{margin:9px 0}
+#dailyPanel .actions .btn{min-height:37px;padding:8px 10px;font-size:11px}
+#dailyPanel .d-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#dailyPanel .d-cell{padding:9px;background:#f2f5f7;border-radius:8px}
+#dailyPanel .d-cell small{font-size:10px}#dailyPanel .d-cell strong{font-size:16px;margin-top:3px}
+#dailyPanel .thin{font-size:10px;line-height:1.4;margin:8px 0 0}
+.prep-tools{grid-area:prep;align-self:start;padding:13px 15px;background:#fff;border:1px solid #e0e7ed;border-radius:12px;margin:0 0 10px}
+.prep-tools .formlabel{margin:4px 0 5px;font-size:12px}
+.prep-tools .p3-search{margin:0;min-height:42px!important;font-size:14px}
+.prep-tools .filters{padding:8px 0 0;gap:6px}
+.prep-tools .filter{padding:7px 10px;font-size:11px}
+#p3FilteredCount{margin:7px 0 0;padding:7px 9px;font-size:10px}
+#p3UndatedNotice{margin:5px 0 0;font-size:10px}
+.loads-panel{grid-area:loads;margin:0!important;padding:14px;border:1px solid #dfe7ed;border-radius:13px;min-width:0}
+.loads-panel h3{font-size:16px;margin:0}
+.loads-panel .muted{font-size:11px}
+.loads-panel .batch-toolbar{margin-top:9px;gap:6px}
+.loads-panel .batch-toolbar .btn,.loads-panel .bottom .btn{min-height:38px;padding:8px 10px;font-size:11px;border-radius:8px}
+.loads-panel .bottom{margin-top:9px;gap:6px}
+.loads-panel details{font-size:12px}
+.load-entry{gap:7px;margin-top:8px}
+.load-entry .list-btn{padding:11px 12px;border-radius:10px;border-color:#e1e8ed}
+.load-entry .list-btn .name{font-size:14px}
+.load-entry .mini{font-size:11px;margin:6px 0}
+.load-entry .footrow{margin-top:7px}
+.load-entry .validation-line{margin-top:7px}
+.load-entry .card-actions{margin-top:7px}
+.load-entry .card-actions button{min-height:34px;font-size:11px}
+.load-check{min-width:35px;background:#edf2f6}
+main.wrap>.smallprint{grid-area:foot;margin:9px auto 0}
+@media(max-width:850px){
+ main.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"toolbar" "version" "feedback" "metrics" "validation" "prep" "daily" "loads" "foot";padding:13px 16px 24px;gap:0}
+ #dailyPanel{position:static;margin-bottom:10px!important}
+ .prep-tools{margin-bottom:10px}
+}
+@media(max-width:560px){
+ #p3StandaloneHead{padding-left:14px;padding-right:14px}
+ .brand-row{gap:8px}.brand-mark{font-size:14px}.head-context{font-size:8px;letter-spacing:.7px}
+ #p3StandaloneHead .p3-back-visura{font-size:10px;padding:6px 7px}
+ main.wrap{padding:10px 11px 22px}
+ main.wrap>.toolbar{align-items:flex-start;gap:9px}
+ main.wrap>.toolbar .stats-toolbar{width:100%;display:grid;grid-template-columns:1fr 1fr}
+ main.wrap>.toolbar .stats-toolbar .btn{min-height:39px;font-size:11px;padding:8px}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .metric{padding:9px 11px}.metric strong{font-size:22px}
+ #dailyPanel{padding:12px}
+ .loads-panel{padding:11px}
+ .loads-panel .batch-toolbar .btn{flex:1 1 42%;white-space:normal}
+ .loads-panel .bottom .btn{flex:1 1 45%;white-space:normal}
+ .load-entry .list-btn{padding:10px}
+}
+@media(max-width:360px){.head-context{display:none}#dailyPanel .two{grid-template-columns:1fr 1fr}.destination-counter{padding:8px}.destination-counter strong{font-size:22px}}
+
+/* Listado operativo tabular en escritorio; conserva la interacción y pasa a tarjetas en móvil. */
+.load-table-head{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(170px,.8fr);gap:12px;padding:8px 13px;margin-top:12px;background:#eaf0f4;border-radius:8px;color:#4e687b;font-size:9px;font-weight:900;letter-spacing:.8px}
+.loads-panel #loadList .load-entry{display:grid;grid-template-columns:35px minmax(0,1fr);gap:7px;margin-top:6px}
+.loads-panel #loadList .list-btn{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(170px,.8fr);align-items:center;gap:4px 12px;padding:9px 12px;margin:0;border-radius:8px}
+.loads-panel #loadList .list-btn>.line{grid-column:1;grid-row:1;justify-content:flex-start;flex-wrap:wrap}
+.loads-panel #loadList .list-btn>.mini{grid-column:2;grid-row:1;margin:0;font-size:10px;line-height:1.4}
+.loads-panel #loadList .list-btn>.footrow{grid-column:3;grid-row:1;margin:0;justify-content:flex-start;flex-wrap:wrap}
+.loads-panel #loadList .list-btn>.validation-line,.loads-panel #loadList .list-btn>.validation-message{grid-column:2/4;margin:0;font-size:10px}
+.loads-panel #loadList .list-btn>.card-actions{grid-column:3;margin:0}
+.loads-panel #loadList .list-btn .name{font-size:13px}
+.loads-panel #loadList .list-btn .kg{font-size:12px}
+@media(max-width:850px){
+ .load-table-head{display:none}
+ .loads-panel #loadList .list-btn{display:block;padding:11px 12px}
+ .loads-panel #loadList .list-btn>.line{justify-content:space-between}
+ .loads-panel #loadList .list-btn>.mini{margin:6px 0}
+ .loads-panel #loadList .list-btn>.footrow{margin-top:7px}
+ .loads-panel #loadList .list-btn>.validation-line,.loads-panel #loadList .list-btn>.validation-message{margin-top:6px}
+ .loads-panel #loadList .list-btn>.card-actions{margin-top:7px}
+}
 </style>
 </head>
 <body>
-<header class="head" id="p3StandaloneHead"><a href="./" id="p3BackToVisura" class="p3-back-visura">← Volver a VISURA</a><div class="eyebrow">VISURA PREPARA</div><h1>Hojas de carga</h1></header>
+<header class="head" id="p3StandaloneHead"><div class="brand-row"><a href="./" id="p3BackToVisura" class="p3-back-visura">← Volver a VISURA</a><div class="brand-mark">VISURA <span>PREPARA</span></div><div class="head-context">OPERACIONES · ALMACÉN</div></div><div class="eyebrow">CENTRO DE OPERACIONES LOGÍSTICAS</div><h1>Preparación de cargas</h1></header>
 <main class="wrap">
 <div class="toolbar"><div><h2>Preparación de cargas</h2><div class="muted">Ordenadas por peso · Datos locales de este dispositivo</div></div><div class="stats-toolbar"><button class="btn light" type="button" id="openStats">▥ Estadísticas locales anteriores</button><label class="btn" for="pdfs">＋ Importar PDF</label><input id="pdfs" type="file" accept="application/pdf,.pdf" multiple class="hidden"></div></div>
 
 <div class="notice"><strong id="installedVersion">Hojas de carga</strong> · Una importación, todos los listados.</div>
 <div id="feedback" class="notice" role="status" aria-live="polite">Puedes seleccionar varias hojas de carga desde Archivos o OneDrive.</div>
-<div class="cards"><div class="metric"><strong id="nLoads">0</strong><span>Cargas</span></div><div class="metric"><strong id="nRefs">0</strong><span>Referencias</span></div><div class="metric"><strong id="nWeight">0</strong><span>Kg totales</span></div></div>
+<div class="cards"><div class="metric"><strong id="nLoads">0</strong><span>Cargas locales</span></div><div class="metric"><strong id="nRefs">0</strong><span>Referencias</span></div><div class="metric"><strong id="nWeight">0</strong><span>Kg totales</span></div><div class="metric metric-alert"><strong id="nIncidents">0</strong><span>Incidencias</span></div></div>
 <div id="validationOverview" class="validation-overview" aria-live="polite"></div>
-<section class="panel" style="margin-top:14px" aria-label="Resumen diario"><h3>Resumen diario · PDF locales</h3><p class="muted">Este resumen cuenta los PDF de este dispositivo. Las copias compartidas se muestran por separado en el listado filtrado.</p><div class="two"><div class="stats-filter"><label for="dailyDate">Fecha de carga</label><input type="date" id="dailyDate"></div><div class="stats-filter"><label for="dailyOperator">Operario</label><select id="dailyOperator"></select></div><div class="stats-filter"><label for="dailyRoute">Ruta operativa</label><select id="dailyRoute"><option value="">Todas las rutas</option><option value="CORUÑA">Coruña</option><option value="FERROL">Ferrol</option><option value="SIN_ASIGNAR">Sin asignar</option></select></div><div class="stats-filter"><label for="dailyPlate">Matrícula</label><select id="dailyPlate"></select></div></div><div class="actions"><button class="btn light" id="dailyToday">Hoy</button><button class="btn ghost" id="dailyReset">Todo el historial</button></div><div class="d-grid" id="dailyCounts" aria-live="polite"></div><p class="thin" id="dailyNote"></p><p class="thin">Ruta operativa: destino utilizado por VISURA al imprimir las hojas de frío, no el campo Ruta del PDF.</p></section>
-<label for="loadSearch" class="formlabel">Buscar carga</label><input class="p3-search" id="loadSearch" type="search" placeholder="LP, ruta o matrícula" autocomplete="off"><div class="filters" id="filters"><button class="filter active" data-filter="Todas">Todas</button><button class="filter" data-filter="Sin iniciar">Sin iniciar</button><button class="filter" data-filter="En preparación">En preparación</button><button class="filter" data-filter="Finalizada">Finalizadas</button></div>
-<p id="p3FilteredCount" class="p3-filter-count" aria-live="polite"></p><p id="p3UndatedNotice" class="p3-filter-note" aria-live="polite"></p>
-<section class="panel"><div class="line"><div><h3>Cargas importadas</h3><div class="muted">Pulsa una carga para registrar su preparación.</div></div></div><div class="batch-toolbar"><button class="btn light" id="selectAll" type="button">☑ Seleccionar todas</button><button class="btn light" id="selectVisible" type="button">Marcar PDF locales visibles</button><button class="btn ghost" id="clearSelection" type="button">Desmarcar</button><button class="btn" id="printSelected" type="button" disabled>▤ Imprimir seleccionadas (0)</button></div><div class="bottom"><button class="btn" id="generateAll" disabled>Generar todos los listados (0)</button><button class="btn light" id="printPlates" type="button" disabled>Matrículas por peso · Coruña</button><button class="btn light" id="printDelivery" type="button" disabled>Hoja de reparto · Coruña</button></div><details><summary style="margin:12px 0;cursor:pointer">Revisar destinos Coruña / Ferrol</summary><div id="coldDestinations"></div></details><div id="loadList"></div><div class="bottom"><button class="btn light" id="backup">Guardar copia</button><label class="btn ghost" for="restoreInput">Restaurar copia</label><input id="restoreInput" type="file" accept="application/json,.json" class="hidden"><button class="btn ghost" id="clear">Eliminar cargas</button></div></section>
+<section class="panel daily-panel" id="dailyPanel" style="margin-top:14px" aria-label="Resumen diario"><div class="section-kicker">CONTROL DEL DÍA</div><h3>Resumen diario</h3><div class="destination-counters" id="destinationCounters" aria-live="polite"><div class="destination-counter"><small>CORUÑA</small><strong>0</strong><span>cargas</span></div><div class="destination-counter"><small>FERROL</small><strong>0</strong><span>cargas</span></div></div><p class="muted">Este resumen cuenta los PDF de este dispositivo. Las copias compartidas se muestran por separado en el listado filtrado.</p><div class="two"><div class="stats-filter"><label for="dailyDate">Fecha de carga</label><input type="date" id="dailyDate"></div><div class="stats-filter"><label for="dailyOperator">Operario</label><select id="dailyOperator"></select></div><div class="stats-filter"><label for="dailyRoute">Ruta operativa</label><select id="dailyRoute"><option value="">Todas las rutas</option><option value="CORUÑA">Coruña</option><option value="FERROL">Ferrol</option><option value="SIN_ASIGNAR">Sin asignar</option></select></div><div class="stats-filter"><label for="dailyPlate">Matrícula</label><select id="dailyPlate"></select></div></div><div class="actions"><button class="btn light" id="dailyToday">Hoy</button><button class="btn ghost" id="dailyReset">Todo el historial</button></div><div class="section-kicker">ESTADOS DE PREPARACIÓN</div><div class="d-grid" id="dailyCounts" aria-live="polite"></div><p class="thin" id="dailyNote"></p><p class="thin">Ruta operativa: destino utilizado por VISURA al imprimir las hojas de frío, no el campo Ruta del PDF.</p></section>
+<div class="prep-tools" id="prepTools"><div class="section-kicker">PLANIFICACIÓN</div><label for="loadSearch" class="formlabel">Buscar carga</label><input class="p3-search" id="loadSearch" type="search" placeholder="LP, ruta o matrícula" autocomplete="off"><div class="filters" id="filters"><button class="filter active" data-filter="Todas">Todas</button><button class="filter" data-filter="Sin iniciar">Sin iniciar</button><button class="filter" data-filter="En preparación">En preparación</button><button class="filter" data-filter="Finalizada">Finalizadas</button></div>
+<p id="p3FilteredCount" class="p3-filter-count" aria-live="polite"></p><p id="p3UndatedNotice" class="p3-filter-note" aria-live="polite"></p></div>
+<section class="panel loads-panel"><div class="line"><div><h3>Cargas importadas</h3><div class="muted">Pulsa una carga para registrar su preparación.</div></div></div><div class="batch-toolbar"><button class="btn light" id="selectAll" type="button">☑ Seleccionar todas</button><button class="btn light" id="selectVisible" type="button">Marcar PDF locales visibles</button><button class="btn ghost" id="clearSelection" type="button">Desmarcar</button><button class="btn" id="printSelected" type="button" disabled>▤ Imprimir seleccionadas (0)</button></div><div class="bottom"><button class="btn" id="generateAll" disabled>Generar todos los listados (0)</button><button class="btn light" id="printPlates" type="button" disabled>Matrículas por peso · Coruña</button><button class="btn light" id="printDelivery" type="button" disabled>Hoja de reparto · Coruña</button></div><details><summary style="margin:12px 0;cursor:pointer">Revisar destinos Coruña / Ferrol</summary><div id="coldDestinations"></div></details><div class="load-table-head" aria-hidden="true"><span>HOJA / PESO</span><span>DATOS LOGÍSTICOS</span><span>ESTADO / ACCIONES</span></div><div id="loadList"></div><div class="bottom"><button class="btn light" id="backup">Guardar copia</button><label class="btn ghost" for="restoreInput">Restaurar copia</label><input id="restoreInput" type="file" accept="application/json,.json" class="hidden"><button class="btn ghost" id="clear">Eliminar cargas</button></div></section>
 <p class="smallprint">Prueba local · Guarda el PDF generado · Las copias JSON no incluyen los PDF originales</p>
 </main>
 
@@ -223,7 +332,18 @@ const VISURA_SCOPE=(()=>{const value=new URLSearchParams(location.search).get("v
 if(!VISURA_SCOPE){document.body.textContent="Abre Control de Cargas desde tu sesión de VISURA PREPARA.";throw Error("Falta contexto de usuario de VISURA");}
 // PDF.js publicado con la aplicación (vendor/): funciona sin conexión y sin depender de un CDN externo.
 let pdfjsPromise=null;
+function ensureReadableStreamAsyncIterator(){
+ if(typeof ReadableStream==='undefined')return;
+ const prototype=ReadableStream.prototype;
+ if(typeof prototype[Symbol.asyncIterator]==='function')return;
+ Object.defineProperty(prototype,Symbol.asyncIterator,{configurable:true,writable:true,value:async function*(){
+  const reader=this.getReader();
+  try{while(true){const {value,done}=await reader.read();if(done)return;yield value;}}
+  finally{try{reader.releaseLock()}catch{}}
+ }});
+}
 function loadPdfjs(){
+ ensureReadableStreamAsyncIterator();
  if(!pdfjsPromise)pdfjsPromise=import('./vendor/pdf.min.mjs').then(m=>{m.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.mjs',location.href).href;return m;}).catch(e=>{pdfjsPromise=null;throw e;});
  return pdfjsPromise;
 }
@@ -366,6 +486,16 @@ function summarize(products){
 
 return {parseDocumentPages,summarize};
 })();
+function blobArrayBuffer(blob){
+ if(typeof blob.arrayBuffer==='function')return blob.arrayBuffer();
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(reader.result);
+  reader.onerror=()=>reject(reader.error||new Error('No se pudo leer el archivo local.'));
+  reader.onabort=()=>reject(new Error('Lectura del archivo local cancelada.'));
+  reader.readAsArrayBuffer(blob);
+ });
+}
 const {dayOf,dailyRows,counts,fingerprint,revised}=(()=>{
 const stateOf = r => r.status === 'En preparación' ? 'En curso' : r.status || 'Pendiente';
 function dayOf(r){
@@ -375,7 +505,7 @@ function dayOf(r){
 }
 function dailyRows(rows,f){return rows.filter(r=>(!f.day||dayOf(r)===f.day)&&['operator','route','plate'].every(k=>!f[k]||(r[k]||'')===f[k]));}
 function counts(rows){return Object.fromEntries(['Pendiente','En curso','Finalizada'].map(s=>[s,rows.filter(r=>stateOf(r)===s).length]));}
-async function fingerprint(file){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('');}
+async function fingerprint(file){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blobArrayBuffer(file))),b=>b.toString(16).padStart(2,'0')).join('');}
 function revised(old,incoming,hash,now=new Date().toISOString()){
  const next={...old,...incoming,pdfHash:hash,importedAt:old?.importedAt||now,updatedAt:now,warehouseParsingVersion:1};
  for(const k of ['operator','started','finished','status','automaticEnd','automaticEndReason','manualTimeEdited'])next[k]=old?.[k]??({operator:'',status:'Pendiente',started:null,finished:null}[k]??false);
@@ -400,13 +530,16 @@ const openDB=()=>new Promise((resolve,reject)=>{
 });
 async function guardarOriginal(id,file){
  if(!id||!file)throw new Error('Falta el PDF o su número de carga');
+ // Safari/WebKit puede rechazar la serialización de File en IndexedDB; se conserva
+ // el binario íntegro como Blob y el nombre/tipo como metadatos separados.
+ const payload={bytes:await blobArrayBuffer(file),name:file.name||'',type:file.type||'application/pdf'};
  const db=await openDB();
  return new Promise((resolve,reject)=>{
   const tx=db.transaction(STORE,'readwrite');
-  tx.objectStore(STORE).put(file,id);
+  const request=tx.objectStore(STORE).put(payload,id);
+  request.onerror=()=>{const error=request.error;db.close();reject(error||new Error('No se pudo persistir el PDF original'))};
   tx.oncomplete=()=>{db.close();resolve(true)};
-  tx.onerror=()=>{db.close();reject(tx.error||new Error('Sin espacio para almacenar el PDF'))};
-  tx.onabort=()=>{db.close();reject(tx.error||new Error('Guardado cancelado'))};
+  tx.onabort=()=>{const error=tx.error;db.close();reject(error||new Error('Guardado cancelado'))};
  });
 }
 async function borrarTodosOriginales(){
@@ -424,7 +557,7 @@ async function leerOriginal(id){
  return new Promise((resolve,reject)=>{
   const tx=db.transaction(STORE,'readonly');
   const req=tx.objectStore(STORE).get(id);
-  req.onsuccess=()=>resolve(req.result||null);
+  req.onsuccess=()=>{const value=req.result;if(value?.bytes)resolve(new Blob([value.bytes],{type:value.type||'application/pdf'}));else resolve(value?.blob instanceof Blob?value.blob:value||null)};
   req.onerror=()=>reject(req.error||new Error('No se puede leer el PDF guardado'));
   tx.oncomplete=()=>db.close();
  });
@@ -432,7 +565,7 @@ async function leerOriginal(id){
 const norm=s=>String(s||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z]/g,'');
 async function recortarMercancia(original){
  const pdfjs=await loadPdfjs();
- const docTask=pdfjs.getDocument({data:new Uint8Array(await original.arrayBuffer())});const doc=await docTask.promise;
+ const docTask=pdfjs.getDocument({data:new Uint8Array(await blobArrayBuffer(original))});const doc=await docTask.promise;
  const images=[];let found=false;
  try {
   // Localizar PRIMERO los bloques de almacén en todas las páginas: COR_01 puede
@@ -685,6 +818,10 @@ function list(){
  $('nWeight').textContent=fmt(loads.reduce((n,l)=>n+Number(l.weight||0),0));
  const verified=loads.filter(isVerified).length;
  const issues=loads.length-verified;
+ $('nIncidents').textContent=issues;
+ const destinationRows=[...loads,...(p3Controller?.remoteRows()||[]).map(normalizeP3Remote)];
+ const destinationCount=route=>destinationRows.filter(r=>operatingP3Route(r)===route).length;
+ $('destinationCounters').innerHTML=[['CORUÑA',destinationCount('CORUÑA')],['FERROL',destinationCount('FERROL')]].map(([name,n])=>'<div class="destination-counter '+(name==='FERROL'?'ferrol':'coruna')+'"><small>'+name+'</small><strong>'+n+'</strong><span>cargas identificadas</span></div>').join('');
  $('validationOverview').textContent=verified+' cargas verificadas · '+issues+' con incidencias. '+loads.filter(r=>r.hasCor===false).length+' sin mercancía COR_01_COR.';
  dailySummary();
  const matchSearch=matchesLoadSearch;
@@ -1228,7 +1365,7 @@ $('printReport').addEventListener('click',async()=>{
 });
 async function readPdf(file){
  const pdfjs=await loadPdfjs();
- const pdfTask=pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())});const pdf=await pdfTask.promise;const pages=[];
+ const pdfTask=pdfjs.getDocument({data:new Uint8Array(await blobArrayBuffer(file))});const pdf=await pdfTask.promise;const pages=[];
  for(let n=1;n<=pdf.numPages;n++){const pg=await pdf.getPage(n);const cont=await pg.getTextContent();const h=pg.getViewport({scale:1}).height;const items=cont.items.filter(i=>typeof i.str==='string').map(i=>({text:i.str,x:i.transform?.[4]??0,y:h-(i.transform?.[5]??0)}));pages.push({number:n,width:pg.getViewport({scale:1}).width,items})}
  try{return coldLoad(pages,file.name)}finally{await pdfTask.destroy();}
 }

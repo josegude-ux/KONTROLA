@@ -1,0 +1,227 @@
+# VISURA 15 · PREPARA ALMACÉN · CP-REDISENO-PROPUESTA2-20261207-001
+
+- Fecha: 2026-12-07
+- Estado: LAB implementado; validación automatizada pendiente de ejecución observada
+- Repositorio: josegude-ux/KONTROLA
+- Rama: `lab/visura15-redisenio-propuesta2-20261207`
+- Base recuperada: `main` HEAD `6db93222f12d186321396f579aa898390cf59491`
+- Versión de aplicación recuperada: `0.3.58` (sin bump; no publicar)
+- Primer commit de implementación: `93176e185b1c9d79613c4441ac419b758bf1bd9a`
+- Commit del registro inicial del checkpoint: `94da62c4281fdecf9093e93ea49bdf3f6d65df55`; HEAD LAB posterior incluye la ampliación de tabla operativa y aserciones visuales.
+
+## Alcance implementado
+- Cabecera VISURA PREPARA compacta y fija.
+- Tabla operativa compacta en escritorio (hoja/peso, datos logísticos, estado/acciones); se transforma en tarjetas táctiles en móvil.
+- Indicadores de cargas locales, referencias, kg e incidencias.
+- Panel de preparación/planificación a la izquierda y resumen diario a la derecha en escritorio.
+- Vista de una columna en móvil.
+- Contadores CORUÑA y FERROL independientes derivados del destino operativo existente (destino o identificación CR/FR); no se infiere desde el texto libre de ruta.
+- Filtros, estados, selección múltiple y acciones de impresión conservan sus IDs y manejadores actuales.
+- Se preservan importación PDF, parsing, cálculos, listados, histórico y persistencia existentes.
+- No se ha modificado código de PREPARA TANQUES ni otros módulos.
+
+## Persistencia y datos
+- Sin cambios en claves de localStorage.
+- Sin cambios en bases/almacenes IndexedDB.
+- No se ha migrado, borrado ni escrito ningún dato real del usuario.
+- Las pruebas usan únicamente datos sintéticos.
+
+## Archivos modificados/añadidos
+- `control-cargas-prueba3.html`: estructura y CSS de la propuesta 2; contador de incidencias y contadores de destino.
+- `tests/visura15-propuesta2.spec.mjs`: pruebas de distribución, tabla/tarjetas, indicadores, filtros, selección y conservación exacta de localStorage.
+- `playwright.visura15-propuesta2.config.mjs`: matriz Chromium/WebKit.
+- `.github/workflows/visura15-propuesta2-lab.yml`: regresión Node y navegador; publica capturas como artefacto cuando se ejecute.
+- `docs/checkpoints/VISURA-15-CP-REDISENO-PROPUESTA2-20261207-001.md`: este checkpoint.
+
+## Verificación
+- Recuperación de rama, HEAD, versión y código: PASS.
+- Aislamiento en rama LAB: PASS.
+- Comprobación estructural de los contenedores de dos columnas y cierre del bloque de planificación: PASS.
+- Pruebas automáticas escritas para Chromium y WebKit, escritorio 1440 px y móvil 390 px: PREPARADAS. GitHub Actions no ha devuelto ninguna ejecución asociada a la rama; por tanto, NO EJECUTADAS/NO OBSERVADAS.
+- Importación PDF, procesamiento real de PDF, impresión física y IndexedDB en navegador: pendientes de regresión ejecutada.
+- Capturas comparativas: pendientes; el test crea `visura15-desktop.png` y `visura15-mobile.png` y el workflow está configurado para adjuntar `artifacts/` como artefacto, pero no existe ejecución CI observada.
+- Drive: NO SINCRONIZADO (no se ha confirmado acceso autorizado).
+
+## Límites de seguridad
+- No se ha tocado `main`.
+- No se ha creado PR ni merge.
+- No se ha publicado ni desplegado.
+- No se ha tocado PREPARA TANQUES ni otros módulos.
+
+## Siguiente paso
+Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregir cualquier fallo en esta misma rama. Solo después de validar la homologación completa, presentar recomendación de publicación; esta autorización no permite publicar.
+
+
+## Revisión de continuidad · 2026-12-07 20:47 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN.
+- ID de orden: no consta un identificador explícito en la orden original; se conserva el identificador de checkpoint existente y no se crea un ID de orden nuevo.
+- Actuación: inspección del workflow, configuración Playwright, fixtures sintéticos y selectores del rediseño.
+- Estado: LAB conservado; pruebas de navegador NO EJECUTADAS.
+- Evidencia: el workflow `.github/workflows/visura15-propuesta2-lab.yml` está en la rama LAB, pero no figura en el catálogo de workflows de la rama predeterminada `main`; la consulta de ejecuciones para HEAD `9f2e72e4360ceaf19a374cbb1978e23c4a7deec1` devuelve cero ejecuciones `push`. La consulta del workflow por nombre devuelve 404. La rama `main` conserva su conjunto de workflows previo; no se modificó.
+- Diagnóstico: no se dispone de una vía autorizada desde las herramientas conectadas para despachar manualmente un workflow que no está registrado en `main`. No se altera `main`, no se abre PR y no se cambia el alcance para forzar CI.
+- Pruebas: revisados estáticamente fixture, clave localStorage, contadores CORUÑA/FERROL y orden responsive. Esto NO sustituye ejecución Chromium/WebKit. Persisten pendientes regresión PDF/impresión e IndexedDB real.
+- Capturas: no generadas; sin ejecución de Playwright.
+- Evidencia Drive: NO SINCRONIZADO.
+- Checkpoint: actualización documental del checkpoint existente; no crea un ID nuevo.
+- Siguiente paso: requiere habilitar la ejecución CI desde el flujo de integración autorizado (p. ej., autorización expresa para añadir el disparador necesario en `main` o para abrir un PR de validación). Hasta entonces, mantener NO GO de publicación.
+
+
+## Continuidad CI en main · 2026-12-07 20:49 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN.
+- Orden: autorización expresa del usuario para modificar la configuración CI de `main`; no se proporcionó ID de orden.
+- Actuación: intento de escritura directa en `main` rechazado por regla del repositorio (HTTP 409: cambios mediante Pull Request). No se ha intentado eludir la protección.
+- Estado: PR abierto, pendiente de revisión/integración; `main` aún sin modificar.
+- Evidencia: PR #120, https://github.com/josegude-ux/KONTROLA/pull/120 ; rama `ci/visura15-propuesta2-workflow-20261207`; commit `91bc5b49e13a872e68d23ec6dd7d19d840d8d46a`.
+- Alcance propuesto en PR: un único archivo `.github/workflows/visura15-propuesta2-lab.yml`, 35 líneas; añade `workflow_dispatch` y conserva el disparador `push` limitado a la rama LAB. Permisos `contents: read`. No incorpora código de aplicación, no publica y no modifica datos.
+- Estado PR observado al abrirlo: `open`, `merged=false`, `mergeable=false` (pendiente de actualización/revisión por GitHub).
+- Checkpoint LAB: no se modifica el código de aplicación ni se rebasea la rama de trabajo.
+- Siguiente paso: esperar que el PR sea integrable según las reglas de protección. Tras integrarse, actualizar el workflow en LAB y provocar un push controlado para ejecutar regresión Node, Chromium y WebKit. Publicación sigue separada y NO GO.
+- Drive: NO SINCRONIZADO.
+
+
+## Continuidad CI ampliada y sincronizada · 2026-12-07 20:54 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN.
+- Orden: autorización expresa del usuario para realizar los cambios necesarios; sin ID de orden comunicado.
+- Actuación:
+  1. PR #120 integrado en `main` (squash), commit `70685bf167fe3ebf00d137316df5c0e83d0150bc`: workflow dedicado registrado en la rama predeterminada.
+  2. Workflow dedicado actualizado también en LAB con `workflow_dispatch`, commit `a8a8a8a6e796f400856ad35c6a971173620d9130`.
+  3. PR #121 integrado en `main` (squash), commit `fd46654eae7270a469ef4c5b3e12bbf6f6fd0c7f`: añade la rama LAB a los eventos push/pull_request del CI existente y un job Playwright Chromium/WebKit condicionado a LAB.
+  4. PR #122 integrado en LAB (merge), commit `fb9656e4e256bc8fbac8082bf1d443e5a5365af7`: sincroniza la configuración CI aprobada desde main hacia la rama LAB.
+- Estado de configuración: integrado y verificado por lectura de GitHub. Los archivos `.github/workflows/ci.yml` y `.github/workflows/visura15-propuesta2-lab.yml` coinciden byte a byte entre main y LAB.
+- Evidencia de alcance: comparación de `main` con base `6db93222f12d186321396f579aa898390cf59491`: exactamente 2 archivos modificados, ambos workflows CI; cero cambios de aplicación en main. Comparación de LAB con esa base: 17 commits ahead, 0 behind; archivos de app limitados al HTML de propuesta 2 y los archivos de pruebas/configuración ya registrados.
+- Pruebas: las consultas de ejecuciones Actions para los commits `a8a8a8a6e796f400856ad35c6a971173620d9130` y `fb9656e4e256bc8fbac8082bf1d443e5a5365af7` devolvieron cero ejecuciones; estado combinado sin checks. Por tanto, CI no ha acreditado ejecución. Causa exacta de ausencia de ejecuciones no confirmada.
+- Seguridad: no se integró el rediseño de aplicación en main; no se tocó TANQUES; no se desplegó ni publicó.
+- Drive: NO SINCRONIZADO.
+- Siguiente paso: obtener una ejecución real de los jobs de regresión y Chromium/WebKit. Hasta entonces, mantener BLOQUEADO / NO GO de publicación. Completar pruebas adicionales de importación PDF, IndexedDB y salida de impresión antes de certificar preservación integral.
+
+
+## Límite de ejecución local · 2026-12-07 20:54 Europe/Madrid
+
+- Actuación: se intentó obtener el repositorio LAB en el entorno local para ejecutar Playwright fuera de Actions.
+- Resultado: NO DISPONIBLE; el entorno no pudo resolver `github.com` (error DNS). No se descargó ni ejecutó código localmente.
+- Estado de pruebas: sigue sin existir evidencia ejecutada de Chromium/WebKit, PDF real, IndexedDB o impresión.
+- Siguiente paso: recuperar la ejecución desde GitHub Actions o disponer de un runner con acceso al repositorio. Mantener publicación NO GO.
+
+
+## Disparo controlado de CI LAB · 2026-12-07 21:05 Europe/Madrid
+
+- Actuación: commit documental de checkpoint en la rama LAB para generar un evento push explícito y comprobar si GitHub Actions procesa la rama tras integrar la configuración CI.
+- Alcance: solo este registro documental; sin cambios de aplicación, datos ni publicación.
+- Evidencia inicial: el catálogo de herramientas disponible permite consultar ejecuciones y repetir jobs fallidos, pero no ofrece una acción de workflow_dispatch.
+- Verificación pendiente: consultar ejecuciones asociadas al nuevo commit y confirmar si los jobs comienzan.
+
+
+## Revisión adicional de pruebas y disparo PR · 2026-12-07 21:06 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN.
+- Orden: continuidad de la autorización vigente; sin ID de orden comunicado.
+- Actuación:
+  - Se generó un push documental controlado en LAB, commit `9429f7bdef54d8a3d343ef553ad60e3a5c9a8c72`; consulta de Actions devolvió cero runs y cero status checks.
+  - Se abrió PR técnico #123 contra LAB para provocar evento `pull_request`; consulta por SHA `62d21c2deab5f4216c1c842f7c4f4a4549348008` devolvió cero runs y cero status checks. PR #123 cerrado sin merge; no contiene código de aplicación.
+  - Revisión estática adicional de `tests/visura15-propuesta2.spec.mjs`: detectada expectativa incorrecta del KPI de peso. En `es-ES`, 2500 se representa como `2500`, no `2.500`. Corregida en LAB, commit `b425184775c0680c8c8d55e8f68891e0f7b2ae26`.
+  - Verificación local de sintaxis `node --check` del spec actualizado: PASS. No equivale a ejecución Playwright.
+- Estado: test corregido y sintaxis verificada; ejecución de navegador sigue NO VERIFICADA. No se afirma PASS funcional.
+- Evidencia: PR técnico cerrado https://github.com/josegude-ux/KONTROLA/pull/123 ; rama LAB https://github.com/josegude-ux/KONTROLA/tree/lab/visura15-redisenio-propuesta2-20261207.
+- Límites pendientes: ejecución real Actions; pruebas Chromium/WebKit; importación PDF real; persistencia IndexedDB de PDF originales; regresión de impresión. No se ha modificado la app fuera del HTML ya existente ni se ha publicado.
+- Drive: NO SINCRONIZADO.
+- Siguiente paso: habilitar/verificar ejecución de Actions en GitHub o usar runner autorizado con navegador. Mantener publicación NO GO hasta superar esas pruebas.
+
+
+## Corrección del mock y primera ejecución real de navegadores · 2026-12-07 21:26 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN.
+- Orden: continuidad de la autorización vigente; no se ha facilitado ID de orden. No se genera uno nuevo.
+- Actuación: revisión de logs de GitHub Actions y corrección en LAB del mock del módulo `src/prueba3-tiempos.mjs` en el spec Playwright.
+- Hallazgo verificable: los dos workflows sí estaban ejecutándose. En el run general #47907564359, el job `test` terminó PASS (dependencias, sintaxis, pruebas de regresión y migraciones/RLS/concurrencia); el job `visura15-browser` falló en la línea 12 de `tests/visura15-propuesta2.spec.mjs` por una cadena HTML mal escapada en el mock, antes de descubrir/ejecutar los tests (`No tests found`). El run dedicado #47905322205 presentó el mismo fallo de parseo.
+- Corrección aplicada exclusivamente en LAB: se simplifica el HTML devuelto por `badge(r)` a `<span>…</span>`, eliminando el atributo con comillas escapadas que rompía el parser. Commit: `cbbf0b496a57c0aeef847ac70e8136be7f43e192`.
+- Estado CI del commit de corrección: run #47911375221 observado en curso; jobs `test` y `visura15-browser` iniciados. No se declara aún PASS ni se presume resultado.
+- Evidencia: run anterior general https://github.com/josegude-ux/KONTROLA/actions/runs/47907564359 ; run anterior dedicado https://github.com/josegude-ux/KONTROLA/actions/runs/47905322205 ; commit correctivo https://github.com/josegude-ux/KONTROLA/commit/cbbf0b496a57c0aeef847ac70e8136be7f43e192 ; ejecución en curso https://github.com/josegude-ux/KONTROLA/actions/runs/47911375221.
+- Límites: solo se modificó el spec de pruebas en LAB. No se tocó código de aplicación, `main` ni TANQUES. Sin publicación ni despliegue. PDF real, persistencia IndexedDB del PDF original e impresión siguen pendientes de pruebas específicas.
+- Drive: NO SINCRONIZADO; no se ha confirmado acceso autorizado al destino.
+- Checkpoint: actualización del documento existente, sin crear un ID nuevo.
+- Siguiente paso: recoger el resultado del run #47911375221; si Chromium/WebKit falla, corregir la causa en LAB y volver a probar. Si pasa, ampliar validación PDF/IndexedDB/impresión antes de recomendar publicación.
+
+
+## Homologación automatizada Chromium/WebKit · 2026-12-07 21:27 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN.
+- Orden: continuidad de la autorización vigente; sin ID de orden comunicado.
+- Actuación: verificación de los dos workflows CI disparados por el commit correctivo `cbbf0b496a57c0aeef847ac70e8136be7f43e192`.
+- Estado: PASS en ambas ejecuciones. Workflow general #47911375221: jobs `test` y `visura15-browser` completados con éxito; dependencias, vendor, sintaxis, regresión general, migraciones/RLS/concurrencia y navegador completados. Workflow dedicado #47911375198: jobs `regression` y `browser` completados con éxito.
+- Evidencia de navegador: Playwright ejecutó 4 pruebas, 4 PASS (Chromium escritorio 1440 px, Chromium móvil 390 px, WebKit escritorio 1440 px y WebKit móvil 390 px). Comprobados contadores (3 cargas, 35 referencias, 2500 kg, 1 incidencia; CORUÑA 2 / FERROL 1), filtros, selección múltiple, geometría responsive y conservación exacta del localStorage sintético.
+- Capturas: artefacto `visura15-propuesta2-evidencias`, ID `16101266919`, 414.816 bytes, dos PNG (escritorio y móvil), caduca 2027-03-07. Artefacto adicional del workflow dedicado ID `16101590748`. Evidencia visual descargada y revisada.
+- Evidencia: workflow general https://github.com/josegude-ux/KONTROLA/actions/runs/47911375221 ; workflow dedicado https://github.com/josegude-ux/KONTROLA/actions/runs/47911375198 ; commit correctivo https://github.com/josegude-ux/KONTROLA/commit/cbbf0b496a57c0aeef847ac70e8136be7f43e192 ; artefacto https://github.com/josegude-ux/KONTROLA/actions/runs/47911375221#artifacts.
+- Aislamiento: comparación `main` vs base `6db93222f12d186321396f579aa898390cf59491`: exactamente dos archivos CI cambiados (`.github/workflows/ci.yml` y `.github/workflows/visura15-propuesta2-lab.yml`); cero código de aplicación en `main`. El rediseño permanece en LAB.
+- Límites de validación: las cuatro pruebas cubren UI, datos sintéticos, filtros, selección, responsive y localStorage. No prueban importación/lectura de PDF real, conservación de PDF originales en IndexedDB, persistencia IndexedDB real ni salida física/impresión; esas regresiones siguen pendientes.
+- Publicación: NO GO; no se ha integrado ni desplegado el rediseño. PREPARA TANQUES permanece intacto.
+- Drive: NO SINCRONIZADO; no hay conector Google Drive disponible en esta sesión, por lo que no se ha podido publicar ni verificar el checkpoint en la carpeta central.
+- Checkpoint: actualización del documento existente, sin crear un ID nuevo.
+- Siguiente paso: ampliar pruebas de importación PDF real, persistencia IndexedDB de originales y regresión de impresión. Solo tras PASS de esos escenarios presentar evaluación de publicación para autorización independiente.
+
+
+## Validación integral automatizada · 2026-12-07 21:48:55 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN.
+- Orden: continuidad de la autorización vigente; no se ha comunicado ID de orden. Se conserva el identificador de checkpoint existente, sin crear otro.
+- Actuación: lectura de la transferencia documental `VISURA-KT-TRANSFERENCIA-001 R1`; contraste de límites; corrección de compatibilidad PDF/IndexedDB en LAB; ejecución final de regresiones automatizadas.
+- Hallazgos y correcciones:
+  1. WebKit no ofrecía `ReadableStream.prototype[Symbol.asyncIterator]`; se incorpora polyfill condicional antes de cargar PDF.js, necesario para extraer texto del PDF.
+  2. La persistencia directa de `File` en IndexedDB no era interoperable en WebKit; se guarda el `ArrayBuffer` íntegro junto con nombre y tipo. La lectura mantiene compatibilidad con registros anteriores guardados como File/Blob.
+  3. La prueba de impresión estaba bloqueando sus propias URLs `blob:`/ `data:`; se corrige el filtro de red del test para permitirlas. No era un fallo de la aplicación.
+- Estado de pruebas: PASS. Workflow dedicado #47915507623: 6/6 PASS (Chromium escritorio, Chromium móvil, PDF/IndexedDB/impresión; WebKit escritorio, WebKit móvil, PDF/IndexedDB/impresión). Workflow general #47915507759: PASS en dependencias, sintaxis, regresión general, migraciones/RLS/concurrencia y navegador.
+- Alcance de la prueba PDF: PDF sintético generado para la prueba, carga `LP26-91004`, 1 referencia y 1250 kg; se verificó igualdad SHA-256 entre bytes de entrada y bytes recuperados de IndexedDB. Se generó la imagen recortada de mercancía y se comprobó la invocación de `window.print()` mediante un stub; no se ejecutó impresión física.
+- Evidencia: workflow dedicado https://github.com/josegude-ux/KONTROLA/actions/runs/47915507623 ; workflow general https://github.com/josegude-ux/KONTROLA/actions/runs/47915507759 ; último commit de tests https://github.com/josegude-ux/KONTROLA/commit/43ed08750c1e298b6dab6ccf559174654d40252d ; corrección de persistencia IndexedDB https://github.com/josegude-ux/KONTROLA/commit/77ec2cd01685de03a8c33ced1d61f54ad0e59a76 ; artefacto de evidencias ID `16103130998` (414.816 bytes, 2 capturas PNG), descargable desde https://github.com/josegude-ux/KONTROLA/actions/runs/47915507623/artifacts.
+- Aislamiento: comparación `main` vs base `6db93222f12d186321396f579aa898390cf59491`: exactamente dos archivos CI cambiados (`.github/workflows/ci.yml` y `.github/workflows/visura15-propuesta2-lab.yml`); cero código de aplicación en `main`. El rediseño y sus correcciones permanecen en LAB. PREPARA TANQUES y otros módulos no se modificaron.
+- Límites pendientes: la prueba usa PDF sintético, no un documento operativo real autorizado; falta validación con un PDF real anonimizado/autorizado y comprobación manual de vista previa/salida en dispositivo e impresora objetivo. No se afirma validación física.
+- Publicación: NO GO por ahora; la aprobación de desarrollo LAB no equivale a autorización de publicación. No se ha desplegado el rediseño.
+- Drive: NO SINCRONIZADO · revisión 2026-12-07 21:50:34 Europe/Madrid; el conector Google Drive figura instalado pero DISABLED_BY_ADMIN, no invocable en esta sesión. No se ha publicado ni verificado el checkpoint en la carpeta central.
+- Cumplimiento documental: la transferencia R1 mantiene como regla no hacer push/merge/PR/despliegues sin autorización específica; los cambios de aplicación se limitaron a LAB y main contiene solo las dos modificaciones CI previamente autorizadas. No se escribieron datos reales ni se tocaron Supabase/BC.
+- Checkpoint: actualización del documento existente, sin ID nuevo.
+- Siguiente paso: validar el flujo con un PDF operativo anonimizado/autorizado y revisión manual de impresión; después emitir evaluación de publicación para autorización independiente.
+
+
+## Revisión de disponibilidad de PDF operativo · 2026-12-07 22:13 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN · Propuesta 2 LAB.
+- Orden: continuidad de la autorización vigente; sin ID de orden comunicado y sin ID nuevo.
+- Actuación: revisión del documento de transferencia R1 y búsqueda de archivos PDF en los adjuntos de esta conversación y en el árbol Git del repositorio KONTROLA.
+- Hallazgo: no se ha localizado ningún PDF operativo anonimizado/autorizado. En el repositorio solo aparecen cuatro documentos identificados expresamente como ficticios: `matriculas.pdf`, `matriculas_2dias.pdf`, `reparto.pdf` y `reparto_2dias.pdf`, bajo `docs/evidencias/impresion-ficticia-20261117/`. El único adjunto documental disponible en esta conversación es la transferencia R1; no contiene una hoja de carga real.
+- Restricción: la transferencia R1 exige autorización específica para push, merge, PR, despliegues y escrituras productivas; se mantiene el rediseño solo en LAB, sin despliegue, sin escrituras a Supabase/BC y sin modificación de TANQUES.
+- Estado: BLOQUEADO para validación con PDF operativo real por falta de documento fuente. Las pruebas sintéticas Chromium/WebKit permanecen PASS; no se sustituyen por fixtures ficticios ni se presentan como evidencia operativa.
+- Evidencia: árbol Git del commit LAB previo `6b0c19291cac52859e1b78a5c73a8de70674a98a`; transferencia `VISURA-KT-TRANSFERENCIA-001 R1` (adjunto de esta conversación).
+- Checkpoint: actualización del documento existente `VISURA-15-CP-REDISENO-PROPUESTA2-20261207-001`, sin crear identificador nuevo.
+- Drive: NO SINCRONIZADO; conector Google Drive deshabilitado por administrador.
+- Siguiente paso: aportar una hoja de carga PDF real con datos personales/empresariales anonimizados, o confirmar un PDF de prueba representativo autorizado. Después se ejecutará importación, conciliación de campos, persistencia y revisión de impresión en dispositivo.
+
+
+## Primera validación con hoja de carga operativa · 2026-12-07 22:17:41 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN · Propuesta 2 LAB.
+- Orden: continuidad de la autorización vigente; no se ha facilitado ID de orden. Se conserva el checkpoint existente.
+- Actuación: análisis local del PDF operativo aportado por el usuario; no se copia el archivo ni sus datos identificativos al repositorio, CI ni Drive.
+- Evidencia del documento: PDF de 4 páginas. La lectura estructural identifica el almacén COR_01_COR; el documento declara 85 referencias de producto y total 251. La reconstrucción de filas por coordenadas detecta 85 códigos de producto y suma 251 unidades; unidades reconocidas: CAJA, BOTELLA, PACK, BARRIL y KG. No se incluyen datos de conductor, matrícula ni empresa en este checkpoint.
+- Estado: PASS preliminar de estructura, recuento y suma mediante extracción local por coordenadas (PyMuPDF/pdfplumber). NO equivale aún a ejecutar la función PDF.js de la aplicación en Chromium/WebKit ni a confirmar la persistencia real IndexedDB desde la UI.
+- Hallazgos: dos referencias presentan ubicación no normalizada por el patrón actual (una ubicación impresa como K079 y una referencia RET-10); deben conservarse sin asignar pasillo artificialmente y comprobarse visualmente en la importación real. No se detectaron diferencias en recuento ni total.
+- Privacidad: PDF original permanece únicamente como adjunto de esta conversación; no se ha subido a GitHub Actions, repositorio, Drive, Supabase ni BC. No se incorporan datos operativos identificables al checkpoint.
+- Pruebas previas Chromium/WebKit y pruebas sintéticas: permanecen PASS según ejecuciones #47915507623 y #47915507759. La prueba operativa en navegador, IndexedDB y vista/impresión del dispositivo sigue pendiente.
+- Publicación: NO GO. Sin cambios en main, sin despliegue y sin cambios en TANQUES.
+- Drive: NO SINCRONIZADO; conector Google Drive deshabilitado por administrador.
+- Siguiente paso: ejecutar el mismo PDF en el importador real de LAB con navegador, verificar que el aviso de lectura es verificado, contrastar las 85 referencias/251 unidades, persistencia del binario y relectura, y revisar las dos ubicaciones no normalizadas. Después, revisar vista previa e impresión sin publicar el documento.
+
+
+## Conciliación técnica del PDF operativo · 2026-12-07 22:21:36 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN · Propuesta 2 LAB.
+- Orden: continuidad de la autorización vigente; sin ID de orden comunicado. Se mantiene el checkpoint existente.
+- Actuación: revisión estática del flujo real `readPdf → coldLoad → parseDocumentPages → IndexedDB` y reconstrucción local independiente de filas/columnas del PDF aportado, sin transferir el original a servicios externos.
+- Resultado de conciliación: 85 códigos de producto y 251 unidades; coincide con los valores declarados en la hoja. Las tres celdas de cantidad vacías se mantienen como cero conforme a la lógica existente; no se toma el campo de devoluciones previstas como cantidad de mercancía.
+- Ubicaciones: `K079` y `RET-10` no encajan en el patrón de ubicación actual. Se conservan como no ubicadas; no se les asigna pasillo. El resto de ubicaciones normalizadas se reconocen en la reconstrucción local.
+- Código revisado: el importador exige almacén `COR_01_COR`, valida recuento y suma, y solo después persiste el PDF original como ArrayBuffer en IndexedDB bajo la clave de carga y su hash. La lectura mantiene compatibilidad con registros File/Blob anteriores.
+- Estado: PASS de conciliación local y revisión estática del flujo. IMPORTACIÓN REAL EN UI / PDF.js, confirmación de persistencia y relectura IndexedDB, y vista/impresión del original: PENDIENTES. No se simula ni se certifica una ejecución de navegador que no se ha realizado.
+- Privacidad: PDF operativo permanece en el adjunto de la conversación; no se incorpora al repositorio, artefactos CI, Drive, Supabase ni BC. No se registran conductor, matrícula ni otros datos identificativos.
+- Publicación: NO GO. Sin cambios en main, sin despliegue y sin cambios en PREPARA TANQUES.
+- Drive: NO SINCRONIZADO; conector Google Drive deshabilitado por administrador.
+- Siguiente paso: disponer de un entorno de navegador que cargue exactamente el HTML y los recursos vendor de la rama LAB para ejecutar el documento desde la UI; verificar el objeto IndexedDB recuperado byte a byte y revisar las dos ubicaciones pendientes. Después, vista previa/impresión controlada.
