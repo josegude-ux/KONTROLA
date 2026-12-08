@@ -509,3 +509,15 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Hora: no verificada mediante fuente horaria en esta actuación; no se inventa.
 - Drive: NO SINCRONIZADO (conector deshabilitado por administrador).
 - Siguiente paso: precisar inicio del reloj y resolver D3–D8 antes de diseñar o implementar sincronización.
+
+## Decisión funcional D2 · inicio del reloj en Panel · 2026-12-08 22:28 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN / Panel de Cargas ↔ Control de Cargas.
+- Orden matriz: VISURA-15-AUDITORIA-RECUPERACION-001. Distribución: VISURA-00-DIST-F2-001. Continuidad del checkpoint existente; no se genera ID nuevo.
+- Actuación: registrar la respuesta A del responsable para el evento de inicio del reloj y alinear la matriz de decisiones.
+- Decisión D2 completa: el Panel asigna al operario antes de derivar la carga; Control de Cargas la recibe con esa asignación ya establecida. El reloj comienza cuando el Panel asigna al operario y envía la carga a Control de Cargas. La recepción o apertura posterior en Control no reinicia ni desplaza el inicio.
+- Estado: D2 RESUELTA FUNCIONALMENTE (asignación e inicio del reloj). D1 y D2 funcionalmente aceptadas; D3 parcial; D4–D8 pendientes. Sin cambios en aplicación, SQL, RPC, migraciones, datos ni Supabase productivo. Sin nuevas suites: actualización exclusivamente documental.
+- Evidencia: matriz actualizada en `docs/architecture/VISURA-15-MATRIZ-DECISION-AUTORIDAD-SINCRONIZACION-001.md`; rama `lab/visura15-sincronizacion-listados-20261208`. Hora de registro: 22:28 Europe/Madrid, verificada.
+- Bloqueos: contrato técnico por transición y decisiones D3–D8. PR #130 sigue OPEN / DRAFT, sin merge ni publicación. `main` y producción intactos.
+- Drive: NO SINCRONIZADO (conector deshabilitado por administrador).
+- Siguiente paso: abordar D3 (reasignación, abandono, reapertura y motivos obligatorios), sin implementar integración hasta aprobar el contrato técnico.
