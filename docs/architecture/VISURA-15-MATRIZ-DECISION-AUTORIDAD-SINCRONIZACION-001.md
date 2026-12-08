@@ -33,7 +33,7 @@ Ninguna alternativa se considera aprobada. No debe inferirse una elección por l
 6. Control optimista de versión y rechazo explícito de transiciones obsoletas.
 7. Las cargas no se reasignan; no existe transición de cambio de operario ni reinicio de tramo por reasignación.
 8. Offline: cola local de comandos, reintento idempotente y conciliación visible. No inventar confirmaciones locales como si fueran estado confirmado.
-9. Historial append-only con actor, comando, resultado, versión, timestamps de servidor y motivo.
+9. Historial append-only con actor, comando, resultado, versión y timestamps de servidor; el motivo, si se aporta voluntariamente, no es obligatorio.
 10. Las modalidades ALMACÉN y TANQUES mantienen contratos y estados separados; esta propuesta no las mezcla.
 
 ## 4. Decisiones funcionales que deben aprobar los responsables
@@ -73,7 +73,7 @@ El responsable funcional confirma este flujo:
 
 ## 6. Recomendación técnica no vinculante
 
-Mantener el estado actual sin integración hasta resolver D3–D8 y aprobar el contrato técnico de autoridad por transición. Preferir un único escritor por transición y proyecciones de lectura para el otro cliente; evitar doble escritura. La opción C solo debe elegirse si los responsables aceptan expresamente el coste de operar un coordinador dedicado.
+Mantener el estado actual sin integración hasta resolver D4–D8 y aprobar el contrato técnico de autoridad por transición. Preferir un único escritor por transición y proyecciones de lectura para el otro cliente; evitar doble escritura. La opción C solo debe elegirse si los responsables aceptan expresamente el coste de operar un coordinador dedicado.
 
 ## 7. Estado
 
