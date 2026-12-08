@@ -73,15 +73,15 @@ CREATE TEMP TABLE v15_audit (
   version integer NOT NULL
 );
 CREATE FUNCTION pg_temp.reject_v15_audit_mutation() RETURNS trigger
-LANGUAGE plpgsql AS $
+LANGUAGE plpgsql AS $fn$
 BEGIN
   RAISE EXCEPTION 'V15_AUDIT_APPEND_ONLY';
-END $;
+END $fn$;
 CREATE TRIGGER v15_audit_append_only
 BEFORE UPDATE OR DELETE ON v15_audit
 FOR EACH ROW EXECUTE FUNCTION pg_temp.reject_v15_audit_mutation();
 
-DO $
+DO $block$
 DECLARE
   command_uuid uuid := 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
   payload_value jsonb := '{"type":"FINISH","preparation":1,"expectedVersion":1}'::jsonb;
@@ -135,6 +135,6 @@ BEGIN
   IF (SELECT state FROM v15_audit WHERE command_id=command_uuid) <> 'FINALIZADA' THEN
     RAISE EXCEPTION 'audit history was modified';
   END IF;
-END $;
+END $block$;
 ROLLBACK;
 SELECT 'VISURA15_COORDINATOR_POSTGRES_OK' AS result;
