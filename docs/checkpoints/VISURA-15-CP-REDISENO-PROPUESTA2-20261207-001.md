@@ -578,3 +578,14 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Hora: 2026-12-08 22:34:33 Europe/Madrid, verificada mediante fuente horaria.
 - Drive: NO SINCRONIZADO (conector deshabilitado por administrador).
 - Siguiente paso: abordar D4–D8 y aprobar el contrato técnico antes de implementar integración.
+
+
+## Alineación final de D3 · 2026-12-08 22:35:20 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN. Orden matriz VISURA-15-AUDITORIA-RECUPERACION-001; distribución VISURA-00-DIST-F2-001. Mismo checkpoint, sin nuevo ID.
+- Actuación: alinear la regla general de auditoría y la recomendación técnica para dejar explícito que el motivo es opcional, nunca obligatorio, y retirar D3 de los pendientes funcionales.
+- Evidencia: matriz actualizada; commit de alineación `0816ff9b7b0e250310e5715c8c831efaa45860d6`; blob verificado `550d247aa6f890e00ffe39ab461bbb491b9483f5`. PR #130 actualizada y verificada: OPEN / DRAFT, `merged=false`.
+- Estado: documentación LAB consistente; D1–D3 aceptadas y D4–D8 pendientes. Sin cambios de aplicación, SQL, RPC, migraciones, datos, main ni Supabase productivo. No se repiten suites por cambio exclusivamente documental.
+- Hora: 2026-12-08 22:35:20 Europe/Madrid, verificada.
+- Drive: NO SINCRONIZADO (conector deshabilitado por administrador).
+- Siguiente paso: abordar D4–D8 y aprobar el contrato técnico antes de implementar integración.
