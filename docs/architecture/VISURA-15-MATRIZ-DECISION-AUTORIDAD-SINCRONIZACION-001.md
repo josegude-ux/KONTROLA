@@ -1,5 +1,5 @@
 # VISURA 15 · Matriz de decisión de autoridad y sincronización
-Estado: PROPUESTA LAB · PENDIENTE DE DECISIÓN FUNCIONAL
+Estado: PROPUESTA LAB · D1 RUTA FUNCIONAL ACEPTADA · D2–D3 PARCIALES · D4–D8 PENDIENTES
 Ámbito: Panel de Cargas PRUEBA_3 ↔ KONTROLA · PREPARA ALMACÉN
 No autoriza integración, RPC, migraciones, doble escritura ni publicación.
 
