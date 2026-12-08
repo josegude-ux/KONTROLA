@@ -43,7 +43,7 @@ Ninguna alternativa se considera aprobada. No debe inferirse una elección por l
 | D1 | Autoridad y selección del circuito | Resuelta funcionalmente: Panel inicia y enruta; cierre directo sin revisión en Panel; revisión y cierre verificado en Control de Cargas. La autoridad técnica de cada transición debe respetar esa separación. | No implementar integración hasta definir el contrato técnico y los límites de cada escritor |
 | D2 | Asignación e inicio | Resuelta funcionalmente: Panel de Cargas asigna al operario antes de derivar la carga; Control de Cargas la recibe con esa asignación. El reloj comienza en el momento en que el Panel asigna al operario y envía la carga a Control de Cargas. | No implementar adaptador ni sincronización hasta aprobar el contrato técnico |
 | D3 | Cierre, abandono y reapertura | Resuelta funcionalmente: Panel cierra FINALIZADA_SIN_REVISION; Control de Cargas cierra FINALIZADA_VERIFICADA. Las cargas no se reasignan; la asignación del Panel se mantiene durante todo el circuito. Las cargas derivadas que no puedan completarse se marcan ABANDONADA y se cierran definitivamente, sin reapertura y sin exigir ni registrar motivos obligatorios. | No implementar transiciones adicionales |
-| D4 | Catálogo de operarios | Resuelta en autoridad: el Panel de Cargas es propietario del catálogo maestro; el administrador del sistema autoriza las correspondencias que utiliza Control de Cargas. Pendiente definir el procedimiento operativo para altas, bajas y cambios del catálogo/correspondencias. | No sincronizar ni crear identidades automáticamente ni modificar correspondencias sin autorización del administrador |
+| D4 | Catálogo de operarios | El Panel de Cargas mantiene el catálogo maestro. El administrador del sistema autoriza altas, bajas, modificaciones y correspondencias. Los responsables de módulo pueden solicitar cambios, pero no aprobarlos. Control de Cargas consume el catálogo/correspondencias autorizados y no mantiene un maestro paralelo. | Ningún cambio entra en vigor sin autorización administrativa; conservar trazabilidad de solicitud, aprobación y aplicación. No automatizar cambios ni emparejamientos sin contrato aprobado |
 | D5 | Carga documental | ¿Quién certifica almacén, LP, hash y revisión vigente? | Rechazar conciliación ambigua |
 | D6 | Offline | ¿Se permite iniciar/cerrar offline o solo en línea? ¿Qué UX ante conflicto? | No garantizar continuidad offline integrada |
 | D7 | Visibilidad | ¿Qué estados y latencias acepta el módulo no maestro? | No diseñar proyecciones |
@@ -59,7 +59,7 @@ El responsable funcional confirma este flujo:
 4. El histórico debe conservar el circuito seguido, el actor, las marcas temporales, el resultado y la evidencia disponible, distinguiendo siempre ambos cierres.
 5. No se autoriza doble escritura de una misma transición. El contrato técnico deberá asignar un único propietario a cada transición y reflejar los resultados confirmados en el otro módulo.
 
-**Alcance de las decisiones:** D1 y D2 quedan resueltas funcionalmente: ruta, asignación previa del operario en Panel y comienzo del reloj al asignar/enviar desde Panel. No queda elegido un maestro técnico global ni se aprueba coordinador, RPC, adaptador, migración, sincronización ni publicación. D3 queda resuelto funcionalmente: no hay reasignación; el abandono implica marcar ABANDONADA y cerrar definitivamente, sin reapertura y sin exigir motivos. D4 queda definida en cuanto a titularidad y autoridad: el Panel de Cargas es propietario del catálogo maestro y el administrador del sistema autoriza las correspondencias utilizadas por Control de Cargas. Sigue pendiente concretar el procedimiento de gestión ante altas, bajas o cambios. D5–D8 siguen pendientes.
+**Alcance de las decisiones:** D1 y D2 quedan resueltas funcionalmente: ruta, asignación previa del operario en Panel y comienzo del reloj al asignar/enviar desde Panel. No queda elegido un maestro técnico global ni se aprueba coordinador, RPC, adaptador, migración, sincronización ni publicación. D3 queda resuelto funcionalmente: no hay reasignación; el abandono implica marcar ABANDONADA y cerrar definitivamente, sin reapertura y sin exigir motivos. D4 queda definida en cuanto a titularidad y autoridad: el Panel de Cargas mantiene el catálogo maestro; el administrador del sistema autoriza altas, bajas, modificaciones y correspondencias. Los responsables de módulo pueden solicitar cambios, pero no aprobarlos. La aplicación debe conservar trazabilidad de solicitud, aprobación y aplicación. D5–D8 siguen pendientes.
 
 ## 5. Criterios de aceptación antes de implementar
 
@@ -73,14 +73,14 @@ El responsable funcional confirma este flujo:
 
 ## 6. Recomendación técnica no vinculante
 
-Mantener el estado actual sin integración hasta resolver la validación de correspondencias de D4, D5–D8 y aprobar el contrato técnico de autoridad por transición. Preferir un único escritor por transición y proyecciones de lectura para el otro cliente; evitar doble escritura. La opción C solo debe elegirse si los responsables aceptan expresamente el coste de operar un coordinador dedicado.
+Mantener el estado actual sin integración hasta resolver la validación de correspondencias de D4, D5–D8 y aprobar el contrato técnico de autoridad por transición. Preferir un único escritor por transición y proyecciones de lectura para el otro cliente; evitar doble escritura. Para el catálogo, las solicitudes pueden originarse en los módulos, pero la autorización final corresponde al administrador del sistema. La opción C solo debe elegirse si los responsables aceptan expresamente el coste de operar un coordinador dedicado.
 
 ## 7. Estado
 
-- Estado: D1–D3 · DECISIONES FUNCIONALES ACEPTADAS; D4 PARCIALMENTE DEFINIDA; D5–D8 PENDIENTES.
+- Estado: D1–D4 · DECISIONES FUNCIONALES ACEPTADAS (D4: autoridad administrativa definida); D5–D8 PENDIENTES.
 - Producción: no modificada.
 - Supabase productivo: no consultado ni modificado en esta propuesta.
-- Próximo paso: abordar D4–D8 y revisar el contrato técnico con los responsables de Panel de Cargas y KONTROLA. Hasta entonces, no crear RPC, migraciones, adaptadores ni sincronización automática.
+- Próximo paso: abordar D5–D8 y revisar el contrato técnico con los responsables de Panel de Cargas y KONTROLA. Hasta entonces, no crear RPC, migraciones, adaptadores ni sincronización automática.
 
 
 ## Decisión funcional D3 · abandono con cierre · 2026-12-08 22:32:51 Europe/Madrid
@@ -135,3 +135,17 @@ El responsable confirma que el cierre de una carga en estado `ABANDONADA` es def
 - Hora: 2026-12-08 22:37:37 Europe/Madrid, verificada.
 - Drive: NO SINCRONIZADO (conector deshabilitado por administrador).
 - Siguiente paso: precisar el procedimiento de gestión de altas, bajas y cambios; después continuar con D5.
+
+
+## Recomendación aceptada · gobierno del catálogo de operarios · 2026-12-08 22:39:47 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN / Panel de Cargas ↔ Control de Cargas.
+- Orden matriz: VISURA-15-AUDITORIA-RECUPERACION-001. Distribución: VISURA-00-DIST-F2-001. Continuidad del mismo encargo y checkpoint; no se crea ID nuevo.
+- Actuación: registrar la recomendación solicitada por el responsable y su aceptación mediante «Lo que recomiendes».
+- Decisión funcional D4: el Panel de Cargas mantiene el catálogo maestro. El administrador del sistema tiene autoridad final para autorizar altas, bajas, modificaciones y correspondencias. Los responsables de módulo pueden solicitar cambios y aportar la justificación operativa, pero no aprobarlos. Control de Cargas consume únicamente el catálogo y las correspondencias autorizados; no mantiene identidades ni catálogo paralelo.
+- Control documental recomendado: conservar trazabilidad de solicitud, solicitante, decisión administrativa, fecha de aprobación y aplicación efectiva. No hacer efectivo ningún cambio antes de su autorización. No se implanta aún ningún flujo ni automatización técnica.
+- Estado: D4 RESUELTA FUNCIONALMENTE EN TITULARIDAD Y GOBIERNO. D1–D4 aceptadas; D5–D8 pendientes. Solo documentación LAB; sin cambios de aplicación, SQL, RPC, migraciones, datos ni Supabase productivo.
+- Evidencia: matriz y checkpoint existentes actualizados en la rama LAB; PR #130 sigue OPEN / DRAFT, sin merge ni publicación.
+- Hora: 2026-12-08 22:39:47 Europe/Madrid, verificada.
+- Drive: NO SINCRONIZADO (conector deshabilitado por administrador).
+- Siguiente paso: abordar D5; mantener cualquier implementación de catálogo/sincronización bloqueada hasta aprobar el contrato técnico.
