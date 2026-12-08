@@ -66,7 +66,7 @@ El responsable funcional confirma este flujo:
 - Diagrama de secuencia aprobado para inicio, cierre, duplicado, conflicto hash/revisión, offline y recuperación.
 - Contrato API/RPC versionado con payloads, errores, idempotencia y autorización.
 - Mapeo de operarios revisado por responsables, sin ambigüedad.
-- Pruebas PostgreSQL aisladas multi-sesión: una sola transición ganadora, rollback de reasignación, UUID duplicado, versión obsoleta y auditoría íntegra.
+- Pruebas PostgreSQL aisladas multi-sesión: una sola transición ganadora, rollback de cierre/abandono, UUID duplicado, versión obsoleta y auditoría íntegra.
 - Pruebas de navegador con dos identidades y ambos clientes, más escenarios offline/reconexión.
 - Plan de migración/compatibilidad y reversión aprobado; ninguna migración se aplica en producción sin autorización separada.
 - Evidencia separada para ALMACÉN y TANQUES; no extrapolar resultados entre modalidades.
