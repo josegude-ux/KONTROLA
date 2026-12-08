@@ -475,3 +475,13 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Bloqueos: D2–D3 parcialmente definidos; D4–D8 pendientes. Falta contrato técnico por transición, mapeo de operarios, política offline, visibilidad y auditoría. El PDF operativo real para reproducir `Invalid PDF structure` sigue pendiente.
 - Drive: NO SINCRONIZADO; conector Google Drive deshabilitado por administrador.
 - Siguiente paso: resolver D2–D8 de forma incremental y aprobar el contrato técnico antes de implementar adaptadores, RPC, migraciones o sincronización.
+
+## Estado documental final D1–D8 · 2026-12-08 20:17:23 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN. Orden matriz VISURA-15-AUDITORIA-RECUPERACION-001; distribución VISURA-00-DIST-F2-001. Mismo checkpoint, sin nuevo ID.
+- Actuación: alinear la cabecera de estado de la matriz con las decisiones registradas y verificar continuidad documental.
+- Evidencia: commit de matriz con estado D1 aceptada, D2–D3 parciales y D4–D8 pendientes: `66921587276ca9dc0e0747093a0e071f0aaf585a`. Checkpoint actualizado en la misma rama.
+- Estado: D1 funcional documentada; no existe elección de maestro técnico global. D2–D3 parciales; D4–D8 pendientes. PR #130 sigue OPEN / DRAFT; sin merge ni publicación. `main` y Supabase productivo intactos.
+- Pruebas: no repetidas; los cambios son exclusivamente documentales. CI PASS previamente acreditado para el código en `2de2a2dbcd6ea0ceabbf174583861196fdf55b45`; no atribuir ese PASS a los commits documentales posteriores.
+- Drive: NO SINCRONIZADO (conector deshabilitado por administrador).
+- Siguiente paso: abordar D2–D8 en el orden funcional, sin desarrollar integración hasta aprobar el contrato técnico.
