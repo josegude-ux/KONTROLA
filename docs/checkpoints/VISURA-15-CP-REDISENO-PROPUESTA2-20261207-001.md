@@ -431,3 +431,20 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Alcance explícito: ALMACÉN y TANQUES siguen separados; no se aprueba RPC, adaptador, migración, sincronización ni publicación.
 - Checkpoint anterior y nueva matriz en la misma rama/PR #130. Producción y Supabase productivo intactos. Drive: NO SINCRONIZADO.
 - Siguiente paso: revisión de responsables de ambos módulos y resolución expresa de D1–D8. Hasta entonces, solo documentación y pruebas aisladas.
+
+
+## Homologación PostgreSQL ampliada · idempotencia y auditoría append-only · 2026-12-08 20:06:57 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN / KONTROLA.
+- Orden matriz: VISURA-15-AUDITORIA-RECUPERACION-001. Distribución: VISURA-00-DIST-F2-001. Continuidad del mismo checkpoint; sin generar ID nuevo.
+- Actuación: ampliar `tests/integration/visura15-coordinator-contract.sql` con pruebas PostgreSQL reales en tablas temporales para UUID idempotente, rechazo de UUID duplicado, payload conflictivo, unicidad de evento y protección append-only de auditoría.
+- Corrección de implementación: delimitadores dollar-quoted PostgreSQL ajustados y verificados antes de CI.
+- Commits LAB: `664db3d486268b854944e4b24f0a0bbc2ed18f82` (ampliación inicial), `65cdb5220bea86670e35736b6296ae131c709b0a` (corrección de delimitadores), `2de2a2dbcd6ea0ceabbf174583861196fdf55b45` (delimitadores finales verificados).
+- CI: run #48137974700, SUCCESS. Job `test`: regresión, contrato PostgreSQL ampliado, migraciones/RLS/concurrencia y carrera real de dos sesiones, todos completados con éxito. Job `visura15-browser`: 10/10 PASS en Chromium y WebKit, incluyendo escritorio/móvil, PDF/IndexedDB e importación multi-PDF con fixture estructuralmente inválido.
+- Artefacto: `visura15-propuesta2-evidencias`, ID `16202257972`, 431.394 bytes; caduca 2027-03-08. Evidencia: https://github.com/josegude-ux/KONTROLA/actions/runs/48137974700/artifacts/16202257972.
+- Ejecución: https://github.com/josegude-ux/KONTROLA/actions/runs/48137974700. Commit verificado: https://github.com/josegude-ux/KONTROLA/commit/2de2a2dbcd6ea0ceabbf174583861196fdf55b45.
+- Alcance: pruebas sobre PostgreSQL 16 desechable y fixtures sintéticos. No demuestra integración real con PRUEBA_3 ni KONTROLA productivo. No se usaron datos reales ni credenciales productivas.
+- Estado: CI COMPLETO — PASS. PR #130 sigue OPEN / DRAFT; sin merge ni publicación. `main`, producción y Supabase productivo sin cambios. ALMACÉN y TANQUES siguen separados.
+- Bloqueos: autoridad funcional D1–D8 pendiente; reproducción de `Invalid PDF structure` con el conjunto real del usuario pendiente. La prueba multi-PDF sintética acredita aislamiento del fallo, no identifica la causa del PDF operativo.
+- Drive: NO SINCRONIZADO. Google Drive aparece instalado pero deshabilitado por administrador; no se ha intentado eludir la restricción.
+- Siguiente paso: mantener integración bloqueada hasta resolución D1–D8; cuando se disponga del conjunto PDF operativo autorizado, reproducirlo en LAB sin datos productivos y aislar la causa. Después ampliar pruebas de aceptación de ambos clientes y dos identidades.
