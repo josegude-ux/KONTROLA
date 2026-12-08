@@ -485,3 +485,15 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Pruebas: no repetidas; los cambios son exclusivamente documentales. CI PASS previamente acreditado para el código en `2de2a2dbcd6ea0ceabbf174583861196fdf55b45`; no atribuir ese PASS a los commits documentales posteriores.
 - Drive: NO SINCRONIZADO (conector deshabilitado por administrador).
 - Siguiente paso: abordar D2–D8 en el orden funcional, sin desarrollar integración hasta aprobar el contrato técnico.
+
+## Decisión funcional D2 · asignación del operario desde Panel · 2026-12-08 (hora no verificada)
+
+- Módulo: 15 · PREPARA ALMACÉN / Panel de Cargas ↔ Control de Cargas.
+- Orden matriz: VISURA-15-AUDITORIA-RECUPERACION-001. Distribución: VISURA-00-DIST-F2-001. Continuidad del checkpoint existente; no se genera ID nuevo.
+- Actuación: registrar la opción A seleccionada por el responsable para D2 y actualizar la matriz de decisiones.
+- Decisión: el Panel de Cargas asigna al operario antes de derivar la carga. Control de Cargas recibe la carga con el operario ya asignado; no debe realizar una segunda asignación independiente al recibirla.
+- Pendiente dentro de D2: definir el evento exacto de inicio del reloj (al asignar/derivar desde Panel o al aceptar/iniciar la revisión en Control de Cargas). La opción A no resuelve por sí sola ese detalle.
+- Estado: D2 RESUELTA EN ASIGNACIÓN; INICIO DEL RELOJ PENDIENTE. Sin cambios en aplicación, SQL, RPC, migraciones, datos ni Supabase productivo. Sin nuevas suites porque el cambio es documental.
+- Evidencia: matriz actualizada en rama lab/visura15-sincronizacion-listados-20261208. La hora exacta de registro no se ha podido verificar en esta actuación y queda expresamente indicada como no verificada.
+- Bloqueos: D3–D8 y evento de inicio del reloj; contrato técnico pendiente. PR #130 sigue en borrador, sin merge ni publicación. Drive: NO SINCRONIZADO.
+- Siguiente paso: resolver el momento de inicio del reloj y continuar con D3, sin implementar integración hasta aprobar el contrato técnico.
