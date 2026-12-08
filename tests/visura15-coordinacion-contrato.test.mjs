@@ -141,7 +141,7 @@ test('fallo al abrir destino revierte la reasignación completa',()=>{
  const before=c.history.map(x=>x.uuid);
  assert.throws(()=>c.apply(event('move-rollback','REASSIGN',1,{document:doc('LP-R1'),nextDocument:doc('LP-R2'),failOpeningDestination:true})),/DESTINATION_OPEN_FAILED/);
  assert.equal(c.active.get(keyOf(doc('LP-R1'))).state,'EN_CURSO');
- assert.equal(c.active.has(keyOf(doc('LP-R2')),false);
+ assert.equal(c.active.has(keyOf(doc('LP-R2'))),false);
  assert.deepEqual(c.history.map(x=>x.uuid),before);
 });
 test('cierre concurrente con versión obsoleta no duplica ni modifica historial',()=>{
