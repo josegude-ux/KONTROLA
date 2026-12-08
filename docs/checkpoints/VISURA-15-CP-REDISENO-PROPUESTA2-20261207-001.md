@@ -618,3 +618,17 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Hora: 2026-12-08 22:37:37 Europe/Madrid, verificada.
 - Drive: NO SINCRONIZADO (conector deshabilitado por administrador).
 - Siguiente paso: concretar el procedimiento de altas, bajas y cambios; después abordar D5.
+
+
+## Recomendación aceptada · gobierno del catálogo de operarios · 2026-12-08 22:39:47 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN / Panel de Cargas ↔ Control de Cargas.
+- ID de orden: VISURA-15-AUDITORIA-RECUPERACION-001. Distribución: VISURA-00-DIST-F2-001. Se conserva el checkpoint existente; no se genera ID nuevo.
+- Actuación: registrar la recomendación solicitada por el responsable y aceptada mediante «Lo que recomiendes».
+- Decisión D4: el Panel de Cargas mantiene el catálogo maestro. El administrador del sistema autoriza altas, bajas, modificaciones y correspondencias. Los responsables de módulo pueden solicitar cambios, pero no aprobarlos. Control de Cargas consume únicamente el catálogo y las correspondencias autorizados; no mantiene un maestro ni identidades paralelas.
+- Control documental recomendado: registrar solicitante, solicitud, autorización administrativa, fecha y aplicación efectiva. Ningún cambio entra en vigor antes de la autorización. No se implementa todavía un flujo ni automatización técnica.
+- Estado: D4 RESUELTA FUNCIONALMENTE EN TITULARIDAD Y GOBIERNO. D1–D4 aceptadas; D5–D8 pendientes. Solo documentación LAB; sin cambios de aplicación, SQL, RPC, migraciones, datos, main ni Supabase productivo.
+- Evidencia: matriz y checkpoint actualizados en la rama lab/visura15-sincronizacion-listados-20261208. PR #130 OPEN / DRAFT, merged=false. No se ejecutan suites por cambio exclusivamente documental.
+- Hora: 2026-12-08 22:39:47 Europe/Madrid, verificada.
+- Drive: NO SINCRONIZADO (conector deshabilitado por administrador).
+- Siguiente paso: abordar D5; mantener cualquier implementación de catálogo/sincronización bloqueada hasta aprobar el contrato técnico.
