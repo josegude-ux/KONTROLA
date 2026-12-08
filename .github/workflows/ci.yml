@@ -68,6 +68,8 @@ jobs:
           node --check src/pdf.mjs
       - name: Pruebas de regresión
         run: node --test tests/*.test.mjs
+      - name: Contrato coordinador VISURA 15 en PostgreSQL temporal
+        run: psql -v ON_ERROR_STOP=1 -d postgres -f tests/integration/visura15-coordinator-contract.sql | grep -q VISURA15_COORDINATOR_POSTGRES_OK
       - name: Migraciones, RLS y concurrencia
         run: npm run test:db
 
