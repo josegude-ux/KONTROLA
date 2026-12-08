@@ -58,6 +58,83 @@ BEGIN
     WHERE lp='LP-ORIGEN' AND state='EN_CURSO' AND version=1;
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 0 THEN RAISE EXCEPTION 'evento concurrente obsoleto aplicado'; END IF;
-END $$;
+END $;
+
+-- Idempotencia real en PostgreSQL: UUID estable + payload inmutable.
+CREATE TEMP TABLE v15_commands (
+  command_id uuid PRIMARY KEY,
+  payload jsonb NOT NULL,
+  result jsonb NOT NULL
+);
+CREATE TEMP TABLE v15_audit (
+  audit_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  command_id uuid NOT NULL UNIQUE,
+  state text NOT NULL,
+  version integer NOT NULL
+);
+CREATE FUNCTION pg_temp.reject_v15_audit_mutation() RETURNS trigger
+LANGUAGE plpgsql AS $
+BEGIN
+  RAISE EXCEPTION 'V15_AUDIT_APPEND_ONLY';
+END $;
+CREATE TRIGGER v15_audit_append_only
+BEFORE UPDATE OR DELETE ON v15_audit
+FOR EACH ROW EXECUTE FUNCTION pg_temp.reject_v15_audit_mutation();
+
+DO $
+DECLARE
+  command_uuid uuid := 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+  payload_value jsonb := '{"type":"FINISH","preparation":1,"expectedVersion":1}'::jsonb;
+  result_value jsonb := '{"state":"FINALIZADA","version":2}'::jsonb;
+  stored_payload jsonb;
+  n integer;
+BEGIN
+  INSERT INTO v15_commands(command_id,payload,result)
+  VALUES(command_uuid,payload_value,result_value)
+  ON CONFLICT(command_id) DO NOTHING;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'first command was not recorded'; END IF;
+
+  INSERT INTO v15_audit(command_id,state,version)
+  VALUES(command_uuid,'FINALIZADA',2);
+
+  -- Reintento idéntico: devuelve el recibo original y no añade otro evento.
+  SELECT payload INTO stored_payload FROM v15_commands WHERE command_id=command_uuid;
+  IF stored_payload IS DISTINCT FROM payload_value THEN
+    RAISE EXCEPTION 'IDEMPOTENCY_PAYLOAD_CONFLICT';
+  END IF;
+  INSERT INTO v15_commands(command_id,payload,result)
+  VALUES(command_uuid,payload_value,result_value)
+  ON CONFLICT(command_id) DO NOTHING;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 0 THEN RAISE EXCEPTION 'idempotent retry inserted a duplicate command'; END IF;
+  IF (SELECT count(*) FROM v15_audit WHERE command_id=command_uuid) <> 1 THEN
+    RAISE EXCEPTION 'idempotent retry duplicated audit event';
+  END IF;
+
+  -- Mismo UUID con contenido distinto: conflicto explícito y sin mutación.
+  BEGIN
+    INSERT INTO v15_commands(command_id,payload,result)
+    VALUES(command_uuid,'{"type":"START","preparation":1}'::jsonb,'{}'::jsonb);
+    RAISE EXCEPTION 'IDEMPOTENCY_CONFLICT_NOT_REJECTED';
+  EXCEPTION WHEN unique_violation THEN
+    NULL;
+  END;
+  IF (SELECT count(*) FROM v15_commands WHERE command_id=command_uuid) <> 1
+     OR (SELECT count(*) FROM v15_audit WHERE command_id=command_uuid) <> 1 THEN
+    RAISE EXCEPTION 'idempotency conflict changed command or audit';
+  END IF;
+
+  -- El historial no admite UPDATE ni DELETE.
+  BEGIN
+    UPDATE v15_audit SET state='EN_CURSO' WHERE command_id=command_uuid;
+    RAISE EXCEPTION 'AUDIT_UPDATE_NOT_REJECTED';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'V15_AUDIT_APPEND_ONLY' THEN RAISE; END IF;
+  END;
+  IF (SELECT state FROM v15_audit WHERE command_id=command_uuid) <> 'FINALIZADA' THEN
+    RAISE EXCEPTION 'audit history was modified';
+  END IF;
+END $;
 ROLLBACK;
 SELECT 'VISURA15_COORDINATOR_POSTGRES_OK' AS result;
