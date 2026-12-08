@@ -172,3 +172,52 @@ test('PDF real: importación, original íntegro en IndexedDB y preparación para
  await expect.poll(()=>page.evaluate(()=>window.__visuraPrintCalled)).toBe(true);
  await expect(page.locator('#originalPages img')).toHaveAttribute('alt','Hoja de carga original: mercancía 1');
 });
+
+
+test('conjunto multi-PDF: una estructura inválida no aborta las cargas válidas',async({page})=>{
+ await page.setViewportSize({width:1440,height:1000});
+ await emptyPage(page);
+ const batchScope='d'.repeat(24),batchKey='control_cargas_prueba_integrada_2_visura_'+batchScope;
+ const batchUrl='/control-cargas-prueba3.html?visura_scope='+batchScope;
+ const ids=['LP26-92001','LP26-92002','LP26-92003'];
+ const batchLoads=ids.map((id,index)=>({
+  id,date:'08/12/2026',truck:'CR00'+(index+1),destination:'CORUÑA',route:'NORTE',
+  plate:'4444AAA',operator:'ANA',weight:500,refs:1,verified:true,
+  products:[{sku:'A'+index,qty:2,unit:'CAJA',location:'A101-1',description:'Producto sintético '+index}],
+  actualTotal:2,declaredTotal:2,hasCor:true,cold:[],barrels:[],status:'Pendiente',
+  source:id+'.pdf',observations:'',warnings:[]
+ }));
+ const validPdf=await makeRealPdf();
+ await page.goto(batchUrl);
+ await page.evaluate(async({key,loads,scope,validPdfBytes,ids})=>{
+  localStorage.setItem(key,JSON.stringify(loads));
+  const dbName='control_cargas_originales_prueba_integrada_2_visura_'+scope;
+  const db=await new Promise((resolve,reject)=>{
+   const request=indexedDB.open(dbName,1);
+   request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('originales'))request.result.createObjectStore('originales')};
+   request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+  });
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction('originales','readwrite'),store=tx.objectStore('originales');
+   store.put({bytes:Uint8Array.from(validPdfBytes).buffer,name:ids[0]+'.pdf',type:'application/pdf'},ids[0]);
+   store.put({bytes:new TextEncoder().encode('esto no es un PDF').buffer,name:ids[1]+'.pdf',type:'application/pdf'},ids[1]);
+   store.put({bytes:Uint8Array.from(validPdfBytes).buffer,name:ids[2]+'.pdf',type:'application/pdf'},ids[2]);
+   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+  });
+  db.close();
+ },{key:batchKey,loads:batchLoads,scope:batchScope,validPdfBytes:Array.from(validPdf),ids});
+ await page.reload();
+ await expect(page.locator('#loadList .load-entry')).toHaveCount(3);
+ await page.locator('#selectAll').click();
+ await expect(page.locator('#generateAll')).toBeEnabled();
+ await page.locator('#generateAll').click();
+ await expect(page.locator('#reportScreen')).toHaveClass(/show/);
+ await expect(page.locator('#originalPages .batch-load')).toHaveCount(3);
+ await expect(page.locator('#originalPages .batch-load .original-print-page img')).toHaveCount(2);
+ await expect(page.locator('#originalPages')).toContainText('PREPARACIÓN NO GENERADA');
+ await expect(page.locator('#originalPages')).toContainText(ids[1]);
+ await expect(page.locator('#originalPages')).toContainText('Invalid PDF structure');
+ await expect(page.locator('#feedback')).toContainText('2 de 3 cargas');
+ await expect(page.locator('#feedback')).toContainText(ids[1]);
+ await expect(page.locator('#printReport')).toBeEnabled();
+});

@@ -1,9 +1,9 @@
 name: Verificar KONTROLA
 on:
   push:
-    branches: [main, desarrollo/fase-1-operario, cursor/verificacion-fisica-cargas-8ba0, lab/visura15-redisenio-propuesta2-20261207]
+    branches: [main, desarrollo/fase-1-operario, cursor/verificacion-fisica-cargas-8ba0, lab/visura15-redisenio-propuesta2-20261207, lab/visura15-sincronizacion-listados-20261208]
   pull_request:
-    branches: [main, desarrollo/fase-1-operario, cursor/verificacion-fisica-cargas-8ba0, lab/visura15-redisenio-propuesta2-20261207]
+    branches: [main, desarrollo/fase-1-operario, cursor/verificacion-fisica-cargas-8ba0, lab/visura15-redisenio-propuesta2-20261207, lab/visura15-sincronizacion-listados-20261208]
 permissions:
   contents: read
 jobs:
@@ -68,11 +68,15 @@ jobs:
           node --check src/pdf.mjs
       - name: Pruebas de regresión
         run: node --test tests/*.test.mjs
+      - name: Contrato coordinador VISURA 15 en PostgreSQL temporal
+        run: psql -v ON_ERROR_STOP=1 -d postgres -f tests/integration/visura15-coordinator-contract.sql | grep -q VISURA15_COORDINATOR_POSTGRES_OK
       - name: Migraciones, RLS y concurrencia
         run: npm run test:db
+      - name: Carrera concurrente del coordinador VISURA 15 (dos sesiones)
+        run: bash tests/integration/visura15-coordinator-concurrency.sh kontrola_test | grep -q VISURA15_COORDINATOR_CONCURRENCY_OK
 
   visura15-browser:
-    if: github.ref == 'refs/heads/lab/visura15-redisenio-propuesta2-20261207' || github.ref == 'refs/heads/lab/visura15-filtros-impresion-20261207' || (github.event_name == 'pull_request' && (github.base_ref == 'lab/visura15-redisenio-propuesta2-20261207' || github.head_ref == 'lab/visura15-filtros-impresion-20261207'))
+    if: github.ref == 'refs/heads/lab/visura15-sincronizacion-listados-20261208' || github.ref == 'refs/heads/lab/visura15-redisenio-propuesta2-20261207' || github.ref == 'refs/heads/lab/visura15-filtros-impresion-20261207' || (github.event_name == 'pull_request' && (github.base_ref == 'lab/visura15-redisenio-propuesta2-20261207' || github.head_ref == 'lab/visura15-filtros-impresion-20261207' || github.head_ref == 'lab/visura15-sincronizacion-listados-20261208'))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     container: mcr.microsoft.com/playwright:v1.58.2-noble
