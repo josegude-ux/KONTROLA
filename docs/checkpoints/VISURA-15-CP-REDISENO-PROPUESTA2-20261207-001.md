@@ -448,3 +448,18 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Bloqueos: autoridad funcional D1–D8 pendiente; reproducción de `Invalid PDF structure` con el conjunto real del usuario pendiente. La prueba multi-PDF sintética acredita aislamiento del fallo, no identifica la causa del PDF operativo.
 - Drive: NO SINCRONIZADO. Google Drive aparece instalado pero deshabilitado por administrador; no se ha intentado eludir la restricción.
 - Siguiente paso: mantener integración bloqueada hasta resolución D1–D8; cuando se disponga del conjunto PDF operativo autorizado, reproducirlo en LAB sin datos productivos y aislar la causa. Después ampliar pruebas de aceptación de ambos clientes y dos identidades.
+
+
+## Decisión funcional D1 · selección de circuito y finalización diferenciada · 2026-12-08 20:16:33 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN / Panel de Cargas ↔ Control de Cargas.
+- Orden matriz: VISURA-15-AUDITORIA-RECUPERACION-001. Distribución: VISURA-00-DIST-F2-001. Continuidad del mismo checkpoint; sin generar ID nuevo.
+- Actuación: registrar la decisión funcional expresada por el responsable y actualizar la matriz docs/architecture/VISURA-15-MATRIZ-DECISION-AUTORIDAD-SINCRONIZACION-001.md.
+- Decisión: todas las cargas entran por Panel de Cargas. El Panel inicia el control y elige el circuito. Las cargas que no se revisen pueden cerrarse directamente desde el Panel como FINALIZADA_SIN_REVISION; las derivadas a Control de Cargas se revisan allí y, al completar la verificación, se cierran como FINALIZADA_VERIFICADA. Ambos resultados deben quedar diferenciados en el histórico común, con trazabilidad del circuito seguido.
+- Autoridad: no se declara un maestro técnico global. El Panel es propietario de la selección de ruta y del cierre directo; Control de Cargas es propietario de las transiciones de revisión y del cierre verificado. El contrato deberá impedir doble escritura de una misma transición y reflejar únicamente resultados confirmados.
+- D1: ruta funcional aceptada. D2 parcialmente resuelta: el inicio nace en Panel, pero quedan pendientes la pantalla exacta de asignación del operario y el inicio del reloj. D3 parcialmente resuelta: quedan pendientes reasignación, abandono, reapertura y motivos. D4–D8 permanecen pendientes.
+- Estado: DOCUMENTACIÓN LAB ACTUALIZADA; sin cambios de aplicación, SQL, RPC, migraciones, datos ni Supabase productivo. No se ejecutan nuevas suites por tratarse de una actualización documental; CI de la rama se comprobará por el commit resultante.
+- Evidencia: matriz actualizada en la rama lab/visura15-sincronizacion-listados-20261208; checkpoint existente ampliado, sin crear otro identificador.
+- Bloqueos: contrato técnico de eventos/estados y D2–D8; no iniciar integración ni doble escritura. PR #130 sigue en borrador, sin merge ni publicación.
+- Drive: NO SINCRONIZADO; conector Google Drive deshabilitado por administrador.
+- Siguiente paso: verificar el commit documental y CI; después abordar D2–D8 una por una sin inferir reglas operativas.
