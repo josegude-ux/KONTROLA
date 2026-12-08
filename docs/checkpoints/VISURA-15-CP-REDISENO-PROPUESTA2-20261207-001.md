@@ -521,3 +521,18 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Bloqueos: contrato técnico por transición y decisiones D3–D8. PR #130 sigue OPEN / DRAFT, sin merge ni publicación. `main` y producción intactos.
 - Drive: NO SINCRONIZADO (conector deshabilitado por administrador).
 - Siguiente paso: abordar D3 (reasignación, abandono, reapertura y motivos obligatorios), sin implementar integración hasta aprobar el contrato técnico.
+
+
+## Decisión funcional D3 · no existe reasignación · 2026-12-08 22:31:29 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN / Panel de Cargas ↔ Control de Cargas.
+- Orden matriz: VISURA-15-AUDITORIA-RECUPERACION-001. Distribución: VISURA-00-DIST-F2-001. Continuidad del checkpoint existente; no se genera ID nuevo.
+- Actuación: registrar la aclaración expresa del responsable: «Las cargas no se reasignan».
+- Decisión: la asignación realizada por el Panel antes de derivar la carga permanece durante todo el circuito. Control de Cargas recibe la carga con ese operario; no hay cambio de operario, reasignación ni reinicio de tramo por ese motivo.
+- D3: reasignación descartada/no aplicable. Siguen pendientes únicamente reglas de abandono, reapertura y motivos obligatorios; no se infieren.
+- Estado: DOCUMENTACIÓN LAB ACTUALIZADA. Sin cambios de aplicación, SQL, RPC, migraciones, datos ni Supabase productivo. No se repiten suites por cambio exclusivamente documental.
+- Evidencia: matriz actualizada en `docs/architecture/VISURA-15-MATRIZ-DECISION-AUTORIDAD-SINCRONIZACION-001.md`, rama `lab/visura15-sincronizacion-listados-20261208`. Hora de registro: 22:31:29 Europe/Madrid, verificada.
+- PR #130: OPEN / DRAFT; sin merge ni publicación. Main y producción intactos.
+- Drive: NO SINCRONIZADO (conector deshabilitado por administrador).
+- Checkpoint: se actualiza el existente; no se crea un identificador nuevo.
+- Siguiente paso: precisar abandono, reapertura y motivos obligatorios de D3; después continuar D4–D8. Mantener bloqueada cualquier integración hasta aprobar el contrato técnico.
