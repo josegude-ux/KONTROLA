@@ -589,3 +589,18 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Hora: 2026-12-08 22:35:20 Europe/Madrid, verificada.
 - Drive: NO SINCRONIZADO (conector deshabilitado por administrador).
 - Siguiente paso: abordar D4–D8 y aprobar el contrato técnico antes de implementar integración.
+
+
+## Decisión funcional D4 · catálogo maestro de operarios · 2026-12-08 22:36:12 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN / Panel de Cargas ↔ Control de Cargas.
+- Orden matriz: VISURA-15-AUDITORIA-RECUPERACION-001. Distribución: VISURA-00-DIST-F2-001. Se conserva este checkpoint; no se genera ID nuevo.
+- Actuación: registrar la confirmación expresa del responsable sobre la titularidad del catálogo maestro.
+- Decisión aceptada: el Panel de Cargas es propietario del catálogo maestro de operarios. Control de Cargas utilizará una correspondencia con ese catálogo; no mantendrá una fuente maestra independiente ni identidades paralelas.
+- Pendiente de D4: definir quién valida/autoriza las correspondencias y cómo se gestionan altas, bajas o cambios del catálogo. No se infieren responsables ni se automatizan emparejamientos.
+- Estado: D4 PARCIALMENTE DEFINIDA. D1–D3 aceptadas; D5–D8 pendientes. Solo documentación LAB; sin cambios de aplicación, SQL, RPC, migraciones, datos ni Supabase productivo.
+- Evidencia: matriz y checkpoint actualizados en la rama lab/visura15-sincronizacion-listados-20261208. Sin suites nuevas: cambio exclusivamente documental.
+- PR #130: OPEN / DRAFT, merged=false; sin publicación. Main y producción intactos.
+- Hora: 2026-12-08 22:36:12 Europe/Madrid, verificada.
+- Drive: NO SINCRONIZADO (conector deshabilitado por administrador).
+- Siguiente paso: precisar quién autoriza las correspondencias y su gestión ante cambios del catálogo.
