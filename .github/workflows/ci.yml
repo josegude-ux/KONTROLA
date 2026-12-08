@@ -1,7 +1,7 @@
 name: Verificar KONTROLA
 on:
   push:
-    branches: [main, desarrollo/fase-1-operario, cursor/verificacion-fisica-cargas-8ba0, lab/visura15-redisenio-propuesta2-20261207]
+    branches: [main, desarrollo/fase-1-operario, cursor/verificacion-fisica-cargas-8ba0, lab/visura15-redisenio-propuesta2-20261207, lab/visura15-sincronizacion-listados-20261208]
   pull_request:
     branches: [main, desarrollo/fase-1-operario, cursor/verificacion-fisica-cargas-8ba0, lab/visura15-redisenio-propuesta2-20261207]
 permissions:
@@ -72,7 +72,7 @@ jobs:
         run: npm run test:db
 
   visura15-browser:
-    if: github.ref == 'refs/heads/lab/visura15-redisenio-propuesta2-20261207' || github.ref == 'refs/heads/lab/visura15-filtros-impresion-20261207' || (github.event_name == 'pull_request' && (github.base_ref == 'lab/visura15-redisenio-propuesta2-20261207' || github.head_ref == 'lab/visura15-filtros-impresion-20261207'))
+    if: github.ref == 'refs/heads/lab/visura15-redisenio-propuesta2-20261207' || github.ref == 'refs/heads/lab/visura15-filtros-impresion-20261207' || (github.event_name == 'pull_request' && (github.base_ref == 'lab/visura15-redisenio-propuesta2-20261207' || github.head_ref == 'lab/visura15-filtros-impresion-20261207' || github.head_ref == 'lab/visura15-sincronizacion-listados-20261208'))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     container: mcr.microsoft.com/playwright:v1.58.2-noble
