@@ -472,7 +472,7 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Evidencia: commit de matriz inicial D1 `26135580ef6c2d38f8c4d1a642087189b5d74d14`; commit de checkpoint D1 `9a554cfceed296d3708a764596584cb71568a948`; corrección de matriz `d56ef9963b06c1f25c30dcbb8fff448cd3a0abee`. PR #130: https://github.com/josegude-ux/KONTROLA/pull/130.
 - Estado: documentación actualizada en LAB; PR #130 sigue OPEN / DRAFT, `merged=false`; base `main` SHA `fb8ed1231e02f9b594a27c9e29a958782349b4c6` sin cambios. No se modificó código de aplicación, SQL, RPC, migraciones, datos ni Supabase productivo.
 - Pruebas: no se repiten suites por cambios exclusivamente documentales. No aparece ejecución Actions asociada al commit documental consultado; esto no altera el PASS previamente acreditado para el commit de código `2de2a2dbcd6ea0ceabbf174583861196fdf55b45`.
-- Bloqueos: D2–D3 parcialmente definidos; D4–D8 pendientes. Falta contrato técnico por transición, mapeo de operarios, política offline, visibilidad y auditoría. El PDF operativo real para reproducir `Invalid PDF structure` sigue pendiente.
+- Bloqueos: D2–D3 resueltos funcionalmente; D4–D8 pendientes. Falta contrato técnico por transición, mapeo de operarios, política offline, visibilidad y auditoría. El PDF operativo real para reproducir `Invalid PDF structure` sigue pendiente.
 - Drive: NO SINCRONIZADO; conector Google Drive deshabilitado por administrador.
 - Siguiente paso: resolver D2–D8 de forma incremental y aprobar el contrato técnico antes de implementar adaptadores, RPC, migraciones o sincronización.
 
@@ -558,9 +558,23 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Orden matriz: VISURA-15-AUDITORIA-RECUPERACION-001. Distribución: VISURA-00-DIST-F2-001. Se conserva el checkpoint existente; no se crea ID nuevo.
 - Actuación: registrar la confirmación expresa del responsable: el cierre por abandono es definitivo.
 - Decisión: una carga marcada como `ABANDONADA` se cierra definitivamente y no puede reabrirse. Se mantiene la asignación original; no hay reasignación. La decisión no modifica los dos resultados de cierre de D1.
-- D3: no reasignación, abandono con cierre y carácter definitivo sin reapertura quedan resueltos funcionalmente. Pendiente únicamente definir los motivos obligatorios de abandono/cierre.
+- D3: no reasignación, abandono con cierre definitivo, sin reapertura y sin motivos obligatorios quedan resueltos funcionalmente.
 - Estado: DOCUMENTACIÓN LAB ACTUALIZADA. Sin cambios de aplicación, SQL, RPC, migraciones, datos ni Supabase productivo. No se repiten suites por cambio exclusivamente documental.
 - Evidencia: matriz `docs/architecture/VISURA-15-MATRIZ-DECISION-AUTORIDAD-SINCRONIZACION-001.md` y checkpoint existente `docs/checkpoints/VISURA-15-CP-REDISENO-PROPUESTA2-20261207-001.md`, rama `lab/visura15-sincronizacion-listados-20261208`. Hora verificada: 22:33:36 Europe/Madrid.
 - PR #130: abierta y en borrador; sin merge ni publicación. Main y producción intactos.
 - Drive: NO SINCRONIZADO (conector deshabilitado por administrador).
-- Siguiente paso: precisar los motivos obligatorios de abandono/cierre; después continuar D4–D8. Mantener bloqueada cualquier integración hasta aprobar el contrato técnico.
+- Siguiente paso: continuar con D4–D8. Mantener bloqueada cualquier integración hasta aprobar el contrato técnico.
+
+
+## Decisión funcional D3 · abandono sin motivos obligatorios · 2026-12-08 22:34:33 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN / Panel de Cargas ↔ Control de Cargas.
+- Orden matriz: VISURA-15-AUDITORIA-RECUPERACION-001. Distribución: VISURA-00-DIST-F2-001. Se conserva este checkpoint; no se genera ID nuevo.
+- Actuación: registrar la aclaración expresa del responsable: no hace falta dar motivos para abandonar o cerrar una carga.
+- Decisión: el cierre por abandono no exige motivo, justificación ni catálogo de causas. La carga derivada que no pueda completarse se marca ABANDONADA y se cierra definitivamente; no se reabre ni se reasigna. Se conservan los estados finales diferenciados de D1.
+- Estado: D3 RESUELTA FUNCIONALMENTE; D1–D3 aceptadas y D4–D8 pendientes. Solo documentación LAB; no se modifican aplicación, SQL, RPC, migraciones, datos ni Supabase productivo.
+- Evidencia: matriz y checkpoint actualizados en la rama lab/visura15-sincronizacion-listados-20261208. Sin nuevas suites por cambio exclusivamente documental.
+- PR #130: OPEN / DRAFT, merged=false; sin publicación. Main y producción intactos.
+- Hora: 2026-12-08 22:34:33 Europe/Madrid, verificada mediante fuente horaria.
+- Drive: NO SINCRONIZADO (conector deshabilitado por administrador).
+- Siguiente paso: abordar D4–D8 y aprobar el contrato técnico antes de implementar integración.
