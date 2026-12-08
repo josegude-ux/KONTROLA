@@ -604,3 +604,17 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Hora: 2026-12-08 22:36:12 Europe/Madrid, verificada.
 - Drive: NO SINCRONIZADO (conector deshabilitado por administrador).
 - Siguiente paso: precisar quién autoriza las correspondencias y su gestión ante cambios del catálogo.
+
+
+## Decisión funcional D4 · autoridad de correspondencias · 2026-12-08 22:37:37 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN / Panel de Cargas ↔ Control de Cargas.
+- ID de orden: VISURA-15-AUDITORIA-RECUPERACION-001. Distribución: VISURA-00-DIST-F2-001. Se conserva el checkpoint existente; no se genera ID nuevo.
+- Actuación: registrar la respuesta expresa del responsable: «Administrador».
+- Decisión: el administrador del sistema autoriza las correspondencias entre el catálogo maestro de operarios, propiedad del Panel de Cargas, y Control de Cargas. Control de Cargas no crea ni valida correspondencias por iniciativa propia.
+- Pendiente de D4: definir el procedimiento operativo ante altas, bajas y cambios del catálogo o de las correspondencias. No se infieren automatizaciones ni permisos adicionales.
+- Estado: D4 definida en titularidad y autoridad; procedimiento de cambios pendiente. D1–D4 aceptadas en su alcance definido; D5–D8 pendientes. Solo documentación LAB; sin cambios de aplicación, SQL, RPC, migraciones, datos, main ni Supabase productivo.
+- Evidencia: matriz y checkpoint actualizados en la rama lab/visura15-sincronizacion-listados-20261208. PR #130 OPEN / DRAFT, merged=false. No se ejecutan suites por cambio exclusivamente documental.
+- Hora: 2026-12-08 22:37:37 Europe/Madrid, verificada.
+- Drive: NO SINCRONIZADO (conector deshabilitado por administrador).
+- Siguiente paso: concretar el procedimiento de altas, bajas y cambios; después abordar D5.
