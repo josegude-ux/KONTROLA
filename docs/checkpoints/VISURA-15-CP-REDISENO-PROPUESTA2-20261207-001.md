@@ -316,3 +316,25 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Sincronización de tiempos: sigue sin puente implementado. Los circuitos y tablas de KONTROLA y PRUEBA_3 están separados y tienen catálogos de operarios distintos; no se crea doble escritura ni se alteran esquemas productivos. El siguiente trabajo es cerrar contrato de fuente de verdad, LP/almacén, identidad, reloj, reasignación/cierre, offline y conciliación idempotente antes de cualquier migración.
 - Producción: sin cambios; no merge ni despliegue. Drive: NO SINCRONIZADO (conector deshabilitado).
 - Siguiente paso: obtener resultado del run #48009678119; lanzar homologación sobre el HEAD `fc90e985` y corregir cualquier fallo del test. Después, reproducir con un PDF real anonimizado/autorizado y seguir con contrato de sincronización aislado.
+
+
+## Continuación LAB · multi-PDF homologado y contrato de sincronización · 2026-12-08 10:21:00 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN / KONTROLA. Orden matriz VISURA-15-AUDITORIA-RECUPERACION-001; distribución VISURA-00-DIST-F2-001. Continuidad de autorización LAB existente; no se genera nuevo ID de orden.
+- Duplicidad: se continúa la rama y PR #130 existentes; no se abre PR ni rama paralela.
+- Rama: lab/visura15-sincronizacion-listados-20261208. PR #130 draft, sin merge.
+- Evidencia CI definitiva del test multi-PDF: run #48009895445. Jobs test y visura15-browser SUCCESS. Logs Playwright: 10 tests passed (10.1 s), Chromium y WebKit. Test nuevo “conjunto multi-PDF: una estructura inválida no aborta las cargas válidas”: Chromium PASS y WebKit PASS. Escenario: PDF válido + bytes PDF inválidos + PDF válido; se valida aviso LP/error, continuidad de los dos válidos y resumen 2/3.
+- Evidencia: https://github.com/josegude-ux/KONTROLA/actions/runs/48009895445. Job browser ID 147284999234.
+- Alcance: fixture sintético en IndexedDB; demuestra tolerancia a fallo individual y continuidad del lote en ambos motores. No reproduce todavía el PDF real que reportó el usuario ni identifica la causa raíz del archivo.
+- Arquitectura de sincronización revisada:
+  - PRUEBA_3 src/prueba3-tiempos.mjs: lee visura_p3_cargas y operarios de visura_p3_operarios, usa visura_p3_comando; conserva cola local IndexedDB con UUID por operación, reintentos y hora del servidor.
+  - KONTROLA src/app.mjs: inicia/finaliza con kontrola_iniciar_preparacion / kontrola_finalizar_preparacion; estado persistido en kontrola_preparaciones y kontrola_cargas; inicio con p_request_id.
+  - Clave de conciliación viable: almacén + LP + SHA-256 del PDF, siempre que ambos lados validen la misma revisión/hash. LP por sí solo no basta.
+  - No hay identidad común acreditada entre visura_p3_operarios y usuarios/operarios de KONTROLA. No mapear por nombre libre; se necesita correspondencia explícita, autorizada y única.
+  - Reloj autoritativo: PostgreSQL/server timestamp, con comando transaccional idempotente. El cliente conserva UUID en cola y nunca declara inicio/cierre confirmado por optimismo.
+  - Reasignación/cambio de carga: transiciones atómicas; cerrar anterior e iniciar nueva solo tras autorización/confirmación; conflictos resueltos con bloqueo servidor.
+  - Offline: cola persistida con UUID y hash; no mostrar sincronizado hasta recibo del servidor; resolver conflictos de versión/hash sin sobrescribir historial.
+- Restricción documental preexistente: contrato PRUEBA_3 prohíbe modificar kontrola_*; KONTROLA no debe recibir doble escritura directa desde ambos clientes. El esquema F3A R3 aplicado en test también declara no modificar kontrola_* ni visura_p3_*. La integración no puede ser un RPC cliente ni doble escritura. Requiere contrato coordinador nuevo, autorizado y probado en PostgreSQL aislado, sin violar límites de ambas aplicaciones.
+- Decisión: no implementar escrituras cruzadas ni migración sobre Supabase real. La siguiente etapa LAB será especificación de transición compartida y pruebas contractuales aisladas con dos fuentes simuladas: hash/revisión, identidad, idempotencia, reasignación, cierre, offline y carreras. Después se evaluará un adaptador de lectura común.
+- Producción: sin cambios; no merge ni deploy. Drive: NO SINCRONIZADO (conector deshabilitado).
+- Siguiente paso: añadir especificación y tests contractuales aislados a PR #130; continuar diagnóstico del PDF con datos reales anonimizados solo si se facilitan. No tocar “Matrículas por peso” ni “Hoja de reparto”.
