@@ -395,3 +395,14 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Seguridad: solo schema temporal dentro de DB de CI desechable; no migraciones, no RPC, no escritura Supabase productivo. No cambia la decisión pendiente de fuente maestra.
 - Producción: sin merge ni deploy. Drive: NO SINCRONIZADO (conector deshabilitado).
 - Siguiente paso: verificar CI del HEAD; si falla, corregir y reprobar. Si pasa, documentar el alcance exacto; luego preparar decisión funcional de fuente de verdad/identidad entre Panel de Cargas y KONTROLA, sin implementar integración hasta aprobación.
+
+
+## Corrección de orden CI · prueba de concurrencia · 2026-12-08 19:54:18 Europe/Madrid
+
+- Módulo 15; misma orden matriz VISURA-15-AUDITORIA-RECUPERACION-001, distribución VISURA-00-DIST-F2-001; continuidad del checkpoint, sin nuevo ID.
+- Primer CI de concurrencia (#48135517421) detectó fallo de configuración, no de lógica concurrente: el paso se ejecutaba antes de npm run test:db y, por tanto, antes de crear la base kontrola_test (FATAL: database does not exist).
+- Corrección: mover la prueba de dos sesiones después del paso Migraciones, RLS y concurrencia, que crea la base aislada. Commit workflow: a59a184462a2db37a71670906353f408756aaf46.
+- CI correctivo PR #130 run #48135713892: QUEUED al registrar. No declarar prueba concurrente aprobada todavía.
+- Evidencia del fallo inicial: job test, paso “Carrera concurrente del coordinador VISURA 15 (dos sesiones)”; causa comprobada en logs: base no creada aún. El test unitario PostgreSQL anterior y suites ya aprobadas no se invalidan por este error de orden.
+- Sin cambios en producción, Supabase productivo ni main. PR #130 continúa draft/no merge. Drive: NO SINCRONIZADO.
+- Siguiente paso: inspeccionar el nuevo run; confirmar que test:db crea kontrola_test y que la carrera de dos sesiones devuelve VISURA15_COORDINATOR_CONCURRENCY_OK. Corregir/reprobar si aparece otro fallo.
