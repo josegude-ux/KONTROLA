@@ -421,3 +421,13 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Límites abiertos: prueba concurrente genérica del contrato, todavía no adaptada a un esquema coordinador definitivo; autoridad/fuente maestra entre Panel de Cargas y KONTROLA pendiente; no se ha probado con PDF real del usuario. No tocar funcionalidades individuales que ya funcionan.
 - Drive: NO SINCRONIZADO (conector deshabilitado por administrador).
 - Siguiente paso: preparar matriz de decisión para fuente única de verdad y contrato de eventos/identidades entre Panel de Cargas y KONTROLA, dejando explícitas alternativas, efectos sobre ALMACÉN/TANQUES y riesgos. Someter la decisión funcional a responsables antes de cualquier puente, RPC, migración o publicación.
+
+
+## Documento de decisión funcional · autoridad y sincronización · 2026-12-08 19:55:59 Europe/Madrid
+
+- Se añade docs/architecture/VISURA-15-MATRIZ-DECISION-AUTORIDAD-SINCRONIZACION-001.md, commit d35cde69d40cc11383231104b011205fc38a9147.
+- Compara cuatro alternativas sin seleccionar ninguna: Panel de Cargas maestro, KONTROLA maestro, coordinador dedicado o mantener aislamiento. Define reglas comunes, ocho decisiones funcionales pendientes y criterios de aceptación.
+- Recomendación técnica no vinculante: no integrar hasta resolver autoridad; después, un único escritor transaccional y proyecciones de lectura, evitando doble escritura.
+- Alcance explícito: ALMACÉN y TANQUES siguen separados; no se aprueba RPC, adaptador, migración, sincronización ni publicación.
+- Checkpoint anterior y nueva matriz en la misma rama/PR #130. Producción y Supabase productivo intactos. Drive: NO SINCRONIZADO.
+- Siguiente paso: revisión de responsables de ambos módulos y resolución expresa de D1–D8. Hasta entonces, solo documentación y pruebas aisladas.
