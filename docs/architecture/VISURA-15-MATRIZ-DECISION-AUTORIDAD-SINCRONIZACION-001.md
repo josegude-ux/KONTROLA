@@ -1,5 +1,5 @@
 # VISURA 15 · Matriz de decisión de autoridad y sincronización
-Estado: PROPUESTA LAB · D1–D2 FUNCIONALMENTE ACEPTADAS · D3 PARCIAL (SIN REASIGNACIÓN) · D4–D8 PENDIENTES
+Estado: PROPUESTA LAB · D1–D3 FUNCIONALMENTE ACEPTADAS · D4–D8 PENDIENTES
 Ámbito: Panel de Cargas PRUEBA_3 ↔ KONTROLA · PREPARA ALMACÉN
 No autoriza integración, RPC, migraciones, doble escritura ni publicación.
 
@@ -42,7 +42,7 @@ Ninguna alternativa se considera aprobada. No debe inferirse una elección por l
 |---|---|---|---|
 | D1 | Autoridad y selección del circuito | Resuelta funcionalmente: Panel inicia y enruta; cierre directo sin revisión en Panel; revisión y cierre verificado en Control de Cargas. La autoridad técnica de cada transición debe respetar esa separación. | No implementar integración hasta definir el contrato técnico y los límites de cada escritor |
 | D2 | Asignación e inicio | Resuelta funcionalmente: Panel de Cargas asigna al operario antes de derivar la carga; Control de Cargas la recibe con esa asignación. El reloj comienza en el momento en que el Panel asigna al operario y envía la carga a Control de Cargas. | No implementar adaptador ni sincronización hasta aprobar el contrato técnico |
-| D3 | Cierre, abandono y reapertura | Parcial: Panel cierra FINALIZADA_SIN_REVISION; Control de Cargas cierra FINALIZADA_VERIFICADA. Las cargas no se reasignan; la asignación del Panel se mantiene durante todo el circuito. Las cargas derivadas que no puedan completarse se marcan ABANDONADA y se cierran. El cierre por abandono es definitivo y no admite reapertura. Pendiente: motivos obligatorios. | No implementar transiciones adicionales |
+| D3 | Cierre, abandono y reapertura | Resuelta funcionalmente: Panel cierra FINALIZADA_SIN_REVISION; Control de Cargas cierra FINALIZADA_VERIFICADA. Las cargas no se reasignan; la asignación del Panel se mantiene durante todo el circuito. Las cargas derivadas que no puedan completarse se marcan ABANDONADA y se cierran definitivamente, sin reapertura y sin exigir ni registrar motivos obligatorios. | No implementar transiciones adicionales |
 | D4 | Catálogo de operarios | ¿Cuál es el catálogo maestro y quién autoriza equivalencias? | No sincronizar identidades |
 | D5 | Carga documental | ¿Quién certifica almacén, LP, hash y revisión vigente? | Rechazar conciliación ambigua |
 | D6 | Offline | ¿Se permite iniciar/cerrar offline o solo en línea? ¿Qué UX ante conflicto? | No garantizar continuidad offline integrada |
@@ -59,7 +59,7 @@ El responsable funcional confirma este flujo:
 4. El histórico debe conservar el circuito seguido, el actor, las marcas temporales, el resultado y la evidencia disponible, distinguiendo siempre ambos cierres.
 5. No se autoriza doble escritura de una misma transición. El contrato técnico deberá asignar un único propietario a cada transición y reflejar los resultados confirmados en el otro módulo.
 
-**Alcance de las decisiones:** D1 y D2 quedan resueltas funcionalmente: ruta, asignación previa del operario en Panel y comienzo del reloj al asignar/enviar desde Panel. No queda elegido un maestro técnico global ni se aprueba coordinador, RPC, adaptador, migración, sincronización ni publicación. D3 queda parcialmente definido: no hay reasignación; el abandono implica marcar ABANDONADA y cerrar; la reapertura queda descartada por ser definitivo el cierre; siguen pendientes los motivos obligatorios. D4–D8 siguen pendientes.
+**Alcance de las decisiones:** D1 y D2 quedan resueltas funcionalmente: ruta, asignación previa del operario en Panel y comienzo del reloj al asignar/enviar desde Panel. No queda elegido un maestro técnico global ni se aprueba coordinador, RPC, adaptador, migración, sincronización ni publicación. D3 queda resuelto funcionalmente: no hay reasignación; el abandono implica marcar ABANDONADA y cerrar definitivamente, sin reapertura y sin exigir motivos. D4–D8 siguen pendientes.
 
 ## 5. Criterios de aceptación antes de implementar
 
@@ -77,10 +77,10 @@ Mantener el estado actual sin integración hasta resolver D3–D8 y aprobar el c
 
 ## 7. Estado
 
-- Estado: D1–D2 · DECISIONES FUNCIONALES ACEPTADAS; D3 PARCIAL (sin reasignación; abandono cerrado; sin reapertura; motivos pendientes); D4–D8 PENDIENTES.
+- Estado: D1–D3 · DECISIONES FUNCIONALES ACEPTADAS; D4–D8 PENDIENTES.
 - Producción: no modificada.
 - Supabase productivo: no consultado ni modificado en esta propuesta.
-- Próximo paso: resolver los motivos obligatorios de D3; después D4–D8 y revisar el contrato técnico con los responsables de Panel de Cargas y KONTROLA. Hasta entonces, no crear RPC, migraciones, adaptadores ni sincronización automática.
+- Próximo paso: abordar D4–D8 y revisar el contrato técnico con los responsables de Panel de Cargas y KONTROLA. Hasta entonces, no crear RPC, migraciones, adaptadores ni sincronización automática.
 
 
 ## Decisión funcional D3 · abandono con cierre · 2026-12-08 22:32:51 Europe/Madrid
@@ -93,3 +93,17 @@ Quedan pendientes la posibilidad y reglas de reapertura, así como los motivos o
 ## Decisión funcional D3 · cierre definitivo por abandono · 2026-12-08 22:33:36 Europe/Madrid
 
 El responsable confirma que el cierre de una carga en estado `ABANDONADA` es definitivo: no se permite reabrirla. La decisión se aplica al circuito de Control de Cargas y no altera los cierres diferenciados de D1.
+
+
+## Decisión funcional D3 · abandono sin motivos obligatorios · 2026-12-08 22:34:33 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN / Panel de Cargas ↔ Control de Cargas.
+- Orden matriz: VISURA-15-AUDITORIA-RECUPERACION-001. Distribución: VISURA-00-DIST-F2-001. Continuidad del mismo checkpoint; no se crea ID nuevo.
+- Actuación: registrar la aclaración expresa del responsable: no hace falta dar motivos para abandonar o cerrar una carga.
+- Decisión: el cierre por abandono no exige motivo, justificación ni catálogo de causas. La carga derivada que no pueda completarse se marca ABANDONADA y se cierra definitivamente, sin reapertura ni reasignación. Se mantienen los dos resultados diferenciados de D1.
+- Estado: D3 RESUELTA FUNCIONALMENTE. D1–D3 aceptadas; D4–D8 pendientes. Solo documentación LAB; sin cambios de aplicación, SQL, RPC, migraciones, datos ni Supabase productivo.
+- Evidencia: matriz actualizada en esta rama LAB. No se repiten suites por cambio exclusivamente documental.
+- PR #130: abierta y en borrador; sin merge ni publicación. Main y producción intactos.
+- Drive: NO SINCRONIZADO (conector deshabilitado por administrador).
+- Checkpoint: se conserva el existente; no se crea ID nuevo.
+- Siguiente paso: abordar D4–D8 y revisar el contrato técnico antes de cualquier integración.
