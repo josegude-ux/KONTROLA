@@ -14,7 +14,7 @@ INSERT INTO v15_docs VALUES
  ('ALM','LP-ORIGEN',repeat('a',64),'r1','EN_CURSO',1),
  ('ALM','LP-DESTINO',repeat('b',64),'r1','PENDIENTE',0),
  ('ALM','LP-OCUPADA',repeat('c',64),'r1','EN_CURSO',1);
-DO $$
+DO $orig$
 DECLARE n integer;
 BEGIN
   -- LP igual no basta: hash y revisión forman parte de la identidad documental.
@@ -58,7 +58,7 @@ BEGIN
     WHERE lp='LP-ORIGEN' AND state='EN_CURSO' AND version=1;
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 0 THEN RAISE EXCEPTION 'evento concurrente obsoleto aplicado'; END IF;
-END $;
+END $orig$;
 
 -- Idempotencia real en PostgreSQL: UUID estable + payload inmutable.
 CREATE TEMP TABLE v15_commands (
