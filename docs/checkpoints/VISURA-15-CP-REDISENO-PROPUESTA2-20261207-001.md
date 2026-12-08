@@ -367,3 +367,18 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Decisión pendiente: fuente única de verdad y autoridad de asignación de operario siguen sin elegir. No se implementa puente ni doble escritura.
 - Producción: sin cambios; no merge ni deploy. Drive: NO SINCRONIZADO (conector deshabilitado por administrador).
 - Siguiente paso: obtener CI del HEAD final; corregir cualquier fallo y ampliar concurrencia PostgreSQL con dos sesiones si el runner/infraestructura lo permite. Después revisar el contrato con responsables de ambos módulos antes de definir RPC/adaptador. No tocar «Matrículas por peso» ni «Hoja de reparto».
+
+
+## Resultado de homologación · CI coordinador VISURA 15 · 2026-12-08 19:50:35 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN / KONTROLA. Orden matriz VISURA-15-AUDITORIA-RECUPERACION-001; distribución VISURA-00-DIST-F2-001. Continuidad del mismo checkpoint; sin nuevo ID.
+- CI PR #130: run #48134761768, sobre commit de código/workflow `39be478a21c94927556df3f3129e0f4ac53a4405`. Ambos jobs SUCCESS:
+  - `test`: SUCCESS; regresión Node, prueba PostgreSQL temporal VISURA 15 SUCCESS y suite de integración existente `KONTROLA_DATABASE_OK migrations=6 workflow=passed revisions=passed stats=passed concurrency=passed archive=passed`.
+  - `visura15-browser`: SUCCESS; Playwright Chromium/WebKit, 10/10 tests PASS. El test de conjunto multi-PDF permanece PASS en ambos motores.
+- Prueba PostgreSQL: paso `Contrato coordinador VISURA 15 en PostgreSQL temporal` SUCCESS. La base PostgreSQL 16 del servicio CI se usa como entorno desechable; el script crea tablas TEMP y termina con ROLLBACK. No hay migraciones ni escrituras Supabase.
+- Artefacto: ID `16201147274`, evidencias Playwright: https://github.com/josegude-ux/KONTROLA/actions/runs/48134761768/artifacts/16201147274.
+- Ejecución: https://github.com/josegude-ux/KONTROLA/actions/runs/48134761768.
+- Nota de trazabilidad: el run valida el código, pruebas y workflow del commit `39be478a`; el checkpoint documental se actualizó después en commit `bf582e92875a80bbdc58a2be08c653f7b0678b25` y no altera código ni workflow.
+- Límites: la prueba PostgreSQL cubre invariantes y rollback en una sesión; no demuestra carreras reales multi-sesión ni RLS/RPC del coordinador productivo. El PDF sigue validado con fixtures sintéticos, no con el archivo real del usuario. La fuente maestra continúa sin decisión.
+- Estado: CI PASS para el alcance LAB añadido. PR #130 permanece draft y sin merge. Producción y Supabase productivo intactos. Drive: NO SINCRONIZADO (conector deshabilitado).
+- Siguiente paso: añadir prueba PostgreSQL concurrente de dos sesiones si la infraestructura de integración existente permite coordinar conexiones, y revisar la definición funcional de autoridad/fuente única con ambos módulos. No implementar puente ni publicar hasta decisión/orden específica.
