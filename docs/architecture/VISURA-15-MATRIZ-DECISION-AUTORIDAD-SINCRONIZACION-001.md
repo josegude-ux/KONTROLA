@@ -1,0 +1,71 @@
+# VISURA 15 · Matriz de decisión de autoridad y sincronización
+Estado: PROPUESTA LAB · PENDIENTE DE DECISIÓN FUNCIONAL
+Ámbito: Panel de Cargas PRUEBA_3 ↔ KONTROLA · PREPARA ALMACÉN
+No autoriza integración, RPC, migraciones, doble escritura ni publicación.
+
+## 1. Hechos técnicos que condicionan la decisión
+
+- Panel de Cargas / PRUEBA_3 mantiene su circuito con `visura_p3_cargas`, `visura_p3_operarios` y RPC `visura_p3_comando`.
+- KONTROLA mantiene otro circuito con `kontrola_cargas`, `kontrola_preparaciones` y operaciones de inicio/finalización propias.
+- Los catálogos/identidades y las operaciones actuales no son un mismo modelo compartido. Un refresco de interfaz no sincroniza el estado.
+- Los contratos vigentes restringen modificar directamente las tablas `kontrola_*` y `visura_p3_*` desde el circuito ajeno.
+- El contrato LAB VISURA 15 define como propuesta una clave documental almacén + LP + SHA-256 + revisión, mapeo explícito de operarios, UUID idempotente, reloj servidor, control de versión, cola offline y auditoría append-only.
+- No se ha decidido aún cuál de los dos módulos tiene autoridad sobre la preparación en curso. No se presupone que los dos circuitos deban fusionarse.
+
+## 2. Alternativas de autoridad
+
+| Alternativa | Autoridad de estado | Papel del otro módulo | Ventajas | Riesgos / costes |
+|---|---|---|---|---|
+| A · Panel de Cargas maestro | PRUEBA_3 decide inicio, asignación, reloj y cierre | KONTROLA consulta una proyección de solo lectura y consume cambios confirmados | Mantiene el flujo operativo existente como origen | KONTROLA dependería de disponibilidad/contrato del Panel; necesita proyección consistente y tratamiento de eventos atrasados |
+| B · KONTROLA maestro | KONTROLA decide preparación, operario, reloj y cierre | Panel de Cargas solicita comandos mediante adaptador y muestra estado confirmado | Centraliza preparación y trazabilidad en KONTROLA | Requiere adaptar el Panel y definir compatibilidad con los contratos PRUEBA_3 existentes |
+| C · Coordinador transaccional dedicado | Servicio/contrato coordinador único decide comandos y estado canónico | Ambos módulos son clientes; reciben confirmaciones/proyecciones | Separa dominio de preparación de las dos interfaces y facilita idempotencia | Mayor complejidad operativa; requiere propietario, disponibilidad, versionado y despliegue independiente |
+| D · Sin integración de estado | Cada módulo conserva su estado aislado | Intercambio manual/documental, sin prometer sincronización automática | Menor riesgo y conserva contratos actuales | No resuelve el requisito de reflejo automático; persiste duplicidad operativa |
+
+Ninguna alternativa se considera aprobada. No debe inferirse una elección por la existencia de este documento.
+
+## 3. Reglas comunes, cualquiera que sea la alternativa
+
+1. Una sola autoridad por transición: no doble escritura independiente desde ambos clientes.
+2. Identidad de carga: almacén + LP + SHA-256 + revisión documental; LP aislada no identifica inequívocamente un documento.
+3. Identidad de operario: correspondencia explícita, única y autorizada entre catálogos. No emparejar por nombre aproximado.
+4. Comando idempotente con UUID estable; mismo UUID y mismo payload devuelve el resultado previo; mismo UUID con payload distinto es conflicto.
+5. Reloj de servidor como referencia de duración; cliente conserva hora local solo como metadato de diagnóstico si se autoriza.
+6. Control optimista de versión y rechazo explícito de transiciones obsoletas.
+7. Reasignación atómica: cerrar origen y abrir destino en una misma transacción, o no aplicar ninguna parte.
+8. Offline: cola local de comandos, reintento idempotente y conciliación visible. No inventar confirmaciones locales como si fueran estado confirmado.
+9. Historial append-only con actor, comando, resultado, versión, timestamps de servidor y motivo.
+10. Las modalidades ALMACÉN y TANQUES mantienen contratos y estados separados; esta propuesta no las mezcla.
+
+## 4. Decisiones funcionales que deben aprobar los responsables
+
+| ID | Decisión | Opciones / pregunta | Consecuencia si queda pendiente |
+|---|---|---|---|
+| D1 | Autoridad canónica | A, B, C o D | No integrar estados |
+| D2 | Acción iniciadora | ¿En qué pantalla se asigna operario y se inicia el reloj? | No definir adaptador |
+| D3 | Cierre y reasignación | ¿Qué módulo puede cerrar/reasignar y con qué motivo obligatorio? | No implementar transiciones |
+| D4 | Catálogo de operarios | ¿Cuál es el catálogo maestro y quién autoriza equivalencias? | No sincronizar identidades |
+| D5 | Carga documental | ¿Quién certifica almacén, LP, hash y revisión vigente? | Rechazar conciliación ambigua |
+| D6 | Offline | ¿Se permite iniciar/cerrar offline o solo en línea? ¿Qué UX ante conflicto? | No garantizar continuidad offline integrada |
+| D7 | Visibilidad | ¿Qué estados y latencias acepta el módulo no maestro? | No diseñar proyecciones |
+| D8 | Auditoría | ¿Quién consulta, exporta y corrige eventos? | No cerrar permisos ni retención |
+
+## 5. Criterios de aceptación antes de implementar
+
+- Diagrama de secuencia aprobado para inicio, cierre, reasignación, duplicado, conflicto hash/revisión, offline y recuperación.
+- Contrato API/RPC versionado con payloads, errores, idempotencia y autorización.
+- Mapeo de operarios revisado por responsables, sin ambigüedad.
+- Pruebas PostgreSQL aisladas multi-sesión: una sola transición ganadora, rollback de reasignación, UUID duplicado, versión obsoleta y auditoría íntegra.
+- Pruebas de navegador con dos identidades y ambos clientes, más escenarios offline/reconexión.
+- Plan de migración/compatibilidad y reversión aprobado; ninguna migración se aplica en producción sin autorización separada.
+- Evidencia separada para ALMACÉN y TANQUES; no extrapolar resultados entre modalidades.
+
+## 6. Recomendación técnica no vinculante
+
+Mantener el estado actual sin integración hasta que D1–D8 estén resueltas. Una vez elegida la autoridad, preferir un único escritor transaccional y proyecciones de lectura para el otro cliente; evitar doble escritura. La opción C solo debe elegirse si los responsables aceptan expresamente el coste de operar un coordinador dedicado.
+
+## 7. Estado
+
+- Estado: PENDIENTE DE DECISIÓN FUNCIONAL.
+- Producción: no modificada.
+- Supabase productivo: no consultado ni modificado en esta propuesta.
+- Próximo paso: revisión y respuesta de los responsables de Panel de Cargas y KONTROLA. Hasta entonces, no crear RPC, migraciones, adaptadores ni sincronización automática.
