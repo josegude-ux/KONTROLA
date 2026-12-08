@@ -37,6 +37,8 @@ function coordinator(){
    if(nextCurrent.state==='EN_CURSO') throw new Error('TARGET_ALREADY_ACTIVE');
    const closed={state:'FINALIZADA',version:current.version+1,startedAt:current.startedAt,finishedAt:e.serverAt,closedByReassignment:true};
    const opened={state:'EN_CURSO',version:nextCurrent.version+1,startedAt:e.serverAt,actor:e.actor};
+   // Staging: validar toda la transición antes de confirmar cualquier escritura.
+   if(e.failOpeningDestination) throw new Error('DESTINATION_OPEN_FAILED');
    active.set(key,closed);active.set(nextKey,opened);
    history.push({uuid:e.uuid,key,from:current,to:closed},{uuid:e.uuid,key:nextKey,from:nextCurrent,to:opened});
    const result={state:'EN_CURSO',version:opened.version,document:nextKey};
@@ -110,4 +112,44 @@ test('no se sobrescribe historial previo al cerrar y reabrir',()=>{
 });
 test('LP igual con hash distinto es documento distinto y no concilia',()=>{
  assert.notEqual(keyOf(doc('LP-3',{sha256:'a'.repeat(64)})),keyOf(doc('LP-3',{sha256:'c'.repeat(64)})));
+});
+
+test('hash o revisión distintos generan conflicto de conciliación, aunque coincidan LP y almacén',()=>{
+ const c=coordinator(),base=doc('LP-9');
+ c.apply(event('start-base','START',0,{document:base}));
+ const changedHash=doc('LP-9',{sha256:'d'.repeat(64)});
+ const changedRevision=doc('LP-9',{revision:'r2'});
+ assert.notEqual(keyOf(base),keyOf(changedHash));
+ assert.notEqual(keyOf(base),keyOf(changedRevision));
+ assert.equal(c.active.has(keyOf(changedHash)),false);
+ assert.equal(c.active.has(keyOf(changedRevision)),false);
+ assert.equal(c.history.length,1);
+});
+test('reasignación a un destino ya activo se rechaza sin alterar ninguno de los dos',()=>{
+ const c=coordinator();
+ c.apply(event('start-source','START',0,{document:doc('LP-S')}));
+ c.apply(event('start-target','START',0,{document:doc('LP-T')}));
+ const before=c.history.length;
+ assert.throws(()=>c.apply(event('move-conflict','REASSIGN',1,{document:doc('LP-S'),nextDocument:doc('LP-T')})),/TARGET_ALREADY_ACTIVE/);
+ assert.equal(c.active.get(keyOf(doc('LP-S'))).state,'EN_CURSO');
+ assert.equal(c.active.get(keyOf(doc('LP-T'))).state,'EN_CURSO');
+ assert.equal(c.history.length,before);
+});
+test('fallo al abrir destino revierte la reasignación completa',()=>{
+ const c=coordinator();
+ c.apply(event('start-rollback','START',0,{document:doc('LP-R1')}));
+ const before=c.history.map(x=>x.uuid);
+ assert.throws(()=>c.apply(event('move-rollback','REASSIGN',1,{document:doc('LP-R1'),nextDocument:doc('LP-R2'),failOpeningDestination:true})),/DESTINATION_OPEN_FAILED/);
+ assert.equal(c.active.get(keyOf(doc('LP-R1'))).state,'EN_CURSO');
+ assert.equal(c.active.has(keyOf(doc('LP-R2')),false);
+ assert.deepEqual(c.history.map(x=>x.uuid),before);
+});
+test('cierre concurrente con versión obsoleta no duplica ni modifica historial',()=>{
+ const c=coordinator();
+ c.apply(event('start-race-close','START',0));
+ c.apply(event('finish-winner','FINISH',1));
+ const before=c.history.length;
+ assert.throws(()=>c.apply(event('finish-late','FINISH',1)),/VERSION_CONFLICT/);
+ assert.equal(c.active.get(keyOf(doc())).state,'FINALIZADA');
+ assert.equal(c.history.length,before);
 });
