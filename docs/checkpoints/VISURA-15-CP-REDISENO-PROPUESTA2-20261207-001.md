@@ -463,3 +463,15 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Bloqueos: contrato técnico de eventos/estados y D2–D8; no iniciar integración ni doble escritura. PR #130 sigue en borrador, sin merge ni publicación.
 - Drive: NO SINCRONIZADO; conector Google Drive deshabilitado por administrador.
 - Siguiente paso: verificar el commit documental y CI; después abordar D2–D8 una por una sin inferir reglas operativas.
+
+## Alineación documental de D1 y PR · 2026-12-08 20:17:11 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN / Panel de Cargas ↔ Control de Cargas.
+- Orden matriz: VISURA-15-AUDITORIA-RECUPERACION-001. Distribución: VISURA-00-DIST-F2-001. Continuidad del mismo checkpoint; sin ID nuevo.
+- Actuación: corregir la sección de hechos y la recomendación de la matriz para reflejar que D1 resuelve la ruta funcional, pero no selecciona un maestro técnico global. Actualizar la descripción de PR #130 para reflejar los dos estados finales y la autoridad separada por transición.
+- Evidencia: commit de matriz inicial D1 `26135580ef6c2d38f8c4d1a642087189b5d74d14`; commit de checkpoint D1 `9a554cfceed296d3708a764596584cb71568a948`; corrección de matriz `d56ef9963b06c1f25c30dcbb8fff448cd3a0abee`. PR #130: https://github.com/josegude-ux/KONTROLA/pull/130.
+- Estado: documentación actualizada en LAB; PR #130 sigue OPEN / DRAFT, `merged=false`; base `main` SHA `fb8ed1231e02f9b594a27c9e29a958782349b4c6` sin cambios. No se modificó código de aplicación, SQL, RPC, migraciones, datos ni Supabase productivo.
+- Pruebas: no se repiten suites por cambios exclusivamente documentales. No aparece ejecución Actions asociada al commit documental consultado; esto no altera el PASS previamente acreditado para el commit de código `2de2a2dbcd6ea0ceabbf174583861196fdf55b45`.
+- Bloqueos: D2–D3 parcialmente definidos; D4–D8 pendientes. Falta contrato técnico por transición, mapeo de operarios, política offline, visibilidad y auditoría. El PDF operativo real para reproducir `Invalid PDF structure` sigue pendiente.
+- Drive: NO SINCRONIZADO; conector Google Drive deshabilitado por administrador.
+- Siguiente paso: resolver D2–D8 de forma incremental y aprobar el contrato técnico antes de implementar adaptadores, RPC, migraciones o sincronización.
