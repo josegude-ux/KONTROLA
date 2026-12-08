@@ -199,9 +199,9 @@ test('conjunto multi-PDF: una estructura inválida no aborta las cargas válidas
   });
   await new Promise((resolve,reject)=>{
    const tx=db.transaction('originales','readwrite'),store=tx.objectStore('originales');
-   store.put({bytes:validPdfBytes,name:ids[0]+'.pdf',type:'application/pdf'},ids[0]);
+   store.put({bytes:Uint8Array.from(validPdfBytes).buffer,name:ids[0]+'.pdf',type:'application/pdf'},ids[0]);
    store.put({bytes:new TextEncoder().encode('esto no es un PDF').buffer,name:ids[1]+'.pdf',type:'application/pdf'},ids[1]);
-   store.put({bytes:validPdfBytes,name:ids[2]+'.pdf',type:'application/pdf'},ids[2]);
+   store.put({bytes:Uint8Array.from(validPdfBytes).buffer,name:ids[2]+'.pdf',type:'application/pdf'},ids[2]);
    tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
   });
   db.close();
