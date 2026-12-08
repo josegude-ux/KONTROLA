@@ -338,3 +338,17 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Decisión: no implementar escrituras cruzadas ni migración sobre Supabase real. La siguiente etapa LAB será especificación de transición compartida y pruebas contractuales aisladas con dos fuentes simuladas: hash/revisión, identidad, idempotencia, reasignación, cierre, offline y carreras. Después se evaluará un adaptador de lectura común.
 - Producción: sin cambios; no merge ni deploy. Drive: NO SINCRONIZADO (conector deshabilitado).
 - Siguiente paso: añadir especificación y tests contractuales aislados a PR #130; continuar diagnóstico del PDF con datos reales anonimizados solo si se facilitan. No tocar “Matrículas por peso” ni “Hoja de reparto”.
+
+
+## Continuación LAB · contrato coordinador y homologación · 2026-12-08 12:19:10 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN / KONTROLA. Se conserva la orden y checkpoint existentes; no se genera ID nuevo. Distribución: VISURA-00-DIST-F2-001.
+- Rama: `lab/visura15-sincronizacion-listados-20261208`. PR #130 sigue abierta, draft y sin merge: https://github.com/josegude-ux/KONTROLA/pull/130.
+- Contrato LAB añadido: `docs/contracts/VISURA-15-CONTRATO-COORDINACION-PREPARACION-LAB-001.md`, commit `33888d88eeea3e4ce32af3338a4d16ec85615787`. Define clave almacén+LP+SHA-256+revisión, correspondencia explícita biyectiva de operarios, UUID idempotente, reloj servidor, transiciones, reasignación atómica, cola offline, conflictos y decisiones aún abiertas. No selecciona fuente de verdad.
+- Pruebas aisladas añadidas: `tests/visura15-coordinacion-contrato.test.mjs`, commit `8786369bc500de7c314f6400c83bf778c8a6830e`. Simulador puro, sin Supabase ni escrituras a tablas.
+- CI PR #130 sobre HEAD `8786369b`: run #48047496193, ambos jobs SUCCESS. Job `test`: 669/669 PASS, incluye 10 pruebas del contrato (subtests 594–603). Job `visura15-browser`: SUCCESS; 10/10 Playwright Chromium/WebKit, incluido conjunto multi-PDF con PDF válido + bytes inválidos + PDF válido. Artefacto de evidencias ID 16161099459: https://github.com/josegude-ux/KONTROLA/actions/runs/48047496193/artifacts/16161099459.
+- Evidencia CI: https://github.com/josegude-ux/KONTROLA/actions/runs/48047496193.
+- Límites: los tests contractuales son simulación de lógica de negocio, no prueban todavía RPC/transacciones reales PostgreSQL del coordinador ni deciden la fuente maestra. El Playwright multi-PDF es sintético; no identifica la causa raíz del PDF real del usuario.
+- Producción: sin cambios; PR sin merge ni deploy. Supabase productivo no tocado. No se han alterado contratos/tablas `visura_p3_*` ni `kontrola_*`.
+- Drive: NO SINCRONIZADO; conector Google Drive deshabilitado por administrador. El checkpoint queda actualizado solo en GitHub LAB.
+- Siguiente paso: ampliar el simulador para cubrir cambio de hash/revisión, destino ya activo, evento de cierre concurrente y rollback de reasignación; después diseñar prueba PostgreSQL aislada del coordinador sin aplicar migraciones reales. La elección de autoridad/fuente maestra sigue pendiente de decisión aprobada.
