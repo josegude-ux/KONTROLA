@@ -497,3 +497,15 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Evidencia: matriz actualizada en rama lab/visura15-sincronizacion-listados-20261208. La hora exacta de registro no se ha podido verificar en esta actuación y queda expresamente indicada como no verificada.
 - Bloqueos: D3–D8 y evento de inicio del reloj; contrato técnico pendiente. PR #130 sigue en borrador, sin merge ni publicación. Drive: NO SINCRONIZADO.
 - Siguiente paso: resolver el momento de inicio del reloj y continuar con D3, sin implementar integración hasta aprobar el contrato técnico.
+
+## Verificación de consistencia documental D2 · 2026-12-08 (hora no verificada)
+
+- Módulo: 15 · PREPARA ALMACÉN. Orden matriz VISURA-15-AUDITORIA-RECUPERACION-001; distribución VISURA-00-DIST-F2-001. Se conserva este checkpoint, sin nuevo ID.
+- Actuación: alinear cabecera y resumen de la matriz tras registrar D2; actualizar el alcance de PR #130.
+- Evidencia: commit de matriz actualizado `248ceac6e47235df6eb3cc06c1852af7da85cf81`; PR #130 actualizada: https://github.com/josegude-ux/KONTROLA/pull/130.
+- Estado verificado: PR #130 OPEN / DRAFT, `merged=false`; HEAD `248ceac6e47235df6eb3cc06c1852af7da85cf81`; base `main` `fb8ed1231e02f9b594a27c9e29a958782349b4c6`. No se modifica main ni producción.
+- Decisiones: D1 y D2 funcionalmente aceptadas; D2 incluye asignación previa en Panel, con inicio exacto del reloj aún pendiente. D3 parcial; D4–D8 pendientes.
+- Pruebas: no repetidas; cambios documentales. No atribuir PASS de código anterior a estos commits.
+- Hora: no verificada mediante fuente horaria en esta actuación; no se inventa.
+- Drive: NO SINCRONIZADO (conector deshabilitado por administrador).
+- Siguiente paso: precisar inicio del reloj y resolver D3–D8 antes de diseñar o implementar sincronización.
