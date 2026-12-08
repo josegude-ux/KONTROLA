@@ -1276,17 +1276,27 @@ $('generateAll').addEventListener('click',async()=>{
   limpiarVista(target);$('reportPaper').replaceChildren();reportMode='batch';reportId=null;
   $('reportScreen').classList.add('show','batch-mode');$('reportScreen').scrollTop=0;
   $('printReport').disabled=true;$('printReport').textContent='Preparando todos los listados…';
+  const failedPreparation=[];
   for(const r of plan.preparation){
    const block=document.createElement('section');block.className='batch-load';
    const original=document.createElement('div');original.className='batch-original';
    const summary=document.createElement('article');summary.className='report-paper batch-summary';
    block.append(original,summary);target.appendChild(block);
-   await prepararMercancia(r.id,original,{append:true});buildReport(r,summary);
+   try{
+    await prepararMercancia(r.id,original,{append:true});
+    buildReport(r,summary);
+   }catch(error){
+    const reason=String(error?.message||error||'Error desconocido');
+    failedPreparation.push({id:r.id,reason});
+    const notice=document.createElement('article');notice.className='report-paper batch-summary';
+    notice.innerHTML='<h1>⚠ PREPARACIÓN NO GENERADA</h1><p><b>Carga '+html(r.id)+'</b></p><p>'+html(reason)+'</p><p>El resto del conjunto se ha procesado. Esta incidencia debe resolverse antes de dar por completa la preparación de esta carga.</p>';
+    summary.replaceWith(notice);
+   }
   }
   for(const report of plan.reports){const block=document.createElement('section');block.innerHTML=coldFragment(report);target.appendChild(block);}
   $('printContents').textContent=plan.preparation.length+' cargas de preparación · '+plan.reports.map(r=>'FRÍO '+r.destination+': '+r.loads.reduce((n,l)=>n+l.cold.length,0)+' líneas'+(r.destination==='FERROL'?' + '+r.loads.reduce((n,l)=>n+l.barrels.length,0)+' líneas de barriles':'')+' ('+r.date+')').join(' · ');
   $('printReport').textContent='Imprimir / Guardar TODO en PDF';$('printReport').disabled=false;
-  notify('Conjunto preparado: '+plan.preparation.length+' cargas con mercancía COR_01_COR y '+plan.reports.length+' listados de frío.'+(plan.withoutCor.length?' Sin mercancía de Coruña: '+plan.withoutCor.map(r=>r.id).join(', ')+'.':''),'ok');
+  notify('Conjunto generado: '+(plan.preparation.length-failedPreparation.length)+' de '+plan.preparation.length+' cargas con mercancía COR_01_COR y '+plan.reports.length+' listados de frío.'+(failedPreparation.length?' · '+failedPreparation.length+' cargas con error: '+failedPreparation.map(x=>x.id).join(', ')+'. Revisa los avisos del documento.':'')+(plan.withoutCor.length?' Sin mercancía de Coruña: '+plan.withoutCor.map(r=>r.id).join(', ')+'.':''),failedPreparation.length?'warn':'ok');
  }catch(e){limpiarVista(target);$('reportPaper').replaceChildren();$('reportScreen').classList.remove('show','batch-mode');reportMode='single';alert('No se ha generado el conjunto: '+e.message);}
  finally{generating=false;syncSelectionUI();$('printReport').disabled=false;}
 });
