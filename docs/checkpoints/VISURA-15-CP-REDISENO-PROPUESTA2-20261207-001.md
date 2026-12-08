@@ -352,3 +352,18 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Producción: sin cambios; PR sin merge ni deploy. Supabase productivo no tocado. No se han alterado contratos/tablas `visura_p3_*` ni `kontrola_*`.
 - Drive: NO SINCRONIZADO; conector Google Drive deshabilitado por administrador. El checkpoint queda actualizado solo en GitHub LAB.
 - Siguiente paso: ampliar el simulador para cubrir cambio de hash/revisión, destino ya activo, evento de cierre concurrente y rollback de reasignación; después diseñar prueba PostgreSQL aislada del coordinador sin aplicar migraciones reales. La elección de autoridad/fuente maestra sigue pendiente de decisión aprobada.
+
+
+## Continuación LAB · ampliación de invariantes y prueba PostgreSQL temporal · 2026-12-08 19:48:27 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN / KONTROLA. Orden matriz: VISURA-15-AUDITORIA-RECUPERACION-001. Distribución: VISURA-00-DIST-F2-001. Continuidad de la autorización LAB ya registrada; no se crea ID de orden ni checkpoint nuevo.
+- Duplicidad: continuados la rama y PR #130 existentes; sin rama/PR paralelas.
+- Rama: `lab/visura15-sincronizacion-listados-20261208`. PR #130 abierta, draft, sin merge.
+- Ampliación del simulador contractual: cuatro casos añadidos: hash/revisión diferentes con misma LP, destino ya activo, fallo al abrir destino (rollback sin alterar origen/historial) y cierre concurrente con versión obsoleta. La reasignación valida antes de confirmar escrituras mediante staging.
+- Prueba PostgreSQL temporal añadida: `tests/integration/visura15-coordinator-contract.sql`; usa tablas TEMP, transacción y rollback, sin migraciones ni conexiones Supabase. Comprueba identidad documental, destino ocupado, rollback de apertura y rechazo de versión obsoleta.
+- CI actualizado para ejecutar el SQL en el servicio PostgreSQL 16 desechable ya configurado en Actions, antes de las pruebas de integración existentes. Cambios en commits: tests `f78433271a97897632c7f85069dd73c9ee7c93d2`, SQL `5f48ed163da2b20584ef797616563ac0a0dda9e6`, corrección de aserción `195b631efc72eb1c7cc1ab7c74ae9c1708213f41`, workflow `39be478a21c94927556df3f3129e0f4ac53a4405`.
+- Estado de verificación al registrar: commits confirmados en rama y PR; aún no se ha recibido ejecución Actions asociada al HEAD final `39be478a21c94927556df3f3129e0f4ac53a4405`. Por tanto, los nuevos tests están PENDIENTES DE CI; no declarar PASS.
+- Alcance/limitaciones: PostgreSQL temporal prueba invariantes básicas y rollback en una única sesión; no acredita todavía concurrencia real entre sesiones, RLS, RPC de producción ni interoperabilidad de los dos clientes. No se han aplicado migraciones ni ejecutado escrituras en Supabase productivo.
+- Decisión pendiente: fuente única de verdad y autoridad de asignación de operario siguen sin elegir. No se implementa puente ni doble escritura.
+- Producción: sin cambios; no merge ni deploy. Drive: NO SINCRONIZADO (conector deshabilitado por administrador).
+- Siguiente paso: obtener CI del HEAD final; corregir cualquier fallo y ampliar concurrencia PostgreSQL con dos sesiones si el runner/infraestructura lo permite. Después revisar el contrato con responsables de ambos módulos antes de definir RPC/adaptador. No tocar «Matrículas por peso» ni «Hoja de reparto».
