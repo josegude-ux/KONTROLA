@@ -286,3 +286,19 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Evidencia adicional: revisión de `supabase/migrations/20261026_kontrola_operacion_integral.sql` y `docs/sql-aplicado/VISURA_F3A_R3_ESQUEMA_20261117.sql`; se confirma la separación de las tablas y RPC descrita.
 - Drive: NO SINCRONIZADO; conector Google Drive deshabilitado por administrador. El checkpoint solo se actualiza en la rama GitHub LAB.
 - Siguiente paso: homologar el manejo por carga del PDF en CI y, en paralelo, definir un contrato único de preparación (LP/almacén, operario, inicio/fin, idempotencia, cierre por cambio, concurrencia) con pruebas PostgreSQL temporales antes de proponer cualquier cambio de RPC o migración. No publicar ni desplegar.
+
+
+## Continuación LAB · homologación de navegador y contrato de sincronización · 2026-12-08 08:17:05 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN / KONTROLA. Orden: continuidad de la autorización recibida; ID específico no facilitado, no se genera uno nuevo.
+- Rama: `lab/visura15-sincronizacion-listados-20261208`.
+- PR #130: https://github.com/josegude-ux/KONTROLA/pull/130 (borrador, no fusionada).
+- CI inicial PR #130, run #48003825731: job `test` SUCCESS; `visura15-browser` SKIPPED porque el workflow solo habilitaba ramas LAB antiguas.
+- Corrección de CI en LAB: se añadió la rama actual a los triggers y condición del job Playwright. Commit de workflow: `641d743deb2ab6467cfe987fa35f33d03bedf486`.
+- CI de homologación actualizado: run #48009273273, job `visura15-browser` IN_PROGRESS y job `test` IN_PROGRESS al registrar este checkpoint. No declarar PASS hasta completar ambos.
+- Comparación con main: rama ahead 2 commits antes de la actualización del workflow; no se ha fusionado ni desplegado.
+- Hallazgo arquitectura sincronización confirmado en código: `src/prueba3-tiempos.mjs` declara aislamiento expreso y escribe en `visura_p3_cargas` vía `visura_p3_comando`; Panel de cargas de KONTROLA usa `kontrola_iniciar_preparacion` / `kontrola_finalizar_preparacion`, con tablas `kontrola_preparaciones` y estado `kontrola_cargas`. Los operarios proceden de catálogos/identidades distintos. Un simple refresh o overlay visual no sincroniza la identidad ni el ciclo de vida y podría generar estados/tiempos contradictorios.
+- Decisión de seguridad: no se introduce todavía puente RPC ni doble escritura. Antes se necesita contrato explícito de correspondencia LP + almacén + identidad del operario, autoridad del reloj, reasignación/cambio de carga, finalización/controlada, operaciones offline/cola y conciliación idempotente. Desarrollo limitado a LAB; sin escrituras a Supabase productivo ni cambios de datos reales.
+- PDF: continúa aplicada la tolerancia por carga con identificación de LP fallida y continuidad del lote; falta un test Playwright específico de conjunto multi-PDF y reproducción con el conjunto real del usuario. La prueba PDF individual existente no cubre el error observado en lote.
+- Producción: sin cambios. Drive: NO SINCRONIZADO (conector deshabilitado).
+- Siguiente paso: esperar resultado de run #48009273273; añadir test de lote con PDF válido + PDF estructuralmente inválido + PDF válido, comprobando que se identifican fallos y que el lote no aborta. Después cerrar diseño de sincronización y tests de conciliación antes de programar cualquier puente.
