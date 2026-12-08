@@ -16,7 +16,7 @@ No autoriza integración, RPC, migraciones, doble escritura ni publicación.
 
 | Alternativa | Autoridad de estado | Papel del otro módulo | Ventajas | Riesgos / costes |
 |---|---|---|---|---|
-| A · Panel de Cargas maestro | PRUEBA_3 decide inicio, asignación, reloj y cierre | KONTROLA consulta una proyección de solo lectura y consume cambios confirmados | Mantiene el flujo operativo existente como origen | KONTROLA dependería de disponibilidad/contrato del Panel; necesita proyección consistente y tratamiento de eventos atrasados |
+| A · Panel inicia y enruta; autoridad por circuito | El Panel de Cargas inicia el control y decide la ruta. Si no hay revisión, registra FINALIZADA_SIN_REVISION. Si deriva a revisión, KONTROLA gobierna la verificación y registra FINALIZADA_VERIFICADA. | KONTROLA recibe las cargas derivadas y es autoridad de sus transiciones de revisión; el Panel conserva la decisión de ruta y refleja el resultado confirmado. | Respeta la operativa descrita y evita obligar a revisar todas las cargas. Distingue cierre administrativo directo de cierre verificado. | No es un maestro único global: exige contrato de eventos/estados, propietario claro de cada transición y conciliación del histórico común; sin doble escritura sobre la misma transición. |
 | B · KONTROLA maestro | KONTROLA decide preparación, operario, reloj y cierre | Panel de Cargas solicita comandos mediante adaptador y muestra estado confirmado | Centraliza preparación y trazabilidad en KONTROLA | Requiere adaptar el Panel y definir compatibilidad con los contratos PRUEBA_3 existentes |
 | C · Coordinador transaccional dedicado | Servicio/contrato coordinador único decide comandos y estado canónico | Ambos módulos son clientes; reciben confirmaciones/proyecciones | Separa dominio de preparación de las dos interfaces y facilita idempotencia | Mayor complejidad operativa; requiere propietario, disponibilidad, versionado y despliegue independiente |
 | D · Sin integración de estado | Cada módulo conserva su estado aislado | Intercambio manual/documental, sin prometer sincronización automática | Menor riesgo y conserva contratos actuales | No resuelve el requisito de reflejo automático; persiste duplicidad operativa |
@@ -40,14 +40,26 @@ Ninguna alternativa se considera aprobada. No debe inferirse una elección por l
 
 | ID | Decisión | Opciones / pregunta | Consecuencia si queda pendiente |
 |---|---|---|---|
-| D1 | Autoridad canónica | A, B, C o D | No integrar estados |
-| D2 | Acción iniciadora | ¿En qué pantalla se asigna operario y se inicia el reloj? | No definir adaptador |
-| D3 | Cierre y reasignación | ¿Qué módulo puede cerrar/reasignar y con qué motivo obligatorio? | No implementar transiciones |
+| D1 | Autoridad y selección del circuito | Resuelta funcionalmente: Panel inicia y enruta; cierre directo sin revisión en Panel; revisión y cierre verificado en Control de Cargas. La autoridad técnica de cada transición debe respetar esa separación. | No implementar integración hasta definir el contrato técnico y los límites de cada escritor |
+| D2 | Acción iniciadora | Parcial: la orden de iniciar el control nace en Panel. Pendiente: pantalla exacta de asignación de operario e inicio del reloj para las cargas derivadas. | No definir adaptador ni reloj compartido |
+| D3 | Cierre y reasignación | Parcial: Panel cierra FINALIZADA_SIN_REVISION; Control de Cargas cierra FINALIZADA_VERIFICADA. Pendiente: reglas de reasignación, abandono, reapertura y motivos obligatorios. | No implementar transiciones adicionales |
 | D4 | Catálogo de operarios | ¿Cuál es el catálogo maestro y quién autoriza equivalencias? | No sincronizar identidades |
 | D5 | Carga documental | ¿Quién certifica almacén, LP, hash y revisión vigente? | Rechazar conciliación ambigua |
 | D6 | Offline | ¿Se permite iniciar/cerrar offline o solo en línea? ¿Qué UX ante conflicto? | No garantizar continuidad offline integrada |
 | D7 | Visibilidad | ¿Qué estados y latencias acepta el módulo no maestro? | No diseñar proyecciones |
 | D8 | Auditoría | ¿Quién consulta, exporta y corrige eventos? | No cerrar permisos ni retención |
+
+## 4 bis. Decisión funcional D1 registrada · 2026-12-08
+
+El responsable funcional confirma este flujo:
+
+1. Toda carga entra por el Panel de Cargas, desde donde se inicia el control y se elige el circuito.
+2. Las cargas que no se revisen por disponibilidad de tiempo pueden cerrarse directamente desde el Panel con estado `FINALIZADA_SIN_REVISION`. Este estado no equivale a una verificación.
+3. Las cargas seleccionadas para revisión se derivan a Control de Cargas; allí se realizan las comprobaciones y, al concluir satisfactoriamente, se registran como `FINALIZADA_VERIFICADA`.
+4. El histórico debe conservar el circuito seguido, el actor, las marcas temporales, el resultado y la evidencia disponible, distinguiendo siempre ambos cierres.
+5. No se autoriza doble escritura de una misma transición. El contrato técnico deberá asignar un único propietario a cada transición y reflejar los resultados confirmados en el otro módulo.
+
+**Alcance de la decisión:** queda resuelta la ruta funcional D1. No queda elegido un maestro técnico global ni se aprueba coordinador, RPC, adaptador, migración, sincronización ni publicación. D2 y D3 quedan parcialmente definidos según la tabla; D4–D8 siguen pendientes.
 
 ## 5. Criterios de aceptación antes de implementar
 
@@ -65,7 +77,7 @@ Mantener el estado actual sin integración hasta que D1–D8 estén resueltas. U
 
 ## 7. Estado
 
-- Estado: PENDIENTE DE DECISIÓN FUNCIONAL.
+- Estado: D1 · RUTA FUNCIONAL ACEPTADA CON AUTORIDAD POR CIRCUITO; D2–D3 PARCIALES; D4–D8 PENDIENTES.
 - Producción: no modificada.
 - Supabase productivo: no consultado ni modificado en esta propuesta.
 - Próximo paso: revisión y respuesta de los responsables de Panel de Cargas y KONTROLA. Hasta entonces, no crear RPC, migraciones, adaptadores ni sincronización automática.
