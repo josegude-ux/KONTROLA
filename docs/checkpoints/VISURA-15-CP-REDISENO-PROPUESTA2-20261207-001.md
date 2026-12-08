@@ -382,3 +382,16 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Límites: la prueba PostgreSQL cubre invariantes y rollback en una sesión; no demuestra carreras reales multi-sesión ni RLS/RPC del coordinador productivo. El PDF sigue validado con fixtures sintéticos, no con el archivo real del usuario. La fuente maestra continúa sin decisión.
 - Estado: CI PASS para el alcance LAB añadido. PR #130 permanece draft y sin merge. Producción y Supabase productivo intactos. Drive: NO SINCRONIZADO (conector deshabilitado).
 - Siguiente paso: añadir prueba PostgreSQL concurrente de dos sesiones si la infraestructura de integración existente permite coordinar conexiones, y revisar la definición funcional de autoridad/fuente única con ambos módulos. No implementar puente ni publicar hasta decisión/orden específica.
+
+
+## Continuación · concurrencia PostgreSQL real entre dos sesiones · 2026-12-08 19:53:23 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN / KONTROLA. Orden matriz VISURA-15-AUDITORIA-RECUPERACION-001; distribución VISURA-00-DIST-F2-001. Continuación del mismo checkpoint e instrucción; no se crea ID nuevo.
+- Infraestructura revisada: workflow CI usa servicio PostgreSQL 16 desechable y el runner tests/integration/run.sh restringe las pruebas a PostgreSQL local/CI, no remoto.
+- Se añade tests/integration/visura15-coordinator-concurrency.sh: crea esquema aislado temporal, inicia dos conexiones psql independientes que compiten por cerrar la misma preparación con la misma versión, comprueba una sola transición/evento y versión final 2, y elimina el esquema mediante trap.
+- Workflow actualizado para ejecutar la prueba concurrente después del contrato PostgreSQL y sobre la base efímera kontrola_test.
+- Commits: script 3310314438426875d31b9e39f555f43f3bdd24be; workflow f0c197cc7130d66ca7a3cf963186c2ae01d0352b.
+- Verificación de rama/PR: PR #130 sigue abierta y draft, HEAD f0c197cc7130d66ca7a3cf963186c2ae01d0352b; aún no aparece ejecución Actions asociada al HEAD al momento de este registro. Prueba de dos sesiones: PENDIENTE DE CI; no declarar PASS.
+- Seguridad: solo schema temporal dentro de DB de CI desechable; no migraciones, no RPC, no escritura Supabase productivo. No cambia la decisión pendiente de fuente maestra.
+- Producción: sin merge ni deploy. Drive: NO SINCRONIZADO (conector deshabilitado).
+- Siguiente paso: verificar CI del HEAD; si falla, corregir y reprobar. Si pasa, documentar el alcance exacto; luego preparar decisión funcional de fuente de verdad/identidad entre Panel de Cargas y KONTROLA, sin implementar integración hasta aprobación.
