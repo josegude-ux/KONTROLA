@@ -10,7 +10,7 @@ No autoriza integración, RPC, migraciones, doble escritura ni publicación.
 - Los catálogos/identidades y las operaciones actuales no son un mismo modelo compartido. Un refresco de interfaz no sincroniza el estado.
 - Los contratos vigentes restringen modificar directamente las tablas `kontrola_*` y `visura_p3_*` desde el circuito ajeno.
 - El contrato LAB VISURA 15 define como propuesta una clave documental almacén + LP + SHA-256 + revisión, mapeo explícito de operarios, UUID idempotente, reloj servidor, control de versión, cola offline y auditoría append-only.
-- No se ha decidido aún cuál de los dos módulos tiene autoridad sobre la preparación en curso. No se presupone que los dos circuitos deban fusionarse.
+- La decisión funcional D1 ya define la entrada y selección de circuito: Panel de Cargas inicia y enruta; el cierre directo pertenece al Panel y la verificación/cierre revisado a Control de Cargas. Sigue pendiente concretar el contrato técnico de autoridad por transición. No se presupone que los dos circuitos deban fusionarse.
 
 ## 2. Alternativas de autoridad
 
@@ -73,7 +73,7 @@ El responsable funcional confirma este flujo:
 
 ## 6. Recomendación técnica no vinculante
 
-Mantener el estado actual sin integración hasta que D1–D8 estén resueltas. Una vez elegida la autoridad, preferir un único escritor transaccional y proyecciones de lectura para el otro cliente; evitar doble escritura. La opción C solo debe elegirse si los responsables aceptan expresamente el coste de operar un coordinador dedicado.
+Mantener el estado actual sin integración hasta resolver D2–D8 y aprobar el contrato técnico de autoridad por transición. Preferir un único escritor por transición y proyecciones de lectura para el otro cliente; evitar doble escritura. La opción C solo debe elegirse si los responsables aceptan expresamente el coste de operar un coordinador dedicado.
 
 ## 7. Estado
 
