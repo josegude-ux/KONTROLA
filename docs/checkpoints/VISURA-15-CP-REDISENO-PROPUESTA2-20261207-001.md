@@ -536,3 +536,17 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Drive: NO SINCRONIZADO (conector deshabilitado por administrador).
 - Checkpoint: se actualiza el existente; no se crea un identificador nuevo.
 - Siguiente paso: precisar abandono, reapertura y motivos obligatorios de D3; después continuar D4–D8. Mantener bloqueada cualquier integración hasta aprobar el contrato técnico.
+
+
+## Decisión funcional D3 · abandono y cierre · 2026-12-08 22:32:51 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN / Panel de Cargas ↔ Control de Cargas.
+- Orden matriz: VISURA-15-AUDITORIA-RECUPERACION-001. Distribución: VISURA-00-DIST-F2-001. Continuidad del checkpoint existente; sin nuevo ID.
+- Actuación: registrar la respuesta expresa del responsable: una carga que no pueda completarse debe quedar abandonada y cerrada.
+- Decisión: para una carga derivada a Control de Cargas que no pueda completarse, registrar el estado `ABANDONADA` y cerrar la carga; no dejarla abierta como pendiente. La asignación original del Panel permanece; no hay reasignación.
+- D3: no reasignación y abandono con cierre definidos funcionalmente. Siguen pendientes reapertura y motivos obligatorios de abandono/cierre; no se presuponen.
+- Estado: DOCUMENTACIÓN LAB ACTUALIZADA. Sin cambios de aplicación, SQL, RPC, migraciones, datos ni Supabase productivo. No se repiten suites por cambio exclusivamente documental.
+- Evidencia: matriz `docs/architecture/VISURA-15-MATRIZ-DECISION-AUTORIDAD-SINCRONIZACION-001.md`, rama `lab/visura15-sincronizacion-listados-20261208`; actualización de este checkpoint existente. Hora verificada: 22:32:51 Europe/Madrid.
+- PR #130: abierta y en borrador; sin merge ni publicación. Main y producción intactos.
+- Drive: NO SINCRONIZADO (conector deshabilitado por administrador).
+- Siguiente paso: precisar reapertura y motivos obligatorios; después continuar D4–D8. Mantener bloqueada cualquier integración hasta aprobar el contrato técnico.
