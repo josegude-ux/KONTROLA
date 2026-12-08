@@ -406,3 +406,18 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - Evidencia del fallo inicial: job test, paso “Carrera concurrente del coordinador VISURA 15 (dos sesiones)”; causa comprobada en logs: base no creada aún. El test unitario PostgreSQL anterior y suites ya aprobadas no se invalidan por este error de orden.
 - Sin cambios en producción, Supabase productivo ni main. PR #130 continúa draft/no merge. Drive: NO SINCRONIZADO.
 - Siguiente paso: inspeccionar el nuevo run; confirmar que test:db crea kontrola_test y que la carrera de dos sesiones devuelve VISURA15_COORDINATOR_CONCURRENCY_OK. Corregir/reprobar si aparece otro fallo.
+
+
+## Homologación final · carrera concurrente dos sesiones · 2026-12-08 19:55:22 Europe/Madrid
+
+- Módulo 15 · PREPARA ALMACÉN / KONTROLA. Orden matriz VISURA-15-AUDITORIA-RECUPERACION-001; distribución VISURA-00-DIST-F2-001. Mismo checkpoint e instrucción; sin ID nuevo.
+- CI correctivo PR #130 run #48135713892: AMBOS JOBS SUCCESS.
+  - test: SUCCESS. La prueba de contrato PostgreSQL y la carrera concurrente de dos sesiones pasan; suite de migraciones/RLS/concurrencia existente también finaliza correctamente.
+  - visura15-browser: SUCCESS; Playwright 10/10 PASS.
+- Carrera concurrente: dos conexiones psql separadas intentaron cerrar la misma preparación con estado EN_CURSO y versión 1. Resultado verificado: una sola transición/evento, estado FINALIZADA y versión 2. Es una prueba de control optimista en PostgreSQL CI; no es una RPC productiva ni una prueba del coordinador real integrado con ambos módulos.
+- Evidencia: run https://github.com/josegude-ux/KONTROLA/actions/runs/48135713892 ; artefacto Playwright ID 16199544568: https://github.com/josegude-ux/KONTROLA/actions/runs/48135713892/artifacts/16199544568.
+- Causa del primer fallo y corrección: la carrera se ejecutaba antes de crear kontrola_test; se reordenó después de npm run test:db. La ejecución corregida completa pasa.
+- Estado: LAB con pruebas añadidas PASS; PR #130 permanece draft/no merge. Producción, main y Supabase productivo intactos.
+- Límites abiertos: prueba concurrente genérica del contrato, todavía no adaptada a un esquema coordinador definitivo; autoridad/fuente maestra entre Panel de Cargas y KONTROLA pendiente; no se ha probado con PDF real del usuario. No tocar funcionalidades individuales que ya funcionan.
+- Drive: NO SINCRONIZADO (conector deshabilitado por administrador).
+- Siguiente paso: preparar matriz de decisión para fuente única de verdad y contrato de eventos/identidades entre Panel de Cargas y KONTROLA, dejando explícitas alternativas, efectos sobre ALMACÉN/TANQUES y riesgos. Someter la decisión funcional a responsables antes de cualquier puente, RPC, migración o publicación.
