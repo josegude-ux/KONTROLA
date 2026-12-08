@@ -302,3 +302,17 @@ Ejecutar el workflow de LAB y revisar PASS/FAIL, capturas y regresiones. Corregi
 - PDF: continúa aplicada la tolerancia por carga con identificación de LP fallida y continuidad del lote; falta un test Playwright específico de conjunto multi-PDF y reproducción con el conjunto real del usuario. La prueba PDF individual existente no cubre el error observado en lote.
 - Producción: sin cambios. Drive: NO SINCRONIZADO (conector deshabilitado).
 - Siguiente paso: esperar resultado de run #48009273273; añadir test de lote con PDF válido + PDF estructuralmente inválido + PDF válido, comprobando que se identifican fallos y que el lote no aborta. Después cerrar diseño de sincronización y tests de conciliación antes de programar cualquier puente.
+
+
+## Continuación LAB · prueba de conjunto multi-PDF y CI · 2026-12-08 08:20:59 Europe/Madrid
+
+- Módulo: 15 · PREPARA ALMACÉN / KONTROLA. Orden: continuidad de la autorización LAB ya registrada; no se facilitó ID de orden. Se conserva el checkpoint existente.
+- Rama: `lab/visura15-sincronizacion-listados-20261208`. PR #130 sigue abierta, draft, sin merge.
+- CI previo completado: run #48009273273, jobs `test` y `visura15-browser` SUCCESS. Homologación Chromium/WebKit del estado de la rama anterior a la nueva prueba.
+- Prueba nueva: se añadió Playwright multi-PDF con tres cargas sintéticas y originales en IndexedDB: PDF válido, bytes PDF inválidos, PDF válido. Comprueba aviso con LP/error, continuidad de los otros dos documentos y resumen 2/3.
+- Commit de prueba: `020eb712fed95dd82dd3af95e14f0eff2e2fe70b`. Corrección inmediata del fixture para almacenar los PDF válidos como ArrayBuffer, no como array serializado: `fc90e985dbd83849daf2e557f4b5831d6dc37f11`.
+- CI de la nueva prueba: run #48009678119. Job `test` SUCCESS; `visura15-browser` seguía IN_PROGRESS al registrar este checkpoint. Esta ejecución se inició antes del commit de corrección del fixture; no atribuirle cobertura validada de `fc90e985`. Falta una ejecución Playwright sobre el HEAD corregido.
+- Diagnóstico PDF: el flujo previo abortaba el conjunto completo si `prepararMercancia` rechazaba la lectura de un original. La contención por carga ya está en la app LAB. La prueba busca reproducirlo con bytes sintéticos; no es aún la reproducción del PDF real del usuario ni identifica la causa raíz del archivo original.
+- Sincronización de tiempos: sigue sin puente implementado. Los circuitos y tablas de KONTROLA y PRUEBA_3 están separados y tienen catálogos de operarios distintos; no se crea doble escritura ni se alteran esquemas productivos. El siguiente trabajo es cerrar contrato de fuente de verdad, LP/almacén, identidad, reloj, reasignación/cierre, offline y conciliación idempotente antes de cualquier migración.
+- Producción: sin cambios; no merge ni despliegue. Drive: NO SINCRONIZADO (conector deshabilitado).
+- Siguiente paso: obtener resultado del run #48009678119; lanzar homologación sobre el HEAD `fc90e985` y corregir cualquier fallo del test. Después, reproducir con un PDF real anonimizado/autorizado y seguir con contrato de sincronización aislado.
