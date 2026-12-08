@@ -41,7 +41,7 @@ Ninguna alternativa se considera aprobada. No debe inferirse una elección por l
 | ID | Decisión | Opciones / pregunta | Consecuencia si queda pendiente |
 |---|---|---|---|
 | D1 | Autoridad y selección del circuito | Resuelta funcionalmente: Panel inicia y enruta; cierre directo sin revisión en Panel; revisión y cierre verificado en Control de Cargas. La autoridad técnica de cada transición debe respetar esa separación. | No implementar integración hasta definir el contrato técnico y los límites de cada escritor |
-| D2 | Acción iniciadora | Parcial: la orden de iniciar el control nace en Panel. Pendiente: pantalla exacta de asignación de operario e inicio del reloj para las cargas derivadas. | No definir adaptador ni reloj compartido |
+| D2 | Asignación e inicio | Resuelta funcionalmente: Panel de Cargas asigna al operario antes de derivar la carga; Control de Cargas la recibe con esa asignación. Pendiente: precisar si el reloj se inicia en Panel o al aceptar/iniciar la revisión en Control de Cargas. | No implementar adaptador ni sincronización del reloj hasta fijar el evento de inicio |
 | D3 | Cierre y reasignación | Parcial: Panel cierra FINALIZADA_SIN_REVISION; Control de Cargas cierra FINALIZADA_VERIFICADA. Pendiente: reglas de reasignación, abandono, reapertura y motivos obligatorios. | No implementar transiciones adicionales |
 | D4 | Catálogo de operarios | ¿Cuál es el catálogo maestro y quién autoriza equivalencias? | No sincronizar identidades |
 | D5 | Carga documental | ¿Quién certifica almacén, LP, hash y revisión vigente? | Rechazar conciliación ambigua |
@@ -59,7 +59,7 @@ El responsable funcional confirma este flujo:
 4. El histórico debe conservar el circuito seguido, el actor, las marcas temporales, el resultado y la evidencia disponible, distinguiendo siempre ambos cierres.
 5. No se autoriza doble escritura de una misma transición. El contrato técnico deberá asignar un único propietario a cada transición y reflejar los resultados confirmados en el otro módulo.
 
-**Alcance de la decisión:** queda resuelta la ruta funcional D1. No queda elegido un maestro técnico global ni se aprueba coordinador, RPC, adaptador, migración, sincronización ni publicación. D2 y D3 quedan parcialmente definidos según la tabla; D4–D8 siguen pendientes.
+**Alcance de las decisiones:** D1 y D2 quedan resueltas funcionalmente en cuanto a ruta y asignación del operario. No queda elegido un maestro técnico global ni se aprueba coordinador, RPC, adaptador, migración, sincronización ni publicación. D3 queda parcialmente definido; D4–D8 siguen pendientes. El evento exacto de inicio del reloj queda abierto.
 
 ## 5. Criterios de aceptación antes de implementar
 
@@ -77,7 +77,7 @@ Mantener el estado actual sin integración hasta resolver D2–D8 y aprobar el c
 
 ## 7. Estado
 
-- Estado: D1 · RUTA FUNCIONAL ACEPTADA CON AUTORIDAD POR CIRCUITO; D2–D3 PARCIALES; D4–D8 PENDIENTES.
+- Estado: D1–D2 · DECISIONES FUNCIONALES ACEPTADAS; D3 PARCIAL; D4–D8 PENDIENTES.
 - Producción: no modificada.
 - Supabase productivo: no consultado ni modificado en esta propuesta.
 - Próximo paso: revisión y respuesta de los responsables de Panel de Cargas y KONTROLA. Hasta entonces, no crear RPC, migraciones, adaptadores ni sincronización automática.
