@@ -54,7 +54,7 @@ function loggedOut(message=""){
   desmontarControlHorario();
   checklistUi?.clear?.();checklistUi=null;
   const cargasFrame=$("prueba3Frame");if(cargasFrame){cargasFrame.src="about:blank";delete cargasFrame.dataset.scope;}
-  const r5Frame=$("preparacionR5Frame");if(r5Frame){r5Frame.src="about:blank";delete r5Frame.dataset.scope;}
+  const r5Frame=$("preparacionR5Frame");if(r5Frame){r5Frame.src="about:blank";delete r5Frame.dataset.scope;delete r5Frame.dataset.accountId;delete r5Frame.dataset.warehouse;}
   const r5Status=$("preparacionR5Status");if(r5Status)r5Status.textContent="Motor R5/R7 LAB pendiente de apertura.";
   user=null;profile=null;loads=[];historyRows=[];historyReady=false;current=null;currentPreparation=null;currentReadOnly=false;reviewLoads=[];recepcionRows=[];jornadaFecha=fechaOperativa();currentVerification=null;verificationLines=[];
   stopPreparationClock();
@@ -671,7 +671,7 @@ async function openPrueba3Cargas(parent="homeView"){
     }
     const frame=$("prueba3Frame");
     if(frame.dataset.scope!==scope){
-      frame.dataset.scope=scope;
+      frame.dataset.scope=scope;frame.dataset.accountId=accountId;frame.dataset.warehouse=warehouse;
       frame.src="./control-cargas-prueba3.html?visura_scope="+scope;
     }
   }catch(error){global("Error al abrir Control de Cargas: "+String(error?.message||error),"error");}
@@ -706,10 +706,14 @@ async function openR5Print(){
   }
 }
 window.addEventListener("message",event=>{
-  const frame=$("preparacionR5Frame"),data=event?.data;
+  const frame=$("preparacionR5Frame"),data=event?.data,codes=data?.codigos;
   if(!frame||event.origin!==location.origin||event.source!==frame.contentWindow||
-    data?.type!=="visura:r7:listados-generados"||data.scope!==frame.dataset.scope)return;
-  const codes=Array.isArray(data.codigos)?data.codigos.filter(id=>/^LP\d{2}-\d{4,6}$/.test(id)).slice(0,20):[];
+    data?.type!=="visura:r7:listados-generados"||typeof data.scope!=="string"||
+    !/^[a-f0-9]{24}$/.test(data.scope)||data.scope!==frame.dataset.scope||
+    frame.dataset.accountId!==user?.id||frame.dataset.warehouse!==selectedWarehouse||
+    !Array.isArray(codes)||!codes.length||codes.length>20||
+    codes.some(code=>typeof code!=="string"||!/^LP\d{2}-\d{4,6}$/.test(code))||
+    new Set(codes).size!==codes.length)return;
   $("preparacionR5Status").textContent=codes.length+" listado(s) generados localmente en este dispositivo. No se ha registrado impresión en el servidor.";
 });
 async function openChecklist(){
