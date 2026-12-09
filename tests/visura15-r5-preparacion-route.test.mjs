@@ -48,8 +48,9 @@ test("la integración solo añade aislamiento local y no escrituras empresariale
 
 test("el cierre de sesión descarga el iframe R5 sin borrar los datos locales",()=>{
  assert.match(app,/const r5Frame=\$\("preparacionR5Frame"\);if\(r5Frame\)\{r5Frame\.src="about:blank";delete r5Frame\.dataset\.scope;delete r5Frame\.dataset\.accountId;delete r5Frame\.dataset\.warehouse;\}/);
- assert.match(app,/frame\.dataset\.accountId!==user\?\.id/);
- assert.match(app,/frame\.dataset\.warehouse!==selectedWarehouse/);
+ assert.match(app,/frame\.dataset\.accountId=accountId;frame\.dataset\.warehouse=warehouse/);
+ assert.match(app,/user\?\.id!==accountId\|\|selectedWarehouse!==warehouse/);
+ assert.doesNotMatch(app,/visura:r7:listados-generados/);
  assert.doesNotMatch(app,/localStorage\.removeItem\("control_cargas_prueba_integrada_2_/);
 });
 
