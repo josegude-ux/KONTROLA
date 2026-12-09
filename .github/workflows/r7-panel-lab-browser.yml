@@ -1,7 +1,7 @@
 name: Homologar panel R7 LAB
 on:
   push:
-    branches: [lab/200-panel-operativo-20261203, lab/visura15-r5-preparacion-20261209]
+    branches: [lab/200-panel-operativo-20261203]
 permissions:
   contents: read
 jobs:
