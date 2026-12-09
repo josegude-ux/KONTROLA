@@ -709,7 +709,7 @@ window.addEventListener("message",event=>{
   const frame=$("preparacionR5Frame"),data=event?.data;
   if(!frame||event.origin!==location.origin||event.source!==frame.contentWindow||
     data?.type!=="visura:r7:listados-generados"||data.scope!==frame.dataset.scope)return;
-  const codes=Array.isArray(data.codigos)?data.codigos.filter(id=>/^LP\\d{2}-\\d{4,6}$/.test(id)).slice(0,20):[];
+  const codes=Array.isArray(data.codigos)?data.codigos.filter(id=>/^LP\d{2}-\d{4,6}$/.test(id)).slice(0,20):[];
   $("preparacionR5Status").textContent=codes.length+" listado(s) generados localmente en este dispositivo. No se ha registrado impresión en el servidor.";
 });
 async function openChecklist(){
