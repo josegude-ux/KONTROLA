@@ -27,12 +27,13 @@ test("el service worker precarga todos los recursos del menu VISURA",()=>{
   }
   assert.match(sw,/caches\.open\(CACHE\)/);
   assert.match(sw,/self\.skipWaiting\(\)/);
+  assert.ok(sw.includes("./lab/visura-prepara-impresion-r5.html"),"R5 original debe estar en el precache offline");
 });
 
 test("la version visible coincide con la version declarada",()=>{
   const config=read("src/config.mjs");
   const version=JSON.parse(read("version.json")).version;
-  assert.equal(version,"0.3.58");
+  assert.equal(version,"0.3.59");
   const pkg=JSON.parse(read("package.json")).version;
   assert.equal(version,pkg);
   assert.ok(config.includes(`APP_VERSION="${version}"`));
