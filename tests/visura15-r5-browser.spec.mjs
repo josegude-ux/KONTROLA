@@ -35,6 +35,7 @@ test('R5: arranque real, motor visible e importación PDF sin errores de inicial
   await expect(page.locator('#pdfs')).toBeEnabled();
   const pdf=await fixturePdf();
   await page.locator('#pdfs').setInputFiles({name:'R5-LP26-91501.pdf',mimeType:'application/pdf',buffer:pdf});
+  await expect(page.locator('#feedback')).toContainText('1 nuevas',{timeout:15000});
   await expect(page.locator('#loadList')).toContainText('LP26-91501',{timeout:15000});
   await expect(page.locator('#nLoads')).toHaveText('1');
   expect(errors).toEqual([]);
