@@ -6,10 +6,10 @@ async function fixturePdf(){
   const font=await pdf.embedFont(StandardFonts.Helvetica);
   const page=pdf.addPage([1000,800]);
   const line=(value,x,y,size=11)=>page.drawText(value,{x,y,size,font});
-  line('Almacén: COR_01_COR',20,770);
+  line('Almacén: COR_02_FER',20,770);
   line('Fecha carga: 07/12/2026',20,750);
   line('LP26-91501',20,735);
-  line('Camion: CR009',20,720);
+  line('Camion: FR009',20,720);
   line('Observaciones: Prueba de arranque R5',20,690);
   line('Peso carga: 1250',20,705);
   line('M E R C A N C I A',20,680,14);
