@@ -6,15 +6,18 @@ import { resolve,dirname } from "node:path";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const read=p=>readFileSync(resolve(root,p),"utf8");
 const html=read("index.html"),app=read("src/app.mjs"),css=read("styles.css");
-const ids=["preparacionCargas","preparacionArticulos","preparacionMovimientos"];
+const ids=["preparacionCargas","preparacionCargasLegacy","preparacionArticulos","preparacionMovimientos"];
 test("Preparación abre un submenú y no directamente cargas",()=>{
   assert.match(app,/\$\("openPreparation"\)\.addEventListener\("click",\(\)=>switchView\("preparacionMenuView"\)\)/);
   assert.match(html,/id="preparacionMenuView" class="view v15-subprep" hidden/);
   assert.equal(ids.map(id=>html.indexOf(`id="${id}"`)).every(x=>x>0),true);
   assert.deepEqual(ids.map(id=>html.indexOf(`id="${id}"`)),[...ids.map(id=>html.indexOf(`id="${id}"`))].sort((a,b)=>a-b));
 });
-test("Preparación de cargas reutiliza flujo existente con retorno a submenú",()=>{
-  assert.match(app,/\$\("preparacionCargas"\)\.addEventListener\("click",\(\)=>\{void openPrueba3Cargas\("preparacionMenuView"\);\}\)/);
+test("Preparación de cargas abre R5 LAB y conserva la versión P3 anterior",()=>{
+  assert.match(app,/\$\("preparacionCargas"\)\.addEventListener\("click",\(\)=>\{void openR5Print\(\);\}\)/);
+  assert.match(app,/\$\("preparacionCargasLegacy"\)\.addEventListener\("click",\(\)=>\{void openPrueba3Cargas\("preparacionMenuView"\);\}\)/);
+  assert.match(html,/id="preparacionR5View" class="view" hidden/);
+  assert.match(html,/id="preparacionR5Frame"/);
   assert.match(app,/\$\("backFromLoads"\)\.addEventListener\("click",\(\)=>switchView\(loadsParent\)\)/);
   assert.match(app,/function openLoadsMenu\(parent="homeView",mode="preparacion"\)/);
 });
