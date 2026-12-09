@@ -1167,3 +1167,9 @@ footer{padding:18px;text-align:center;background:#fff;border-top:1px solid #e6e8
 .vprint-compare-item strong{display:block;color:#173451;font-size:13px;margin-bottom:4px}
 .vprint-compare-item span{display:block;color:#465e74;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
 @media(max-width:700px){.vprint-compare-list{grid-template-columns:1fr;max-height:280px}.vprint-reconcile .vprint-shared-title{flex-wrap:wrap}.vprint-reconcile .vprint-shared-title button{width:100%}}
+
+
+/* VISURA 15 · PRUEBA_3 R5 en Preparación; reutiliza el contenedor existente. */
+#preparacionR5Host{margin-top:12px}
+#preparacionR5Frame{display:block;width:100%;height:min(78dvh,1000px);min-height:520px;max-width:100%;border:1px solid #dbe3ec;border-radius:12px;background:#f3f6fa}
+@media(max-width:700px){#preparacionR5Frame{height:72vh;min-height:480px;border-radius:8px}}

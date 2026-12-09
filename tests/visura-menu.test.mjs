@@ -50,8 +50,9 @@ test("acciones de las cuatro tarjetas siguen conectadas a controladores original
     const re = new RegExp('\\$\\("'+id+'"\\)\\.addEventListener\\("click",[\\s\\S]{0,140}?'+escaped);
     assert.match(app, re, `No se encuentra el manejador original para ${id}`);
   }
-  // PRUEBA_3 abre el panel principal; Preparación y circuitos anteriores conservan rutas.
-  assert.match(app, /\$\("preparacionCargas"\)\.addEventListener\("click",\(\)=>\{void openPrueba3Cargas\("preparacionMenuView"\);\}\)/);
+  // Preparación abre R5; la versión P3 anterior permanece accesible y Control de Cargas no cambia.
+  assert.match(app, /\$\("preparacionCargas"\)\.addEventListener\("click",\(\)=>\{void openR5Print\(\);\}\)/);
+  assert.match(app, /\$\("preparacionCargasLegacy"\)\.addEventListener\("click",\(\)=>\{void openPrueba3Cargas\("preparacionMenuView"\);\}\)/);
 });
 
 test("administración permanece oculta por defecto hasta autorizar su visibilidad", () => {

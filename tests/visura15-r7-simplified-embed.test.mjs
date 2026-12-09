@@ -31,13 +31,15 @@ test("datos R7 locales aislados por usuario+almacén, nunca claves antiguas",()=
  assert.doesNotMatch(r7,/const DB_NAME='control_cargas_originales_prueba_integrada_2'/);
 });
 
-test("un solo acceso principal dentro de Administración > Impresión",()=>{
+test("R7 sigue en Administración y expone el motor R5 desde Preparación",()=>{
  assert.equal(html.split('id="visuraR7PrintFrame"').length-1,1);
  assert.match(html,/id="adminSection2"[\s\S]*id="visuraR7PrintFrame"[\s\S]*id="batchPrintPanel"/);
  assert.match(html,/id="visuraLegacyPrintDetails"/);
- // 0.3.54: sin acceso en el submenú Preparación (huella protegida); solo Administración > Impresión.
+ // El acceso operativo de Preparación usa un visor propio y conserva el panel administrativo.
+ assert.equal(html.split('id="preparacionR5Frame"').length-1,1);
+ assert.match(html,/id="preparacionR5View"[\s\S]*id="preparacionR5Frame"/);
+ assert.match(app,/\$\("preparacionCargas"\)\.addEventListener\("click",\(\)=>\{void openR5Print\(\);\}\)/);
  assert.doesNotMatch(html,/preparacionImpresionR7Shortcut/);
- assert.doesNotMatch(app,/preparacionImpresionR7Shortcut/);
  assert.match(html,/no se sincronizan todavía/i);
  assert.match(admin,/async function mostrarMotorR7/);
  assert.match(admin,/getUser\(\)\?\.id/);

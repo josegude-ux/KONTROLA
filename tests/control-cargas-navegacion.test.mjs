@@ -6,9 +6,10 @@ test("Preparación de cargas abre Hojas de carga y Control de Cargas usa checkli
  assert.equal((read("index.html").match(/id="preparacionPrueba3"/g)||[]).length,0,"sin tarjeta duplicada");
  const app=read("src/app.mjs"),html=read("index.html");
  assert.ok(app.includes('$("openReview").addEventListener("click",()=>{void openChecklist();});'));
- assert.ok(app.includes('$("preparacionCargas").addEventListener("click",()=>{void openPrueba3Cargas("preparacionMenuView");});'));
+ assert.ok(app.includes('$("preparacionCargas").addEventListener("click",()=>{void openR5Print();});'));
+ assert.ok(app.includes('$("preparacionCargasLegacy").addEventListener("click",()=>{void openPrueba3Cargas("preparacionMenuView");});'));
  assert.ok(app.includes('$("openCargas").addEventListener("click",()=>{void openPrueba3Cargas();});'));
- for(const id of ["preparacionCargas","backFromCargasMenu","controlChecklistView","controlChecklistRoot","backFromChecklist"])
+ for(const id of ["preparacionCargas","preparacionCargasLegacy","preparacionR5View","preparacionR5Frame","backFromPreparacionR5","backFromCargasMenu","controlChecklistView","controlChecklistRoot","backFromChecklist"])
   assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
 });
 test("el cierre de sesión elimina la vista anterior y preserva datos persistidos",()=>{

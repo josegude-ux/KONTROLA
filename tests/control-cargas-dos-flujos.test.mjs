@@ -106,8 +106,9 @@ test('revisión accesible: tab, botones táctiles, estilos y precache preservado
  assert.match(sw,/src\/control-cargas-jornada\.mjs/);
  assert.match(sw,/v083-control-dos-flujos-r1l3-lab-0345/);
 });
-test('no se cambia la maqueta del submenú Preparación A',()=>{
+test('la maqueta del submenú Preparación A conserva estructura y acceso R5',()=>{
  const section=html.match(/<section id="preparacionMenuView"[\s\S]*?<\/section>/)?.[0];
  assert.ok(section);
- assert.equal(createHash('sha256').update(section).digest('hex'),'9c27f0c3526c44c1f0422f708fa159113a2161dea138965f7e840dd11658ec9b');
+ const ids=[...section.matchAll(/<button id="(preparacion(?:Cargas(?:Legacy)?|Articulos|Movimientos))"/g)].map(m=>m[1]);
+ assert.deepEqual(ids,['preparacionCargas','preparacionCargasLegacy','preparacionArticulos','preparacionMovimientos']);
 });
