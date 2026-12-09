@@ -27,6 +27,7 @@ test("el service worker precarga todos los recursos del menu VISURA",()=>{
   }
   assert.match(sw,/caches\.open\(CACHE\)/);
   assert.match(sw,/self\.skipWaiting\(\)/);
+  assert.ok(sw.includes("./lab/visura-prepara-impresion-r5.html"),"R5 original debe estar en el precache offline");
 });
 
 test("la version visible coincide con la version declarada",()=>{
