@@ -18,6 +18,8 @@ test("R5 conserva el importador PDF original y activa el flujo de importación",
  assert.ok(script.includes("$('pdfs').addEventListener('change',async e=>"));
  assert.ok(script.includes("const incoming=await readPdf(file)"));
  assert.ok(script.includes("await guardarOriginal(incoming.id,file)"));
+ assert.ok(script.includes("import(\'../vendor/pdf.min.mjs\')"));
+ assert.ok(!script.includes("cdnjs.cloudflare.com/ajax/libs/pdf.js"),"la PWA debe usar el PDF.js local precargado");
 });
 
 test("la separación por usuario y almacén alcanza registros, operarios y PDF originales",()=>{
