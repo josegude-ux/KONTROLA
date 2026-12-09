@@ -1,7 +1,7 @@
 name: Verificar KONTROLA
 on:
   push:
-    branches: [main, desarrollo/fase-1-operario, cursor/verificacion-fisica-cargas-8ba0, lab/visura15-redisenio-propuesta2-20261207, lab/visura15-r5-preparacion-20261209]
+    branches: [main, desarrollo/fase-1-operario, cursor/verificacion-fisica-cargas-8ba0, lab/visura15-redisenio-propuesta2-20261207]
   pull_request:
     branches: [main, desarrollo/fase-1-operario, cursor/verificacion-fisica-cargas-8ba0, lab/visura15-redisenio-propuesta2-20261207]
 permissions:
