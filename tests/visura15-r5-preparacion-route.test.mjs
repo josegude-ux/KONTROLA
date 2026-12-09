@@ -19,6 +19,7 @@ test("R5 reutiliza el mismo ámbito usuario+almacén del motor R7 de Administrac
  assert.match(app,/new TextEncoder\(\)\.encode\("visura-prepara-r7:"\+accountId\+":"\+warehouse\)/);
  assert.match(admin,/new TextEncoder\(\)\.encode\("visura-prepara-r7:"\+current\+":"\+warehouse\)/);
  assert.match(app,/frame\.src="\.\/lab\/visura-prepara-impresion-r7\.html\?visura_scope="\+scope/);
+ assert.match(app,/frame\.dataset\.accountId=accountId;frame\.dataset\.warehouse=warehouse/);
  assert.match(r7,/KEY='visura_prepara_r7_cargas_'\+VISURA_SCOPE/);
  assert.match(r7,/DB_NAME='visura_prepara_r7_originales_'\+VISURA_SCOPE/);
  assert.doesNotMatch(r7,/const KEY='control_cargas_prueba_integrada_2'/);
@@ -35,7 +36,10 @@ test("la vista R5 solo usa almacenamiento local y no llama a escrituras empresar
 });
 
 test("el cierre de sesión descarga el iframe R5 sin borrar los datos locales",()=>{
- assert.match(app,/const r5Frame=\$\("preparacionR5Frame"\);if\(r5Frame\)\{r5Frame\.src="about:blank";delete r5Frame\.dataset\.scope;\}/);
+ assert.match(app,/const r5Frame=\$\("preparacionR5Frame"\);if\(r5Frame\)\{r5Frame\.src="about:blank";delete r5Frame\.dataset\.scope;delete r5Frame\.dataset\.accountId;delete r5Frame\.dataset\.warehouse;\}/);
+ assert.match(app,/frame\.dataset\.accountId!==user\?\.id/);
+ assert.match(app,/frame\.dataset\.warehouse!==selectedWarehouse/);
+ assert.match(app,/new Set\(codes\)\.size!==codes\.length/);
  assert.match(app,/const r5Status=\$\("preparacionR5Status"\)/);
  assert.doesNotMatch(app,/localStorage\.removeItem\("visura_prepara_r7_cargas_/);
 });
