@@ -72,7 +72,7 @@ jobs:
         run: npm run test:db
 
   visura15-browser:
-    if: github.ref == 'refs/heads/lab/visura15-redisenio-propuesta2-20261207' || github.ref == 'refs/heads/lab/visura15-filtros-impresion-20261207' || (github.event_name == 'pull_request' && (github.base_ref == 'lab/visura15-redisenio-propuesta2-20261207' || github.head_ref == 'lab/visura15-filtros-impresion-20261207'))
+    if: github.ref == 'refs/heads/lab/visura15-r5-preparacion-20261209' || github.ref == 'refs/heads/lab/visura15-redisenio-propuesta2-20261207' || github.ref == 'refs/heads/lab/visura15-filtros-impresion-20261207' || (github.event_name == 'pull_request' && (github.base_ref == 'lab/visura15-redisenio-propuesta2-20261207' || github.head_ref == 'lab/visura15-filtros-impresion-20261207'))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     container: mcr.microsoft.com/playwright:v1.58.2-noble
