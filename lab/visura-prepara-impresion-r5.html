@@ -188,6 +188,8 @@
   <main class="report-preview"><div id="originalPages"></div><div id="reportPaper" class="report-paper"></div></main>
 </div>
 <script type="module">
+const VISURA_SCOPE_RAW=new URLSearchParams(location.search).get('visura_scope');
+const VISURA_SCOPE=/^[a-f0-9]{24}$/.test(VISURA_SCOPE_RAW||'')?VISURA_SCOPE_RAW:'desktop';
 const {parseDocumentPages,summarize}=(()=>{
 // Lector por coordenadas para hojas de carga VolDistribución.
 // Los formatos pueden incluir cantidades decimales (por ejemplo KG).
@@ -560,8 +562,6 @@ return {printPrepared};
 })();
 
 const $=id=>document.getElementById(id);
-const VISURA_SCOPE_RAW=new URLSearchParams(location.search).get('visura_scope');
-const VISURA_SCOPE=/^[a-f0-9]{24}$/.test(VISURA_SCOPE_RAW||'')?VISURA_SCOPE_RAW:'desktop';
 $('installedVersion').textContent='PRUEBA INTEGRADA 3';
 const KEY='control_cargas_prueba_integrada_2_'+VISURA_SCOPE; // Compatibilidad con los datos de v0.4
 const OPKEY='control_cargas_operarios_prueba_2_'+VISURA_SCOPE;
