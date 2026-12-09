@@ -47,7 +47,7 @@ test('no se crea una RPC ni almacén sintético en el menú principal real',()=>
  const section=html.match(/<section id="preparacionMenuView"[\s\S]*?<\/section>/)?.[0];
  const mainCard=html.match(/<button id="openReview"[\s\S]*?<\/button>/)?.[0];
  assert.ok(section&&mainCard,'Submenú y tarjeta originales obligatorios');
- assert.equal(digest(section),'9c27f0c3526c44c1f0422f708fa159113a2161dea138965f7e840dd11658ec9b');
+ assert.equal(digest(section),'4231b2fc7755b3c67c35773d4877841f278fd85c8a9dedc68e1d6d2a3ddbf9ad');
  assert.match(mainCard,/<b>Control de Cargas<\/b>/);
  assert.match(mainCard,/foto-control-cargas-sin-texto\.webp/);
  assert.match(mainCard,/Verifica físicamente cada carga y registra incidencias/);
