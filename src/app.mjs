@@ -767,6 +767,7 @@ $("globalBack").addEventListener("click",()=>{
   const backButtons={
     controlChecklistView:"backFromChecklist",
     controlHorarioView:"backFromControlHorario",
+    preparacionR5View:"backFromPreparacionR5",
     preparacionArticulosView:"backFromPreparacionArticulos",
     preparacionMovimientosView:"backFromPreparacionMovimientos",
     cargasHistoryView:"backFromHistory",
