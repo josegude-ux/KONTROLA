@@ -30,3 +30,27 @@ test("la separación por usuario y almacén alcanza registros, operarios y PDF o
  assert.ok(script.includes("const OPKEY='control_cargas_operarios_prueba_2_'+VISURA_SCOPE;"));
  assert.ok(script.includes("const DB_NAME='control_cargas_originales_prueba_integrada_2_'+VISURA_SCOPE"));
 });
+
+test("cada carga permite revisar destino y guardar observación independiente",()=>{
+ assert.ok(!html.includes("Revisar destinos Coruña / Ferrol</summary>"));
+ assert.ok(html.includes('data-action="destination"'));
+ assert.ok(html.includes('data-destination-id='));
+ assert.ok(html.includes('data-observation-id='));
+ assert.ok(html.includes("destinationObservation"));
+ assert.ok(html.includes("maxlength=\"160\""));
+ assert.ok(script.includes("destinationEditorId"));
+ assert.ok(script.includes("persist()"));
+});
+
+test("el PDF imprime matrícula, observación y destino en ese orden y una sola línea",()=>{
+ const row=script.slice(script.indexOf("function buildReport"),script.indexOf("let reportId"));
+ assert.ok(row.includes("MATRÍCULA"));
+ assert.ok(row.includes("OBSERVACIÓN"));
+ assert.ok(row.includes("DESTINO"));
+ assert.ok(row.indexOf("MATRÍCULA")<row.indexOf("OBSERVACIÓN"));
+ assert.ok(row.indexOf("OBSERVACIÓN")<row.indexOf("DESTINO"));
+ assert.ok(row.includes("r.destinationObservation"));
+ assert.ok(row.includes("r.destination||'SIN ASIGNAR'"));
+ const css=html.slice(html.indexOf(".report-paper .report-logistics{"),html.indexOf(".report-paper .report-facts small"));
+ assert.match(css,/grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+});
