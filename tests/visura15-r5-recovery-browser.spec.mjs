@@ -29,9 +29,13 @@ test('R5 recuperación: arranque, importación PDF, IndexedDB y persistencia',as
  await expect(page.locator('#feedback')).toBeVisible();
  await expect(page.locator('#pdfs')).toBeAttached();
  await expect(page.locator('#pdfs')).toBeEnabled();
+ expect(errors).toEqual([]);
+ await page.locator('#pdfs').evaluate(el=>el.addEventListener('change',()=>{window.__r5FileChange=(window.__r5FileChange||0)+1}));
  const pdf=await fixturePdf();
  await page.locator('#pdfs').setInputFiles({name:'R5-LP26-91501.pdf',mimeType:'application/pdf',buffer:pdf});
- await expect.poll(()=>page.locator('#feedback').innerText(),{timeout:20000}).toContain('1 nuevas');
+ await expect.poll(()=>page.evaluate(()=>window.__r5FileChange||0)).toBe(1);
+ await expect.poll(()=>page.locator('#feedback').innerText(),{timeout:20000}).not.toBe('Puedes seleccionar varias hojas de carga desde Archivos o OneDrive.');
+ await expect(page.locator('#feedback')).toContainText('1 nuevas',{timeout:20000});
  await expect(page.locator('#loadList')).toContainText('LP26-91501');
  await expect(page.locator('#nLoads')).toHaveText('1');
  const stored=await page.evaluate(async scope=>new Promise((resolve,reject)=>{
