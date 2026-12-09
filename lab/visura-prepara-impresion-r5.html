@@ -615,18 +615,35 @@ function list(){
    '<div class="mini">'+html(r.driver||'Repartidor pendiente')+' · '+html(r.plate||'Sin matrícula')+'</div>'+
    '<div class="footrow"><span style="font-size:13px">'+(r.refs==null?'Referencias sin verificar':r.refs+' referencias')+'</span><span class="tag '+(status==='En curso'?'running':status==='Finalizada'?'done':'')+'">'+html(status)+'</span></div>'+
    (valid?'<div class="validation-line"><span class="ok">✓ Verificada · Lista para imprimir</span></div>':'<div class="validation-line"><span class="error">⚠ Con incidencias · Imprimible con aviso</span></div><div class="validation-message">'+html(firstIncident(r))+'</div>')+
-   '<div class="card-actions"><button type="button" class="btn light" data-action="report" data-id="'+html(r.id)+'">▤ Generar listado'+(valid?'':' (provisional)')+'</button>'+
+   '<div class="card-actions"><button type="button" class="btn light" data-action="destination" data-id="'+html(r.id)+'">'+(destinationEditorId===r.id?'Cerrar revisión':'⚑ Revisar destino')+'</button><button type="button" class="btn light" data-action="report" data-id="'+html(r.id)+'">▤ Generar listado'+(valid?'':' (provisional)')+'</button>'+
    (status==='En curso'?'<button type="button" class="btn" data-action="finish" data-id="'+html(r.id)+'">✓ Finalizar</button>':'')+
-   '</div></div></div>';
+   '</div>'+
+   (destinationEditorId===r.id?'<div class="destination-editor" data-editor-id="'+html(r.id)+'"><div class="two"><div><label class="formlabel" for="destination-'+html(r.id)+'">Destino</label><select id="destination-'+html(r.id)+'" data-destination-id="'+html(r.id)+'"><option value="">Elegir destino</option>'+['CORUÑA','FERROL'].map(d=>'<option value="'+d+'" '+(r.destination===d?'selected':'')+'>'+d+'</option>').join('')+'</select></div><div><label class="formlabel" for="observation-'+html(r.id)+'">Observación para el PDF</label><textarea id="observation-'+html(r.id)+'" maxlength="160" data-observation-id="'+html(r.id)+'" placeholder="Observación opcional">'+html(r.destinationObservation||'')+'</textarea></div></div><p class="thin">Se guarda con esta carga y se imprime entre la matrícula y el destino.</p></div>':'')+
+   '</div></div>';
  }).join('')||'<p class="muted">No hay cargas para mostrar.</p>';
  document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
  syncSelectionUI();
 }
+$('loadList').addEventListener('click',e=>{
+ const action=e.target.closest('button[data-action="destination"]');
+ if(!action)return;
+ const id=action.dataset.id;
+ destinationEditorId=destinationEditorId===id?null:id;
+ list();
+});
 $('loadList').addEventListener('change',e=>{
- const el=e.target.closest('input[data-select-id]');
- if(!el)return;
- if(el.checked)selectedIds.add(el.dataset.selectId);else selectedIds.delete(el.dataset.selectId);
- syncSelectionUI();
+ const checkbox=e.target.closest('input[data-select-id]');
+ if(checkbox){if(checkbox.checked)selectedIds.add(checkbox.dataset.selectId);else selectedIds.delete(checkbox.dataset.selectId);syncSelectionUI();return;}
+ const destination=e.target.closest('select[data-destination-id]');
+ if(destination){const r=loads.find(x=>x.id===destination.dataset.destinationId);if(r){r.destination=destination.value;persist();}}
+ const observation=e.target.closest('textarea[data-observation-id]');
+ if(observation){const r=loads.find(x=>x.id===observation.dataset.observationId);if(r){r.destinationObservation=observation.value.trim();persist();}}
+});
+$('loadList').addEventListener('input',e=>{
+ const observation=e.target.closest('textarea[data-observation-id]');
+ if(!observation)return;
+ const r=loads.find(x=>x.id===observation.dataset.observationId);
+ if(r){r.destinationObservation=observation.value;persist();}
 });
 $('selectAll').addEventListener('click',()=>{for(const r of loads)selectedIds.add(r.id);list()});
 $('selectVisible').addEventListener('click',()=>{
@@ -961,7 +978,7 @@ function buildReport(r,target=$('reportPaper')){
  const facts=[['Nº de carga',r.id],['Peso'+(r.mixedWarehouse?' global vehículo':''),r.weight==null?'Pendiente':fmt(r.weight)+' kg'],['Referencias COR 1',r.refs],['Almacén',r.warehouse||'No indicado'],['Fecha de carga',r.date||'Sin dato'],['Repartidor',r.driver||'Sin dato']];
  const palletLabel=Number.isInteger(r.palletsLarge)?r.palletsLarge+' grandes'+(Number.isInteger(r.palletsSmall)?' · '+r.palletsSmall+' pequeños':''):'No indicado';
  target.innerHTML='<h1>LISTADO DE PREPARACIÓN POR PASILLOS'+(isVerified(r)?'':' · PROVISIONAL')+'</h1><div class="sub">Control de Cargas · Exclusivamente MERCANCÍA de COR_01_COR · Sin líneas de envases ni palés</div>'+
-  '<div class="report-logistics"><div class="report-logistics-cell"><small>MATRÍCULA</small><b>'+html(r.plate||'No indicada')+'</b></div><div class="report-logistics-cell"><small>PALÉS DE LA HOJA DE CARGA</small><b>'+html(palletLabel)+'</b></div></div>'+
+  '<div class="report-logistics"><div class="report-logistics-cell"><small>MATRÍCULA</small><b>'+html(r.plate||'No indicada')+'</b></div><div class="report-logistics-cell"><small>OBSERVACIÓN</small><b>'+html((r.destinationObservation||'').trim()||'—')+'</b></div><div class="report-logistics-cell"><small>DESTINO</small><b>'+html(r.destination||'SIN ASIGNAR')+'</b></div></div>'+
   (isVerified(r)?'':'<div class="report-warning"><b>⚠ CARGA CON INCIDENCIAS · RESUMEN NO VERIFICADO</b><p>La hoja original de MERCANCÍA es la referencia para preparar esta carga. El desglose por pasillos puede contener errores: comprobar las cantidades manualmente.</p><ul>'+((Array.isArray(r.warnings)&&r.warnings.length?r.warnings:['Recuento sin verificar: comprobar con la hoja original']).map(w=>'<li>'+html(w)+'</li>').join(''))+'</ul></div>')+
   '<div class="report-facts">'+facts.map(([label,value])=>'<div><small>'+html(label)+'</small><b>'+html(value)+'</b></div>').join('')+'</div>'+
   '<h2>RESUMEN POR TIPO DE UNIDAD</h2><table><thead><tr><th>Formato</th><th>Cantidad</th></tr></thead><tbody>'+formats.map(k=>'<tr><td>'+html(k)+'</td><td>'+fmtQty(summary.units[k])+'</td></tr>').join('')+'</tbody></table>'+
