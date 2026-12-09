@@ -44,6 +44,26 @@ test("el cierre de sesión descarga el iframe R5 sin borrar los datos locales",(
  assert.doesNotMatch(app,/localStorage\.removeItem\("visura_prepara_r7_cargas_/);
 });
 
+test("el motor integrado conserva el circuito de impresión PRUEBA_3 R5",()=>{
+ assert.match(r7,/function coldLoad\(pages, fileName\)/);
+ assert.match(r7,/function reportHTML\(loads,destination,date\)/);
+ assert.match(r7,/function planCombined\(picked\)/);
+ assert.match(r7,/function coldFragment\(\{loads,destination,date\}\)/);
+ assert.match(r7,/location==='ZFRIO'&&p\.qty>0/);
+ assert.match(r7,/p\.unit==='BARRIL'&&p\.qty>0&&p\.location!=='ZFRIO'/);
+ assert.match(r7,/destination==='FERROL'\?table\('BARRILES','barrels',true\)/);
+ assert.match(r7,/@page cold\{size:A4 landscape/);
+ assert.match(r7,/function planHojasFrioCoruna\(plan\)/);
+ assert.match(r7,/function htmlHojaFrioCoruna\(hoja\)/);
+ assert.match(r7,/id="generateAll"/);
+ assert.match(r7,/id="printSelected"/);
+ assert.match(r7,/Imprimir \/ Guardar TODO en PDF/);
+ assert.match(r7,/function printDocument\(content\)/);
+ assert.match(r7,/Conjunto preparado y .*hoja individual/);
+ assert.match(r7,/FRÍO \+.*líneas/);
+ assert.match(r7,/function registrarListadosGenerados\(cargas\)/);
+});
+
 test("el contenedor R5 se adapta a móvil y escritorio",()=>{
  assert.match(css,/#preparacionR5Frame\{display:block;width:100%/);
  assert.match(css,/@media\(max-width:700px\)\{#preparacionR5Frame/);
