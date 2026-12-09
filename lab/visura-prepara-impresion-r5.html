@@ -348,6 +348,8 @@ function revised(old,incoming,hash,now=new Date().toISOString()){
 
 return {dayOf,dailyRows,counts,fingerprint,revised};
 })();
+const VISURA_SCOPE_RAW=new URLSearchParams(location.search).get('visura_scope');
+const VISURA_SCOPE=/^[a-f0-9]{24}$/.test(VISURA_SCOPE_RAW||'')?VISURA_SCOPE_RAW:'desktop';
 const {guardarOriginal,prepararMercancia,limpiarVista,borrarTodosOriginales,leerOriginal}=(()=>{
 // Impresión del PDF original: únicamente MERCANCÍA, sin envases, palés ni firmas.
 // Los PDF se almacenan localmente en IndexedDB, separados de los registros de preparación.
@@ -559,8 +561,6 @@ return {printPrepared};
 })();
 
 const $=id=>document.getElementById(id);
-const VISURA_SCOPE_RAW=new URLSearchParams(location.search).get('visura_scope');
-const VISURA_SCOPE=/^[a-f0-9]{24}$/.test(VISURA_SCOPE_RAW||'')?VISURA_SCOPE_RAW:'desktop';
 $('installedVersion').textContent='PRUEBA INTEGRADA 3';
 const KEY='control_cargas_prueba_integrada_2_'+VISURA_SCOPE; // Compatibilidad con los datos de v0.4
 const OPKEY='control_cargas_operarios_prueba_2_'+VISURA_SCOPE;
