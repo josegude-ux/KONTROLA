@@ -670,6 +670,7 @@ async function openPrueba3Cargas(parent="homeView"){
       return;
     }
     const frame=$("prueba3Frame");
+    frame.dataset.accountId=accountId;frame.dataset.warehouse=warehouse;
     if(frame.dataset.scope!==scope){
       frame.dataset.scope=scope;frame.dataset.accountId=accountId;frame.dataset.warehouse=warehouse;
       frame.src="./control-cargas-prueba3.html?visura_scope="+scope;
@@ -682,7 +683,7 @@ async function openR5Print(){
   const accountId=user?.id,warehouse=selectedWarehouse;
   if(!accountId||!warehouse||!switchView("preparacionR5View"))return;
   const frame=$("preparacionR5Frame"),statusNode=$("preparacionR5Status");
-  statusNode.textContent="Preparando motor R5/R7 LAB para "+warehouseLabel()+"…";
+  statusNode.textContent="Preparando motor R5 para "+warehouseLabel()+"…";
   try{
     const digest=await crypto.subtle.digest("SHA-256",
       new TextEncoder().encode("visura-prepara-r7:"+accountId+":"+warehouse));
@@ -705,17 +706,6 @@ async function openR5Print(){
     statusNode.textContent="Error al abrir PRUEBA_3 R5: "+String(error?.message||error);
   }
 }
-window.addEventListener("message",event=>{
-  const frame=$("preparacionR5Frame"),data=event?.data,codes=data?.codigos;
-  if(!frame||event.origin!==location.origin||event.source!==frame.contentWindow||
-    data?.type!=="visura:r7:listados-generados"||typeof data.scope!=="string"||
-    !/^[a-f0-9]{24}$/.test(data.scope)||data.scope!==frame.dataset.scope||
-    frame.dataset.accountId!==user?.id||frame.dataset.warehouse!==selectedWarehouse||
-    !Array.isArray(codes)||!codes.length||codes.length>20||
-    codes.some(code=>typeof code!=="string"||!/^LP\d{2}-\d{4,6}$/.test(code))||
-    new Set(codes).size!==codes.length)return;
-  $("preparacionR5Status").textContent=codes.length+" listado(s) generados localmente en este dispositivo. No se ha registrado impresión en el servidor.";
-});
 async function openChecklist(){
  const accountId=user?.id;
  if(!accountId||!switchView("controlChecklistView"))return;
