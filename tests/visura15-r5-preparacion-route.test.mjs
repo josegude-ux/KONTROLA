@@ -61,7 +61,7 @@ test("el motor integrado conserva el circuito de impresión PRUEBA_3 R5",()=>{
  assert.match(r7,/function printDocument\(content\)/);
  assert.match(r7,/Conjunto preparado y .* LP registradas/);
  assert.match(r7,/hojas individuales/);
- assert.match(r7,/FRÍO \+.*líneas/);
+ assert.ok(r7.includes("'FRÍO '+r.destination+': '+r.loads.reduce((n,l)=>n+l.cold.length,0)+' líneas'"));
  assert.match(r7,/function registrarListadosGenerados\(cargas\)/);
 });
 
