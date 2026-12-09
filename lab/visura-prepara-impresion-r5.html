@@ -37,7 +37,8 @@
 .report-paper .report-logistics-cell{border:2px solid #173c57;border-radius:8px;padding:9px 12px;min-width:0;background:#f8fafc}
 .report-paper .report-logistics-cell small{display:block;color:#52687a;font-size:10px;font-weight:750;letter-spacing:.6px}
 .report-paper .report-logistics-cell b{display:block;font-size:17px;margin-top:4px;overflow-wrap:anywhere}
-@media(max-width:440px){.report-paper .report-logistics{grid-template-columns:1fr}}\n@media print{.report-paper .report-logistics{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}.report-paper .report-logistics-cell{padding:6px 5px!important}.report-paper .report-logistics-cell b{font-size:13px!important}}
+@media(max-width:440px){.report-paper .report-logistics{grid-template-columns:1fr}}
+@media print{.report-paper .report-logistics{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}.report-paper .report-logistics-cell{padding:6px 5px!important}.report-paper .report-logistics-cell b{font-size:13px!important}}
 .report-paper .report-facts small{color:#566b7b}
 .report-paper table{border-collapse:collapse;width:100%;font-size:11px}
 .report-paper th,.report-paper td{border:1px solid #aab3bc;padding:6px 5px;text-align:center}
@@ -579,7 +580,6 @@ function syncSelectionUI(){
  const btn=$('printSelected');const n=selectedIds.size;
  btn.disabled=n===0;btn.textContent='Preparación + frío ('+n+')';
  $('generateAll').disabled=n===0||importing||generating; $('generateAll').textContent='Generar todos los listados ('+n+')';
- $('coldDestinations').innerHTML=loads.map(r=>'<label class="formlabel">'+html(r.id)+' · '+html(r.truck||'Camión no identificado')+'<select data-destination-id="'+html(r.id)+'"><option value="">Elegir destino</option>'+['CORUÑA','FERROL'].map(d=>'<option '+(r.destination===d?'selected':'')+'>'+d+'</option>').join('')+'</select></label>').join('');
 }
 function dailyScope(){return dailyRows(loads,{day:$('dailyDate').value,operator:$('dailyOperator').value,route:$('dailyRoute').value,plate:$('dailyPlate').value})}
 function matchesState(r){return filter==='Todas'||(filter==='Verificadas'?isVerified(r):filter==='Con incidencias'?!isVerified(r):stateOf(r)===filter)}
@@ -1035,7 +1035,6 @@ async function printSelectedLoads(){
  }
 }
 
-$('coldDestinations').addEventListener('change',e=>{const id=e.target.dataset.destinationId;const r=loads.find(x=>x.id===id);if(r){r.destination=e.target.value;persist();}});
 $('generateAll').addEventListener('click',async()=>{
  if(importing||generating)return;
  if(lastImportErrors.length){alert('Hay PDF que no se han podido importar. Repite la importación corrigiendo estos archivos antes de generar el conjunto:\n'+lastImportErrors.join('\n'));return;}
