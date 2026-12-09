@@ -55,7 +55,7 @@ function loggedOut(message=""){
   checklistUi?.clear?.();checklistUi=null;
   const cargasFrame=$("prueba3Frame");if(cargasFrame){cargasFrame.src="about:blank";delete cargasFrame.dataset.scope;}
   const r5Frame=$("preparacionR5Frame");if(r5Frame){r5Frame.src="about:blank";delete r5Frame.dataset.scope;delete r5Frame.dataset.accountId;delete r5Frame.dataset.warehouse;}
-  const r5Status=$("preparacionR5Status");if(r5Status)r5Status.textContent="Motor R5/R7 LAB pendiente de apertura.";
+  const r5Status=$("preparacionR5Status");if(r5Status)r5Status.textContent="Motor R5 LAB pendiente de apertura.";
   user=null;profile=null;loads=[];historyRows=[];historyReady=false;current=null;currentPreparation=null;currentReadOnly=false;reviewLoads=[];recepcionRows=[];jornadaFecha=fechaOperativa();currentVerification=null;verificationLines=[];
   stopPreparationClock();
   loadsRequestSerial++;legacyHeaderCache.clear();legacyHeaderBusy=false;
@@ -692,17 +692,17 @@ async function openR5Print(){
       frame.dataset.scope=scope;
       frame.onload=()=>{
         if(frame.dataset.scope===scope&&user?.id===accountId&&selectedWarehouse===warehouse)
-          statusNode.textContent="Motor PRUEBA_3 R5/R7 cargado. Datos locales aislados para "+warehouseLabel()+". Sin sincronización entre equipos.";
+          statusNode.textContent="Motor PRUEBA_3 R5 cargado. Datos locales aislados para "+warehouseLabel()+". Sin sincronización entre equipos.";
       };
       frame.onerror=()=>{
-        if(frame.dataset.scope===scope)statusNode.textContent="No se ha podido abrir el motor PRUEBA_3 R5/R7 LAB.";
+        if(frame.dataset.scope===scope)statusNode.textContent="No se ha podido abrir el motor PRUEBA_3 R5 LAB.";
       };
-      frame.src="./lab/visura-prepara-impresion-r7.html?visura_scope="+scope;
+      frame.src="./lab/visura-prepara-impresion-r5.html?visura_scope="+scope;
     }else{
-      statusNode.textContent="Motor PRUEBA_3 R5/R7 ya cargado para "+warehouseLabel()+". Los registros siguen en almacenamiento local.";
+      statusNode.textContent="Motor PRUEBA_3 R5 ya cargado para "+warehouseLabel()+". Los registros siguen en almacenamiento local.";
     }
   }catch(error){
-    statusNode.textContent="Error al abrir PRUEBA_3 R5/R7: "+String(error?.message||error);
+    statusNode.textContent="Error al abrir PRUEBA_3 R5: "+String(error?.message||error);
   }
 }
 window.addEventListener("message",event=>{
