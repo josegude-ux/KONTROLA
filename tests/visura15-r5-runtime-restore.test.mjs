@@ -62,3 +62,11 @@ test("el botón Volver global reconoce el panel R5 y usa su retorno a Preparaci�
  assert.match(handler,/preparacionR5View\s*:\s*"backFromPreparacionR5"/);
  assert.match(app,/\$\("backFromPreparacionR5"\)\.addEventListener\("click",\(\)=>switchView\("preparacionMenuView"\)\)/);
 });
+
+
+test("R5 inicializa el ámbito VISURA antes de construir el almacén IndexedDB",()=>{
+ const scopeDeclaration=html.indexOf("const VISURA_SCOPE_RAW=");
+ const dbDeclaration=html.indexOf("const DB_NAME='control_cargas_originales_prueba_integrada_2_'+VISURA_SCOPE");
+ assert.ok(scopeDeclaration>=0&&dbDeclaration>=0);
+ assert.ok(scopeDeclaration<dbDeclaration,"VISURA_SCOPE no puede leerse antes de inicializarse (TDZ)");
+});
