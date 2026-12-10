@@ -1415,7 +1415,7 @@ $('printFrio').addEventListener('click',async()=>{
 $('printReport').addEventListener('click',async()=>{
  if(reportMode==='batch'){
  const button=$('printReport');button.disabled=true;
- try{await printPrepared($('originalPages').innerHTML);}catch(e){alert('No se ha enviado el documento a imprimir: '+e.message);}finally{button.disabled=false;}
+ try{await printPrepared($('originalPages').innerHTML);if(ultimasFichas.length)await printPrepared('<section class="batch-fichas">'+ultimasFichas.join('')+'</section>');}catch(e){alert('No se ha enviado el documento a imprimir: '+e.message);}finally{button.disabled=false;}
  return;
  }
  if(!reportId)return;
