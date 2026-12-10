@@ -762,6 +762,9 @@ async function printPrepared(content,doc=document){
  const target=frame.contentDocument;
  await Promise.all([...target.images].map(img=>img.complete?(img.naturalWidth?Promise.resolve():Promise.reject(new Error('Imagen de mercancía no disponible.'))):new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('No se ha podido cargar una hoja de mercancía.'));})));
  if(target.fonts?.ready)await target.fonts.ready;
+ // Ajusta el nombre del repartidor para que quepa en su espacio.
+ target.querySelectorAll('.fic-nombre').forEach(el=>{let px=parseFloat(frame.contentWindow.getComputedStyle(el).fontSize);
+  while((el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)&&px>20){px-=2;el.style.fontSize=px+'px';}});
  frame.contentWindow.focus();frame.contentWindow.print();
 }
 
@@ -1289,6 +1292,7 @@ $('generateAll').addEventListener('click',async()=>{
   limpiarVista(target);$('reportPaper').replaceChildren();reportMode='batch';reportId=null;
   $('reportScreen').classList.add('show','batch-mode');$('reportScreen').scrollTop=0;
   $('printReport').disabled=true;$('printReport').textContent='Preparando todos los listados…';
+  const fichas=[];
   if(avisosImportacion.length){
    const cover=document.createElement('section');cover.className='batch-aviso';
    const h=document.createElement('h2');h.textContent='Atención: PDF no importados';
@@ -1307,9 +1311,10 @@ $('generateAll').addEventListener('click',async()=>{
    const caras=original.querySelectorAll('.original-print-page').length+1;
    if(caras%2)block.insertAdjacentHTML('beforeend','<div class="batch-blank"></div>');
    const ficha=fichaFrioIndividual(r);
-   if(ficha)block.insertAdjacentHTML('beforeend',ficha);
+   if(ficha)fichas.push(ficha);
   }
   for(const report of plan.reports){const block=document.createElement('section');block.innerHTML=coldFragment(report);target.appendChild(block);}
+  if(fichas.length){const sec=document.createElement('section');sec.className='batch-fichas';sec.innerHTML=fichas.join('');target.appendChild(sec);}
   $('printContents').textContent=plan.preparation.length+' cargas de preparación · '+plan.reports.map(r=>'FRÍO '+r.destination+': '+r.loads.reduce((n,l)=>n+l.cold.length,0)+' líneas'+(r.destination==='FERROL'?' + '+r.loads.reduce((n,l)=>n+l.barrels.length,0)+' líneas de barriles':'')+' ('+r.date+')').join(' · ');
   $('printReport').textContent='Imprimir / Guardar TODO en PDF';$('printReport').disabled=false;
   notify('Conjunto preparado: '+plan.preparation.length+' cargas con mercancía COR_01_COR y '+plan.reports.length+' listados de frío.'+(plan.withoutCor.length?' Sin mercancía de Coruña: '+plan.withoutCor.map(r=>r.id).join(', ')+'.':''),'ok');
