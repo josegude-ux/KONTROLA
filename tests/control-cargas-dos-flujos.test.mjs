@@ -109,6 +109,6 @@ test('revisión accesible: tab, botones táctiles, estilos y precache preservado
 test('la maqueta del submenú Preparación A conserva estructura y acceso R5',()=>{
  const section=html.match(/<section id="preparacionMenuView"[\s\S]*?<\/section>/)?.[0];
  assert.ok(section);
- const ids=[...section.matchAll(/<button id="(preparacion(?:Cargas(?:Legacy)?|Articulos|Movimientos))"/g)].map(m=>m[1]);
- assert.deepEqual(ids,['preparacionCargas','preparacionCargasLegacy','preparacionArticulos','preparacionMovimientos']);
+ const ids=[...section.matchAll(/<button id="(preparacion(?:Cargas|Articulos|Movimientos))"/g)].map(m=>m[1]);
+ assert.deepEqual(ids,['preparacionCargas','preparacionArticulos','preparacionMovimientos']);
 });

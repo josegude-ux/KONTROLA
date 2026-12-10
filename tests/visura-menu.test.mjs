@@ -51,8 +51,7 @@ test("acciones de las cuatro tarjetas siguen conectadas a controladores original
     assert.match(app, re, `No se encuentra el manejador original para ${id}`);
   }
   // Preparación abre R5; la versión P3 anterior permanece accesible y Control de Cargas no cambia.
-  assert.match(app, /\$\("preparacionCargas"\)\.addEventListener\("click",\(\)=>\{void openR5Print\(\);\}\)/);
-  assert.match(app, /\$\("preparacionCargasLegacy"\)\.addEventListener\("click",\(\)=>\{void openPrueba3Cargas\("preparacionMenuView"\);\}\)/);
+  assert.match(app, /\$\("preparacionCargas"\)\.addEventListener\("click",\(\)=>\{void openPrueba3Cargas\("preparacionMenuView"\);\}\)/);
 });
 
 test("administración permanece oculta por defecto hasta autorizar su visibilidad", () => {

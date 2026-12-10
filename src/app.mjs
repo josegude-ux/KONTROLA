@@ -539,8 +539,7 @@ async function openAdminMenu(parent="homeView"){
   await adminController.open().catch(error=>global(errorText(error),"error"));
 }
 $("openPreparation").addEventListener("click",()=>switchView("preparacionMenuView"));
-$("preparacionCargas").addEventListener("click",()=>{void openR5Print();});
-$("preparacionCargasLegacy").addEventListener("click",()=>{void openPrueba3Cargas("preparacionMenuView");});
+$("preparacionCargas").addEventListener("click",()=>{void openPrueba3Cargas("preparacionMenuView");});
 $("backFromPreparacionR5").addEventListener("click",()=>switchView("preparacionMenuView"));
 $("preparacionR5Fullscreen").addEventListener("click",()=>{
   const frame=$("preparacionR5Frame");
@@ -670,9 +669,8 @@ async function openPrueba3Cargas(parent="homeView"){
       return;
     }
     const frame=$("prueba3Frame");
-    frame.dataset.accountId=accountId;frame.dataset.warehouse=warehouse;
     if(frame.dataset.scope!==scope){
-      frame.dataset.scope=scope;frame.dataset.accountId=accountId;frame.dataset.warehouse=warehouse;
+      frame.dataset.scope=scope;
       frame.src="./control-cargas-prueba3.html?visura_scope="+scope;
     }
   }catch(error){global("Error al abrir Control de Cargas: "+String(error?.message||error),"error");}

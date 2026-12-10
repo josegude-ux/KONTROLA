@@ -38,7 +38,7 @@ test("R7 sigue en Administración y expone el motor R5 desde Preparación",()=>{
  // El acceso operativo de Preparación usa un visor propio y conserva el panel administrativo.
  assert.equal(html.split('id="preparacionR5Frame"').length-1,1);
  assert.match(html,/id="preparacionR5View"[\s\S]*id="preparacionR5Frame"/);
- assert.match(app,/\$\("preparacionCargas"\)\.addEventListener\("click",\(\)=>\{void openR5Print\(\);\}\)/);
+ assert.match(app,/\$\("preparacionCargas"\)\.addEventListener\("click",\(\)=>\{void openPrueba3Cargas\("preparacionMenuView"\);\}\)/);
  assert.doesNotMatch(html,/preparacionImpresionR7Shortcut/);
  assert.match(html,/no se sincronizan todavía/i);
  assert.match(admin,/async function mostrarMotorR7/);
