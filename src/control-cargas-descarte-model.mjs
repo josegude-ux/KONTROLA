@@ -58,9 +58,9 @@ export function validacionDescarte(load,review){
 }
 export function permisoDescarte({id,rol,activo}={}){
  // Solo comprobación preparatoria: la autorización REAL será auth.uid()+rol+almacén en SQL.
- // La petición explícita de F2 admite tanto operario como administrador.
+ // La petición explícita de F2 admite operario, responsable y administrador.
  return typeof id==="string"&&id.length>0&&activo===true&&
-  (rol==="operario"||rol==="administrador");
+  (rol==="operario"||rol==="responsable"||rol==="administrador");
 }
 // FASE 1: vista previa puramente aditiva. No llama storage.setItem ni ejecuta SQL.
 // El ledger independiente evita que revised() de PRUEBA_3 borre el descarte.
