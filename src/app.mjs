@@ -90,7 +90,7 @@ async function authorize(authUser){
   const {data,error}=await client.rpc("kontrola_mi_perfil");
   if(error)throw error;
   const ownProfile=Array.isArray(data)?data[0]:data;
-  if(!ownProfile?.activo||ownProfile.id!==authUser.id||!["operario","administrador"].includes(ownProfile.rol))throw Error("Cuenta no habilitada. Solicita acceso a administración.");
+  if(!ownProfile?.activo||ownProfile.id!==authUser.id||!["operario","responsable","administrador"].includes(ownProfile.rol))throw Error("Cuenta no habilitada. Solicita acceso a administración.");
   user=authUser;profile=ownProfile;
   $("userName").textContent=ownProfile.nombre||authUser.email||"Usuario";
   $("profileName").textContent=ownProfile.nombre||authUser.email||"";
@@ -1243,7 +1243,34 @@ function renderVerification(){
   }
   visible($("startVerification"),!currentVerification);
   $("finishVerification").disabled=!currentVerification||!summary.canFinish||currentVerification.finished||busy;
+  const canReopen=["responsable","administrador"].includes(profile?.rol);
+  visible($("reopenPanel"),canReopen&&currentVerification?.finished===true);
+  $("reopenLoad").disabled=busy;
 }
+let pendingReopen=null;
+$("reopenLoad").addEventListener("click",async()=>{
+  if(busy||!current||currentVerification?.finished!==true)return;
+  const motivo=$("reopenReason").value.trim();
+  if(motivo.length<10)return global("El motivo de la reapertura debe tener al menos 10 caracteres.","error");
+  // Mismo identificador mientras se reintenta la misma reapertura, para que el servidor no la duplique.
+  if(!pendingReopen||pendingReopen.codigo!==current.codigo||pendingReopen.motivo!==motivo)pendingReopen={codigo:current.codigo,motivo,requestId:crypto.randomUUID()};
+  busy=true;renderVerification();global("Reabriendo carga…");
+  try{
+    const {error}=await client.rpc("kontrola_reabrir_carga",{p_codigo:current.codigo,p_motivo:motivo,p_request_id:pendingReopen.requestId});
+    if(error)throw error;
+  }catch(error){
+    global("No se pudo reabrir: "+errorText(error),"error");
+    busy=false;renderVerification();return;
+  }
+  pendingReopen=null;$("reopenReason").value="";
+  current.estado="verificacion_en_curso";
+  try{
+    await startOrResumeVerification(current);
+    global("Carga reabierta. Queda registrada con su motivo.","success");
+  }catch(error){
+    global("Carga reabierta, pero no se ha podido recuperar la verificación: "+errorText(error),"warn");
+  }finally{busy=false;renderVerification();}
+});
 async function saveVerificationLine(line,rawQuantity){
   if(busy||currentVerification?.finished)return;
   let quantity;

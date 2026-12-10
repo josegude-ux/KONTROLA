@@ -306,6 +306,11 @@
           <button id="finishVerification" class="primary" type="button" disabled>Finalizar verificación</button>
           <p class="hint">La carga se cierra al comprobar todas las líneas, aunque queden incidencias pendientes.</p>
         </div>
+        <div id="reopenPanel" class="verification-reopen" hidden>
+          <label class="formlabel" for="reopenReason">Motivo de la reapertura (obligatorio, mínimo 10 caracteres)</label>
+          <input id="reopenReason" type="text" minlength="10" autocomplete="off" placeholder="Explica por qué se reabre la carga">
+          <button id="reopenLoad" class="secondary" type="button">Reabrir carga</button>
+        </div>
       </section>
     </section>
     <section id="adminView" class="view" hidden>
