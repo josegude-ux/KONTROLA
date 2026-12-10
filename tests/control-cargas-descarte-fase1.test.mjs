@@ -64,5 +64,7 @@ test("F2: operario y administrador activos, con validación definitiva pendiente
  assert.equal(permisoDescarte({id:"fake-admin",rol:"administrador",activo:true}),true);
  assert.equal(permisoDescarte({id:"fake-operator",rol:"operario",activo:true}),true);
  assert.equal(permisoDescarte({id:"fake-admin",rol:"administrador",activo:false}),false);
+ assert.equal(permisoDescarte({id:"fake-responsable",rol:"responsable",activo:true}),true);
+ assert.equal(permisoDescarte({id:"fake-responsable",rol:"responsable",activo:false}),false);
  assert.equal(permisoDescarte({id:"",rol:"administrador",activo:true}),false);
 });
