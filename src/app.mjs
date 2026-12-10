@@ -12,6 +12,7 @@ import {generarPdfHojas} from "./print-pdf.mjs";
 import {filtrarHistorial,resumenHistorial,formatoFechaCarga,csvHistorial,htmlResumenHistorial} from "./history.mjs";
 import {createAdminController} from "./admin.mjs";
 import {parsePdfFile} from "./pdf.mjs";
+import {payloadPublicacionPreparacion,hallazgosPublicacionPreparacion} from "./preparacion-publicacion.mjs";
 import {cargasCabeceraPendiente,cabeceraLeida,cabeceraSinMetadatos,cargaHuecosPendientes} from "./legacy-header.mjs";
 import {capacidadDeCarga,evaluarHuecosCamion} from "./palet-viabilidad.mjs";
 const $=id=>document.getElementById(id);
@@ -659,9 +660,37 @@ async function enviarEstadosCargasPrueba3(){
     frame.contentWindow.postMessage({type:"kontrola-estados",estados},location.origin);
   }catch(error){console.warn("No se han podido leer los estados de control:",error?.message||error);}
 }
+// Publica en el servidor el PDF importado en Preparación (decisión 000 CP000-050).
+// Solo responsable o administración; la comprobación final la hace la base de datos.
+async function publicarPdfPreparacion({name,bytes,parsed}){
+  if(!client||!user)throw new Error("Sesión no disponible");
+  if(!["responsable","administrador"].includes(profile?.rol))throw new Error("Solo responsable o administración puede publicar desde Preparación");
+  const payload=payloadPublicacionPreparacion(parsed);
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("");
+  const {data,error}=await client.rpc("kontrola_reservar_importacion_preparacion",{p_codigo:payload.codigo,p_hash:hash,p_archivo:name,p_tamano:bytes.byteLength});
+  if(error)throw error;
+  const reserva=Array.isArray(data)?data[0]:data;
+  if(!reserva?.out_id||!reserva.out_documento_ruta)throw new Error("Reserva documental incompleta.");
+  if(reserva.out_estado!=="publicada"){
+    const {error:subidaError}=await client.storage.from(PDF_BUCKET).upload(reserva.out_documento_ruta,new Blob([bytes],{type:"application/pdf"}),{contentType:"application/pdf",upsert:false});
+    if(subidaError&&!/already exists|duplicate/i.test(String(subidaError.message||subidaError))&&Number(subidaError.statusCode||subidaError.status)!==409)throw subidaError;
+  }
+  const {data:publicada,error:publicarError}=await client.rpc("kontrola_publicar_preparacion",{p_importacion:reserva.out_id,p_carga:payload,p_hallazgos:hallazgosPublicacionPreparacion(parsed)});
+  if(publicarError)throw publicarError;
+  const fila=Array.isArray(publicada)?publicada[0]:publicada;
+  return {codigo:fila?.out_codigo||payload.codigo,revision:fila?.out_revision??null};
+}
 window.addEventListener("message",event=>{
   if(event.source!==$("prueba3Frame")?.contentWindow)return;
   if(event.data?.type==="kontrola-pedir-estados")void enviarEstadosCargasPrueba3();
+  if(event.data?.type==="kontrola-importar-pdf"){
+    const frame=$("prueba3Frame");
+    const responder=mensaje=>frame.contentWindow?.postMessage({type:"kontrola-importacion-resultado",...mensaje},location.origin);
+    publicarPdfPreparacion(event.data).then(
+      resultado=>responder({ok:true,...resultado}),
+      error=>responder({ok:false,error:String(error?.message||error)})
+    );
+  }
 });
 $("prueba3Frame").addEventListener("load",()=>void enviarEstadosCargasPrueba3());
 let prueba3Parent="homeView";
