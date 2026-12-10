@@ -322,7 +322,7 @@ main.wrap>.smallprint{grid-area:foot;margin:9px auto 0}
 <section class="panel" id="legacyTiming" hidden style="display:none!important"><h3>Preparación histórica local (solo lectura)</h3><label class="formlabel" for="loadRoute">Ruta (si no figura en el PDF)</label><input type="text" id="loadRoute" placeholder="Sin ruta indicada"><button class="btn light" id="saveRoute" style="margin-top:8px">Guardar ruta</button><label class="formlabel" for="operator">Operario responsable</label><select id="operator"><option value="">Seleccionar operario…</option></select><div class="actions"><input type="text" id="newOperator" placeholder="Nuevo operario" aria-label="Nombre del operario"><button class="btn light" id="addOperator">Añadir</button></div><div class="actions"><button class="btn" id="start">▶ Iniciar</button><button class="btn light" id="finish">✓ Finalizar</button></div><p class="muted" id="timeStatus"></p><h4>Corrección manual de horarios</h4><div class="two"><div><label class="formlabel" for="editStart">Inicio</label><input type="datetime-local" id="editStart"></div><div><label class="formlabel" for="editEnd">Final</label><input type="datetime-local" id="editEnd"></div></div><button class="btn light" style="margin-top:12px" id="saveHours">Guardar horarios</button><p class="thin">Las modificaciones se guardan solo en este dispositivo.</p></section>
 <section class="panel" id="p3SharedTiming"><h3>Tiempo de preparación compartido</h3><p class="muted" id="p3SharedStatus">Consultando Supabase…</p><div class="actions"><button class="btn" type="button" id="p3Controlled" style="min-height:56px">✓ Carga controlada</button><button class="btn light" type="button" id="p3Reassign" style="min-height:56px">Cambiar operario</button></div><p class="thin">Hora oficial del servidor. Sin pausa ni edición manual; los tiempos históricos locales no se importan.</p></section></div></div>
 <div class="screen" id="reportScreen" aria-label="Listado de preparación" style="z-index:40">
-  <header class="detail-head report-controls"><button class="back" type="button" id="closeReport">← Volver a la aplicación</button><h2>Listado de preparación</h2><p id="printContents" style="margin-bottom:0;opacity:.9">Vista previa del documento · A4</p><button class="btn" type="button" id="printReport" style="margin-top:13px;background:#fff;color:#173956">▤ Imprimir / Guardar PDF</button></header>
+  <header class="detail-head report-controls"><button class="back" type="button" id="closeReport">← Volver a la aplicación</button><h2>Listado de preparación</h2><p id="printContents" style="margin-bottom:0;opacity:.9">Vista previa del documento · A4</p><button class="btn" type="button" id="printReport" style="margin-top:13px;background:#fff;color:#173956">▤ Imprimir / Guardar PDF</button><button class="btn" type="button" id="printFrio" hidden style="margin-top:13px;background:#fff;color:#173956">▤ Imprimir hojas de frío</button></header>
   <main class="report-preview"><div id="originalPages"></div><div id="reportPaper" class="report-paper"></div></main>
 </div>
 <script type="module">
@@ -1278,6 +1278,7 @@ async function printSelectedLoads(){
 }
 
 $('coldDestinations').addEventListener('change',e=>{const id=e.target.dataset.destinationId;const r=loads.find(x=>x.id===id);if(r){const old=r.destination;r.destination=e.target.value;if(!persist())r.destination=old;list();}});
+let ultimasFichas=[];
 $('generateAll').addEventListener('click',async()=>{
  if(importing||generating)return;
  const avisosImportacion=lastImportErrors.slice(); // Se imprime igualmente y se deja constancia en el listado.
@@ -1292,7 +1293,7 @@ $('generateAll').addEventListener('click',async()=>{
   limpiarVista(target);$('reportPaper').replaceChildren();reportMode='batch';reportId=null;
   $('reportScreen').classList.add('show','batch-mode');$('reportScreen').scrollTop=0;
   $('printReport').disabled=true;$('printReport').textContent='Preparando todos los listados…';
-  const fichas=[];
+  ultimasFichas=[];
   if(avisosImportacion.length){
    const cover=document.createElement('section');cover.className='batch-aviso';
    const h=document.createElement('h2');h.textContent='Atención: PDF no importados';
@@ -1316,10 +1317,10 @@ $('generateAll').addEventListener('click',async()=>{
   }
   for(const report of plan.reports){const block=document.createElement('section');block.innerHTML=coldFragment(report);target.appendChild(block);}
   // Hoja individual de frío de cada carga con frío (no solo las de mercancía de Coruña).
-  for(const report of plan.reports)for(const l of report.loads){const ficha=fichaFrioIndividual(l);if(ficha)fichas.push(ficha);}
-  if(fichas.length){const sec=document.createElement('section');sec.className='batch-fichas';sec.innerHTML=fichas.join('');target.appendChild(sec);}
+  for(const report of plan.reports)for(const l of report.loads){const ficha=fichaFrioIndividual(l);if(ficha)ultimasFichas.push(ficha);}
   $('printContents').textContent=plan.preparation.length+' cargas de preparación · '+plan.reports.map(r=>'FRÍO '+r.destination+': '+r.loads.reduce((n,l)=>n+l.cold.length,0)+' líneas'+(r.destination==='FERROL'?' + '+r.loads.reduce((n,l)=>n+l.barrels.length,0)+' líneas de barriles':'')+' ('+r.date+')').join(' · ');
   $('printReport').textContent='Imprimir / Guardar TODO en PDF';$('printReport').disabled=false;
+  $('printFrio').hidden=!ultimasFichas.length;
   notify('Conjunto preparado: '+plan.preparation.length+' cargas con mercancía COR_01_COR y '+plan.reports.length+' listados de frío.'+(plan.withoutCor.length?' Sin mercancía de Coruña: '+plan.withoutCor.map(r=>r.id).join(', ')+'.':''),'ok');
  }catch(e){limpiarVista(target);$('reportPaper').replaceChildren();$('reportScreen').classList.remove('show','batch-mode');reportMode='single';alert('No se ha generado el conjunto: '+e.message);}
  finally{generating=false;syncSelectionUI();$('printReport').disabled=false;}
@@ -1405,7 +1406,12 @@ $('printDelivery').addEventListener('click',()=>openExtraList(deliverySheetHTML)
 
 $('printSelected').addEventListener('click',()=>$('generateAll').click());
 $('detailReport').addEventListener('click',()=>{if(chosen)openReport(chosen)});
-$('closeReport').addEventListener('click',()=>{$('reportScreen').classList.remove('show','batch-mode');reportId=null;reportMode='single';limpiarVista($('originalPages'));$('reportPaper').replaceChildren()});
+$('closeReport').addEventListener('click',()=>{$('printFrio').hidden=true;$('reportScreen').classList.remove('show','batch-mode');reportId=null;reportMode='single';limpiarVista($('originalPages'));$('reportPaper').replaceChildren()});
+$('printFrio').addEventListener('click',async()=>{
+ if(!ultimasFichas.length)return;
+ const button=$('printFrio');button.disabled=true;
+ try{await printPrepared('<section class="batch-fichas">'+ultimasFichas.join('')+'</section>');}catch(e){alert('No se han podido imprimir las hojas de frío: '+e.message);}finally{button.disabled=false;}
+});
 $('printReport').addEventListener('click',async()=>{
  if(reportMode==='batch'){
  const button=$('printReport');button.disabled=true;
