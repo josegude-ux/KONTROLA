@@ -366,15 +366,21 @@ async function guardarOriginal(id,file){
  if(!id||!file)throw new Error('Falta el PDF o su número de carga');
  notify('Abriendo IndexedDB: '+id);
  const db=await openDB();
- notify('IndexedDB abierto; escribiendo PDF: '+id);
+ notify('IndexedDB abierto; preparando escritura: '+id);
  return new Promise((resolve,reject)=>{
-  let settled=false;const finish=(error)=>{if(settled)return;settled=true;db.close();error?reject(error):resolve(true)};
-  let tx;
-  try{tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(file,id)}
-  catch(error){finish(error);return}
-  tx.oncomplete=()=>finish();
-  tx.onerror=()=>finish(tx.error||new Error('Sin espacio para almacenar el PDF'));
-  tx.onabort=()=>finish(tx.error||new Error('Guardado cancelado'));
+  let settled=false;let tx,request;
+  const finish=(error)=>{if(settled)return;settled=true;clearTimeout(timer);db.close();error?reject(error):resolve(true)};
+  const timer=setTimeout(()=>{try{tx?.abort()}catch{}finish(new Error('Tiempo agotado al escribir el PDF en IndexedDB: '+id))},10000);
+  try{
+   tx=db.transaction(STORE,'readwrite');
+   tx.oncomplete=()=>finish();
+   tx.onerror=()=>finish(tx.error||new Error('Error de transacción al guardar PDF'));
+   tx.onabort=()=>finish(tx.error||new Error('Transacción de guardado cancelada'));
+   const store=tx.objectStore(STORE);
+   request=store.put(file,id);
+   request.onsuccess=()=>notify('PDF escrito; confirmando transacción: '+id);
+   request.onerror=()=>finish(request.error||new Error('No se pudo escribir el PDF en IndexedDB'));
+  }catch(error){finish(error)}
  });
 }
 async function borrarTodosOriginales(){
