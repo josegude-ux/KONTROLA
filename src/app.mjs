@@ -648,6 +648,22 @@ $("backFromPreparacionMovimientos").addEventListener("click",()=>switchView("pre
 // Acceso directo al Control de Cargas PRUEBA_3 en el panel oficial de VISURA.
 // El módulo usa almacenamiento local por usuario, sin transferir PDF a Supabase.
 // Origen desde el que se abrió Hojas de carga, para que «Volver» regrese allí.
+// Envía a la pantalla de Preparación el estado de control que guarda el servidor (solo lectura).
+async function enviarEstadosCargasPrueba3(){
+  const frame=$("prueba3Frame");
+  if(!frame?.contentWindow||!client||!user)return;
+  try{
+    const {data,error}=await client.from("kontrola_cargas").select("codigo,estado").limit(1000);
+    if(error)throw error;
+    const estados=Object.fromEntries((data||[]).map(row=>[row.codigo,row.estado]));
+    frame.contentWindow.postMessage({type:"kontrola-estados",estados},location.origin);
+  }catch(error){console.warn("No se han podido leer los estados de control:",error?.message||error);}
+}
+window.addEventListener("message",event=>{
+  if(event.source!==$("prueba3Frame")?.contentWindow)return;
+  if(event.data?.type==="kontrola-pedir-estados")void enviarEstadosCargasPrueba3();
+});
+$("prueba3Frame").addEventListener("load",()=>void enviarEstadosCargasPrueba3());
 let prueba3Parent="homeView";
 async function openPrueba3Cargas(parent="homeView"){
   const accountId=user?.id;
@@ -673,6 +689,7 @@ async function openPrueba3Cargas(parent="homeView"){
       frame.dataset.scope=scope;
       frame.src="./control-cargas-prueba3.html?visura_scope="+scope;
     }
+    void enviarEstadosCargasPrueba3();
   }catch(error){global("Error al abrir Control de Cargas: "+String(error?.message||error),"error");}
 }
 // Motor PRUEBA_3 R5: usa la envoltura R7 existente, con el MISMO ámbito

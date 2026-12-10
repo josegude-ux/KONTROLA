@@ -840,8 +840,12 @@ function syncSelectionUI(){
 }
 function activeDailyFilters(){return {day:$('dailyDate').value,operator:$('dailyOperator').value,route:$('dailyRoute').value,plate:$('dailyPlate').value}}
 function dailyScope(){const f=activeDailyFilters();return dailyRows(loads,{...f,route:""}).filter(r=>matchesOperatingP3Route(r,f.route))}
-function estadoVisual(r){if(r.controlState==='cerrada')return 'Cerradas';if(r.controlState==='en_control')return 'En control';const s=p3Controller?.status(r)||(r.finished?'Finalizada':'Sin iniciar');return s==='Finalizada'?'Preparadas':s;}
-function controlBtnHTML(r,visual){if(visual==='Preparadas')return '<button type="button" class="btn" data-action="control" data-step="start" data-id="'+html(r.id)+'">▶ Iniciar control</button>';if(visual==='En control')return '<button type="button" class="btn" data-action="control" data-step="close" data-id="'+html(r.id)+'">✓ Cerrar control</button>';return '';}
+// Estado de control: lo envía KONTROLA (servidor) a esta pantalla. Aquí no se cierra ni se reabre nada.
+let serverStates={};
+function estadoVisual(r){const s=serverStates[r.id];if(s==='cerrada')return 'Cerradas';if(s==='verificacion_en_curso')return 'En control';const t=p3Controller?.status(r)||(r.finished?'Finalizada':'Sin iniciar');return t==='Finalizada'?'Preparadas':t;}
+function controlBtnHTML(){return '';}
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==window.parent)return;if(e.data?.type==='kontrola-estados'&&e.data.estados&&typeof e.data.estados==='object'){serverStates=e.data.estados;list();}});
+if(window.parent!==window)window.parent.postMessage({type:'kontrola-pedir-estados'},location.origin);
 function matchesState(r){return filter==='Todas'||estadoVisual(r)===filter;}
 function dailySummary(){
  for(const [id,key,label] of [['dailyOperator','operator','Todos los operarios'],['dailyPlate','plate','Todas las matrículas']]){
@@ -925,7 +929,7 @@ $('loadList').addEventListener('click',async e=>{
  if(p3Moved){p3Moved=false;return;}
  const remote=e.target.closest('[data-p3-remote]');if(remote&&p3Controller){const r=p3Controller.remoteByKey(remote.dataset.p3Remote);if(r)p3Controller.remoteOpen(r);return;}
  const action=e.target.closest('[data-action]');
- if(action){const r=loads.find(x=>x.id===action.dataset.id);if(!r)return;if(action.dataset.action==='destination'){const select=action.parentElement.querySelector('[data-destination-id]');select.classList.toggle('hidden');if(!select.classList.contains('hidden'))select.focus();return;}if(action.dataset.action==='control'){const antes=r.controlState;r.controlState=action.dataset.step==='start'?'en_control':'cerrada';if(!persist()){if(antes)r.controlState=antes;else delete r.controlState;}list();return;}if(action.dataset.action==='report')openReport(r);return;}
+ if(action){const r=loads.find(x=>x.id===action.dataset.id);if(!r)return;if(action.dataset.action==='destination'){const select=action.parentElement.querySelector('[data-destination-id]');select.classList.toggle('hidden');if(!select.classList.contains('hidden'))select.focus();return;}if(action.dataset.action==='report')openReport(r);return;}
  const card=e.target.closest('[data-load]');if(card){const r=loads.find(x=>x.id===card.dataset.load);if(!r)return;if(p3Controller)await p3Controller.beforeOpen(r,()=>openDetail(r.id));else{notify('No se ha podido conectar el control de tiempos al servidor. Apertura en modo consulta.','warn');openDetail(r.id);}}
 });
 $('loadList').addEventListener('keydown',async e=>{if(e.target.matches('[data-load],[data-p3-remote]')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const r=loads.find(x=>x.id===e.target.dataset.load);if(r){if(p3Controller)await p3Controller.beforeOpen(r,()=>openDetail(r.id));else openDetail(r.id);}else if(p3Controller){const remote=p3Controller.remoteByKey(e.target.dataset.p3Remote);if(remote)p3Controller.remoteOpen(remote);}}});
