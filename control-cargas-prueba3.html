@@ -1307,13 +1307,16 @@ $('generateAll').addEventListener('click',async()=>{
    const summary=document.createElement('article');summary.className='report-paper batch-summary';
    block.append(original,summary);target.appendChild(block);
    await prepararMercancia(r.id,original,{append:true});buildReport(r,summary);
+   // El destino aparece en todas las hojas de la carga.
+   const etiquetaDestino='<div class="destino-banner destino-'+(r.destination==='FERROL'?'ferrol':'coruna')+'" style="position:absolute;top:3mm;right:4mm;margin:0;z-index:2">DESTINO: '+html(r.destination||'SIN DESTINO')+'</div>';
+   original.querySelectorAll('.original-print-page').forEach(pg=>{pg.style.position='relative';pg.insertAdjacentHTML('beforeend',etiquetaDestino);});
    // Cada carga ocupa un número par de caras (impresión a doble cara).
    const caras=original.querySelectorAll('.original-print-page').length+1;
    if(caras%2)block.insertAdjacentHTML('beforeend','<div class="batch-blank"></div>');
-   const ficha=fichaFrioIndividual(r);
-   if(ficha)fichas.push(ficha);
   }
   for(const report of plan.reports){const block=document.createElement('section');block.innerHTML=coldFragment(report);target.appendChild(block);}
+  // Hoja individual de frío de cada carga con frío (no solo las de mercancía de Coruña).
+  for(const report of plan.reports)for(const l of report.loads){const ficha=fichaFrioIndividual(l);if(ficha)fichas.push(ficha);}
   if(fichas.length){const sec=document.createElement('section');sec.className='batch-fichas';sec.innerHTML=fichas.join('');target.appendChild(sec);}
   $('printContents').textContent=plan.preparation.length+' cargas de preparación · '+plan.reports.map(r=>'FRÍO '+r.destination+': '+r.loads.reduce((n,l)=>n+l.cold.length,0)+' líneas'+(r.destination==='FERROL'?' + '+r.loads.reduce((n,l)=>n+l.barrels.length,0)+' líneas de barriles':'')+' ('+r.date+')').join(' · ');
   $('printReport').textContent='Imprimir / Guardar TODO en PDF';$('printReport').disabled=false;
