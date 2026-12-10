@@ -45,8 +45,8 @@ test('el submenú real tiene cuatro botones reutilizados en el orden aprobado',(
  const s=html.match(/<section id="preparacionMenuView"[\s\S]*?<\/section>/)?.[0];
  assert.ok(s);
  assert.match(s,/class="view v15-subprep" hidden/);
- const ids=[...s.matchAll(/<button id="(preparacion(?:Cargas(?:Legacy)?|Articulos|Movimientos))"/g)].map(m=>m[1]);
- assert.deepEqual(ids,['preparacionCargas','preparacionCargasLegacy','preparacionArticulos','preparacionMovimientos']);
+ const ids=[...s.matchAll(/<button id="(preparacion(?:Cargas|Articulos|Movimientos))"/g)].map(m=>m[1]);
+ assert.deepEqual(ids,['preparacionCargas','preparacionArticulos','preparacionMovimientos']);
  assert.match(s,/<h1 class="v15-subprep__heading">Preparación<\/h1>/);
  assert.match(s,/data-back="home"/);
 });
@@ -66,8 +66,7 @@ for(const [id,klass,title] of [
  });
 }
 test('conserva listeners existentes, lectura permitida y borrador sin mutar BC',()=>{
- assert.match(app,/\$\("preparacionCargas"\)\.addEventListener\("click",\(\)=>\{void openR5Print\(\);\}\)/);
- assert.match(app,/\$\("preparacionCargasLegacy"\)\.addEventListener\("click",\(\)=>\{void openPrueba3Cargas\("preparacionMenuView"\);\}\)/);
+ assert.match(app,/\$\("preparacionCargas"\)\.addEventListener\("click",\(\)=>\{void openPrueba3Cargas\("preparacionMenuView"\);\}\)/);
  assert.match(app,/\$\("preparacionArticulos"\)\.addEventListener\("click"/);
  assert.match(app,/\$\("preparacionMovimientos"\)\.addEventListener\("click"/);
  assert.match(app,/preparacionArticulosView:"backFromPreparacionArticulos"/);
@@ -77,8 +76,7 @@ test('conserva listeners existentes, lectura permitida y borrador sin mutar BC',
 });
 test('la base JS de Preparación A conserva los listeners y sus destinos originales',()=>{
  const rutas={
-  preparacionCargas:/\$\("preparacionCargas"\)\.addEventListener\("click",\(\)=>\{void openR5Print\(\);\}\)/,
-  preparacionCargasLegacy:/\$\("preparacionCargasLegacy"\)\.addEventListener\("click",\(\)=>\{void openPrueba3Cargas\("preparacionMenuView"\);\}\)/,
+  preparacionCargas:/\$\("preparacionCargas"\)\.addEventListener\("click",\(\)=>\{void openPrueba3Cargas\("preparacionMenuView"\);\}\)/,
   preparacionArticulos:/\$\("preparacionArticulos"\)\.addEventListener\("click"/,
   preparacionMovimientos:/\$\("preparacionMovimientos"\)\.addEventListener\("click"/
  };

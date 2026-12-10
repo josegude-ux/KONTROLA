@@ -5,13 +5,11 @@ const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 const html=read("index.html"),app=read("src/app.mjs"),css=read("styles.css");
 const r5=read("lab/visura-prepara-impresion-r5.html"),admin=read("src/admin.mjs");
 
-test("Preparación abre la fuente original PRUEBA_3 R5 y conserva la P3 anterior",()=>{
- assert.match(html,/id="preparacionCargas"[\s\S]*?PRUEBA_3 R5/);
- assert.match(html,/id="preparacionCargasLegacy"/);
+test("Preparación de cargas abre el panel PRUEBA_3; R5 queda fuera del menú",()=>{
+ assert.doesNotMatch(html,/preparacionCargasLegacy|PRUEBA_3 R5<\/b>/);
  assert.match(html,/id="preparacionR5View" class="view" hidden/);
  assert.match(html,/id="preparacionR5Frame"/);
- assert.match(app,/\$\("preparacionCargas"\)\.addEventListener\("click",\(\)=>\{void openR5Print\(\);\}\)/);
- assert.match(app,/\$\("preparacionCargasLegacy"\)\.addEventListener\("click",\(\)=>\{void openPrueba3Cargas\("preparacionMenuView"\);\}\)/);
+ assert.match(app,/\$\("preparacionCargas"\)\.addEventListener\("click",\(\)=>\{void openPrueba3Cargas\("preparacionMenuView"\);\}\)/);
  assert.match(app,/\$\("backFromPreparacionR5"\)\.addEventListener\("click",\(\)=>switchView\("preparacionMenuView"\)\)/);
 });
 
@@ -48,7 +46,8 @@ test("la integración solo añade aislamiento local y no escrituras empresariale
 
 test("el cierre de sesión descarga el iframe R5 sin borrar los datos locales",()=>{
  assert.match(app,/const r5Frame=\$\("preparacionR5Frame"\);if\(r5Frame\)\{r5Frame\.src="about:blank";delete r5Frame\.dataset\.scope;delete r5Frame\.dataset\.accountId;delete r5Frame\.dataset\.warehouse;\}/);
- assert.match(app,/frame\.dataset\.accountId=accountId;frame\.dataset\.warehouse=warehouse/);
+ const p3=app.slice(app.indexOf("async function openPrueba3Cargas("),app.indexOf("async function openR5Print()"));
+ assert.doesNotMatch(p3,/\bwarehouse\b/,"openPrueba3Cargas no define warehouse: usarlo rompe el panel en PC");
  assert.match(app,/user\?\.id!==accountId\|\|selectedWarehouse!==warehouse/);
  assert.doesNotMatch(app,/visura:r7:listados-generados/);
  assert.doesNotMatch(app,/localStorage\.removeItem\("control_cargas_prueba_integrada_2_/);

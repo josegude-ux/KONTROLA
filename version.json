@@ -1,4 +1,4 @@
 {
-  "version": "0.3.59",
-  "notes": "VISURA PREPARA 0.3.59: Preparación de cargas abre la versión original PRUEBA_3 R5 de escritorio, preservando importación, lectura, selección, preparación y documentos de impresión; claves locales e IndexedDB aisladas por usuario+almacén. R5 precargado por Service Worker. La versión P3 anterior sigue disponible y R7 permanece en Administración. No hay sincronización entre equipos ni escrituras en Business Central o Supabase. Anterior · VISURA PREPARA 0.3.58: PRUEBA_3 toma la ruta operativa Coruña/Ferrol del destino de impresión."
+  "version": "0.3.60",
+  "notes": "VISURA PREPARA 0.3.60: Preparación de cargas vuelve a abrir el panel PRUEBA_3 rediseñado; se retira R5 del menú sin borrar datos locales. Anterior · VISURA PREPARA 0.3.59: Preparación de cargas abre la versión original PRUEBA_3 R5 de escritorio, preservando importación, lectura, selección, preparación y documentos de impresión; claves locales e IndexedDB aisladas por usuario+almacén. R5 precargado por Service Worker. La versión P3 anterior sigue disponible y R7 permanece en Administración. No hay sincronización entre equipos ni escrituras en Business Central o Supabase. Anterior · VISURA PREPARA 0.3.58: PRUEBA_3 toma la ruta operativa Coruña/Ferrol del destino de impresión."
 }

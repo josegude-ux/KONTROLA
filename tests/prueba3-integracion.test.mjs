@@ -12,8 +12,7 @@ test("PRUEBA_3 reemplaza el panel y conserva las seis funciones anteriores",()=>
 test("PRUEBA_3 se abre desde Preparación y Control de Cargas usa checklist",()=>{
  const app=read("src/app.mjs");
  assert.ok(app.includes('$("openReview").addEventListener("click",()=>{void openChecklist();});'));
- assert.ok(app.includes('$("preparacionCargasLegacy").addEventListener("click",()=>{void openPrueba3Cargas("preparacionMenuView");});'));
- assert.ok(app.includes('$("preparacionCargas").addEventListener("click",()=>{void openR5Print();});'));
+ assert.ok(app.includes('$("preparacionCargas").addEventListener("click",()=>{void openPrueba3Cargas("preparacionMenuView");});'));
  assert.ok(read("index.html").includes('id="controlChecklistRoot"'));
  assert.ok(app.includes('$("openCargas").addEventListener("click",()=>{void openPrueba3Cargas();});'));
  assert.ok(app.includes('$("cargasFlujosLegacy").addEventListener("click",()=>openControlFlujos());'));
@@ -30,10 +29,10 @@ test("PRUEBA_3 mantiene frío y separa persistencia por usuario",()=>{
  for(const k of ["control_cargas_originales_prueba_integrada_2","control_cargas_prueba_integrada_2","control_cargas_operarios_prueba_2"])
    assert.ok(source.includes(k+"'"+ "+VISURA_SCOPE"),k);
 });
-test("Versión 0.3.59 y módulo incluidos en GitHub Pages",()=>{
- assert.equal(JSON.parse(read("version.json")).version,"0.3.59");
- assert.equal(JSON.parse(read("package.json")).version,"0.3.59");
- assert.ok(read("src/config.mjs").includes('APP_VERSION="0.3.59"'));
+test("Versión 0.3.60 y módulo incluidos en GitHub Pages",()=>{
+ assert.equal(JSON.parse(read("version.json")).version,"0.3.60");
+ assert.equal(JSON.parse(read("package.json")).version,"0.3.60");
+ assert.ok(read("src/config.mjs").includes('APP_VERSION="0.3.60"'));
  assert.ok(read("sw.js").includes('"./control-cargas-prueba3.html"'));
  assert.ok(read(".github/workflows/pages.yml").includes("cp index.html styles.css manifest.webmanifest sw.js version.json control-cargas-prueba3.html dist/"));
 });
