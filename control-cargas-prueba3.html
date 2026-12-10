@@ -750,7 +750,7 @@ html,body{margin:0;padding:0;background:white;color:#111;font:11px Arial,sans-se
 .fic-cabecera span{white-space:nowrap;font-size:11pt}
 .fic-productos{display:grid;grid-template-columns:repeat(var(--fic-cols),minmax(0,1fr));align-content:start;gap:2mm 4mm;flex:1;min-height:0;overflow:visible}
 .fic-producto{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2mm;padding:1.8mm 1mm;border-bottom:1px solid #9eafbc;font-size:var(--fic-item);line-height:1.1;break-inside:avoid;min-width:0}
-.fic-orden{font-size:.72em;color:#566979}.fic-desc{font-weight:650;overflow-wrap:anywhere}.fic-cantidad{font-weight:900;white-space:nowrap;font-size:1em}</style></head><body>${content}</body></html>`;
+.fic-orden{font-size:.72em;color:#566979}.fic-desc{font-weight:650;overflow-wrap:anywhere}.fic-cantidad{font-weight:900;white-space:nowrap;font-size:1em}.batch-aviso{display:block;break-after:page;border:2px solid #a85b10;background:#fff4df;padding:18px;color:#111;font:13px Arial,sans-serif}.batch-aviso h2{font-size:18px;margin:0 0 10px}.batch-aviso li{margin:4px 0}</style></head><body>${content}</body></html>`;
 }
 async function printPrepared(content,doc=document){
  const previous=doc.getElementById('dedicatedPrintFrame');if(previous)previous.remove();
@@ -1276,7 +1276,7 @@ async function printSelectedLoads(){
 $('coldDestinations').addEventListener('change',e=>{const id=e.target.dataset.destinationId;const r=loads.find(x=>x.id===id);if(r){const old=r.destination;r.destination=e.target.value;if(!persist())r.destination=old;list();}});
 $('generateAll').addEventListener('click',async()=>{
  if(importing||generating)return;
- if(lastImportErrors.length){alert('Hay PDF que no se han podido importar. Repite la importación corrigiendo estos archivos antes de generar el conjunto:\n'+lastImportErrors.join('\n'));return;}
+ const avisosImportacion=lastImportErrors.slice(); // Se imprime igualmente y se deja constancia en el listado.
  let plan;
  // Se imprimen todas las cargas del mismo día que las seleccionadas, no solo las marcadas.
  const fechasSeleccionadas=new Set(loads.filter(r=>selectedIds.has(r.id)).map(r=>r.date));
@@ -1288,6 +1288,14 @@ $('generateAll').addEventListener('click',async()=>{
   limpiarVista(target);$('reportPaper').replaceChildren();reportMode='batch';reportId=null;
   $('reportScreen').classList.add('show','batch-mode');$('reportScreen').scrollTop=0;
   $('printReport').disabled=true;$('printReport').textContent='Preparando todos los listados…';
+  if(avisosImportacion.length){
+   const cover=document.createElement('section');cover.className='batch-aviso';
+   const h=document.createElement('h2');h.textContent='Atención: PDF no importados';
+   const pAv=document.createElement('p');pAv.textContent='Este listado se ha generado con las cargas ya importadas. Estos archivos no se han podido importar:';
+   const ul=document.createElement('ul');avisosImportacion.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li);});
+   cover.append(h,pAv,ul);target.appendChild(cover);
+   const blankCover=document.createElement('div');blankCover.className='batch-blank';target.appendChild(blankCover);
+  }
   for(const r of plan.preparation){
    const block=document.createElement('section');block.className='batch-load';
    const original=document.createElement('div');original.className='batch-original';
