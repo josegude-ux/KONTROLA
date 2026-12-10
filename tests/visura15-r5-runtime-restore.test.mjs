@@ -54,3 +54,19 @@ test("el PDF imprime matrícula, observación y destino en ese orden y una sola 
  const css=html.slice(html.indexOf(".report-paper .report-logistics{"),html.indexOf(".report-paper .report-facts small"));
  assert.match(css,/grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
 });
+
+
+test("el botón Volver global reconoce el panel R5 y usa su retorno a Preparación",()=>{
+ const app=readFileSync(new URL("../src/app.mjs",import.meta.url),"utf8");
+ const handler=app.slice(app.indexOf('$("globalBack").addEventListener("click"'),app.indexOf("\nfunction stopPreparationClock"));
+ assert.match(handler,/preparacionR5View\s*:\s*"backFromPreparacionR5"/);
+ assert.match(app,/\$\("backFromPreparacionR5"\)\.addEventListener\("click",\(\)=>switchView\("preparacionMenuView"\)\)/);
+});
+
+
+test("R5 inicializa el ámbito VISURA antes de construir el almacén IndexedDB",()=>{
+ const scopeDeclaration=html.indexOf("const VISURA_SCOPE_RAW=");
+ const dbDeclaration=html.indexOf("const DB_NAME='control_cargas_originales_prueba_integrada_2_'+VISURA_SCOPE");
+ assert.ok(scopeDeclaration>=0&&dbDeclaration>=0);
+ assert.ok(scopeDeclaration<dbDeclaration,"VISURA_SCOPE no puede leerse antes de inicializarse (TDZ)");
+});
