@@ -28,3 +28,13 @@ Versión 16, base de datos local temporal, usuarios ficticios. Todas las comprob
 ## Estado
 
 - Rama local `lab/200-reabrir-carga-20261210`: reapertura de cargas cerradas, pendiente de aplicar y de publicar.
+
+## Reapertura de cargas (decisión 000 CP000-049)
+
+- Migración aplicada en Supabase: `kontrola_reabrir_carga` (archivo `supabase/migrations/20261210_kontrola_reabrir_carga.sql`).
+- Hora de aplicación: 22:20 (Europe/Madrid), según el mensaje de autorización.
+- Autorizaciones literales:
+  - `AUTORIZO: aplicar en el proyecto control-cargas-movil de Supabase la migración 20261210_kontrola_reabrir_carga.sql.`
+  - `AUTORIZO: fusionar y publicar la rama lab/200-reabrir-carga-20261210 en main.` + `Acepto publicar sin homologar en el iPhone.`
+- Publicación: PR #149 fusionada en `main` como `413a8c0`.
+- Pantalla: PR #150 (botón Reabrir en Verificación física, `46ea0a2`).
