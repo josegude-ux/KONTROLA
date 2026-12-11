@@ -49,7 +49,7 @@ export function crearAdaptadorLocalDescarte({scope,storage,now=()=>new Date().to
    pendienteConfirmacion:true,motivo:"Sin copia de reserva; confirmar en servidor cuando exista"};
   if(cache.estado==="legible")return {estado:"disponible",ledger:cache.ledger,
    pendienteConfirmacion:true,motivo:"Solo copia local de reserva; confirmar cuando exista servidor"};
-  return {estado:"indeterminado",motivo:"No existe registro de descartes ni copia local"};
+  return {estado:"indeterminado",ausente:true,motivo:"No existe registro de descartes ni copia local"};
  }
  function registrarIncidencia({lp,motivo,hash=null}){
   const codigo=normalizarLP(lp);
@@ -73,7 +73,7 @@ export function crearAdaptadorLocalDescarte({scope,storage,now=()=>new Date().to
   }
   if(res.estado==="indeterminado"||
      (res.estado==="parcial"&&res.codigosAfectados.includes(codigo))){
-   return {codigo,estado:"indeterminado",registro:null,afectado:
+   return {codigo,estado:"indeterminado",registro:null,ausente:res.ausente===true,afectado:
     res.estado==="parcial"&&res.codigosAfectados.includes(codigo),
     pendienteConfirmacion:true,motivo:res.motivo};
   }
@@ -94,7 +94,8 @@ export function crearAdaptadorLocalDescarte({scope,storage,now=()=>new Date().to
     return {...estado,estado:"nueva_pendiente_confirmacion",
      accion:"importar",aviso:estado.motivo,incidencia};
    }
-   return {...estado,accion:"bloquear",incidencia};
+   // Registro ausente en este dispositivo: el operario confirma en la importación (no se bloquea a ciegas).
+   return {...estado,accion:"bloquear",confirmable:estado.ausente===true&&!estado.afectado,incidencia};
   }
   if(estado.estado==="descartada"){
    const original=String(cargaLocal?.pdfHash||estado.registro?.pdf_hash_original||"").toLowerCase();

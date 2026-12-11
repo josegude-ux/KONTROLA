@@ -1590,7 +1590,11 @@ $('pdfs').addEventListener('change',async e=>{
     throw new Error('LP existente en formato distinto/duplicado; revisión manual antes de importar.');
    incoming.id=canon;
    const old=matches[0]||null;
-   const decision=descarteAdapter.decidirImportacion({lp:canon,hash,cargaLocal:old});
+   let decision=descarteAdapter.decidirImportacion({lp:canon,hash,cargaLocal:old});
+   if(decision.accion==="bloquear"&&decision.confirmable){
+    if(!confirm('Este dispositivo no tiene registro de descartes.\n¿Confirmas que la carga '+canon+' no está descartada y quieres importarla y enviarla al servidor?')){cancelled++;continue;}
+    decision={...decision,accion:"importar",aviso:"Confirmado manualmente: sin registro de descartes en este dispositivo"};
+   }
    if(decision.aviso)avisos.push(canon+': '+decision.aviso);
    if(decision.accion==="bloquear")
     throw new Error('Registro de descartes no disponible: se conserva la carga sin cambios. '+decision.motivo);
