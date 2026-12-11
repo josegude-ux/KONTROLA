@@ -901,7 +901,8 @@ $('dailyDate').addEventListener('input',list);$('loadSearch').addEventListener('
 $('dailyToday').addEventListener('click',()=>{$('dailyDate').value=diaDeTrabajo();filter='Todas';list()});
 $('dailyReset').addEventListener('click',()=>{for(const id of ['dailyDate','dailyOperator','dailyRoute','dailyPlate','loadSearch'])$(id).value='';filter='Todas';list()});
 // Día de trabajo: las cargas que se preparan hoy llevan la fecha de mañana (salen a reparto mañana).
-function diaDeTrabajo(){const d=new Date();d.setDate(d.getDate()+1);return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
+// Se salta sábado y domingo: el viernes prepara las cargas del lunes.
+function diaDeTrabajo(){const d=new Date();do{d.setDate(d.getDate()+1);}while(d.getDay()===0||d.getDay()===6);return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
 $('dailyDate').value=diaDeTrabajo();
 function matchesLoadSearch(r){
  const term=$('loadSearch').value.trim().toLocaleLowerCase('es-ES');
