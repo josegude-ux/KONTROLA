@@ -659,6 +659,26 @@ async function enviarEstadosCargasPrueba3(){
     const estados=Object.fromEntries((data||[]).map(row=>[row.codigo,row.estado]));
     frame.contentWindow.postMessage({type:"kontrola-estados",estados},location.origin);
   }catch(error){console.warn("No se han podido leer los estados de control:",error?.message||error);}
+  await enviarCargasPublicadasPrueba3();
+}
+// Envía a Preparación las cargas publicadas del almacén, para que todos los dispositivos vean la misma lista.
+async function enviarCargasPublicadasPrueba3(){
+  const frame=$("prueba3Frame");
+  if(!frame?.contentWindow||!client||!user)return;
+  const almacen=selectedWarehouse;
+  try{
+    const [panel,archivo]=await Promise.all([
+      client.rpc("kontrola_panel_cargas_v2",{p_almacen:almacen}),
+      client.rpc("kontrola_codigos_archivados",{p_almacen:almacen})
+    ]);
+    if(panel.error)throw panel.error;
+    if(archivo.error)throw archivo.error;
+    const archivadas=new Set((archivo.data||[]).map(r=>r.codigo));
+    const cargas=(panel.data||[])
+      .filter(r=>!archivadas.has(r.codigo))
+      .map(r=>({codigo:r.codigo,fecha:r.fecha||"",matricula:r.matricula||"",ruta:r.ruta||"",repartidor:r.repartidor||"",peso_kg:r.peso_kg??null,referencias:r.referencias??null}));
+    frame.contentWindow.postMessage({type:"kontrola-cargas-publicadas",almacen,cargas},location.origin);
+  }catch(error){console.warn("No se han podido leer las cargas publicadas:",error?.message||error);}
 }
 // Publica en el servidor el PDF importado en Preparación (decisión 000 CP000-050).
 // Solo responsable o administración; la comprobación final la hace la base de datos.
