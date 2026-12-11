@@ -941,9 +941,10 @@ function list(){
   const visual=estadoVisual(r);
   const valid=isVerified(r);
   return '<div class="load-entry"><label class="load-check" title="Marcar para imprimir"><input type="checkbox" data-select-id="'+html(r.id)+'" aria-label="Imprimir carga '+html(r.id)+'" '+(selectedIds.has(r.id)?'checked':'')+'></label><div class="list-btn" role="button" tabindex="0" data-estado="'+html(visual)+'" data-load="'+html(r.id)+'" aria-label="Abrir carga '+html(r.id)+'">'+
-   '<div class="line"><span class="name">'+html(r.id)+'</span><span class="kg">'+fmt(r.weight)+' kg</span></div>'+
-   '<div class="mini">'+html(r.driver||'Repartidor pendiente')+' · '+html(r.plate||'Sin matrícula')+' · Destino: '+html(operatingP3Route(r)||'Sin asignar')+' · Ruta: '+html(r.route||'Sin dato')+'</div>'+ (r.observations?'<div class="p3-meta">Observaciones: '+html(r.observations)+'</div>':'')+
-   '<div class="footrow"><span class="estado-chip" data-estado="'+html(visual)+'">'+html(visual)+'</span><span style="font-size:13px">'+(r.refs==null?'Referencias sin verificar':r.refs+' referencias')+'</span></div>'+
+   // Una línea con número de carga, kg y referencias; debajo repartidor, matrícula y ruta. El destino está en su botón.
+   '<div class="line"><span class="name">'+html(r.id)+'</span><span class="kg">'+fmt(r.weight)+' kg · '+(r.refs==null?'Ref. sin verificar':r.refs+' referencias')+'</span></div>'+
+   '<div class="mini">'+html(r.driver||'Repartidor pendiente')+' · '+html(r.plate||'Sin matrícula')+' · Ruta: '+html(r.route||'Sin dato')+'</div>'+ (r.observations?'<div class="p3-meta">Observaciones: '+html(r.observations)+'</div>':'')+
+   '<div class="footrow"><span class="estado-chip" data-estado="'+html(visual)+'">'+html(visual)+'</span></div>'+
    (valid?'<div class="validation-line"><span class="ok">✓ Verificada · Lista para imprimir</span></div>':'<div class="validation-line"><span class="error">⚠ Con incidencias · Imprimible con aviso</span></div><div class="validation-message">'+html(firstIncident(r))+'</div>')+
    '<div class="card-actions">'+controlBtnHTML(r,visual)+'<button type="button" class="btn light" data-action="destination" data-id="'+html(r.id)+'">Destino: '+html(operatingP3Route(r)||'Sin asignar')+' ▾</button><select class="load-destination hidden" data-destination-id="'+html(r.id)+'" aria-label="Destino individual de '+html(r.id)+'"><option value="CORUÑA" '+(operatingP3Route(r)==='CORUÑA'?'selected':'')+'>CORUÑA</option><option value="FERROL" '+(operatingP3Route(r)==='FERROL'?'selected':'')+'>FERROL</option></select><button type="button" class="btn light" data-action="report" data-id="'+html(r.id)+'">▤ Generar listado'+(valid?'':' (provisional)')+'</button>'+ 
    ''+
