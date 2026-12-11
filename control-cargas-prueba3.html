@@ -942,11 +942,17 @@ function list(){
   const valid=isVerified(r);
   return '<div class="load-entry"><label class="load-check" title="Marcar para imprimir"><input type="checkbox" data-select-id="'+html(r.id)+'" aria-label="Imprimir carga '+html(r.id)+'" '+(selectedIds.has(r.id)?'checked':'')+'></label><div class="list-btn" role="button" tabindex="0" data-estado="'+html(visual)+'" data-load="'+html(r.id)+'" aria-label="Abrir carga '+html(r.id)+'">'+
    // Una línea con número de carga, kg y referencias; debajo repartidor, matrícula y ruta. El destino está en su botón.
-   // Conductor y matrícula, grandes; debajo número de carga pequeño; bultos y referencias en la misma fila.
-   '<div class="line"><span class="name" style="font-size:18px;line-height:1.25">'+html(r.driver||'Repartidor pendiente')+' · '+html(r.plate||'Sin matrícula')+'</span></div>'+
-   '<div class="mini" style="font-size:12px">'+html(r.id)+' · '+fmt(r.weight)+' kg · Ruta: '+html(r.route||'Sin dato')+'</div>'+ (r.observations?'<div class="p3-meta">Observaciones: '+html(r.observations)+'</div>':'')+
-   '<div style="display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;margin:4px 0"><span>'+(r.declaredTotal==null?'Bultos sin verificar':fmt(r.declaredTotal)+' bultos')+'</span><span>'+(r.refs==null?'Ref. sin verificar':r.refs+' referencias')+'</span></div>'+
-   '<div class="footrow" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="estado-chip" data-estado="'+html(visual)+'" style="font-size:13px;padding:6px 12px">'+html(visual)+'</span>'+(valid?'<span class="ok" style="font-size:13px;font-weight:800">✓ Verificada · Lista para imprimir</span>':'<span class="error" style="font-size:13px;font-weight:800">⚠ Con incidencias · Imprimible con aviso</span>')+'</div>'+
+   // Cabecera: conductor y matrícula a la izquierda y estado a la derecha; debajo carga, bultos y referencias; después la verificación.
+   '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">'+
+    '<div style="min-width:0;flex:1">'+
+     '<div style="font-size:16px;font-weight:800;line-height:1.25;overflow-wrap:anywhere">'+html(r.driver||'Repartidor pendiente')+' · '+html(r.plate||'Sin matrícula')+'</div>'+
+     '<div style="font-size:11px;color:#687e90;margin-top:3px">'+html(r.id)+' · '+fmt(r.weight)+' kg · Ruta: '+html(r.route||'Sin dato')+'</div>'+
+    '</div>'+
+    '<span class="estado-chip" data-estado="'+html(visual)+'" style="font-size:12px;padding:4px 10px;white-space:nowrap;flex:none">'+html(visual)+'</span>'+
+   '</div>'+
+   '<div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:700;margin-top:8px"><span>'+(r.declaredTotal==null?'Bultos sin verificar':fmt(r.declaredTotal)+' bultos')+'</span><span>'+(r.refs==null?'Ref. sin verificar':r.refs+' referencias')+'</span></div>'+
+   '<div style="font-size:12px;font-weight:800;margin-top:6px;color:'+(valid?'#236449':'#855018')+'">'+(valid?'✓ Verificada · Lista para imprimir':'⚠ Con incidencias · Imprimible con aviso')+'</div>'+
+   (r.observations?'<div style="font-size:11px;color:#687e90;margin-top:4px">Observaciones: '+html(r.observations)+'</div>':'')+
    (valid?'':'<div class="validation-message">'+html(firstIncident(r))+'</div>')+
    '<div class="card-actions">'+controlBtnHTML(r,visual)+'<button type="button" class="btn light" data-action="destination" data-id="'+html(r.id)+'">Destino: '+html(operatingP3Route(r)||'Sin asignar')+' ▾</button><select class="load-destination hidden" data-destination-id="'+html(r.id)+'" aria-label="Destino individual de '+html(r.id)+'"><option value="CORUÑA" '+(operatingP3Route(r)==='CORUÑA'?'selected':'')+'>CORUÑA</option><option value="FERROL" '+(operatingP3Route(r)==='FERROL'?'selected':'')+'>FERROL</option></select><button type="button" class="btn light" data-action="report" data-id="'+html(r.id)+'">▤ Generar listado'+(valid?'':' (provisional)')+'</button>'+ 
    ''+
@@ -1551,9 +1557,10 @@ $('pdfs').addEventListener('change',async e=>{
    }
    // Solo cargas ACTIVA: se conserva sin cambios la ruta de importación anterior.
    const identical=loads.find(r=>r.pdfHash===hash);
-   if(identical&&await leerOriginal(identical.id)){selectedIds.add(identical.id);duplicates++;continue;}
+   // Un PDF repetido en este dispositivo también se envía al servidor: si antes falló la publicación, ahora se completa.
+   if(identical&&await leerOriginal(identical.id)){selectedIds.add(identical.id);void enviarImportacionServidor(file,incoming);duplicates++;continue;}
    const original=old?await leerOriginal(canon):null;
-   if(original&&await fingerprint(original)===hash){duplicates++;continue;}
+   if(original&&await fingerprint(original)===hash){void enviarImportacionServidor(file,incoming);duplicates++;continue;}
    if(old&&old.pdfHash!==hash&&!confirm('Ya existe la carga '+incoming.id+'. Este PDF es diferente.\nPeso: '+(old.weight??'—')+' → '+(incoming.weight??'—')+' kg\nReferencias: '+(old.refs??'—')+' → '+(incoming.refs??'—')+'\nFecha: '+(old.date||'—')+' → '+(incoming.date||'—')+'\n¿Actualizar el documento conservando operario, horarios y estado?')){cancelled++;continue;}
    const next=revised(old,incoming,hash),previous=loads;
    // Guardar cada versión bajo una clave propia antes de actualizar la activa.
