@@ -924,9 +924,19 @@ function activeDailyFilters(){return {day:$('dailyDate').value,operator:$('daily
 function dailyScope(){const f=activeDailyFilters();return dailyRows(loads,{...f,route:""}).filter(r=>matchesOperatingP3Route(r,f.route))}
 // Estado de control: lo envía KONTROLA (servidor) a esta pantalla. Aquí no se cierra ni se reabre nada.
 let serverStates={};
+let publishedRows=[];
 function estadoVisual(r){const s=serverStates[r.id];if(s==='cerrada')return 'Cerradas';if(s==='verificacion_en_curso')return 'En control';const t=p3Controller?.status(r)||(r.finished?'Finalizada':'Sin iniciar');return t==='Finalizada'?'Preparadas':t;}
 function controlBtnHTML(){return '';}
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==window.parent)return;if(e.data?.type==='kontrola-estados'&&e.data.estados&&typeof e.data.estados==='object'){serverStates=e.data.estados;list();}});
+// Cargas publicadas en el servidor: todos los dispositivos las ven, con el mismo código, fecha y datos.
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==window.parent)return;if(e.data?.type==='kontrola-cargas-publicadas'&&Array.isArray(e.data.cargas)){publishedRows=e.data.cargas.map(c=>({id:c.codigo,codigo:c.codigo,almacen:e.data.almacen,date:c.fecha,fecha:c.fecha,plate:c.matricula,matricula:c.matricula,route:c.ruta,ruta:c.ruta,driver:c.repartidor,weight:c.peso_kg,peso_kg:c.peso_kg,refs:c.referencias,referencias:c.referencias,operator:'',operario_nombre:'',estado:'Publicada',_publicada:true}));list();}});
+function publicadaCardHTML(r){
+ return '<div class="load-entry"><div class="list-btn" role="group" data-estado="Publicada" aria-label="Carga publicada '+html(r.codigo)+'">'+
+  '<div class="line"><strong>'+html(r.codigo)+'</strong><strong>'+fmt(r.weight)+' kg</strong></div>'+
+  '<div class="mini">'+html(r.matricula||'Sin matrícula')+' · Ruta: '+html(r.ruta||'Sin dato')+' · '+html(r.driver||'Repartidor pendiente')+'</div>'+
+  '<div class="mini">Publicada en el servidor · '+html(r.referencias==null?'referencias sin verificar':r.referencias+' referencias')+'</div>'+
+ '</div></div>';
+}
 if(window.parent!==window)window.parent.postMessage({type:'kontrola-pedir-estados'},location.origin);
 function matchesState(r){return filter==='Todas'||estadoVisual(r)===filter;}
 function dailySummary(){
@@ -970,7 +980,10 @@ function list(){
  // Sin ruta elegida (Coruña o Ferrol) no se muestra ninguna carga.
  const sinRuta=!$('dailyRoute').value;
  const localVisible=sinRuta?[]:dailyScope().filter(matchesState).filter(matchSearch);
- const remoteAll=p3Controller?.remoteRows()||[];
+ const remoteShared=p3Controller?.remoteRows()||[];
+ const sharedCodes=new Set(remoteShared.map(r=>r.codigo));
+ const localCodes=new Set(loads.map(r=>r.id));
+ const remoteAll=[...remoteShared,...publishedRows.filter(r=>!sharedCodes.has(r.codigo)&&!localCodes.has(r.codigo))];
  const remoteVisible=sinRuta?[]:remoteP3Filtered(remoteAll,activeDailyFilters()).filter(matchesState).filter(matchSearch);
  const ranking={'En preparación':0,'Sin iniciar':1,'Finalizada':2};
  const visible=[...localVisible,...remoteVisible].sort((a,b)=>(ranking[p3Controller?.status(a)||'Sin iniciar']??1)-(ranking[p3Controller?.status(b)||'Sin iniciar']??1)||(Number(b.weight??b.peso_kg)||0)-(Number(a.weight??a.peso_kg)||0));
@@ -978,6 +991,7 @@ function list(){
  const missing=countRemoteUndated(remoteAll);
  $('p3UndatedNotice').textContent=$('dailyDate').value&&missing?missing+' copias compartidas sin fecha de carga acreditada quedan fuera del filtro de fecha. Usa «Todo el historial» para consultarlas.':'';
  $('loadList').innerHTML=visible.map(r=>{
+  if(r._publicada)return publicadaCardHTML(r);
   if(r._p3remote)return p3Controller.remoteCard(r);
   const status=p3Controller?.status(r)||(r.finished?'Finalizada':'Sin iniciar');
   const visual=estadoVisual(r);
