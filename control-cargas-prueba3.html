@@ -1393,7 +1393,9 @@ $('generateAll').addEventListener('click',async()=>{
    await prepararMercancia(r.id,original,{append:true});buildReport(r,summary);
    // El destino aparece en todas las hojas de la carga.
    const etiquetaDestino='<div class="destino-banner destino-'+(r.destination==='FERROL'?'ferrol':'coruna')+'" style="position:absolute;top:3mm;right:4mm;margin:0;z-index:2">DESTINO: '+html(r.destination||'SIN DESTINO')+'</div>';
-   original.querySelectorAll('.original-print-page').forEach(pg=>{pg.style.position='relative';pg.insertAdjacentHTML('beforeend',etiquetaDestino);});
+   // La matrícula del vehículo de la carga aparece a la misma altura, en el margen izquierdo.
+   const etiquetaMatricula='<div style="position:absolute;top:3mm;left:4mm;margin:0;z-index:2;font-weight:800;font-size:15px;letter-spacing:1px;color:#0B2647">MATRÍCULA: '+html(r.plate||'Sin matrícula')+'</div>';
+   original.querySelectorAll('.original-print-page').forEach(pg=>{pg.style.position='relative';pg.insertAdjacentHTML('beforeend',etiquetaDestino+etiquetaMatricula);});
    // Cada carga ocupa un número par de caras (impresión a doble cara).
    const caras=original.querySelectorAll('.original-print-page').length+1;
    if(caras%2)block.insertAdjacentHTML('beforeend','<div class="batch-blank"></div>');
