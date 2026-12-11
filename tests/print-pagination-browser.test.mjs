@@ -5,7 +5,7 @@ import {chromium} from "playwright";
 import {getDocument} from "pdfjs-dist/legacy/build/pdf.mjs";
 
 const source=readFileSync(new URL("../control-cargas-prueba3.html",import.meta.url),"utf8");
-const match=source.match(/function printDocument\(content\)\s*\{[\s\S]*?return \x60<!doctype html><html lang="es"><head><meta charset="utf-8"><title>[\s\S]*?<style>([\s\S]*?)<\\/style>/);
+const match=source.match(/function printDocument\(content\)\s*\{[\s\S]*?return \x60<!doctype html><html lang="es"><head><meta charset="utf-8"><title>[\s\S]*?<style>([\s\S]*?)<\/style>/);
 assert.ok(match,"No se pudo extraer el CSS real del documento de impresión");
 const css=match[1];
 
