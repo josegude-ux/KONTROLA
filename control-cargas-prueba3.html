@@ -1575,7 +1575,7 @@ async function readPdf(file){
 }
 let importing=false,generating=false,lastImportErrors=[],lastImportNotices=[];
 $('pdfs').addEventListener('change',async e=>{
- if(importing)return;const files=[...e.target.files];if(!files.length)return;importing=true;e.target.disabled=true;
+ if(importing){notify('Espera: hay una importación en curso. Vuelve a seleccionar el PDF cuando termine.','warn');return;}const files=[...e.target.files];if(!files.length)return;importing=true;e.target.disabled=true;
  let added=0,updated=0,duplicates=0,cancelled=0,errors=[],avisos=[];
  try{for(let k=0;k<files.length;k++){
   const file=files[k];notify('Leyendo '+(k+1)+'/'+files.length+': '+file.name);
@@ -1592,6 +1592,7 @@ $('pdfs').addEventListener('change',async e=>{
    const old=matches[0]||null;
    const decision=descarteAdapter.decidirImportacion({lp:canon,hash,cargaLocal:old});
    if(decision.aviso)avisos.push(canon+': '+decision.aviso);
+   avisos.push('Diagnóstico '+canon+': decisión «'+decision.accion+'»'+(decision.aviso?' ('+decision.aviso+')':'')+'.');
    if(decision.accion==="bloquear")
     throw new Error('Registro de descartes no disponible: se conserva la carga sin cambios. '+decision.motivo);
    if(decision.accion==="conservar"){duplicates++;continue;}
@@ -1623,6 +1624,7 @@ $('pdfs').addEventListener('change',async e=>{
    }
    selectedIds.add(next.id);
    void enviarImportacionServidor(file,incoming);
+   avisos.push('Diagnóstico '+canon+': guardada en el dispositivo y enviada al servidor.');
    if(old)updated++;else added++;
   }catch(err){errors.push(file.name+': '+(err.message||err))}
   list();
