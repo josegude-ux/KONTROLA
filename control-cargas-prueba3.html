@@ -320,6 +320,24 @@ main.wrap>.smallprint{grid-area:foot;margin:9px auto 0}
  .loads-panel #loadList .list-btn>.card-actions{grid-column:3;grid-row:2;margin:0;flex-direction:column;align-items:stretch}
  .loads-panel #loadList .list-btn>.card-actions button,.loads-panel #loadList .list-btn>.card-actions select{width:100%;font-size:12px}
 }
+/* Planificación compacta en escritorio: filtros y acciones en dos columnas, fija arriba al desplazarse. */
+@media(min-width:851px){
+ #prepTools{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,auto);gap:4px 14px;align-items:end;padding:10px 14px}
+ #prepTools>.section-kicker{grid-column:1/-1;margin:0}
+ #prepTools>.unified-filters{grid-column:1;grid-row:auto;margin:0;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ #prepTools>.unified-filters .stats-filter label{font-size:10px;margin-bottom:2px}
+ #prepTools>.unified-filters input[type=date],#prepTools>.unified-filters select{min-height:34px;padding:6px;font-size:12px}
+ #prepTools>.actions{grid-column:2;margin:0;display:flex;gap:6px}
+ #prepTools>.actions .btn{min-height:34px;padding:6px 10px;font-size:11px;flex:1}
+ #prepTools>.formlabel{grid-column:1;margin:4px 0 0;font-size:11px}
+ #prepTools>.p3-search{grid-column:1;min-height:36px!important;font-size:13px;margin:0}
+ #prepTools>.selection-row{grid-column:2;margin:0;gap:6px}
+ #prepTools>.selection-row .btn{min-height:34px;font-size:11px;padding:6px 8px}
+ #prepTools>.filters{grid-column:1/-1;padding:4px 0 0;gap:5px}
+ #prepTools>.filters .filter{min-height:30px;padding:5px 10px;font-size:11px}
+ #prepTools>.p3-filter-count{grid-column:1/-1;margin:4px 0 0;padding:6px 10px;font-size:12px}
+ #prepTools>.p3-filter-note{grid-column:1/-1;margin:2px 0 0;font-size:11px}
+}
 .batch-blank,.batch-reverso{display:none}
 .destino-banner{display:inline-block;color:#fff;font-weight:800;letter-spacing:1px;padding:7px 14px;border-radius:10px;margin:4px 0 10px;font-size:15px}.destino-banner.destino-coruna{background:#0B2647}.destino-banner.destino-ferrol{background:#D52835}
 </style>
