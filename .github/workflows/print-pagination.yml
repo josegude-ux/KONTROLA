@@ -6,7 +6,7 @@ on:
     branches: [main]
     paths:
       - control-cargas-prueba3.html
-      - .github/workflows/print-pagination.yml
+      - scripts/print-pagination-browser.mjs
       - .github/workflows/print-pagination.yml
 permissions:
   contents: read
@@ -24,4 +24,4 @@ jobs:
       - run: npm ci
       - run: npm install --no-save --package-lock=false playwright@1.58.2
       - name: PDF real con Chromium
-        run: node scripts/print-pagination-browser.mjs
+        run: node --test scripts/print-pagination-browser.mjs
