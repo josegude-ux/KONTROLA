@@ -683,6 +683,14 @@ async function publicarPdfPreparacion({name,bytes,parsed}){
 window.addEventListener("message",event=>{
   if(event.source!==$("prueba3Frame")?.contentWindow)return;
   if(event.data?.type==="kontrola-pedir-estados")void enviarEstadosCargasPrueba3();
+  // Altura del marco: la página principal es la única que se desplaza; con un detalle abierto, el marco ocupa la pantalla.
+  if(event.data?.type==="kontrola-altura"){
+    const frame=$("prueba3Frame");
+    if(frame&&Number.isFinite(event.data.height)){
+      frame.style.minHeight="0";frame.style.maxHeight="none";
+      frame.style.height=event.data.overlay?"calc(100dvh - 140px)":Math.max(400,Math.ceil(event.data.height))+"px";
+    }
+  }
   if(event.data?.type==="kontrola-importar-pdf"){
     const frame=$("prueba3Frame");
     const responder=mensaje=>frame.contentWindow?.postMessage({type:"kontrola-importacion-resultado",...mensaje},location.origin);

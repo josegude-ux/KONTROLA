@@ -526,6 +526,19 @@ function summarize(products){
 
 return {parseDocumentPages,summarize};
 })();
+// Informa a la aplicación de la altura necesaria para que solo se desplace la página principal.
+// Con un detalle o listado abierto a pantalla completa, avisa para que el marco ocupe la pantalla.
+if(window.parent!==window){
+ const anunciarAltura=()=>{
+  const overlay=!!document.querySelector('.screen.show');
+  const height=overlay?window.innerHeight:Math.ceil(document.documentElement.scrollHeight);
+  window.parent.postMessage({type:'kontrola-altura',height,overlay},location.origin);
+ };
+ new MutationObserver(anunciarAltura).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style']});
+ window.addEventListener('resize',anunciarAltura);
+ window.addEventListener('load',anunciarAltura);
+ anunciarAltura();
+}
 // Envía el PDF y su lectura a la aplicación principal, que lo publica en el servidor.
 // La copia local ya está guardada; si el servidor rechaza el PDF, se informa sin borrarla.
 async function enviarImportacionServidor(file,parsed){
