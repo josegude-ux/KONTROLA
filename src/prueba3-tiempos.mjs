@@ -30,7 +30,7 @@ async function dbAction(db,store,method,value){
   let result;request.onsuccess=()=>{result=request.result;};request.onerror=()=>reject(request.error);tx.oncomplete=()=>resolve(result);tx.onabort=()=>reject(tx.error);
  });
 }
-export async function iniciarTiemposPrueba3({scope,getLoads,render,openLocal,readOriginal,notice}){
+export async function iniciarTiemposPrueba3({scope,getLoads,render,openLocal,readOriginal,notice,enDiaEnCurso=null}){
  const client=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  const identity=await client.auth.getUser();
  const user=identity.data?.user;
@@ -103,6 +103,8 @@ export async function iniciarTiemposPrueba3({scope,getLoads,render,openLocal,rea
    let errors=0;
    for(const r of getLoads()){
     if(r._p3remote||(!lp.test(String(r.id))))continue;
+    // Solo se suben las cargas del día en curso; nunca cargas anteriores.
+    if(enDiaEnCurso&&!enDiaEnCurso(r))continue;
     const sha=await getHash(r);
     if(!hash.test(sha))continue;
     r.pdfHash=sha;
