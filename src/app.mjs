@@ -673,10 +673,13 @@ async function enviarCargasPublicadasPrueba3(){
     ]);
     if(panel.error)throw panel.error;
     if(archivo.error)throw archivo.error;
+    const {data:huellas,error:errorHuellas}=await client.from("kontrola_cargas").select("codigo,documento_hash").eq("almacen",almacen);
+    if(errorHuellas)throw errorHuellas;
+    const huellaDe=new Map((huellas||[]).map(r=>[r.codigo,r.documento_hash]));
     const archivadas=new Set((archivo.data||[]).map(r=>r.codigo));
     const cargas=(panel.data||[])
-      .filter(r=>!archivadas.has(r.codigo))
-      .map(r=>({codigo:r.codigo,fecha:r.fecha||"",matricula:r.matricula||"",ruta:r.ruta||"",repartidor:r.repartidor||"",peso_kg:r.peso_kg??null,referencias:r.referencias??null}));
+      .filter(r=>!archivadas.has(r.codigo)&&huellaDe.has(r.codigo))
+      .map(r=>({codigo:r.codigo,documento_hash:huellaDe.get(r.codigo),fecha:r.fecha||"",matricula:r.matricula||"",ruta:r.ruta||"",repartidor:r.repartidor||"",peso_kg:r.peso_kg??null,referencias:r.referencias??null}));
     frame.contentWindow.postMessage({type:"kontrola-cargas-publicadas",almacen,cargas},location.origin);
   }catch(error){console.warn("No se han podido leer las cargas publicadas:",error?.message||error);}
 }
