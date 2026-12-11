@@ -178,7 +178,8 @@ body{background:#f2f5f8;color:#142d43}
 #p3StandaloneHead .eyebrow,#p3StandaloneHead h1{max-width:1440px;margin-left:auto;margin-right:auto}
 #p3StandaloneHead .eyebrow{font-size:10px;color:#f5a16c;letter-spacing:1.6px}
 #p3StandaloneHead h1{font-size:clamp(21px,2.1vw,29px);letter-spacing:-.7px;margin-top:3px}
-main.wrap{max-width:1440px;padding:17px 32px 28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,390px);grid-template-areas:"toolbar toolbar" "version version" "feedback feedback" "metrics metrics" "validation validation" "prep daily" "loads daily" "foot foot";align-items:start;gap:0 18px}
+main.wrap{max-width:none;padding:17px 32px 28px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"toolbar" "version" "feedback" "metrics" "validation" "daily" "prep" "loads" "foot";align-items:start;gap:0}
+.prep-tools{position:sticky;top:8px;z-index:20;box-shadow:0 4px 14px #163b5612}
 main.wrap>.toolbar{grid-area:toolbar;align-items:center;margin-bottom:8px}
 main.wrap>.toolbar h2{font-size:19px;color:#163b56}
 main.wrap>.toolbar .muted{font-size:12px}
@@ -194,7 +195,7 @@ main.wrap>.notice:not(#feedback){grid-area:version;margin:0 0 8px;padding:9px 13
 .unified-filters input[type=date],.unified-filters select{width:100%;min-height:39px;font-size:13px;padding:8px;border:1px solid #cdd8e2;border-radius:9px;background:#fff}
 .unified-filters .actions{display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1}
 .unified-filters .actions .btn{min-height:37px;padding:8px 10px;font-size:11px}
-#dailyPanel{grid-area:daily;position:sticky;top:116px;margin:0!important;padding:17px;border:1px solid #dfe7ed;border-radius:13px;box-shadow:0 4px 16px #163b560a}
+#dailyPanel{grid-area:daily;position:static;margin:0 0 10px!important;padding:17px;border:1px solid #dfe7ed;border-radius:13px;box-shadow:0 4px 16px #163b560a}
 .section-kicker{font-size:9px;font-weight:850;letter-spacing:1.2px;color:#dc7339;margin-bottom:5px}
 #dailyPanel h3{font-size:17px;margin-bottom:10px}
 .destination-counters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 13px}
