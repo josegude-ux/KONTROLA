@@ -160,3 +160,9 @@ test("F2 corrección CP011: plantilla sin cambios HTML/CSS en la corrección",()
  assert.ok(src.includes("avisos.push(canon+': '+decision.aviso)"));
  assert.ok(src.includes("const matches=loads.filter(r=>{try{return normalizarLP(r.id)===canon}catch{return false}});"));
 });
+test("F2: registro ausente con carga local marca la decisión como confirmable, sin cambiar el bloqueo",()=>{
+ const storage=store(),adapter=crearAdaptadorLocalDescarte({scope,storage});
+ const d=adapter.decidirImportacion({lp:"LP26-21230",hash:H1,cargaLocal:fake("LP26-21230")});
+ assert.equal(d.accion,"bloquear");
+ assert.equal(d.confirmable,true);
+});
