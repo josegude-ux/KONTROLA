@@ -853,6 +853,13 @@ const OPKEY='control_cargas_operarios_prueba_2'+VISURA_SCOPE;
 const descarteAdapter=crearAdaptadorLocalDescarte({scope:VISURA_SCOPE,storage:localStorage});
 let loads=[],operators=[],chosen=null,filter='Todas',p3Controller=null;
 const selectedIds=new Set();
+// Solo cuenta lo que se ve en la lista (día de trabajo, ruta, estado y búsqueda).
+// Así, las cargas de Ferrol marcadas antes no se imprimen al trabajar con Coruña.
+function cargasImprimibles(){
+ if(!$('dailyRoute').value)return [];
+ const visibles=new Set(dailyScope().filter(matchesState).filter(matchesLoadSearch).map(r=>r.id));
+ return loads.filter(r=>selectedIds.has(r.id)&&visibles.has(r.id));
+}
 try{const raw=JSON.parse(localStorage.getItem(KEY)||'[]');loads=Array.isArray(raw)?raw:[]}catch{}
 try{const raw=JSON.parse(localStorage.getItem(OPKEY)||'[]');operators=Array.isArray(raw)?raw:[]}catch{}
 const fmt=n=>Number(n||0).toLocaleString('es-ES',{maximumFractionDigits:2});
@@ -866,7 +873,7 @@ const stateOf=r=>r.status==='En preparación'?'En curso':r.status||'Pendiente';
 const isVerified=r=>r.verified===true&&Array.isArray(r.products)&&(r.products.length>0||r.hasCor===false);
 const firstIncident=r=>Array.isArray(r.warnings)&&r.warnings.length?r.warnings[0]:'El recuento todavía no se ha podido verificar. Reimporta el PDF.';
 function syncSelectionUI(){
- const btn=$('printSelected');const n=selectedIds.size;
+ const btn=$('printSelected');const n=cargasImprimibles().length;
  btn.disabled=n===0;btn.textContent='Preparación + frío ('+n+')';
  $('generateAll').disabled=n===0||importing||generating; $('printPlates').disabled=$('printDelivery').disabled=n===0||importing||generating; $('generateAll').textContent='Generar todos los listados ('+n+')';
  $('coldDestinations').innerHTML=loads.map(r=>'<label class="formlabel">'+html(r.id)+' · '+html(r.truck||'Camión no identificado')+'<select data-destination-id="'+html(r.id)+'"><option value="">Elegir destino</option>'+['CORUÑA','FERROL'].map(d=>'<option '+(r.destination===d?'selected':'')+'>'+d+'</option>').join('')+'</select></label>').join('');
@@ -951,7 +958,7 @@ $('loadList').addEventListener('change',e=>{
  if(el.checked)selectedIds.add(el.dataset.selectId);else selectedIds.delete(el.dataset.selectId);
  syncSelectionUI();
 });
-$('selectAll').addEventListener('click',()=>{for(const r of loads)selectedIds.add(r.id);list()});
+$('selectAll').addEventListener('click',()=>{for(const r of dailyScope().filter(matchesState).filter(matchesLoadSearch))selectedIds.add(r.id);list()});
 $('selectVisible').addEventListener('click',()=>{
  for(const r of dailyScope().filter(matchesState).filter(matchesLoadSearch))selectedIds.add(r.id);
  list();
@@ -1312,7 +1319,8 @@ function openReport(r){
 
 async function printSelectedLoads(){
  const btn=$('printSelected');if(btn.disabled)return;
- const picked=loads.filter(r=>selectedIds.has(r.id)&&r.hasCor!==false);if(!picked.length){notify('No hay mercancía COR_01_COR en las cargas seleccionadas.','warn');return;}
+ if(!$('dailyRoute').value){notify('Elige Coruña o Ferrol antes de imprimir.','warn');return;}
+ const picked=cargasImprimibles().filter(r=>r.hasCor!==false);if(!picked.length){notify('No hay mercancía COR_01_COR en las cargas seleccionadas.','warn');return;}
  const unverified=picked.filter(r=>!isVerified(r));
  if(unverified.length&&!confirm('Hay '+unverified.length+' cargas con incidencias: '+unverified.map(r=>r.id).join(', ')+'. Se imprimirán igualmente con sus hojas originales y el resumen PROVISIONAL, que debe contrastarse con la mercancía original. ¿Continuar con las '+picked.length+' cargas?'))return;
  btn.disabled=true;btn.textContent='Preparando '+picked.length+' cargas…';
@@ -1357,8 +1365,8 @@ $('generateAll').addEventListener('click',async()=>{
  if(importing||generating)return;
  const avisosImportacion=lastImportErrors.slice(); // Se imprime igualmente y se deja constancia en el listado.
  let plan;
- // Se imprimen solo las cargas marcadas.
- try{plan=planCombined(loads.filter(r=>selectedIds.has(r.id)))}catch(e){alert(e.message);return;}
+ // Se imprimen solo las cargas marcadas y visibles en la lista.
+ try{plan=planCombined(cargasImprimibles())}catch(e){alert(e.message);return;}
 
  generating=true;syncSelectionUI();const btn=$('generateAll');btn.textContent='Preparando todos los listados…';
  const target=$('originalPages');
