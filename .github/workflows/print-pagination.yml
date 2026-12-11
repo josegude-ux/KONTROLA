@@ -1,0 +1,27 @@
+name: Validar impresión de cargas
+on:
+  push:
+    branches: [lab/impresion-paginacion-20261211]
+  pull_request:
+    branches: [main]
+    paths:
+      - control-cargas-prueba3.html
+      - scripts/print-pagination-browser.mjs
+      - .github/workflows/print-pagination.yml
+permissions:
+  contents: read
+jobs:
+  chromium-print:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container: mcr.microsoft.com/playwright:v1.58.2-noble
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
+      - name: PDF real con Chromium
+        run: node --test scripts/print-pagination-browser.mjs
