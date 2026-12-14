@@ -288,7 +288,9 @@ footer{padding:18px;text-align:center;background:#fff;border-top:1px solid #e6e8
 @media(max-width:540px){#homeView .inventa-inspired-home .feature-art{width:54%;right:0}#homeView .inventa-inspired-home .feature-copy{width:53%;max-width:53%}#homeView .inventa-inspired-home .feature-illustration{width:100%;height:100%;object-fit:contain}}
 
 /* KONTROLA 0.3.28: única acción Volver en la esquina superior izquierda de las vistas. */
-#shell .topbar .topbar-back{border:1px solid #d4e0eb;border-radius:10px;background:#f2f7fa;color:#0b2647;font-weight:800;padding:10px 12px;min-height:44px;white-space:nowrap;flex:none}
+#shell .topbar .topbar-back{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:2px solid #0b2647;border-radius:12px;background:#0b2647;color:#fff;font-size:15px;font-weight:850;padding:12px 16px;min-height:50px;white-space:nowrap;flex:none;box-shadow:0 3px 9px #0b26472b;transition:background .15s ease,transform .15s ease}
+#shell .topbar .topbar-back:active{background:#173d61;transform:translateY(1px)}
+#shell .topbar .topbar-back:focus-visible{outline:3px solid #d52835;outline-offset:3px}
 #shell .view .page-heading>.back-button{display:none}
 .report-view .report-controls{position:sticky;top:0;z-index:105;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .report-view .report-controls>.back-button{border:1px solid #d4e0eb;background:#f2f7fa;border-radius:10px;padding:10px 12px;white-space:nowrap;flex:none}
@@ -297,7 +299,7 @@ footer{padding:18px;text-align:center;background:#fff;border-top:1px solid #e6e8
 .home-summary-bottom .status.warning{color:#a35c0e}
 .home-summary-bottom button{font-size:13px;padding:7px 12px;min-height:40px}
 .prep-clock{margin:-3px 0 15px;padding:12px 15px;border-radius:12px;border:1px solid #a6d8ba;background:#eaf8ef;color:#155c36;font-variant-numeric:tabular-nums;font-weight:800;font-size:18px}
-@media(max-width:600px){#shell .topbar{gap:7px;padding-inline:8px}#shell .topbar .brand-button img{width:94px}#shell .topbar .top-actions{gap:6px}#shell .topbar .top-actions .icon-button{padding:8px 9px;min-height:42px;font-size:20px}#shell .topbar .top-actions .icon-button span{display:none}#shell .topbar .connection-status{font-size:10px}#shell .topbar .topbar-back{padding:9px 9px;font-size:13px}}
+@media(max-width:600px){#shell .topbar{gap:7px;padding-inline:8px}#shell .topbar .brand-button img{width:94px}#shell .topbar .top-actions{gap:6px}#shell .topbar .top-actions .icon-button{padding:8px 9px;min-height:42px;font-size:20px}#shell .topbar .top-actions .icon-button span{display:none}#shell .topbar .connection-status{font-size:10px}#shell .topbar .topbar-back{padding:11px 13px;font-size:15px;min-height:50px}}
 @media print{#shell .topbar .topbar-back{display:none!important}.report-view .report-controls{display:none!important}}
 
 .active-warehouse-hint{margin:8px 0 14px;padding:10px 14px;background:#f0f7fb;color:#355e79;border-radius:11px;font-size:13px;font-weight:700}
