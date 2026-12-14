@@ -1,3 +1,6 @@
+-- Aplicada en Supabase control-cargas-movil el 14/12/2026 con el OK de Jose
+-- (supabase_migrations.schema_migrations, versión 20261214224733, nombre visura_p3_ajustes_panel).
+-- NO volver a aplicar en producción.
 -- VISURA PRUEBA_3 · Ajustes manuales del panel de cargas compartidos entre dispositivos.
 -- Solo guarda el destino (CORUÑA/FERROL) y la ruta escritos a mano en el panel.
 -- Tabla y función NUEVAS: no cambia tablas, políticas ni funciones existentes.
