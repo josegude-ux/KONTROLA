@@ -1,11 +1,16 @@
 import {createClient} from "../vendor/supabase.mjs";
 import {SUPABASE_URL,SUPABASE_KEY} from "./config.mjs";
+import {publicarPdfEnServidor} from "./preparacion-publicacion.mjs";
 
 // PRUEBA_3 · Sincronización del panel de cargas entre dispositivos.
 // Cada carga publicada en el servidor (kontrola_cargas + PDF original en kontrola-pdfs)
 // se descarga en los dispositivos del almacén que aún no la tienen y se importa con el
-// mismo lector de PDF del panel. Solo LECTURA en el servidor: no crea, cambia ni borra
-// nada en Supabase. Lo que ya existe en el dispositivo nunca se sustituye ni se borra.
+// mismo lector de PDF del panel. Lo que ya existe en el dispositivo nunca se sustituye ni se borra.
+// En sentido contrario, las cargas importadas en este dispositivo que no llegaron a publicarse
+// (por ejemplo en iPhone, o sin cobertura) se publican con el flujo normal de Preparación,
+// solo si el usuario es responsable o administración y la carga no está descartada.
+// Los cambios hechos a mano de destino y ruta se guardan en visura_p3_ajustes (cola local si no
+// hay red) y se aplican en los demás dispositivos. Gana el último cambio recibido por el servidor.
 export const ALMACEN_P3="COR_01_COR";
 export const BUCKET_PDF="kontrola-pdfs";
 export const DIAS_RECIENTES=7;
@@ -41,22 +46,157 @@ export function seleccionarCargasParaDescargar(rows,localLoads,{normalizar=s=>St
  return out;
 }
 export function resumenRonda(res){
- const n=res.importadas||0;
- if(!n)return "";
- return n===1?"Recibida 1 carga del servidor.":"Recibidas "+n+" cargas del servidor.";
+ const n=res.importadas||0,e=res.enviadas||0,partes=[];
+ if(n)partes.push(n===1?"Recibida 1 carga del servidor.":"Recibidas "+n+" cargas del servidor.");
+ if(e)partes.push(e===1?"Enviada al servidor 1 carga que faltaba.":"Enviadas al servidor "+e+" cargas que faltaban.");
+ const a=res.ajustesRecibidos||0;
+ if(a)partes.push(a===1?"Actualizado 1 destino o ruta cambiado en otro aparato.":"Actualizados "+a+" destinos o rutas cambiados en otro aparato.");
+ return partes.join(" ");
+}
+// Cargas del dispositivo que pueden faltar en el servidor: importadas aquí, recientes,
+// activas y con huella válida. Se comprueba después contra el servidor antes de enviar.
+export function candidatasParaEnviar(locales,{desde,dia,esActiva=()=>true,omitir=new Set(),normalizar=s=>String(s||"").trim().toUpperCase(),max=MAX_POR_RONDA,ahora=new Date()}={}){
+ const out=[],vistos=new Set();
+ // Lo importado hace menos de 3 minutos lo está publicando todavía la importación normal.
+ const limite=ahora.getTime()-180000;
+ for(const r of Array.isArray(locales)?locales:[]){
+  if(!r||r.origen==="servidor"||!HASH.test(String(r.pdfHash||"")))continue;
+  let codigo;try{codigo=normalizar(r.id);}catch{continue;}
+  if(!CODE.test(codigo)||codigo!==r.id||vistos.has(codigo)||omitir.has(codigo+"|"+r.pdfHash))continue;
+  if(Date.parse(r.updatedAt||"")>limite)continue;
+  const d=typeof dia==="function"?dia(r):"";
+  if(!FECHA.test(d)||(desde&&d<desde))continue;
+  let activa=false;try{activa=esActiva(r)===true;}catch{}
+  if(!activa)continue;
+  vistos.add(codigo);out.push(r);
+  if(out.length>=max)break;
+ }
+ return out;
 }
 
-export function crearSincronizacionPanel({getLoads,importar,notice=()=>{},render=()=>{},normalizar,client=null,intervaloMs=120000,almacen=ALMACEN_P3,ahora=()=>new Date()}){
+export const CAMPOS_AJUSTE=Object.freeze({destino:"destination",ruta:"route"});
+const DESTINOS=new Set(["","CORUÑA","FERROL"]);
+export function ajusteValido(campo,valor){
+ const v=String(valor??"").trim();
+ if(campo==="destino")return DESTINOS.has(v);
+ if(campo==="ruta")return v.length<=120;
+ return false;
+}
+// Cambios del servidor que hay que aplicar a las cargas del dispositivo. No toca un campo con
+// un cambio propio aún pendiente de enviar.
+export function ajustesParaAplicar(filas,locales,pendientes={}){
+ const porId=new Map((Array.isArray(locales)?locales:[]).map(r=>[r?.id,r]));
+ const out=[];
+ for(const f of Array.isArray(filas)?filas:[]){
+  const r=porId.get(f?.codigo);if(!r)continue;
+  const cambios={};
+  for(const [campo,propiedad] of Object.entries(CAMPOS_AJUSTE)){
+   const valor=f[campo];
+   if(valor==null||!ajusteValido(campo,valor))continue;
+   if(pendientes[f.codigo+"|"+campo])continue;
+   if(String(r[propiedad]??"")!==valor)cambios[propiedad]=valor;
+  }
+  if(Object.keys(cambios).length)out.push({codigo:f.codigo,cambios});
+ }
+ return out;
+}
+
+export function crearSincronizacionPanel({getLoads,importar,notice=()=>{},render=()=>{},normalizar,client=null,intervaloMs=120000,almacen=ALMACEN_P3,ahora=()=>new Date(),
+ envio=null,ajustes=null}){
+ // ajustes: {storage, clave, aplicar(codigo,cambios)->bool}
+ // envio: {leerOriginal(id)->Blob|null, huella(blob)->hex, dia(r)->"AAAA-MM-DD", esActiva(r)->bool}
  if(typeof importar!=="function"||typeof getLoads!=="function")throw Error("Sincronización del panel mal configurada.");
  const db=client||createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
  // Cargas que no se han podido importar en este dispositivo: no se reintentan en bucle.
  const omitir=new Set();
- let ocupado=false,timer=null,detenido=false;
+ const omitirEnvio=new Set();
+ let ocupado=false,timer=null,detenido=false,perfil=null;
+ async function puedePublicar(){
+  if(!perfil){
+   const {data,error}=await db.rpc("kontrola_mi_perfil");
+   if(error)throw error;
+   perfil=(Array.isArray(data)?data[0]:data)||{};
+  }
+  return perfil.activo===true&&["responsable","administrador"].includes(perfil.rol);
+ }
+ async function publicar({file,parsed}){
+  if(!(await puedePublicar()))throw Error("Solo responsable o administración puede publicar desde Preparación");
+  const bytes=await (typeof file.arrayBuffer==="function"?file.arrayBuffer():new Response(file).arrayBuffer());
+  return publicarPdfEnServidor({client:db,bucket:BUCKET_PDF,name:file.name||(parsed.id+".pdf"),bytes,parsed});
+ }
+ function leerCola(){
+  if(!ajustes)return {};
+  try{const v=JSON.parse(ajustes.storage.getItem(ajustes.clave)||"{}");return v&&typeof v==="object"&&!Array.isArray(v)?v:{};}catch{return {};}
+ }
+ function escribirCola(cola){try{ajustes.storage.setItem(ajustes.clave,JSON.stringify(cola));return true;}catch{return false;}}
+ function guardarAjuste(codigo,campo,valor){
+  if(!ajustes||!(campo in CAMPOS_AJUSTE)||!CODE.test(String(codigo||"")))return false;
+  const v=String(valor??"").trim();
+  if(!ajusteValido(campo,v))return false;
+  const cola=leerCola();cola[codigo+"|"+campo]={codigo,campo,valor:v,en:ahora().toISOString()};
+  const ok=escribirCola(cola);
+  void enviarAjustes().catch(()=>{});
+  return ok;
+ }
+ let enviandoAjustes=null;
+ function enviarAjustes(res={ajustesEnviados:0,errores:[]}){
+  if(!ajustes)return Promise.resolve(res);
+  if(enviandoAjustes)return enviandoAjustes.then(()=>res);
+  enviandoAjustes=(async()=>{
+   if(typeof navigator!=="undefined"&&navigator.onLine===false)return res;
+   for(const [clave,item] of Object.entries(leerCola())){
+    if(detenido)break;
+    const {error}=await db.rpc("visura_p3_guardar_ajuste",{p_almacen:almacen,p_codigo:item.codigo,p_campo:item.campo,p_valor:item.valor});
+    const cola=leerCola();
+    if(error){
+     // Datos o permisos rechazados por el servidor: no se reintentan. Fallo de red: se conservan.
+     const definitivo=["22023","42501"].includes(String(error.code||""));
+     res.errores.push(item.codigo+": "+String(error.message||error));
+     if(!definitivo)break;
+    }else res.ajustesEnviados++;
+    // Solo se retira si nadie lo ha vuelto a cambiar mientras se enviaba.
+    if(cola[clave]&&cola[clave].en===item.en){delete cola[clave];escribirCola(cola);}
+   }
+   return res;
+  })().finally(()=>{enviandoAjustes=null;});
+  return enviandoAjustes;
+ }
+ async function recibirAjustes(res){
+  if(!ajustes||detenido)return;
+  const desde=new Date(ahora().getTime()-14*86400000).toISOString();
+  const {data,error}=await db.from("visura_p3_ajustes").select("codigo,destino,ruta,actualizado_en")
+   .eq("almacen",almacen).gte("actualizado_en",desde).order("actualizado_en",{ascending:true}).limit(1000);
+  if(error)throw error;
+  for(const a of ajustesParaAplicar(data,getLoads(),leerCola())){
+   if(ajustes.aplicar(a.codigo,a.cambios))res.ajustesRecibidos++;
+  }
+ }
+ async function enviarPendientes(res,desde){
+  if(!envio||detenido||!(await puedePublicar()))return;
+  const candidatas=candidatasParaEnviar(getLoads(),{desde,dia:envio.dia,esActiva:envio.esActiva,omitir:omitirEnvio,normalizar,ahora:ahora()});
+  if(!candidatas.length)return;
+  const {data,error}=await db.from("kontrola_cargas").select("codigo").eq("almacen",almacen).in("codigo",candidatas.map(r=>r.id));
+  if(error)throw error;
+  const enServidor=new Set((data||[]).map(r=>r.codigo));
+  for(const r of candidatas){
+   if(detenido)break;
+   if(enServidor.has(r.id))continue;
+   const marca=r.id+"|"+r.pdfHash;
+   try{
+    const blob=await envio.leerOriginal(r.id);
+    if(!blob||await envio.huella(blob)!==r.pdfHash){omitirEnvio.add(marca);continue;}
+    const file=new File([blob],r.id+".pdf",{type:"application/pdf"});
+    await publicar({file,parsed:r});
+    omitirEnvio.add(marca);
+    res.enviadas++;
+   }catch(err){res.errores.push(r.id+": "+String(err?.message||err));omitirEnvio.add(marca);}
+  }
+ }
  async function sincronizar(){
   if(ocupado||detenido)return {importadas:0,omitidas:0,ocupado:true};
   if(typeof navigator!=="undefined"&&navigator.onLine===false)return {importadas:0,omitidas:0,sinRed:true};
   ocupado=true;
-  const res={importadas:0,omitidas:0,errores:[]};
+  const res={importadas:0,omitidas:0,enviadas:0,ajustesEnviados:0,ajustesRecibidos:0,errores:[]};
   try{
    const {data:sesion}=await db.auth.getUser();
    if(!sesion?.user)return res;
@@ -81,7 +221,9 @@ export function crearSincronizacionPanel({getLoads,importar,notice=()=>{},render
      else {res.omitidas++;if(r!=="existe")omitir.add(marca);}
     }catch(err){res.errores.push(row.codigo+": "+String(err?.message||err));omitir.add(marca);}
    }
-   if(res.importadas)render();
+   try{await enviarPendientes(res,desde);}catch(err){res.errores.push("envío: "+String(err?.message||err));}
+   try{await enviarAjustes(res);await recibirAjustes(res);}catch(err){res.errores.push("ajustes: "+String(err?.message||err));}
+   if(res.importadas||res.ajustesRecibidos)render();
    const texto=resumenRonda(res);
    if(texto)notice(texto,"ok");
    return res;
@@ -93,5 +235,5 @@ export function crearSincronizacionPanel({getLoads,importar,notice=()=>{},render
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")lanzar();});
   timer=setInterval(()=>{if(document.visibilityState==="visible")lanzar();},intervaloMs);
  }
- return {sincronizar,detener(){detenido=true;if(timer)clearInterval(timer);}};
+ return {sincronizar,publicar,guardarAjuste,detener(){detenido=true;if(timer)clearInterval(timer);}};
 }

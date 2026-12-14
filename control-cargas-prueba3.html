@@ -584,6 +584,15 @@ if(window.parent!==window){
 // Envía el PDF y su lectura a la aplicación principal, que lo publica en el servidor.
 // La copia local ya está guardada; si el servidor rechaza el PDF, se informa sin borrarla.
 async function enviarImportacionServidor(file,parsed){
+ // Panel abierto solo (iPhone): no hay ventana de VISURA PREPARA que publique; se publica desde aquí.
+ if(window.parent===window){
+  try{
+   if(!panelSync)throw new Error('conexión con el servidor no disponible; se enviará al volver a abrir el panel');
+   const r=await panelSync.publicar({file,parsed});
+   notify('Publicado en el servidor: '+r.codigo+(r.revision!=null?' (revisión '+r.revision+')':'')+'.');
+  }catch(error){notify('PDF guardado en este dispositivo, pero no publicado en el servidor: '+(error.message||error),'warn')}
+  return;
+ }
  try{
   const bytes=await blobArrayBuffer(file);
   window.parent.postMessage({type:'kontrola-importar-pdf',name:file.name,bytes,parsed},location.origin,[bytes]);
@@ -1010,7 +1019,7 @@ function list(){
  syncSelectionUI();
 }
 $('loadList').addEventListener('change',e=>{
- const destination=e.target.closest('select[data-destination-id]');if(destination){const r=loads.find(x=>x.id===destination.dataset.destinationId);if(!r)return;const old=r.destination;r.destination=destination.value;if(!persist())r.destination=old;list();return;}
+ const destination=e.target.closest('select[data-destination-id]');if(destination){const r=loads.find(x=>x.id===destination.dataset.destinationId);if(!r)return;const old=r.destination;r.destination=destination.value;if(!persist())r.destination=old;else panelSync?.guardarAjuste(r.id,'destino',r.destination);list();return;}
  const el=e.target.closest('input[data-select-id]');
  if(!el)return;
  if(el.checked)selectedIds.add(el.dataset.selectId);else selectedIds.delete(el.dataset.selectId);
@@ -1063,7 +1072,7 @@ function openDetail(id){chosen=loads.find(r=>r.id===id);if(!chosen)return;
  $('p3Controlled').disabled=!p3Controller||status==='Finalizada';
  $('p3Reassign').disabled=!p3Controller||status!=='En preparación';
 }
-$('saveRoute').addEventListener('click',()=>{if(!chosen)return;const previous=chosen.route;chosen.route=$('loadRoute').value.trim();if(!persist())chosen.route=previous;list();openDetail(chosen.id)});
+$('saveRoute').addEventListener('click',()=>{if(!chosen)return;const previous=chosen.route;chosen.route=$('loadRoute').value.trim();if(!persist())chosen.route=previous;else panelSync?.guardarAjuste(chosen.id,'ruta',chosen.route);list();openDetail(chosen.id)});
 $('back').addEventListener('click',()=>{$('detail').classList.remove('show');list()});
 $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;list()});
 $('operator').addEventListener('change',()=>{if(chosen){chosen.operator=$('operator').value;persist()}});
@@ -1417,7 +1426,7 @@ async function printSelectedLoads(){
  }
 }
 
-$('coldDestinations').addEventListener('change',e=>{const id=e.target.dataset.destinationId;const r=loads.find(x=>x.id===id);if(r){const old=r.destination;r.destination=e.target.value;if(!persist())r.destination=old;list();}});
+$('coldDestinations').addEventListener('change',e=>{const id=e.target.dataset.destinationId;const r=loads.find(x=>x.id===id);if(r){const old=r.destination;r.destination=e.target.value;if(!persist())r.destination=old;else panelSync?.guardarAjuste(r.id,'destino',r.destination);list();}});
 let ultimasFichas=[];
 $('generateAll').addEventListener('click',async()=>{
  if(importing||generating)return;
@@ -1676,7 +1685,7 @@ async function importarCargaServidor({file,codigo,hash}){
  }finally{importing=false;}
 }
 let panelSync=null;
-import('./src/prueba3-panel-sync.mjs').then(m=>{panelSync=m.crearSincronizacionPanel({getLoads:()=>loads,importar:importarCargaServidor,normalizar:normalizarLP,render:list,notice:notify});return panelSync.sincronizar();}).catch(error=>{notify('No se han podido recibir cargas del servidor: '+String(error?.message||error).replace(/[.\s]+$/,'')+'. Los datos de este dispositivo siguen intactos.','warn');});
+import('./src/prueba3-panel-sync.mjs').then(m=>{panelSync=m.crearSincronizacionPanel({getLoads:()=>loads,importar:importarCargaServidor,normalizar:normalizarLP,render:list,notice:notify,envio:{leerOriginal,huella:fingerprint,dia:dayOf,esActiva:r=>{if(r.estado_descarte==='descartada')return false;const e=descarteAdapter.consultarEstado(r.id,{cargaLocal:r});/* Sin registro de descartes en el aparato: aquí no se ha descartado nada. */return e.estado==='activa'||(e.estado==='indeterminado'&&e.ausente===true&&!e.afectado);}},ajustes:{storage:localStorage,clave:'visura_p3_ajustes_pendientes'+VISURA_SCOPE,aplicar:(codigo,cambios)=>{const r=loads.find(x=>x.id===codigo);if(!r)return false;const antes={...r};Object.assign(r,cambios);if(!persist()){Object.assign(r,antes);return false;}return true;}}});return panelSync.sincronizar();}).catch(error=>{notify('No se han podido recibir cargas del servidor: '+String(error?.message||error).replace(/[.\s]+$/,'')+'. Los datos de este dispositivo siguen intactos.','warn');});
 import('./src/prueba3-tiempos.mjs').then(m=>m.iniciarTiemposPrueba3({scope:VISURA_SCOPE.slice(8),getLoads:()=>loads,render:list,openLocal:openDetail,readOriginal:leerOriginal,notice:notify,enDiaEnCurso:r=>dayOf(r)===diaDeTrabajo()})).then(c=>{p3Controller=c;list();}).catch(error=>{notify('Control de tiempos compartido no disponible: '+String(error?.message||error).replace(/[.\s]+$/,'')+'. Los datos locales siguen intactos.','warn');});
 </script>
 </body></html>

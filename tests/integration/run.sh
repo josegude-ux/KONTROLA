@@ -38,11 +38,13 @@ done
 "${PSQL[@]}" -f tests/integration/workflow.sql >/tmp/kontrola-workflow.log
 "${PSQL[@]}" -f tests/integration/revisions.sql >/tmp/kontrola-revisions.log
 "${PSQL[@]}" -f tests/integration/operator-stats.sql >/tmp/kontrola-operator-stats.log
+"${PSQL[@]}" -f tests/integration/ajustes.sql >/tmp/kontrola-ajustes.log
 tests/integration/concurrency.sh "$DB"
 grep -q "KONTROLA_INTEGRATION_OK" /tmp/kontrola-workflow.log
 grep -q "KONTROLA_REVISION_OK" /tmp/kontrola-revisions.log
 grep -q "KONTROLA_OPERATOR_STATS_OK" /tmp/kontrola-operator-stats.log
+grep -q "VISURA_P3_AJUSTES_OK" /tmp/kontrola-ajustes.log
 # Propuesta de archivo: ejecutar SOLO en base aislada tras las pruebas principales.
 "${PSQL[@]}" -f tests/integration/archive.sql >/tmp/kontrola-archivo.log
 grep -q "KONTROLA_ARCHIVE_OK" /tmp/kontrola-archivo.log
-echo "KONTROLA_DATABASE_OK migrations=$(ls supabase/migrations/*.sql | wc -l | tr -d ' ') workflow=passed revisions=passed stats=passed concurrency=passed archive=passed"
+echo "KONTROLA_DATABASE_OK migrations=$(ls supabase/migrations/*.sql | wc -l | tr -d ' ') workflow=passed revisions=passed stats=passed ajustes=passed concurrency=passed archive=passed"

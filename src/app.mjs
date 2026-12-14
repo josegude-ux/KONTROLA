@@ -12,7 +12,7 @@ import {generarPdfHojas} from "./print-pdf.mjs";
 import {filtrarHistorial,resumenHistorial,formatoFechaCarga,csvHistorial,htmlResumenHistorial} from "./history.mjs";
 import {createAdminController} from "./admin.mjs";
 import {parsePdfFile} from "./pdf.mjs";
-import {payloadPublicacionPreparacion,hallazgosPublicacionPreparacion} from "./preparacion-publicacion.mjs";
+import {publicarPdfEnServidor} from "./preparacion-publicacion.mjs";
 import {cargasCabeceraPendiente,cabeceraLeida,cabeceraSinMetadatos,cargaHuecosPendientes} from "./legacy-header.mjs";
 import {capacidadDeCarga,evaluarHuecosCamion} from "./palet-viabilidad.mjs";
 const $=id=>document.getElementById(id);
@@ -688,20 +688,7 @@ async function enviarCargasPublicadasPrueba3(){
 async function publicarPdfPreparacion({name,bytes,parsed}){
   if(!client||!user)throw new Error("Sesión no disponible");
   if(!["responsable","administrador"].includes(profile?.rol))throw new Error("Solo responsable o administración puede publicar desde Preparación");
-  const payload=payloadPublicacionPreparacion(parsed);
-  const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("");
-  const {data,error}=await client.rpc("kontrola_reservar_importacion_preparacion",{p_codigo:payload.codigo,p_hash:hash,p_archivo:name,p_tamano:bytes.byteLength});
-  if(error)throw error;
-  const reserva=Array.isArray(data)?data[0]:data;
-  if(!reserva?.out_id||!reserva.out_documento_ruta)throw new Error("Reserva documental incompleta.");
-  if(reserva.out_estado!=="publicada"){
-    const {error:subidaError}=await client.storage.from(PDF_BUCKET).upload(reserva.out_documento_ruta,new Blob([bytes],{type:"application/pdf"}),{contentType:"application/pdf",upsert:false});
-    if(subidaError&&!/already exists|duplicate/i.test(String(subidaError.message||subidaError))&&Number(subidaError.statusCode||subidaError.status)!==409)throw subidaError;
-  }
-  const {data:publicada,error:publicarError}=await client.rpc("kontrola_publicar_preparacion",{p_importacion:reserva.out_id,p_carga:payload,p_hallazgos:hallazgosPublicacionPreparacion(parsed)});
-  if(publicarError)throw publicarError;
-  const fila=Array.isArray(publicada)?publicada[0]:publicada;
-  return {codigo:fila?.out_codigo||payload.codigo,revision:fila?.out_revision??null};
+  return publicarPdfEnServidor({client,bucket:PDF_BUCKET,name,bytes,parsed});
 }
 window.addEventListener("message",event=>{
   if(event.source!==$("prueba3Frame")?.contentWindow)return;

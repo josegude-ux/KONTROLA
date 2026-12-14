@@ -53,3 +53,25 @@ export function hallazgosPublicacionPreparacion(parsed){
   }
   return hallazgos;
 }
+
+const huellaSha256=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("");
+
+// Reserva, sube el PDF original y publica la carga (mismo flujo para la app y el panel PRUEBA_3).
+// La base de datos decide si el usuario puede publicar; aquí no se amplía ningún permiso.
+export async function publicarPdfEnServidor({client,bucket,name,bytes,parsed}){
+  if(!client)throw new Error("Sesión no disponible");
+  const payload=payloadPublicacionPreparacion(parsed);
+  const hash=await huellaSha256(bytes);
+  const {data,error}=await client.rpc("kontrola_reservar_importacion_preparacion",{p_codigo:payload.codigo,p_hash:hash,p_archivo:name,p_tamano:bytes.byteLength});
+  if(error)throw error;
+  const reserva=Array.isArray(data)?data[0]:data;
+  if(!reserva?.out_id||!reserva.out_documento_ruta)throw new Error("Reserva documental incompleta.");
+  if(reserva.out_estado!=="publicada"){
+    const {error:subidaError}=await client.storage.from(bucket).upload(reserva.out_documento_ruta,new Blob([bytes],{type:"application/pdf"}),{contentType:"application/pdf",upsert:false});
+    if(subidaError&&!/already exists|duplicate/i.test(String(subidaError.message||subidaError))&&Number(subidaError.statusCode||subidaError.status)!==409)throw subidaError;
+  }
+  const {data:publicada,error:publicarError}=await client.rpc("kontrola_publicar_preparacion",{p_importacion:reserva.out_id,p_carga:payload,p_hallazgos:hallazgosPublicacionPreparacion(parsed)});
+  if(publicarError)throw publicarError;
+  const fila=Array.isArray(publicada)?publicada[0]:publicada;
+  return {codigo:fila?.out_codigo||payload.codigo,revision:fila?.out_revision??null};
+}
