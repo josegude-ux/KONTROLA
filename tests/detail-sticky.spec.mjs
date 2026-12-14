@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 const source=readFileSync(new URL('../control-cargas-prueba3.html',import.meta.url),'utf8');
-const css=source.match(/<style>([\\s\\S]*?)<\\/style>/)?.[1];
+const css=source.match(/<style>([\s\S]*?)<\/style>/)?.[1];
 if(!css)throw new Error('No se encuentra CSS de PRUEBA_3');
 test('cabecera de detalle permanece fija durante scroll en iPhone y escritorio',async({page})=>{
  for(const viewport of [{width:390,height:844},{width:1366,height:768}]){
