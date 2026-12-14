@@ -1,0 +1,26 @@
+name: VISURA 200 cabecera fija detalle PRUEBA_3
+on:
+  push:
+    branches: [lab/200-detail-sticky-20261214]
+  pull_request:
+    branches: [main]
+    paths:
+      - control-cargas-prueba3.html
+      - tests/detail-sticky.spec.mjs
+      - playwright.detail-sticky.config.mjs
+      - .github/workflows/detail-sticky-lab.yml
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    container: mcr.microsoft.com/playwright:v1.58.2-noble
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false @playwright/test@1.58.2
+      - run: npx playwright test --config playwright.detail-sticky.config.mjs
