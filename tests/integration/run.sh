@@ -45,4 +45,4 @@ grep -q "KONTROLA_OPERATOR_STATS_OK" /tmp/kontrola-operator-stats.log
 # Propuesta de archivo: ejecutar SOLO en base aislada tras las pruebas principales.
 "${PSQL[@]}" -f tests/integration/archive.sql >/tmp/kontrola-archivo.log
 grep -q "KONTROLA_ARCHIVE_OK" /tmp/kontrola-archivo.log
-echo "KONTROLA_DATABASE_OK migrations=6 workflow=passed revisions=passed stats=passed concurrency=passed archive=passed"
+echo "KONTROLA_DATABASE_OK migrations=$(ls supabase/migrations/*.sql | wc -l | tr -d ' ') workflow=passed revisions=passed stats=passed concurrency=passed archive=passed"

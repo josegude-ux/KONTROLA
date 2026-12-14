@@ -18,6 +18,25 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # La publicación espera a que pasen también las pruebas de base de datos
+    # (migraciones, RLS y concurrencia), igual que en «Verificar KONTROLA».
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    services:
+      postgres:
+        image: postgres:16@sha256:9e2cf6287f25c3151f4c9421ccce2b17f3e60061c111a29165e0d2cdd9ff0a97
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - name: Obtener la rama de desarrollo
         uses: actions/checkout@v4
@@ -30,6 +49,8 @@ jobs:
         run: npm ci
       - name: Comprobar código y pruebas
         run: npm run check
+      - name: Migraciones, RLS y concurrencia (bloquea la publicación si falla)
+        run: npm run test:db
       - name: Comprobar dependencias de navegador
         run: |
           npm run build:vendor
