@@ -1650,6 +1650,33 @@ $('restoreInput').addEventListener('change',async e=>{const file=e.target.files[
 $('p3Controlled').addEventListener('click',async()=>{if(chosen&&p3Controller){await p3Controller.controlled(chosen);openDetail(chosen.id);}});
 $('p3Reassign').addEventListener('click',async()=>{if(chosen&&p3Controller){await p3Controller.reassign(chosen);openDetail(chosen.id);}});
 list();
+// Cargas publicadas en el servidor que faltan en este dispositivo: se descargan con su PDF
+// original y se importan con el mismo lector. Nunca sustituye ni borra cargas del dispositivo.
+async function importarCargaServidor({file,codigo,hash}){
+ if(importing)return 'ocupado';
+ let canon;try{canon=normalizarLP(codigo)}catch{return 'distinta'}
+ if(loads.some(r=>{try{return normalizarLP(r.id)===canon}catch{return r.id===canon}}))return 'existe';
+ if(await fingerprint(file)!==hash)return 'huella';
+ importing=true;
+ try{
+  const incoming=await readPdf(file);
+  if(!incoming.id)return 'distinta';
+  let leido;try{leido=normalizarLP(incoming.id)}catch{return 'distinta'}
+  if(leido!==canon)return 'distinta';
+  if(loads.some(r=>{try{return normalizarLP(r.id)===canon}catch{return r.id===canon}}))return 'existe';
+  incoming.id=canon;
+  const decision=descarteAdapter.decidirImportacion({lp:canon,hash,cargaLocal:null});
+  if(decision.accion!=='importar')return 'omitida';
+  const next={...revised(null,incoming,hash),origen:'servidor'};
+  await guardarOriginal(canon+'::'+hash,file);
+  await guardarOriginal(canon,file);
+  const previous=loads;loads=loads.concat(next);
+  if(!persist()){loads=previous;return 'sin_espacio';}
+  return 'importada';
+ }finally{importing=false;}
+}
+let panelSync=null;
+import('./src/prueba3-panel-sync.mjs').then(m=>{panelSync=m.crearSincronizacionPanel({getLoads:()=>loads,importar:importarCargaServidor,normalizar:normalizarLP,render:list,notice:notify});return panelSync.sincronizar();}).catch(error=>{notify('No se han podido recibir cargas del servidor: '+String(error?.message||error).replace(/[.\s]+$/,'')+'. Los datos de este dispositivo siguen intactos.','warn');});
 import('./src/prueba3-tiempos.mjs').then(m=>m.iniciarTiemposPrueba3({scope:VISURA_SCOPE.slice(8),getLoads:()=>loads,render:list,openLocal:openDetail,readOriginal:leerOriginal,notice:notify,enDiaEnCurso:r=>dayOf(r)===diaDeTrabajo()})).then(c=>{p3Controller=c;list();}).catch(error=>{notify('Control de tiempos compartido no disponible: '+String(error?.message||error).replace(/[.\s]+$/,'')+'. Los datos locales siguen intactos.','warn');});
 </script>
 </body></html>
