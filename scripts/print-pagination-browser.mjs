@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {chromium} from "playwright";
+import {chromium,webkit} from "playwright";
 import {getDocument} from "pdfjs-dist/legacy/build/pdf.mjs";
 
 const source=readFileSync(new URL("../control-cargas-prueba3.html",import.meta.url),"utf8");
@@ -32,5 +32,25 @@ test("Chromium: respeta originales, resúmenes y SIN UBICACIÓN sin páginas vac
   assert.match(pages[1],/REF-SIN-02/);
   assert.match(pages[2],/PREPARACIÓN LP26-PRUEBA-02/);
   assert.doesNotMatch(pages[2],/REF-SIN-01/);
+ }finally{await browser.close();}
+});
+
+
+test("WebKit: aplica las reglas CSS de impresión para evitar cortes y saltos redundantes",async()=>{
+ const browser=await webkit.launch({headless:true});
+ try{
+  const page=await browser.newPage();
+  await page.setContent('<!doctype html><html><head><style>'+css+'</style></head><body><section class="batch-summary"><section class="report-warning"><ul><li>Incidencia</li></ul></section><div class="report-missing">Sin ubicación</div></section><div class="batch-blank"></div></body></html>');
+  await page.emulateMedia({media:"print"});
+  const styles=await page.evaluate(()=>{
+   const read=(selector)=>{const e=document.querySelector(selector);const s=getComputedStyle(e);return {breakInside:s.breakInside,breakBefore:s.breakBefore,breakAfter:s.breakAfter};};
+   return {summary:read(".batch-summary"),warning:read(".report-warning"),item:read(".report-warning li"),missing:read(".report-missing"),blank:read(".batch-blank")};
+  });
+  assert.equal(styles.summary.breakInside,"avoid");
+  assert.equal(styles.warning.breakInside,"avoid");
+  assert.equal(styles.item.breakInside,"avoid");
+  assert.equal(styles.missing.breakInside,"avoid");
+  assert.notEqual(styles.blank.breakBefore,"page");
+  assert.equal(styles.blank.breakAfter,"page");
  }finally{await browser.close();}
 });
