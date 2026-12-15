@@ -404,6 +404,7 @@ import {normalizarLP} from "./src/control-cargas-lp.mjs";
 import {normalizeP3Remote,remoteP3Filtered,countRemoteUndated,operatingP3Route,matchesOperatingP3Route} from "./src/prueba3-filtros.mjs";
 import {crearAdaptadorLocalDescarte} from "./src/control-cargas-descarte-adapter.mjs";
 import {leerObservacionesCabecera} from "./src/core.mjs";
+import {apodoRepartidor} from "./src/apodos-repartidores.mjs";
 const VISURA_SCOPE=(()=>{const value=new URLSearchParams(location.search).get("visura_scope")||"";return /^[a-f0-9]{24}$/.test(value)?"_visura_"+value:"";})();
 if(!VISURA_SCOPE){document.body.textContent="Abre Control de Cargas desde tu sesión de VISURA PREPARA.";throw Error("Falta contexto de usuario de VISURA");}
 // PDF.js publicado con la aplicación (vendor/): funciona sin conexión y sin depender de un CDN externo.
@@ -789,7 +790,7 @@ function reportHTML(loads,destination,date){
  const rows=key=>selected.flatMap(l=>l[key].map(p=>({load:l,...p})));
  const table=(title,key,barrel=false)=>{
  const products=rows(key);
- return `<table class="${barrel?'barrels':''}"><colgroup><col style="width:12%"><col style="width:24%"><col style="width:44%"><col style="width:9%"><col style="width:11%"></colgroup><thead><tr><th colspan="5" class="section">${title}</th></tr><tr><th>N.º carga</th><th>Repartidor</th><th>Descripción</th><th>Cantidad</th><th>Peso real</th></tr></thead><tbody>${products.length?products.map(p=>`<tr><td>${esc(p.load.id)}</td><td>${esc(p.load.driver.replace(/\b(?:DF|CF|BF)\d+\s*/g,''))}</td><td>${esc(p.description)}</td><td class="qty">${p.qty.toLocaleString('es-ES',{maximumFractionDigits:3})}</td><td></td></tr>`).join(''):'<tr><td colspan="5">Sin referencias para este apartado.</td></tr>'}</tbody></table>`;
+ return `<table class="${barrel?'barrels':''}"><colgroup><col style="width:12%"><col style="width:24%"><col style="width:44%"><col style="width:9%"><col style="width:11%"></colgroup><thead><tr><th colspan="5" class="section">${title}</th></tr><tr><th>N.º carga</th><th>Repartidor</th><th>Descripción</th><th>Cantidad</th><th>Peso real</th></tr></thead><tbody>${products.length?products.map(p=>`<tr><td>${esc(p.load.id)}</td><td>${esc(apodoRepartidor(p.load.driver.replace(/\b(?:DF|CF|BF)\d+\s*/g,'')))}</td><td>${esc(p.description)}</td><td class="qty">${p.qty.toLocaleString('es-ES',{maximumFractionDigits:3})}</td><td></td></tr>`).join(''):'<tr><td colspan="5">Sin referencias para este apartado.</td></tr>'}</tbody></table>`;
  };
  return `<!doctype html><html lang="es"><meta charset="utf-8"><title>FRIO_${destination}_${date.replaceAll('/','-')}</title><style>@page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{font:12px Arial;color:#111;margin:20px}h1{text-align:center;font-size:22px;margin:0 0 8px}.date{text-align:center;font-size:14px;font-weight:bold;margin-bottom:22px}table{border-collapse:collapse;width:100%;table-layout:fixed;margin-bottom:24px}th,td{border:1px solid #222;padding:10px 7px;overflow-wrap:anywhere}th{text-align:left;background:#aaa;color:#fff}th.section{text-align:center;background:#d9ebf6;color:#111}td{height:36px}tbody tr:nth-child(odd){background:#b9e2ed}.barrels th.section{background:#fff1ca}.barrels tbody tr:nth-child(odd){background:#fff8df}.qty{text-align:right}tr{break-inside:avoid}thead{display:table-header-group}.note{font-size:10px;color:#555}button{padding:10px 18px;margin-bottom:20px}@media print{body{margin:0}button{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style><button onclick="window.print()">Imprimir / Guardar PDF</button><h1>FRÍO ${esc(destination)}</h1><div class="date">Fecha: ${esc(date)}</div>${table('FRÍO REFRIGERADO','cold')}${destination==='FERROL'?table('BARRILES','barrels',true):''}<p class="note">Mercancía de COR_01_COR · ${selected.length} cargas revisadas · Peso real para cumplimentar.</p></html>`;
 }
@@ -1482,7 +1483,7 @@ $('generateAll').addEventListener('click',async()=>{
 function fichaFrioIndividual(r){
  const items=(Array.isArray(r.cold)?r.cold:[]).filter(p=>p&&p.location==='ZFRIO'&&typeof p.qty==='number'&&Number.isFinite(p.qty)&&p.qty>0);
  if(!items.length)return '';
- const driver=driverOf(r),plate=plateOf(r),id=String(r.id||'').trim();
+ const driver=apodoRepartidor(driverOf(r)),plate=plateOf(r),id=String(r.id||'').trim();
  if(!driver||!id)throw new Error('Falta repartidor o número de carga en '+(r.id||'?'));
  const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const products=items.map(p=>({name:String(p.description||p.sku||'PRODUCTO SIN DESCRIPCIÓN'),qty:p.qty,unit:String(p.unit||'').trim()}));
