@@ -1175,3 +1175,11 @@ footer{padding:18px;text-align:center;background:#fff;border-top:1px solid #e6e8
 #preparacionR5Host{margin-top:12px}
 #preparacionR5Frame{display:block;width:100%;height:min(78dvh,1000px);min-height:520px;max-width:100%;border:1px solid #dbe3ec;border-radius:12px;background:#f3f6fa}
 @media(max-width:700px){#preparacionR5Frame{height:72vh;min-height:480px;border-radius:8px}}
+/* 0.3.63 · Etiquetas de carga */
+.v15-subprep .v15-subprep__card.v15-subprep__card--etiquetas{--card-tone:#a35a00}
+.v15-subprep .v15-subprep__card.v15-subprep__card--etiquetas::before{background-image:url('./assets/preparacion-a-r1l1/cargas.webp')}
+.etiquetas-lista{display:grid;gap:8px;margin:14px 0 0;padding-left:28px}
+.etiquetas-lista li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;padding:8px 10px;border:1px solid #e3c7c9;border-radius:10px;color:#c8102e}
+.etiquetas-lista li b{white-space:nowrap}
+.etiquetas-lista li small{font-weight:700;white-space:nowrap}
+@media(max-width:650px){.etiquetas-lista li{grid-template-columns:1fr}.etiquetas-lista li small{white-space:normal}}
