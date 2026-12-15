@@ -1,4 +1,5 @@
 import {mountControlHorario} from "./control-horario/control-horario.mjs";
+import {mountEtiquetasCarga} from "./etiquetas-carga-ui.mjs";
 import {fechaAlmacen} from "./business-date.mjs";
 import {fechaOperativa,fechaCargaAcreditada,fechaRecepcionAcreditada,verificablesHoy,sinFechaVerificables,pendientesRecepcion,resetJornada} from "./control-cargas-jornada.mjs";
 import {articulosDeCargas,buscarArticulosDeCargas,ubicacionesEnCargas,validarVistaPreviaMovimiento} from "./prepara-consulta.mjs";
@@ -621,6 +622,9 @@ $("preparacionMovimientos").addEventListener("click",()=>{
     if(articulosWarehouse!==selectedWarehouse)refrescarArticulosCargas();
   }
 });
+const etiquetasCarga=mountEtiquetasCarga({$});
+$("preparacionEtiquetas").addEventListener("click",()=>{if(switchView("preparacionEtiquetasView"))etiquetasCarga.reiniciar();});
+$("backFromPreparacionEtiquetas").addEventListener("click",()=>switchView("preparacionMenuView"));
 $("articulosBuscar").addEventListener("input",renderConsultaArticulos);
 $("articulosActualizar").addEventListener("click",()=>refrescarArticulosCargas());
 $("movimientosConsultarOrigenes").addEventListener("click",()=>refrescarArticulosCargas());
@@ -831,6 +835,7 @@ $("globalBack").addEventListener("click",()=>{
     controlHorarioView:"backFromControlHorario",
     preparacionArticulosView:"backFromPreparacionArticulos",
     preparacionMovimientosView:"backFromPreparacionMovimientos",
+    preparacionEtiquetasView:"backFromPreparacionEtiquetas",
     cargasHistoryView:"backFromHistory",
     controlCargasFlujosView:"backFromControlFlujos",
     controlRecepcionView:"backFromControlRecepcion",

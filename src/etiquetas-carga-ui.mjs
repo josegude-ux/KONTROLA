@@ -1,0 +1,96 @@
+// Pantalla «Etiquetas de carga»: se eligen una o varias hojas de carga en PDF
+// y se descarga un PDF con las etiquetas (2 por folio, sin repetir clientes).
+// No escribe en el servidor ni guarda nada en el aparato.
+import {extraerCabeceras,quitarDuplicados,generarPdfEtiquetas,nombreArchivoEtiquetas} from "./etiquetas-carga.mjs";
+
+let pdfjsPromise;
+function pdfEngine(){
+  if(!pdfjsPromise)pdfjsPromise=import("../vendor/pdf.min.mjs").then(module=>{
+    module.GlobalWorkerOptions.workerSrc=new URL("../vendor/pdf.worker.min.mjs",import.meta.url).href;
+    return module;
+  }).catch(error=>{pdfjsPromise=null;throw error;});
+  return pdfjsPromise;
+}
+
+export async function leerPaginasPdf(file){
+  const engine=await pdfEngine();
+  const task=engine.getDocument({data:new Uint8Array(await file.arrayBuffer())});
+  const pdf=await task.promise,pages=[];
+  try{
+    for(let number=1;number<=pdf.numPages;number++){
+      const page=await pdf.getPage(number);
+      const viewport=page.getViewport({scale:1});
+      const content=await page.getTextContent();
+      pages.push({number,items:content.items.filter(i=>typeof i.str==="string").map(i=>({
+        text:i.str,x:i.transform?.[4]??0,y:viewport.height-(i.transform?.[5]??0)
+      }))});
+    }
+    return pages;
+  }finally{await task.destroy();}
+}
+
+export function mountEtiquetasCarga({$}){
+  const input=$("etiquetasArchivos"),estado=$("etiquetasEstado"),lista=$("etiquetasLista");
+  const generar=$("etiquetasGenerar"),limpiarBtn=$("etiquetasLimpiar");
+  let cabeceras=[],busy=false;
+  const setEstado=(texto,nivel="")=>{estado.textContent=texto;estado.className="status "+nivel;};
+
+  function pintar(){
+    const {etiquetas,duplicadas}=quitarDuplicados(cabeceras);
+    lista.replaceChildren();
+    for(const e of etiquetas){
+      const fila=document.createElement("li");
+      const ruta=document.createElement("b");ruta.textContent=e.ruta;
+      const cliente=document.createElement("span");cliente.textContent=e.cliente;
+      const carga=document.createElement("small");carga.textContent=e.carga;
+      fila.append(ruta,cliente,carga);lista.appendChild(fila);
+    }
+    generar.disabled=busy||!etiquetas.length;
+    limpiarBtn.disabled=busy||!cabeceras.length;
+    return {etiquetas,duplicadas};
+  }
+
+  function reiniciar(){cabeceras=[];input.value="";pintar();setEstado("Elige una o varias hojas de carga en PDF.");}
+
+  input.addEventListener("change",async()=>{
+    const files=[...(input.files||[])];
+    if(!files.length||busy)return;
+    busy=true;pintar();
+    const fallidos=[],sinCabecera=[];
+    try{
+      for(const [i,file] of files.entries()){
+        setEstado("Leyendo "+(i+1)+" de "+files.length+": "+file.name+"…");
+        try{
+          const nuevas=extraerCabeceras(await leerPaginasPdf(file),file.name);
+          if(!nuevas.length)sinCabecera.push(file.name);
+          cabeceras.push(...nuevas);
+        }catch{fallidos.push(file.name);}
+      }
+    }finally{busy=false;input.value="";}
+    const {etiquetas,duplicadas}=pintar();
+    const partes=[etiquetas.length+" etiqueta"+(etiquetas.length===1?"":"s")+" ("+Math.ceil(etiquetas.length/2)+" folio"+(Math.ceil(etiquetas.length/2)===1?"":"s")+")"];
+    if(duplicadas)partes.push(duplicadas+" repetida"+(duplicadas===1?"":"s")+" no se imprime"+(duplicadas===1?"":"n"));
+    if(sinCabecera.length)partes.push("sin clientes en: "+sinCabecera.join(", "));
+    if(fallidos.length)partes.push("no se pudo leer: "+fallidos.join(", "));
+    setEstado(partes.join(" · "),fallidos.length||sinCabecera.length?"error":"ok");
+  });
+
+  generar.addEventListener("click",async()=>{
+    const {etiquetas}=quitarDuplicados(cabeceras);
+    if(!etiquetas.length||busy)return;
+    busy=true;pintar();setEstado("Generando PDF de etiquetas…");
+    try{
+      const bytes=await generarPdfEtiquetas(etiquetas);
+      const blob=new Blob([bytes],{type:"application/pdf"});
+      const url=URL.createObjectURL(blob),link=document.createElement("a");
+      link.href=url;link.download=nombreArchivoEtiquetas(etiquetas);
+      document.body.appendChild(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),60000);
+      setEstado("PDF descargado: "+link.download+". Ábrelo e imprímelo en A4.","ok");
+    }catch(error){setEstado("No se pudo generar el PDF: "+(error?.message||error),"error");}
+    finally{busy=false;pintar();}
+  });
+
+  limpiarBtn.addEventListener("click",reiniciar);
+  return {reiniciar};
+}
