@@ -6,8 +6,8 @@ test("apodos de las hojas de frío",()=>{
  assert.equal(apodoRepartidor("ARIEL SEBASTIAN POSE PETRELLA"),"ARIEL");
  assert.equal(apodoRepartidor("DC2 Leonardo Germán Gisca Fernández"),"LEO");
  assert.equal(apodoRepartidor("DC2 LEONARDO GERMAN GISTRA FERNANDEZ"),"LEO");
- assert.equal(apodoRepartidor("JAYRO MANSO CAMPILLO"),"JAIRO");
- assert.equal(apodoRepartidor("Jairo Manso Campillo"),"JAIRO");
+ assert.equal(apodoRepartidor("JAYRO MANSO CAMPILLO"),"JAYRO");
+ assert.equal(apodoRepartidor("Jairo Manso Campillo"),"JAYRO");
  assert.equal(apodoRepartidor("JORGE DOPICO MEDIN"),"JORGE");
  assert.equal(apodoRepartidor("JORGE DO PICO MEDIN"),"JORGE");
  assert.equal(apodoRepartidor("FC126 MANUEL SANCHEZ AGILDA"),"MANOLIÑO");
@@ -36,5 +36,5 @@ test("la hoja de repartos usa el apodo en repartidor y acompañante",async()=>{
  assert.ok(s.includes("driverOf:driverCorto,companionOf:companionCorto"));
  const companion="Jairo Manso Campillo / RAUL FERNANDEZ BARBEITO";
  const corto=companion.split(' / ').map(apodoRepartidor).join(' / ');
- assert.equal(corto,"JAIRO / RAÚL");
+ assert.equal(corto,"JAYRO / RAÚL");
 });
