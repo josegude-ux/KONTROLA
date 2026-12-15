@@ -21,3 +21,11 @@ test("las hojas de frío usan el apodo",()=>{
  assert.ok(s.includes("esc(apodoRepartidor(p.load.driver"));
  assert.ok(readFileSync(new URL("../sw.js",import.meta.url),"utf8").includes('"./src/apodos-repartidores.mjs"'));
 });
+test("la hoja de repartos usa el apodo en repartidor y acompañante",async()=>{
+ const {renderHojaRepartoUnica}=await import("../src/prueba3-reparto-unico.mjs");
+ const s=readFileSync(new URL("../control-cargas-prueba3.html",import.meta.url),"utf8");
+ assert.ok(s.includes("driverOf:driverCorto,companionOf:companionCorto"));
+ const companion="Jairo Manso Campillo / RAUL FERNANDEZ BARBEITO";
+ const corto=companion.split(' / ').map(apodoRepartidor).join(' / ');
+ assert.equal(corto,"Jairo / Raúl");
+});

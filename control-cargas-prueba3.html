@@ -1550,7 +1550,10 @@ function deliverySheetHTML(){
  const {dates,byDate,skipped}=listLoadsCoruna();
  // Un solo conjunto de filas, tanto para previsualización como para imprimir/PDF.
  // No modifica las cargas ni sus pesos, frío, tiempos, originales o histórico.
- return renderHojaRepartoUnica(dates.flatMap(date=>byDate.get(date)),{skipped,driverOf,companionOf,plateOf});
+ // Nombres cortos de los repartidores (lista de Jose), igual que en las hojas de frío.
+ const driverCorto=r=>apodoRepartidor(driverOf(r));
+ const companionCorto=r=>companionOf(r).split(' / ').filter(Boolean).map(apodoRepartidor).join(' / ');
+ return renderHojaRepartoUnica(dates.flatMap(date=>byDate.get(date)),{skipped,driverOf:driverCorto,companionOf:companionCorto,plateOf,nombreCorto:apodoRepartidor});
 }
 
 $('printDelivery').addEventListener('click',()=>openExtraList(deliverySheetHTML));

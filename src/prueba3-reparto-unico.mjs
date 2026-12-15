@@ -62,7 +62,7 @@ export function seleccionarRepartoUnico(cargas,{almacenPermitido='COR_01_COR'}={
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /** Vista HTML única usada tal cual por previsualización y por la impresión/PDF existente. */
-export function renderHojaRepartoUnica(cargas,{dates=[],skipped=0,driverOf=r=>r.driver||'',companionOf=r=>r.companion||'',plateOf=r=>r.plate||r.truck||''}={}){
+export function renderHojaRepartoUnica(cargas,{dates=[],skipped=0,driverOf=r=>r.driver||'',companionOf=r=>r.companion||'',plateOf=r=>r.plate||r.truck||'',nombreCorto=n=>n}={}){
  const seleccion=seleccionarRepartoUnico(cargas);
  const fechas=[...new Set([...seleccion.filas.map(x=>x.fecha),...seleccion.incidencias.map(x=>x.fecha).filter(Boolean)])]
   .sort((a,b)=>a.split('/').reverse().join('').localeCompare(b.split('/').reverse().join('')));
@@ -78,7 +78,7 @@ export function renderHojaRepartoUnica(cargas,{dates=[],skipped=0,driverOf=r=>r.
  const pages=fechas.map(fecha=>{
   const filas=seleccion.filas.filter(f=>f.fecha===fecha),conFrio=filas.filter(f=>f.conFrio),sinFrio=filas.filter(f=>!f.conFrio);
   const incidencias=seleccion.incidencias.filter(i=>i.fecha===fecha);
-  const issues=incidencias.length?'<div class="lst-band">INCIDENCIAS ('+incidencias.length+')</div><ul>'+incidencias.map(i=>'<li>'+esc(i.repartidor||'Sin repartidor')+': '+esc(i.motivo)+'</li>').join('')+'</ul>':'';
+  const issues=incidencias.length?'<div class="lst-band">INCIDENCIAS ('+incidencias.length+')</div><ul>'+incidencias.map(i=>'<li>'+esc(i.repartidor?nombreCorto(i.repartidor):'Sin repartidor')+': '+esc(i.motivo)+'</li>').join('')+'</ul>':'';
   return '<article class="lst-page"><h1>HOJA DE REPARTO</h1><div class="lst-date">Fecha: '+esc(fecha)+'</div>'+section('CAMIONES QUE COGEN FRIO',conFrio,true)+section('CAMIONES SIN FRIO',sinFrio,false)+issues+'<div class="lst-band sum">RESUMEN: '+filas.length+' repartidores | Con frio: '+conFrio.length+' | Sin frio: '+sinFrio.length+' | Incidencias: '+incidencias.length+'</div></article>';
  }).join('');
  return {html:pages,summary:'Hoja de reparto · Coruña: '+seleccion.total+' repartidores · Con frio: '+seleccion.conFrio+' · Sin frio: '+seleccion.sinFrio+' · Incidencias: '+seleccion.incidencias.length+' · '+fechas.join(', ')+(skipped?' · '+skipped+' de Ferrol omitidas':'')+(seleccion.excluidas.length?' · '+seleccion.excluidas.length+' cargas excluidas':''),seleccion};
