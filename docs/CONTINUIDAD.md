@@ -1,3 +1,5 @@
+> **15/12/2026 · 0.3.66 (rama `feat/apodos-hojas-frio-20261215`).** Las hojas de frío (ficha individual y listado FRÍO) imprimen el nombre corto del repartidor según la lista de Jose (`src/apodos-repartidores.mjs`). Sin lista → nombre completo.
+
 > **15/12/2026 · 0.3.65 (rama `feat/etiquetas-imprimir-directo-20261215`).** «Etiquetas de carga»: botón «Imprimir etiquetas» (iframe oculto + print(); en iOS PWA instalada, compartir el PDF para «Imprimir», igual que admin.mjs). Reversión: revertir el commit.
 
 > **15/12/2026 · 0.3.64 (rama `feat/etiquetas-hoja-vertical-20261215`).** «Etiquetas de carga» acepta también la «Hoja de carga» vertical (detecta «Observaciones:»): una etiqueta por carga con ruta del repartidor, observaciones y nº de carga. Probado con LP26-23480 (FC 146, AMASARTE 146). Reversión: revertir el commit.
