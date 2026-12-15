@@ -1,4 +1,4 @@
 {
-  "version": "0.3.66",
-  "notes": "VISURA PREPARA 0.3.66: las hojas de frío imprimen el nombre corto de cada repartidor (Ariel, Leo, Manoliño, Ico...). Si un repartidor no está en la lista, sale su nombre completo."
+  "version": "0.3.67",
+  "notes": "VISURA PREPARA 0.3.67: la hoja de repartos también imprime el nombre corto de cada repartidor y acompañante (Ariel, Leo, Manoliño...), igual que las hojas de frío."
 }

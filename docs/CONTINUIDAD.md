@@ -1,3 +1,5 @@
+> **15/12/2026 · 0.3.67 (rama `feat/apodos-hoja-repartos-20261215`).** La hoja de repartos (deliverySheetHTML) usa también los nombres cortos de `src/apodos-repartidores.mjs` para repartidor y acompañantes.
+
 > **15/12/2026 · 0.3.66 (rama `feat/apodos-hojas-frio-20261215`).** Las hojas de frío (ficha individual y listado FRÍO) imprimen el nombre corto del repartidor según la lista de Jose (`src/apodos-repartidores.mjs`). Sin lista → nombre completo.
 
 > **15/12/2026 · 0.3.65 (rama `feat/etiquetas-imprimir-directo-20261215`).** «Etiquetas de carga»: botón «Imprimir etiquetas» (iframe oculto + print(); en iOS PWA instalada, compartir el PDF para «Imprimir», igual que admin.mjs). Reversión: revertir el commit.
