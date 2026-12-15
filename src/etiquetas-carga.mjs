@@ -145,3 +145,24 @@ export function nombreArchivoEtiquetas(etiquetas){
   if(cargas.length===1)return "Etiquetas_carga_"+cargas[0]+".pdf";
   return "Etiquetas_carga_"+cargas.length+"_cargas.pdf";
 }
+
+const escaparHtml=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// Documento HTML para imprimir directamente (mismo diseño que el PDF: A4 vertical, 2 etiquetas por folio).
+export function htmlEtiquetas(etiquetas){
+  const etiqueta=e=>`<section class="et"><div class="et-ruta">${escaparHtml(e.ruta)}</div>${limpiar(e.cliente)?`<div class="et-cliente">${escaparHtml(limpiar(e.cliente).toUpperCase())}</div>`:""}<div class="et-carga">${escaparHtml(e.carga)}</div></section>`;
+  const folios=[];
+  for(let i=0;i<(etiquetas||[]).length;i+=2)folios.push(`<article class="folio">${etiqueta(etiquetas[i])}<hr>${etiquetas[i+1]?etiqueta(etiquetas[i+1]):'<section class="et"></section>'}</article>`);
+  return `<!doctype html><html lang="es"><meta charset="utf-8"><title>Etiquetas de carga</title><style>
+@page{size:A4 portrait;margin:0}
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff}
+body{font-family:Helvetica,Arial,sans-serif;font-weight:700;color:#d6172a;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.folio{width:210mm;height:296mm;display:flex;flex-direction:column;break-after:page;page-break-after:always;overflow:hidden}
+.folio:last-child{break-after:auto;page-break-after:auto}
+.folio hr{width:calc(100% - 14mm);margin:0 auto;border:0;border-top:.3mm dashed #b3b3b3}
+.et{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8mm;padding:0 14mm;text-align:center;line-height:1.08;overflow:hidden}
+.et-ruta{font-size:34mm;white-space:nowrap}
+.et-cliente{font-size:19mm;max-height:3.3em;overflow-wrap:anywhere}
+.et-carga{font-size:28mm;white-space:nowrap}
+</style><body>${folios.join("")}</body></html>`;
+}

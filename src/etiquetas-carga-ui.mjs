@@ -1,7 +1,7 @@
 // Pantalla «Etiquetas de carga»: se eligen una o varias hojas de carga en PDF
 // y se descarga un PDF con las etiquetas (2 por folio, sin repetir clientes).
 // No escribe en el servidor ni guarda nada en el aparato.
-import {extraerCabeceras,quitarDuplicados,generarPdfEtiquetas,nombreArchivoEtiquetas} from "./etiquetas-carga.mjs";
+import {extraerCabeceras,quitarDuplicados,generarPdfEtiquetas,nombreArchivoEtiquetas,htmlEtiquetas} from "./etiquetas-carga.mjs";
 
 let pdfjsPromise;
 function pdfEngine(){
@@ -29,9 +29,31 @@ export async function leerPaginasPdf(file){
   }finally{await task.destroy();}
 }
 
+// iPhone/iPad con la app instalada puede ignorar window.print(): allí se comparte el PDF
+// y en el menú de compartir se elige «Imprimir».
+const esIosInstalada=()=>/iPhone|iPad|iPod/i.test(navigator.userAgent||"")&&
+  (navigator.standalone===true||window.matchMedia?.("(display-mode: standalone)")?.matches===true);
+
+async function imprimirEnMarco(html){
+  document.getElementById("etiquetasPrintFrame")?.remove();
+  const frame=document.createElement("iframe");
+  frame.id="etiquetasPrintFrame";frame.title="Etiquetas para imprimir";frame.setAttribute("aria-hidden","true");
+  frame.style.cssText="position:fixed;left:-10000px;top:0;width:210mm;height:297mm;border:0";
+  const cargado=new Promise(resolve=>{frame.onload=resolve;});
+  frame.srcdoc=html;document.body.appendChild(frame);await cargado;
+  const doc=frame.contentDocument,win=frame.contentWindow;
+  if(doc.fonts?.ready)await doc.fonts.ready;
+  // Reduce la letra de lo que no quepa en su sitio.
+  doc.querySelectorAll(".et-ruta,.et-cliente,.et-carga").forEach(el=>{
+    let px=parseFloat(win.getComputedStyle(el).fontSize);
+    while((el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1||el.getBoundingClientRect().width>el.parentElement.clientWidth)&&px>14){px-=2;el.style.fontSize=px+"px";}
+  });
+  win.focus();win.print();
+}
+
 export function mountEtiquetasCarga({$}){
   const input=$("etiquetasArchivos"),estado=$("etiquetasEstado"),lista=$("etiquetasLista");
-  const generar=$("etiquetasGenerar"),limpiarBtn=$("etiquetasLimpiar");
+  const generar=$("etiquetasGenerar"),imprimir=$("etiquetasImprimir"),limpiarBtn=$("etiquetasLimpiar");
   let cabeceras=[],busy=false;
   const setEstado=(texto,nivel="")=>{estado.textContent=texto;estado.className="status "+nivel;};
 
@@ -46,6 +68,7 @@ export function mountEtiquetasCarga({$}){
       fila.append(ruta,cliente,carga);lista.appendChild(fila);
     }
     generar.disabled=busy||!etiquetas.length;
+    imprimir.disabled=busy||!etiquetas.length;
     limpiarBtn.disabled=busy||!cabeceras.length;
     return {etiquetas,duplicadas};
   }
@@ -89,6 +112,28 @@ export function mountEtiquetasCarga({$}){
       setEstado("PDF descargado: "+link.download+". Ábrelo e imprímelo en A4.","ok");
     }catch(error){setEstado("No se pudo generar el PDF: "+(error?.message||error),"error");}
     finally{busy=false;pintar();}
+  });
+
+  imprimir.addEventListener("click",async()=>{
+    const {etiquetas}=quitarDuplicados(cabeceras);
+    if(!etiquetas.length||busy)return;
+    busy=true;pintar();
+    try{
+      if(esIosInstalada()){
+        setEstado("Preparando etiquetas…");
+        const file=new File([await generarPdfEtiquetas(etiquetas)],nombreArchivoEtiquetas(etiquetas),{type:"application/pdf"});
+        if(!navigator.share||typeof navigator.canShare==="function"&&!navigator.canShare({files:[file]})){
+          setEstado("Este iPhone no deja imprimir desde la app. Usa «Descargar PDF de etiquetas» e imprímelo desde Archivos.","error");return;
+        }
+        setEstado("En el menú que aparece, elige «Imprimir».","ok");
+        await navigator.share({files:[file],title:"Etiquetas de carga"});
+      }else{
+        await imprimirEnMarco(htmlEtiquetas(etiquetas));
+        setEstado("Etiquetas enviadas a imprimir ("+Math.ceil(etiquetas.length/2)+" folios, A4 vertical).","ok");
+      }
+    }catch(error){
+      if(error?.name!=="AbortError")setEstado("No se pudo imprimir: "+(error?.message||error)+". Prueba con «Descargar PDF de etiquetas».","error");
+    }finally{busy=false;pintar();}
   });
 
   limpiarBtn.addEventListener("click",reiniciar);
