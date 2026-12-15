@@ -1,3 +1,5 @@
+> **15/12/2026 · 0.3.65 (rama `feat/etiquetas-imprimir-directo-20261215`).** «Etiquetas de carga»: botón «Imprimir etiquetas» (iframe oculto + print(); en iOS PWA instalada, compartir el PDF para «Imprimir», igual que admin.mjs). Reversión: revertir el commit.
+
 > **15/12/2026 · 0.3.64 (rama `feat/etiquetas-hoja-vertical-20261215`).** «Etiquetas de carga» acepta también la «Hoja de carga» vertical (detecta «Observaciones:»): una etiqueta por carga con ruta del repartidor, observaciones y nº de carga. Probado con LP26-23480 (FC 146, AMASARTE 146). Reversión: revertir el commit.
 
 > **15/12/2026 · 0.3.63 (rama `feat/etiquetas-carga-20261215`, pendiente de OK del propietario para fusionar).** Nueva tarjeta Preparación → «4. Etiquetas de carga» (`src/etiquetas-carga.mjs`, `src/etiquetas-carga-ui.mjs`): importa una o varias «Hojas de carga agrupado por cliente» y descarga un PDF A4 con 2 etiquetas por folio (ruta, cliente, nº de carga, en rojo), sin repetir cliente+carga. Solo local: sin Supabase, sin migraciones, sin almacenamiento. Probado con la hoja real LP26-23466 (7 clientes, 4 folios). Reversión: revertir el commit.

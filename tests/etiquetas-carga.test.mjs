@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import * as pdfLib from "pdf-lib";
-import {formatearRuta,extraerCabeceras,quitarDuplicados,generarPdfEtiquetas,nombreArchivoEtiquetas,partirEnLineas} from "../src/etiquetas-carga.mjs";
+import {formatearRuta,extraerCabeceras,quitarDuplicados,generarPdfEtiquetas,nombreArchivoEtiquetas,partirEnLineas,htmlEtiquetas} from "../src/etiquetas-carga.mjs";
 
 // Páginas sintéticas con la misma disposición que la «Hoja de carga agrupado por cliente».
 const cabecera=(number,ruta,cliente,codigo,carga)=>({number,items:[
@@ -94,4 +94,21 @@ test("hoja vertical: una etiqueta por carga con ruta, observaciones y carga",()=
 test("etiqueta sin observaciones se genera con ruta y carga",async()=>{
   const bytes=await generarPdfEtiquetas([{ruta:"FC 146",cliente:"",carga:"LP26-23481"}],{pdfLib});
   assert.equal((await pdfLib.PDFDocument.load(bytes)).getPageCount(),1);
+});
+
+test("impresión directa: HTML A4 con 2 etiquetas por folio y texto escapado",()=>{
+  const html=htmlEtiquetas([
+    {ruta:"FC 126",cliente:"<b>UNO</b> & CIA",carga:"LP26-1"},
+    {ruta:"FC 126",cliente:"DOS",carga:"LP26-1"},
+    {ruta:"FC 146",cliente:"",carga:"LP26-2"}
+  ]);
+  assert.equal((html.match(/class="folio"/g)||[]).length,2);
+  assert.match(html,/@page\{size:A4 portrait/);
+  assert.match(html,/&lt;B&gt;UNO&lt;\/B&gt; &amp; CIA/);
+  assert.doesNotMatch(html,/<b>UNO/);
+  const ui=readFileSync(new URL("../src/etiquetas-carga-ui.mjs",import.meta.url),"utf8");
+  const page=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+  assert.match(page,/id="etiquetasImprimir" type="button" class="primary" disabled>Imprimir etiquetas</);
+  assert.match(ui,/win\.print\(\)/);
+  assert.match(ui,/navigator\.share\(/);
 });
