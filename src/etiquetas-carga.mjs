@@ -4,7 +4,9 @@
 // Todo ocurre en el propio aparato: no se guarda nada en el servidor.
 
 const RE_REPARTIDOR=/^\s*Repartidor:\s*(\S+)/i;
-const RE_CARGA=/Cab\s*carga:[^,]*,\s*([A-Z]{1,4}\d{2}-\d{3,})/i;
+// «Cab carga: Preventa, LP26-23466» (agrupado por cliente) o «Carga: Preventa, LP26-23480» (hoja vertical).
+const RE_CARGA=/(?:Cab\s*)?carga:[^,]*,\s*([A-Z]{1,4}\d{2}-\d{3,})/i;
+const RE_OBSERVACIONES=/^\s*Observaciones:\s*(.*)$/i;
 const RE_CODIGO_CLIENTE=/^\s*(CLI\d+)\s*$/i;
 
 const limpiar=texto=>String(texto??"").replace(/\s+/g," ").trim();
@@ -16,8 +18,17 @@ export function formatearRuta(codigo){
   return partes?partes[1]+" "+partes[2]:valor;
 }
 
+// Texto de «Observaciones:» más lo que haya a su derecha en la misma línea.
+function textoObservaciones(items,obs){
+  const resto=items.filter(item=>item!==obs&&Math.abs(item.y-obs.y)<=2&&item.x>obs.x).sort((a,b)=>a.x-b.x);
+  return limpiar([obs.text.match(RE_OBSERVACIONES)[1],...resto.map(item=>item.text)].join(" "));
+}
+
 // pages: [{items:[{text,x,y}]}] con y creciendo hacia abajo (como en src/pdf.mjs).
 // Devuelve una cabecera por cada página que empieza un cliente (las que tienen «Repartidor:»).
+// Dos formatos de Business Central:
+//  · «Hoja de carga agrupado por cliente»: el texto central es el cliente (debajo de «Repartidor:»).
+//  · «Hoja de carga» vertical: una etiqueta por carga y el texto central es el campo «Observaciones:».
 export function extraerCabeceras(pages,origen=""){
   const cabeceras=[];
   for(const [indice,page] of (pages||[]).entries()){
@@ -25,23 +36,29 @@ export function extraerCabeceras(pages,origen=""){
     const repartidor=items.find(item=>RE_REPARTIDOR.test(item.text));
     if(!repartidor)continue;
     const ruta=formatearRuta(repartidor.text.match(RE_REPARTIDOR)[1]);
+    const cargaItem=items.filter(item=>RE_CARGA.test(item.text)).sort((a,b)=>a.y-b.y)[0];
+    const carga=cargaItem?cargaItem.text.match(RE_CARGA)[1].toUpperCase():"";
+    const obs=items.find(item=>RE_OBSERVACIONES.test(item.text));
+    if(obs){
+      if(!carga)continue;
+      cabeceras.push({ruta,cliente:textoObservaciones(items,obs),carga,codigoCliente:"",tipo:"vertical",origen,pagina:page.number??indice+1});
+      continue;
+    }
     // El bloque del cliente va en la misma columna, justo debajo de «Repartidor:».
     const columna=items
       .filter(item=>item!==repartidor&&Math.abs(item.x-repartidor.x)<=6&&item.y>repartidor.y+1&&item.y<=repartidor.y+60)
       .sort((a,b)=>a.y-b.y);
     const cliente=limpiar(columna[0]?.text);
     const codigoCliente=limpiar(columna.find(item=>RE_CODIGO_CLIENTE.test(item.text))?.text).toUpperCase();
-    const cargaItem=items.filter(item=>RE_CARGA.test(item.text)).sort((a,b)=>a.y-b.y)[0];
-    const carga=cargaItem?cargaItem.text.match(RE_CARGA)[1].toUpperCase():"";
     if(!cliente||!carga)continue;
-    cabeceras.push({ruta,cliente,carga,codigoCliente,origen,pagina:page.number??indice+1});
+    cabeceras.push({ruta,cliente,carga,codigoCliente,tipo:"cliente",origen,pagina:page.number??indice+1});
   }
   return cabeceras;
 }
 
 // Sin repetir: misma carga + mismo cliente (por código si lo hay, si no por nombre) + misma ruta.
 export function claveEtiqueta(e){
-  return [e.carga,e.codigoCliente||e.cliente.toUpperCase(),e.ruta].join("|");
+  return [e.carga,e.codigoCliente||String(e.cliente||"").toUpperCase(),e.ruta].join("|");
 }
 export function quitarDuplicados(cabeceras){
   const vistas=new Set(),unicas=[];
@@ -98,7 +115,8 @@ export async function generarPdfEtiquetas(etiquetas,{pdfLib=null}={}){
     const ruta=tamañoQueCabe(textoImprimible(e.ruta,font),96,40,1);
     const cliente=tamañoQueCabe(textoImprimible(e.cliente,font),56,24,3);
     const carga=tamañoQueCabe(textoImprimible(e.carga,font),80,36,1);
-    const bloques=[ruta,cliente,carga],separacion=22;
+    // Sin observaciones, la etiqueta lleva solo ruta y carga.
+    const bloques=[ruta,cliente,carga].filter(b=>b.lineas.length),separacion=22;
     const altoLinea=s=>s*1.12;
     const altoTotal=bloques.reduce((t,b)=>t+b.lineas.length*altoLinea(b.size),0)+separacion*(bloques.length-1);
     let y=yArriba-(mitad-altoTotal)/2;

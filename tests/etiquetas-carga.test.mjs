@@ -69,3 +69,29 @@ test("pantalla en Preparación, varias hojas a la vez y sin escrituras en servid
   assert.doesNotMatch(ui+readFileSync(new URL("../src/etiquetas-carga.mjs",import.meta.url),"utf8"),/supabase|\.insert\(|\.update\(|\.upsert\(|\.rpc\(|localStorage|indexedDB/i);
   for(const f of ["./src/etiquetas-carga.mjs","./src/etiquetas-carga-ui.mjs"])assert.ok(sw.includes(f));
 });
+
+// «Hoja de carga» vertical: sin cliente; el texto central es «Observaciones:».
+const vertical=(number,ruta,obs,carga)=>({number,items:[
+  {text:"Hoja de carga",x:25,y:32},
+  {text:"Carga: Preventa, "+carga,x:27,y:102},
+  {text:"Camión: CR0000AAA FICTICIO",x:27,y:114},
+  {text:"Repartidor: "+ruta+" NOMBRE FICTICIO",x:27,y:126},
+  {text:"Nº visitas:",x:27,y:136},
+  {text:"Almacén: COR_01_COR",x:27,y:152},
+  {text:"Observaciones: "+obs,x:184,y:152}
+]});
+const firmas=(number,carga)=>({number,items:[{text:"Repartidor",x:31,y:169},{text:"Carga: Preventa, "+carga,x:31,y:142}]});
+
+test("hoja vertical: una etiqueta por carga con ruta, observaciones y carga",()=>{
+  const r=extraerCabeceras([vertical(1,"FC146","AMASARTE 146","LP26-23480"),firmas(2,"LP26-23480")],"v.pdf");
+  assert.deepEqual(r.map(e=>[e.ruta,e.cliente,e.carga,e.tipo]),[["FC 146","AMASARTE 146","LP26-23480","vertical"]]);
+  const sinObs=extraerCabeceras([vertical(1,"FC146","","LP26-23481")]);
+  assert.equal(sinObs[0].cliente,"");
+  const mezcla=quitarDuplicados([...r,...r,...extraerCabeceras([cabecera(1,"FC126","UNO","CLI1","LP26-1111")])]);
+  assert.equal(mezcla.etiquetas.length,2);assert.equal(mezcla.duplicadas,1);
+});
+
+test("etiqueta sin observaciones se genera con ruta y carga",async()=>{
+  const bytes=await generarPdfEtiquetas([{ruta:"FC 146",cliente:"",carga:"LP26-23481"}],{pdfLib});
+  assert.equal((await pdfLib.PDFDocument.load(bytes)).getPageCount(),1);
+});
