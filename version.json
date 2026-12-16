@@ -1,4 +1,4 @@
 {
-  "version": "0.3.74",
-  "notes": "VISURA PREPARA 0.3.74: el panel de hojas de carga apunta qué cargas se han mandado a imprimir (visible en todos los aparatos) y permite subir el Excel «Panel de cargas» del ERP para ver cuáles faltan por meter en VISURA o por imprimir."
+  "version": "0.3.75",
+  "notes": "VISURA PREPARA 0.3.75: en la impresión de cargas, arriba a la izquierda sale el nombre corto del repartidor seguido de la matrícula (p. ej. ARIEL: 5346FNP) y la línea con el destino sube dos renglones para no tapar la casilla del transportista."
 }
