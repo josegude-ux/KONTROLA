@@ -407,7 +407,7 @@ import {normalizarLP} from "./src/control-cargas-lp.mjs";
 import {normalizeP3Remote,remoteP3Filtered,countRemoteUndated,operatingP3Route,matchesOperatingP3Route} from "./src/prueba3-filtros.mjs";
 import {crearAdaptadorLocalDescarte} from "./src/control-cargas-descarte-adapter.mjs";
 import {leerObservacionesCabecera} from "./src/core.mjs";
-import {apodoRepartidor} from "./src/apodos-repartidores.mjs";
+import {apodoRepartidor,apodosEquipo} from "./src/apodos-repartidores.mjs";
 import {bultosDe,ordenPorBultos} from "./src/orden-bultos.mjs";
 const VISURA_SCOPE=(()=>{const value=new URLSearchParams(location.search).get("visura_scope")||"";return /^[a-f0-9]{24}$/.test(value)?"_visura_"+value:"";})();
 if(!VISURA_SCOPE){document.body.textContent="Abre Control de Cargas desde tu sesión de VISURA PREPARA.";throw Error("Falta contexto de usuario de VISURA");}
@@ -972,7 +972,7 @@ window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==
 function publicadaCardHTML(r){
  return '<div class="load-entry"><div class="list-btn" role="button" tabindex="0" data-estado="Publicada" data-load="'+html(r.codigo)+'" aria-label="Carga publicada '+html(r.codigo)+'">'+
   '<div class="line"><strong>'+html(r.codigo)+'</strong><strong>'+fmt(r.weight)+' kg</strong></div>'+
-  '<div class="mini">'+html(r.matricula||'Sin matrícula')+' · Ruta: '+html(r.ruta||'Sin dato')+' · '+html(r.driver||'Repartidor pendiente')+'</div>'+
+  '<div class="mini">'+html(r.matricula||'Sin matrícula')+' · Ruta: '+html(r.ruta||'Sin dato')+' · '+html(apodosEquipo(r.driver)||'Repartidor pendiente')+'</div>'+
   '<div class="mini">Publicada en el servidor · '+html(r.referencias==null?'referencias sin verificar':r.referencias+' referencias')+'</div>'+marcaImpresionHTML(r.codigo)+
  '</div></div>';
 }
@@ -1038,7 +1038,7 @@ function list(){
   return '<div class="load-entry"><label class="load-check" title="Marcar para imprimir"><input type="checkbox" data-select-id="'+html(r.id)+'" aria-label="Imprimir carga '+html(r.id)+'" '+(selectedIds.has(r.id)?'checked':'')+'></label><div class="list-btn" role="button" tabindex="0" data-estado="'+html(visual)+'" data-load="'+html(r.id)+'" aria-label="Abrir carga '+html(r.id)+'">'+
    // Una línea con número de carga, kg y referencias; debajo repartidor, matrícula y ruta. El destino está en su botón.
    // Tres bloques: hoja/peso (izquierda), datos logísticos (centro), estado (derecha). En móvil se apilan.
-   '<div class="c-hoja"><div class="nm">'+html(r.driver||'Repartidor pendiente')+' · '+html(r.plate||'Sin matrícula')+'</div><div class="sub">'+html(r.id)+' · '+fmt(r.weight)+' kg</div></div>'+
+   '<div class="c-hoja"><div class="nm">'+html(apodosEquipo(r.driver)||'Repartidor pendiente')+' · '+html(r.plate||'Sin matrícula')+'</div><div class="sub">'+html(r.id)+' · '+fmt(r.weight)+' kg</div></div>'+
    '<div class="c-datos"><div class="sub">Ruta: '+html(r.route||'Sin dato')+'</div><div class="qty"><span>'+(r.declaredTotal==null?'Bultos sin verificar':fmt(r.declaredTotal)+' bultos')+'</span><span>'+(r.refs==null?'Ref. sin verificar':r.refs+' referencias')+'</span></div>'+(r.observations?'<div class="sub">Observaciones: '+html(r.observations)+'</div>':'')+(valid?'':'<div class="validation-message">'+html(firstIncident(r))+'</div>')+'</div>'+
    '<div class="c-estado"><span class="estado-chip" data-estado="'+html(visual)+'">'+html(visual)+'</span><span class="'+(valid?'ok':'error')+' verif">'+(valid?'✓ Verificada · Lista para imprimir':'⚠ Con incidencias · Imprimible con aviso')+'</span>'+marcaImpresionHTML(r.id)+'</div>'+
    '<div class="card-actions">'+controlBtnHTML(r,visual)+'<button type="button" class="btn light" data-action="destination" data-id="'+html(r.id)+'">Destino: '+html(operatingP3Route(r)||'Sin asignar')+' ▾</button><select class="load-destination hidden" data-destination-id="'+html(r.id)+'" aria-label="Destino individual de '+html(r.id)+'"><option value="CORUÑA" '+(operatingP3Route(r)==='CORUÑA'?'selected':'')+'>CORUÑA</option><option value="FERROL" '+(operatingP3Route(r)==='FERROL'?'selected':'')+'>FERROL</option></select><button type="button" class="btn light" data-action="report" data-id="'+html(r.id)+'">▤ Generar listado'+(valid?'':' (provisional)')+'</button>'+ 
@@ -1078,7 +1078,7 @@ const localTime=v=>{if(!v)return '';const d=new Date(v);if(!Number.isFinite(d.ge
 const elapsed=(a,b)=>{if(!a||!b)return '';const minutes=Math.round((new Date(b)-new Date(a))/60000);return minutes>=0?' · Duración: '+Math.floor(minutes/60)+' h '+String(minutes%60).padStart(2,'0')+' min':''};
 function openDetail(id){chosen=loads.find(r=>r.id===id);if(!chosen)return;
  $('loadRoute').value=chosen.route||'';
- $('detailId').textContent=chosen.id;$('detailDriver').textContent=chosen.driver||'Repartidor no identificado';
+ $('detailId').textContent=chosen.id;$('detailDriver').textContent=apodosEquipo(chosen.driver)||'Repartidor no identificado';
  const values=[['Peso'+(chosen.mixedWarehouse?' del vehículo (global)':''),chosen.weight==null?'Sin verificar':fmt(chosen.weight)+' kg'],['Referencias COR 1',chosen.refs??'Sin verificar'],['Almacén',chosen.warehouse||'No indicado'],['Visitas',chosen.visits??'Sin dato'],['Matrícula',chosen.plate||'Sin dato'],['Palés grandes',Number.isInteger(chosen.palletsLarge)?chosen.palletsLarge:'No indicado'],['Palés pequeños',Number.isInteger(chosen.palletsSmall)?chosen.palletsSmall:'No indicado'],['Ruta',chosen.route||'Sin dato'],['Fecha carga',chosen.date||'Sin dato'],['Versiones importadas',chosen.importHistory?.length||1],['Archivo PDF',chosen.source||'No consta']];
  $('detailData').innerHTML=values.map(([label,v])=>'<div class="d-cell"><small>'+html(label)+'</small><strong>'+html(v)+'</strong></div>').join('');
  const p=chosen.products||[];let verified=chosen.verified===true;
@@ -1395,7 +1395,7 @@ function buildReport(r,target=$('reportPaper')){
  const rows=aisles.map(aisle=>'<tr class="aisle-row"><td class="aisle-code">'+html(aisle)+'</td>'+formats.map(k=>'<td>'+(summary.aisles[aisle][k]>0?fmtQty(summary.aisles[aisle][k]):'')+'</td>').join('')+'</tr>').join('');
  const totals='<tr class="aisle-total"><th>TOTAL</th>'+formats.map(k=>'<th>'+fmtQty(summary.units[k])+'</th>').join('')+'</tr>';
  const miss=summary.unlocated.filter(p=>p.qty>0);
- const facts=[['Nº de carga',r.id],['Peso'+(r.mixedWarehouse?' global vehículo':''),r.weight==null?'Pendiente':fmt(r.weight)+' kg'],['Referencias COR 1',r.refs],['Almacén',r.warehouse||'No indicado'],['Fecha de carga',r.date||'Sin dato'],['Destino operativo',operatingP3Route(r)||'Sin asignar'],['Observaciones PDF',r.observations||'Sin observaciones'],['Repartidor',r.driver||'Sin dato']];
+ const facts=[['Nº de carga',r.id],['Peso'+(r.mixedWarehouse?' global vehículo':''),r.weight==null?'Pendiente':fmt(r.weight)+' kg'],['Referencias COR 1',r.refs],['Almacén',r.warehouse||'No indicado'],['Fecha de carga',r.date||'Sin dato'],['Destino operativo',operatingP3Route(r)||'Sin asignar'],['Observaciones PDF',r.observations||'Sin observaciones'],['Repartidor',apodosEquipo(r.driver)||'Sin dato']];
  const palletLabel=Number.isInteger(r.palletsLarge)?r.palletsLarge+' grandes'+(Number.isInteger(r.palletsSmall)?' · '+r.palletsSmall+' pequeños':''):'No indicado';
  target.innerHTML='<h1>LISTADO DE PREPARACIÓN POR PASILLOS'+(isVerified(r)?'':' · PROVISIONAL')+'</h1><div class="destino-banner destino-'+(r.destination==='FERROL'?'ferrol':'coruna')+'">DESTINO: '+html(r.destination||'SIN DESTINO')+'</div><div class="sub">Control de Cargas · Exclusivamente MERCANCÍA de COR_01_COR · Sin líneas de envases ni palés</div>'+
   '<div class="report-logistics"><div class="report-logistics-cell"><small>MATRÍCULA</small><b>'+html(r.plate||'No indicada')+'</b></div><div class="report-logistics-cell"><small>PALÉS DE LA HOJA DE CARGA</small><b>'+html(palletLabel)+'</b></div></div>'+

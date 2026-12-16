@@ -15,7 +15,8 @@ const APODOS=[
  ["RICO",["José Antonio Rico Suárez"]],
  ["FABIÁN",["José Fabián Muñoz Míguez"]],
  ["GERMÁN",["Germán Alonso Cabrera"]],
- ["PONTE",["José Manuel Pastoriza"]],
+ ["PONTE",["José Manuel Pastoriza","José Manuel Ponte Pastoriza"]],
+ ["SANTI",["Santiago José Otero López"]],
 ];
 // Mayúsculas, sin tildes, sin código de ruta delante (DC2, DF12, FC126...) y sin signos.
 export function normalizarNombre(valor){
@@ -44,4 +45,9 @@ export function apodoRepartidor(nombre){
   if(apodos.length===1)hit=cand[0];
  }
  return hit?hit.apodo:original.toUpperCase();
+}
+// Para textos con varias personas («A; B», «A, B» o «A / B»): nombre corto de cada una.
+export function apodosEquipo(valor){
+ const partes=String(valor||"").split(/\s*[;,\/]\s*/).map(x=>x.trim()).filter(Boolean);
+ return partes.map(apodoRepartidor).join(" / ");
 }

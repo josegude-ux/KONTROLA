@@ -1,6 +1,7 @@
 // Modelo de lectura, sin persistencia: recupera la matriz por pasillos de ControlDeCargas v1.3.
 // No confundir unidades heterogéneas: se presentan por formato, sin convertir a "bultos" físicos.
 import {agruparPasillos} from "./logic.mjs";
+import {apodosEquipo} from "./apodos-repartidores.mjs";
 
 const PRIORIDAD=["CAJA","BOTELLA","PACK","PAQUETE"];
 const numero=value=>Number(value);
@@ -54,7 +55,7 @@ export function crearListadoPasillosA4(load){
   if(matriz.unidades.length>9)throw Error("Más de 9 tipos de unidad: no caben legiblemente en una sola hoja A4.");
   if(matriz.pasillos.length>27)throw Error("Más de 27 pasillos o zonas: no caben legiblemente en una sola hoja A4.");
   return {tipo:"resumen_pasillos",codigo:String(load.codigo||load.id||""),
-    fecha:String(load.fecha||load.date||"—"),repartidor:String(load.repartidor||load.driver||"—"),
+    fecha:String(load.fecha||load.date||"—"),repartidor:apodosEquipo(load.repartidor||load.driver)||"—",
     matricula:String(load.matricula||load.plate||"—"),
     referencias:matriz.referencias,
     almacen:"COR_01_COR",...matriz};

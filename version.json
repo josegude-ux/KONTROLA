@@ -1,4 +1,4 @@
 {
-  "version": "0.3.74",
-  "notes": "VISURA PREPARA 0.3.74: el panel de hojas de carga apunta qué cargas se han mandado a imprimir (visible en todos los aparatos) y permite subir el Excel «Panel de cargas» del ERP para ver cuáles faltan por meter en VISURA o por imprimir."
+  "version": "0.3.75",
+  "notes": "VISURA PREPARA 0.3.75: el nombre corto del repartidor sale en todo el panel de cargas, fichas, listados de preparación y lista de cargas. Nuevos: PONTE (JOSE MANUEL PONTE PASTORIZA) y SANTI."
 }

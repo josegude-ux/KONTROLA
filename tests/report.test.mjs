@@ -28,8 +28,8 @@ test("document search matches reference, location and description",()=>{
 
 test("report output escapes untrusted document text",()=>{
   const html=buildPreparationReport({...load,repartidor:"<img src=x onerror=alert(1)>"}); 
-  assert.doesNotMatch(html,/<img/);
-  assert.match(html,/&lt;img/);
+  assert.doesNotMatch(html,/<img/i);
+  assert.match(html,/&lt;img/i); // el repartidor sale en MAYÚSCULAS (nombre corto)
 });
 
 test("Informe impreso respeta cajas antes de botellas y cantidad descendente",()=>{

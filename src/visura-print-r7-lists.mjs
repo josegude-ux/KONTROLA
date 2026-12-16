@@ -1,6 +1,7 @@
 // VISURA PREPARA · Adaptación segura de los listados auxiliares de PRUEBA_3.
 // Solo lectura sobre las cargas YA autorizadas por la RPC de Administración.
 import {destinoAcreditado} from "./visura-print-r7-core.mjs";
+import {apodoRepartidor} from "./apodos-repartidores.mjs";
 const fechaDe=row=>String(row?.fecha??"").slice(0,10);
 const texto=s=>String(s??"").trim();
 const pesoDe=row=>{
@@ -37,7 +38,7 @@ export function listaMatriculasR7(rows){
  const {accepted,unknown,ferrol}=requireCoruna(rows);
  const pages=agruparFecha(accepted).map(([fecha,loads])=>{
   const ordered=[...loads].sort((a,b)=>(pesoDe(b)??-Infinity)-(pesoDe(a)??-Infinity)||texto(a.codigo).localeCompare(texto(b.codigo),"es"));
-  const filas=ordered.map(row=>({codigo:texto(row.codigo),matricula:placaDe(row)||"—",repartidor:conductorDe(row)||"—",peso:pesoDe(row)}));
+  const filas=ordered.map(row=>({codigo:texto(row.codigo),matricula:placaDe(row)||"—",repartidor:apodoRepartidor(conductorDe(row))||"—",peso:pesoDe(row)}));
   const pesoTotal=filas.reduce((sum,row)=>sum+(row.peso??0),0);
   return {tipo:"matriculas",titulo:"MATRÍCULAS POR PESO · CORUÑA",fecha:fechaES(fecha),filas,pesoTotal,
     nota:"Solo destinos CORUÑA acreditados. "+unknown+" sin destino y "+ferrol+" FERROL excluidos."};
@@ -72,7 +73,7 @@ export function hojaRepartoR7(rows){
    if(matching.some(r=>pesoDe(r)===null)){incidencias.push(name+": pesos no comparables");continue}
    const largest=[...list].sort((a,b)=>pesoDe(b)-pesoDe(a)||texto(a.codigo).localeCompare(texto(b.codigo),"es"))[0];
    if(!Array.isArray(largest.productos)){incidencias.push(name+": productos de frío no acreditados");continue}
-   filas.push({codigo:texto(largest.codigo),matricula:placaDe(largest)||"—",repartidor:conductorDe(largest),frio:conFrio(largest),peso:pesoDe(largest)});
+   filas.push({codigo:texto(largest.codigo),matricula:placaDe(largest)||"—",repartidor:apodoRepartidor(conductorDe(largest)),frio:conFrio(largest),peso:pesoDe(largest)});
   }
   filas.sort((a,b)=>Number(b.frio)-Number(a.frio)||a.repartidor.localeCompare(b.repartidor,"es"));
   return {tipo:"reparto",titulo:"HOJA DE REPARTO · CORUÑA",fecha:fechaES(fecha),filas,incidencias,

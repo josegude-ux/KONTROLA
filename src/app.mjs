@@ -17,6 +17,7 @@ import {parsePdfFile} from "./pdf.mjs";
 import {publicarPdfEnServidor} from "./preparacion-publicacion.mjs";
 import {cargasCabeceraPendiente,cabeceraLeida,cabeceraSinMetadatos,cargaHuecosPendientes} from "./legacy-header.mjs";
 import {capacidadDeCarga,evaluarHuecosCamion} from "./palet-viabilidad.mjs";
+import {apodosEquipo} from "./apodos-repartidores.mjs";
 const $=id=>document.getElementById(id);
 let client=null,user=null,profile=null,loads=[],current=null,currentPreparation=null,groups=[],selectedAisle="TODOS",busy=false,opening=false;
 let reviewLoads=[],recepcionRows=[],jornadaFecha=fechaOperativa(),historyParent="cargasMenuView",currentVerification=null,verificationLines=[];
@@ -386,7 +387,7 @@ function renderLoadList(){
     id.className="load-title";
     const observaciones=String(r.observaciones||"").replace(/\s+/g," ").trim();
     id.textContent=r.codigo+(observaciones?" - "+observaciones:"");
-    meta.className="load-meta";meta.textContent=[r.repartidor,r.ruta,r.estado].filter(Boolean).join(" · ")||"Sin datos de ruta";
+    meta.className="load-meta";meta.textContent=[apodosEquipo(r.repartidor),r.ruta,r.estado].filter(Boolean).join(" · ")||"Sin datos de ruta";
     const plate=document.createElement("span");plate.className="load-plate";
     const plateLabel=document.createElement("span");plateLabel.className="load-plate-label";plateLabel.textContent="MATRÍCULA";
     const plateValue=document.createElement("strong");plateValue.className="load-plate-value";plateValue.textContent=r.matricula||"—";
@@ -473,7 +474,7 @@ function renderHistory(){
     const left=document.createElement("span"),title=document.createElement("strong"),details=document.createElement("span");
     title.className="load-title";title.textContent=String(load.codigo||"Sin código");
     details.className="load-meta";
-    details.textContent=[formatoFechaCarga(load.fecha),load.estado,load.ruta,load.repartidor,load.matricula]
+    details.textContent=[formatoFechaCarga(load.fecha),load.estado,load.ruta,apodosEquipo(load.repartidor),load.matricula]
       .filter(Boolean).join(" · ");
     left.append(title,details);
     const weight=document.createElement("span");weight.className="load-weight";
@@ -1098,7 +1099,7 @@ async function openLoad(code,{source=loads,returnTo="loadsView",readOnly=loadsMo
   };
   $("detailModeLabel").textContent=currentReadOnly?"CONSULTA DE CARGA":"PREPARACIÓN POR PASILLOS";
   $("detailTitle").textContent=load.codigo;
-  $("detailSubtitle").textContent=[load.repartidor,load.ruta,load.almacen].filter(Boolean).join(" · ")||"Preparación por pasillos";
+  $("detailSubtitle").textContent=[apodosEquipo(load.repartidor),load.ruta,load.almacen].filter(Boolean).join(" · ")||"Preparación por pasillos";
   const notice=$("prepStatus");
   notice.className="info-bar"+(currentPreparation.finalized?" complete":"");
   notice.textContent=assignedToOther?"Carga asignada a otro preparador. Puedes consultar sin modificar el reloj."
@@ -1273,7 +1274,7 @@ async function openVerification(code){
   const load=reviewLoads.find(item=>item.codigo===code);if(!load)return;
   current=load;currentVerification=null;verificationLines=buildVerificationLines(load.productos||[]);
   $("reviewDetailTitle").textContent=load.codigo;
-  $("reviewDetailSubtitle").textContent=[load.repartidor,load.ruta,load.matricula,load.almacen].filter(Boolean).join(" · ")||"Carga preparada";
+  $("reviewDetailSubtitle").textContent=[apodosEquipo(load.repartidor),load.ruta,load.matricula,load.almacen].filter(Boolean).join(" · ")||"Carga preparada";
   switchView("reviewDetailView",{force:true});
   if(!load.verificador_id){renderVerification();return;}
   opening=true;global("Recuperando el trabajo guardado de "+code+"…");
