@@ -16,7 +16,34 @@ const aisleOf=product=>{
  return match?.[1]||(location.startsWith("ZFRIO")?"FRÍO":location?"OTRAS UBICACIONES":"SIN UBICACIÓN");
 };
 const MODE_KEY="visura_prepara_verificacion_modo_v1";
-export function createChecklistUI(root,scope,storage=localStorage){
+export function createChecklistUI(root,scope,storage=localStorage,{incidencias=null}={}){
+ // Control de incidencias de recepción: pantalla aparte dentro de esta misma vista.
+ let incSub=null,incSerial=0;
+ function cerrarIncidencias(){incSub?.clear?.();incSub=null;render();}
+ function abrirIncidencias(tipo,load,fila){
+  if(!incidencias||disposed)return;
+  resetDisplay();root.classList.remove("cc-active","cc-mode-single");
+  root.closest("#controlChecklistView")?.classList.remove("cc-detail-open");
+  incSub=tipo==="resumen"?incidencias.abrirResumen(root,{onClose:cerrarIncidencias})
+   :incidencias.abrirCarga(root,load,fila,{onClose:cerrarIncidencias});
+  window.scrollTo?.({top:0,behavior:"instant"});
+ }
+ // Rellena, sin bloquear la lista, el botón «Incidencias» de cada carga finalizada.
+ async function decorarIncidencias(loads,serial){
+  let estados;
+  try{estados=await incidencias.estados(loads);}
+  catch{if(serial===incSerial){const n=root.querySelector("#ccIncAviso");if(n)n.textContent="No se ha podido consultar el estado de las incidencias (¿sin conexión?).";}return;}
+  if(serial!==incSerial||incSub||selected||disposed)return;
+  root.querySelectorAll("[data-inc-slot]").forEach(slot=>{
+   const info=estados.get(slot.dataset.incSlot);
+   if(!info?.finalizada)return;
+   const load=loads.find(l=>l.id===slot.dataset.incSlot);
+   const texto=info.total?(info.total+" incidencia"+(info.total===1?"":"s")+(incidencias.revisor&&info.pendientes?" · "+info.pendientes+" pendiente"+(info.pendientes===1?"":"s"):"")):"Sin incidencias";
+   slot.innerHTML='<button type="button" class="cc-inc-button'+(info.total?" cc-inc-button--con":"")+'"><span aria-hidden="true">⚠</span> <b>Incidencias</b> <small>'+esc(texto)+'</small><span aria-hidden="true">›</span></button>';
+   slot.hidden=false;
+   slot.querySelector("button").onclick=()=>abrirIncidencias("carga",load,info.fila);
+  });
+ }
  let selected=null,filter="all",query="",undo=null,undoTimer=null,resizeObserver=null,disposed=false;
  let viewMode="list",oneCursor=null,oneLockUntil=0,finalReviewOpen=false,openMenu=null;
  try{viewMode=storage.getItem(MODE_KEY)==="single"?"single":"list";}catch{}
@@ -332,7 +359,7 @@ export function createChecklistUI(root,scope,storage=localStorage){
  }
 
  function render(){
-  if(disposed)return;
+  if(disposed||incSub)return;
   try{
    const loads=read();
    root.classList.toggle("cc-active",Boolean(selected));
@@ -341,6 +368,7 @@ export function createChecklistUI(root,scope,storage=localStorage){
    if(!selected){
     set('<div class="line"><h2>Cargas importadas ('+loads.length+')</h2><button type="button" id="ccRefresh" class="secondary">Actualizar</button></div>'+
      '<p class="muted">Origen: hojas ya importadas en Preparación · PRUEBA_3, en este dispositivo.</p>'+
+     (incidencias?'<p id="ccIncAviso" class="muted" role="status"></p>'+(incidencias.revisor?'<button type="button" id="ccIncResumen" class="secondary full">⚠ Resumen de incidencias</button>':""):"")+
      '<label>Buscar carga<input id="ccSearch" type="search" placeholder="LP, ruta o matrícula" value="'+esc(query)+'"></label>'+
      '<div class="cc-load-list">'+loads.filter(load=>(load.id+" "+(load.route||"")+" "+(load.plate||load.matricula||"")).toLocaleLowerCase("es-ES").includes(query.toLocaleLowerCase("es-ES"))).map(load=>{
       const {review,stale}=getReview(storage,scope,load),summary=reviewSummary(review,load);
@@ -356,8 +384,13 @@ export function createChecklistUI(root,scope,storage=localStorage){
         '<span class="cc-load-route">'+esc(load.route||"Sin ruta")+'</span>'+
         '<span class="cc-load-progress">'+summary.checked+'/'+summary.total+' comprobadas</span>'+
         (stale?'<span class="cc-load-warning">Hoja modificada · revisar</span>':"")+'</span>'+
-       '<span class="cc-load-arrow" aria-hidden="true">›</span></button>';
+       '<span class="cc-load-arrow" aria-hidden="true">›</span></button>'+
+       (incidencias?'<div class="cc-inc-slot" data-inc-slot="'+esc(load.id)+'" hidden></div>':"");
      }).join("")+'</div>');
+    if(incidencias){
+     root.querySelector("#ccIncResumen")?.addEventListener("click",()=>abrirIncidencias("resumen"));
+     void decorarIncidencias(loads,++incSerial);
+    }
     root.querySelector("#ccRefresh").onclick=render;
     root.querySelector("#ccSearch").oninput=event=>{
      query=event.target.value;render();
@@ -578,10 +611,11 @@ export function createChecklistUI(root,scope,storage=localStorage){
  }
  render();
  return {refresh:render,back:()=>{
+  if(!disposed&&incSub){if(!incSub.back?.())cerrarIncidencias();return true;}
   if(disposed||!selected)return false;
   selected=null;resetDisplay();render();return true;
  },clear:()=>{
-  disposed=true;resetDisplay();resizeObserver?.disconnect();pointerGestures.clear();
+  disposed=true;incSub?.clear?.();incSub=null;resetDisplay();resizeObserver?.disconnect();pointerGestures.clear();
    root.removeEventListener("pointerdown",gestureDown);root.removeEventListener("pointermove",gestureMove);
    root.removeEventListener("pointerup",gestureEnd);root.removeEventListener("pointercancel",gestureCancel);
    document.removeEventListener("pointerdown",handleOutsidePointer);document.removeEventListener("focusin",handleMenuFocus);

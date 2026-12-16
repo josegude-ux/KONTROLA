@@ -1183,3 +1183,63 @@ footer{padding:18px;text-align:center;background:#fff;border-top:1px solid #e6e8
 .etiquetas-lista li b{white-space:nowrap}
 .etiquetas-lista li small{font-weight:700;white-space:nowrap}
 @media(max-width:650px){.etiquetas-lista li{grid-template-columns:1fr}.etiquetas-lista li small{white-space:normal}}
+
+/* Control de incidencias de recepción (dentro de Control de Cargas) */
+#controlChecklistView .cc-inc-slot{margin-top:-6px}
+#controlChecklistView .cc-inc-button{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:10px 14px;border:1px solid #d6dee8;border-radius:12px;background:#f6f8fb;color:#0B2647;font-size:1rem;text-align:left}
+#controlChecklistView .cc-inc-button small{flex:1;color:#55657a}
+#controlChecklistView .cc-inc-button--con{background:#fff6e5;border-color:#f0c36a}
+#controlChecklistView .inc-pantalla{display:grid;gap:12px}
+#controlChecklistView .inc-pantalla h2{margin:0}
+#controlChecklistView .inc-nueva{font-size:1.1rem;min-height:56px}
+#controlChecklistView .inc-vacio{padding:18px;border-radius:12px;background:#eef8f0;color:#1d5b2c;text-align:center}
+#controlChecklistView .inc-form{display:grid;gap:10px;padding:14px;border:2px solid #0B2647;border-radius:14px;background:#fff}
+#controlChecklistView .inc-form h3{margin:0}
+#controlChecklistView .inc-paso{margin:6px 0 0;font-weight:800;color:#0B2647}
+#controlChecklistView .inc-tipos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#controlChecklistView .inc-tipos button{display:grid;justify-items:center;gap:2px;min-height:86px;padding:10px;border:2px solid #d6dee8;border-radius:14px;background:#f6f8fb;color:#0B2647;font-size:1.05rem}
+#controlChecklistView .inc-tipos button span{font-size:1.5rem}
+#controlChecklistView .inc-tipos button small{color:#55657a;font-size:.8rem}
+#controlChecklistView .inc-tipos button[aria-pressed="true"]{border-color:#0B2647;background:#0B2647;color:#fff}
+#controlChecklistView .inc-tipos button[aria-pressed="true"] small{color:#dce6f2}
+#controlChecklistView .inc-selector{display:grid;gap:8px}
+#controlChecklistView .inc-productos{display:grid;gap:6px;max-height:300px;overflow:auto}
+#controlChecklistView .inc-productos button{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;min-height:48px;padding:8px 10px;border:1px solid #d6dee8;border-radius:10px;background:#fff;text-align:left;color:#0B2647}
+#controlChecklistView .inc-productos small{color:#55657a;white-space:nowrap}
+#controlChecklistView .inc-elegido{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px;border-radius:10px;background:#eaf3f9}
+#controlChecklistView .inc-elegido p{margin:0}
+#controlChecklistView .inc-cantidad-input{display:flex;align-items:center;gap:8px}
+#controlChecklistView .inc-cantidad-input input,#controlChecklistView .inc-cantidades input{font-size:1.4rem;max-width:140px;text-align:center}
+#controlChecklistView .inc-cantidades{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:stretch}
+#controlChecklistView .inc-cantidades>span,#controlChecklistView .inc-cantidades>label{display:grid;gap:2px;justify-items:center;padding:8px;border-radius:10px;background:#f6f8fb;font-size:.85rem;color:#55657a}
+#controlChecklistView .inc-cantidades b{font-size:1.35rem;color:#0B2647}
+#controlChecklistView .inc-cantidades .inc-dif{background:#fff1f1}
+#controlChecklistView .inc-cantidades .inc-dif b{color:#a61f2b}
+#controlChecklistView .inc-cantidades>small{grid-column:1/-1;text-align:right;color:#55657a}
+#controlChecklistView .inc-add-foto{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 16px;border-radius:11px;font-weight:760;cursor:pointer}
+#controlChecklistView .inc-card{display:grid;gap:6px;padding:12px 14px;border:1px solid #d6dee8;border-left:6px solid #8795a8;border-radius:12px;background:#fff}
+#controlChecklistView .inc-card p{margin:0}
+#controlChecklistView .inc-card--falta{border-left-color:#d9822b}
+#controlChecklistView .inc-card--cambiado{border-left-color:#6d4fc2}
+#controlChecklistView .inc-card--sobrante{border-left-color:#2f7d4f}
+#controlChecklistView .inc-card--rotura{border-left-color:#a61f2b}
+#controlChecklistView .inc-card-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+#controlChecklistView .inc-tipo{font-weight:800;font-size:1.05rem}
+#controlChecklistView .inc-estado{padding:4px 10px;border-radius:999px;font-size:.85rem;font-weight:700}
+#controlChecklistView .inc-estado--pend{background:#fff6e5;color:#8a5a00}
+#controlChecklistView .inc-estado--ok{background:#eef8f0;color:#1d5b2c}
+#controlChecklistView .inc-revisar{display:grid;gap:8px;margin-top:6px;padding-top:8px;border-top:1px dashed #d6dee8}
+#controlChecklistView .inc-seg,#controlChecklistView .inc-resultados{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#controlChecklistView .inc-seg button,#controlChecklistView .inc-resultados button{min-height:46px;border:1px solid #d6dee8;border-radius:10px;background:#f6f8fb;color:#0B2647;font-weight:700}
+#controlChecklistView .inc-seg button[aria-pressed="true"],#controlChecklistView .inc-resultados button[aria-pressed="true"]{background:#0B2647;color:#fff;border-color:#0B2647}
+#controlChecklistView .inc-historial summary{cursor:pointer;color:#0B2647;font-weight:700;min-height:32px}
+#controlChecklistView .inc-historial p{font-size:.85rem;color:#55657a}
+#controlChecklistView .inc-filtros{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#controlChecklistView .inc-filtros .actions,#controlChecklistView .inc-filtros .inc-check{grid-column:1/-1}
+#controlChecklistView .inc-check{display:flex;gap:8px;align-items:center}
+#controlChecklistView .inc-totales{margin:0}
+#controlChecklistView .inc-pantalla textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:10px}
+#controlChecklistView .inc-filtros label{display:grid;gap:4px;min-width:0}
+#controlChecklistView .inc-filtros input:not([type=checkbox]),#controlChecklistView .inc-filtros select{width:100%;min-width:0;box-sizing:border-box;min-height:46px}
+#controlChecklistView .inc-filtros .inc-check{display:flex;grid-template-columns:none}
+#controlChecklistView .inc-filtros .inc-check input{width:24px;height:24px;min-height:0;margin:0}

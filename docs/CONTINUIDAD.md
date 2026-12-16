@@ -1,3 +1,5 @@
+> **16/12/2026 · 0.3.70 (rama `feat/incidencias-recepcion-20261216`, BORRADOR pendiente de OK).** Control de incidencias al volver el camión: botón «Incidencias» bajo cada carga con preparación finalizada en Control de Cargas (`src/incidencias-recepcion*.mjs`); operario anota (falta/sobrante con cantidad preparada de la carga, recibida y diferencia; cambiado; rotura con foto); responsable/administrador revisa con resultado, comentario e historial; resumen con filtros y CSV. Sin Business Central. Migración NUEVA `20261216020000_visura_incidencias_recepcion.sql` (tablas `visura_inc_incidencias`, `visura_inc_eventos`, bucket privado `visura-incidencias`): **NO aplicada en producción**. Reversión: cerrar la PR; si se aplica, borrar solo los objetos `visura_inc_*` y el bucket.
+
 > **16/12/2026 · 0.3.69 (rama `fix/apodo-leo-dijkstra-20261216`).** Variante del PDF «LEONARDO GERMAN DIJKSTRA FERNANDEZ» → LEO.
 
 > **15/12/2026 · 0.3.68 (rama `fix/apodos-mayusculas-variantes-20261215`).** Apodos en MAYÚSCULAS (también los no listados), variantes del PDF (JAYRO, GISTRA, DOPICO) y tolerancia de hasta 2 letras sin ambigüedad.
