@@ -1,3 +1,5 @@
+> **16/12/2026 · 0.3.69 (rama `fix/apodo-leo-dijkstra-20261216`).** Variante del PDF «LEONARDO GERMAN DIJKSTRA FERNANDEZ» → LEO.
+
 > **15/12/2026 · 0.3.68 (rama `fix/apodos-mayusculas-variantes-20261215`).** Apodos en MAYÚSCULAS (también los no listados), variantes del PDF (JAYRO, GISTRA, DOPICO) y tolerancia de hasta 2 letras sin ambigüedad.
 
 > **15/12/2026 · 0.3.67 (rama `feat/apodos-hoja-repartos-20261215`).** La hoja de repartos (deliverySheetHTML) usa también los nombres cortos de `src/apodos-repartidores.mjs` para repartidor y acompañantes.
