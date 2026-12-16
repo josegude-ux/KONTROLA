@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {apodoRepartidor} from "../src/apodos-repartidores.mjs";
+import {apodoRepartidor,apodosEquipo} from "../src/apodos-repartidores.mjs";
 test("apodos de las hojas de frío",()=>{
  assert.equal(apodoRepartidor("Ariel Sebastián Pose Petrella"),"ARIEL");
  assert.equal(apodoRepartidor("ARIEL SEBASTIAN POSE PETRELLA"),"ARIEL");
@@ -26,7 +26,7 @@ test("apodos de las hojas de frío",()=>{
 import {readFileSync} from "node:fs";
 test("las hojas de frío usan el apodo",()=>{
  const s=readFileSync(new URL("../control-cargas-prueba3.html",import.meta.url),"utf8");
- assert.ok(s.includes('import {apodoRepartidor} from "./src/apodos-repartidores.mjs";'));
+ assert.ok(s.includes('import {apodoRepartidor,apodosEquipo} from "./src/apodos-repartidores.mjs";'));
  assert.ok(s.includes("const driver=apodoRepartidor(driverOf(r))"));
  assert.ok(s.includes("esc(apodoRepartidor(p.load.driver"));
  assert.ok(readFileSync(new URL("../sw.js",import.meta.url),"utf8").includes('"./src/apodos-repartidores.mjs"'));
@@ -38,4 +38,12 @@ test("la hoja de repartos usa el apodo en repartidor y acompañante",async()=>{
  const companion="Jairo Manso Campillo / RAUL FERNANDEZ BARBEITO";
  const corto=companion.split(' / ').map(apodoRepartidor).join(' / ');
  assert.equal(corto,"JAYRO / RAÚL");
+});
+test("PONTE con apellido Ponte delante, SANTI y equipos",()=>{
+ assert.equal(apodoRepartidor("DC3 JOSE MANUEL PONTE PASTORIZA"),"PONTE");
+ assert.equal(apodoRepartidor("SANTIAGO JOSE OTERO LOPEZ"),"SANTI");
+ assert.equal(apodosEquipo("ARIEL SEBASTIAN POSE PETRELLA; JAYRO MANSO CAMPILLO"),"ARIEL / JAYRO");
+ assert.equal(apodosEquipo(""),"");
+ const s=readFileSync(new URL("../control-cargas-prueba3.html",import.meta.url),"utf8");
+ for(const t of ["html(apodosEquipo(r.driver)||'Repartidor pendiente')","$('detailDriver').textContent=apodosEquipo(chosen.driver)","['Repartidor',apodosEquipo(r.driver)||'Sin dato']"])assert.ok(s.includes(t),t);
 });

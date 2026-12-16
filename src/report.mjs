@@ -1,5 +1,6 @@
 import {ordenarLineasPasillo} from "./logic.mjs";
 import {destinoAcreditado} from "./visura-print-r7-core.mjs";
+import {apodosEquipo} from "./apodos-repartidores.mjs";
 const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,char=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[char]));
@@ -70,7 +71,7 @@ export function buildPreparationReport(load,{informativoCor2=false}={}){
       <div><dt>Ruta</dt><dd>${escapeHtml(load.ruta||load.route||"—")}</dd></div>
       ${destination?`<div><dt>Destino</dt><dd>${escapeHtml(destination)}</dd></div>`:""}
       ${observations?`<div><dt>Observaciones PDF</dt><dd>${escapeHtml(observations)}</dd></div>`:""}
-      <div><dt>Repartidor</dt><dd>${escapeHtml(load.repartidor||load.driver||"—")}</dd></div>
+      <div><dt>Repartidor</dt><dd>${escapeHtml(apodosEquipo(load.repartidor||load.driver)||"—")}</dd></div>
       <div><dt>Peso</dt><dd>${weight===null?"—":number(weight)+" kg"}</dd></div>
       <div><dt>Referencias</dt><dd>${escapeHtml(load.referencias??load.refs??products.length)}</dd></div>
     </dl>
