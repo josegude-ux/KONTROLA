@@ -1,4 +1,4 @@
 {
-  "version": "0.3.78",
-  "notes": "VISURA PREPARA 0.3.78: en Control de Cargas las iniciadas salen arriba. Funciona en los dos sentidos: al empezar en Control de Cargas una carga sin empezar se elige el operario y sale iniciada en el panel de hojas de carga. Las cargas ya asignadas no se tocan. Coruña sale por defecto en todos los filtros y destinos: una carga sin destino indicado cuenta como CORUÑA."
+  "version": "0.3.79",
+  "notes": "VISURA PREPARA 0.3.79: buscador de artículos dentro de cada carga en Control de Cargas (por nombre, código o ubicación)."
 }

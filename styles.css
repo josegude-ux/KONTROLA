@@ -1261,3 +1261,9 @@ footer{padding:18px;text-align:center;background:#fff;border-top:1px solid #e6e8
 .cc-pick button{min-height:56px;width:100%;border:1px solid #cadbe9;border-radius:12px;background:#e5f1fa;color:#163f5d;font:inherit;font-size:17px;font-weight:750;padding:10px;cursor:pointer}
 .cc-pick .cc-pick-ver{margin-top:12px;background:#fff}
 .cc-pick .p3-cancel{margin-top:8px;background:#f2f4f7}
+/* Control de Cargas: buscador de artículos dentro de la carga */
+#controlChecklistView .cc-article-search{display:flex;gap:6px;align-items:center;padding:4px 0 6px}
+#controlChecklistView .cc-article-search input{flex:1;min-width:0;min-height:44px;border:1.5px solid #b9cfe2;border-radius:11px;padding:8px 12px;font:inherit;font-size:16px;background:#fff;color:#0B2647}
+#controlChecklistView .cc-article-search button{min-width:44px;min-height:44px;border:1px solid #cadbe9;border-radius:11px;background:#f2f4f7;color:#0B2647;font-size:18px;font-weight:800;cursor:pointer}
+#controlChecklistView .cc-search-count{margin:8px 2px;font-weight:800;color:#35475b}
+#controlChecklistView .cc-search-meta{display:block;font-size:12px;font-weight:700;color:#536d85;margin-top:2px}

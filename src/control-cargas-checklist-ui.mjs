@@ -18,6 +18,14 @@ const aisleOf=product=>{
  return match?.[1]||(location.startsWith("ZFRIO")?"FRÍO":location?"OTRAS UBICACIONES":"SIN UBICACIÓN");
 };
 const MODE_KEY="visura_prepara_verificacion_modo_v1";
+// Buscador de artículos dentro de una carga: descripción, código o ubicación, sin tildes ni mayúsculas.
+const normalizar=v=>String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es-ES").trim();
+export function articuloCoincide(product,termino){
+ const palabras=normalizar(termino).split(/\s+/).filter(Boolean);
+ if(!palabras.length)return true;
+ const texto=normalizar([product?.description,product?.sku,product?.location].join(" "));
+ return palabras.every(p=>texto.includes(p));
+}
 export function createChecklistUI(root,scope,storage=localStorage,{incidencias=null,preparacion=null,iniciarEnPanel=null}={}){
  // Estado de preparación compartido (panel de hojas de carga): solo lectura.
  let filasPrep=[],verTodas=false;
@@ -52,6 +60,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
    slot.querySelector("button").onclick=()=>abrirIncidencias("carga",load,info.fila);
   });
  }
+ let articulo="";
  let selected=null,filter="all",query="",undo=null,undoTimer=null,resizeObserver=null,disposed=false;
  let viewMode="list",oneCursor=null,oneLockUntil=0,finalReviewOpen=false,openMenu=null;
  try{viewMode=storage.getItem(MODE_KEY)==="single"?"single":"list";}catch{}
@@ -247,7 +256,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
   apply(load,action.line,prior.status,prior.quantity,prior.note);
  }
 
- function buildRow(load,review,product,index,allowed){
+ function buildRow(load,review,product,index,allowed,conDatos=false){
   const state=statusOf(review,index);
   if(filter!=="all"&&state!==filter)return "";
   const enabled=allowed&&!review.closedAt;
@@ -261,6 +270,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
   // Los campos originales se conservan en la carga y en el modo UNO A UNO.
   const details='<div class="cc-item-details">'+
    '<span class="cc-product"><span class="cc-description">'+esc(description)+'</span></span>'+
+   (conDatos?'<span class="cc-search-meta">'+esc([product.sku,product.location].filter(Boolean).join(" · "))+'</span>':"")+
    '</div>';
   // El botón de cantidad reutiliza data-toggle y el guardado local existente.
   const confirm='<button type="button" class="cc-quantity-action" data-toggle="'+index+
@@ -421,7 +431,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
     root.querySelectorAll("[data-load]").forEach(button=>button.onclick=event=>{
      if(!isShortClick(event))return;
      const id=button.dataset.load;
-     const abrir=()=>{selected=id;filter=FEATURES.pending?"pending":"all";resetDisplay();render();};
+     const abrir=()=>{articulo="";selected=id;filter=FEATURES.pending?"pending":"all";resetDisplay();render();};
      const load=loads.find(item=>item.id===id);
      if(!iniciarEnPanel||!load||button.dataset.state!=="pendiente"){abrir();return;}
      button.disabled=true;
@@ -474,6 +484,11 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
     const rows=collapsed?"":visibleItems.map(({product,index})=>buildRow(load,review,product,index,allowed)).join("");
     sections.push('<section class="cc-aisle">'+header+rows+'</section>');
    }
+   const buscando=articulo.trim().length>0;
+   const encontrados=buscando?load.products.map((product,index)=>({product,index})).filter(({product})=>articuloCoincide(product,articulo)):[];
+   const resultados='<div class="cc-groups cc-search-results" id="ccLines"><p class="cc-search-count" role="status">'+
+    (encontrados.length?encontrados.length+(encontrados.length===1?' artículo encontrado':' artículos encontrados'):'Ningún artículo coincide con «'+esc(articulo)+'»')+'</p>'+
+    (encontrados.length?'<section class="cc-aisle">'+encontrados.map(({product,index})=>buildRow(load,review,product,index,allowed,true)).join("")+'</section>':"")+'</div>';
    const filters=[["all","Todas"],["pending","Pendientes"],["incident","Incidencias"]].map(([value,label])=>
     '<button type="button" class="cc-menu-option" role="menuitemradio" aria-checked="'+(filter===value)+
     '" data-filter="'+value+'">'+label+'</button>').join("");
@@ -488,6 +503,8 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
     '</strong><span class="cc-load-id">'+esc(load.id)+'</span></div>'+
     '<div class="cc-progress"><strong>'+summary.checked+'/'+summary.total+
     ' comprobadas · '+summary.incidents+' incidencias</strong></div>'+
+    '<div class="cc-article-search"><input id="ccArticulo" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Buscar artículo: nombre, código o ubicación" aria-label="Buscar artículo en esta carga" value="'+esc(articulo)+'">'+
+     (buscando?'<button type="button" id="ccArticuloBorrar" aria-label="Borrar búsqueda">✕</button>':"")+'</div>'+
     '<div class="cc-menu-row" role="group" aria-label="Controles de verificación física">'+
      '<div class="cc-menu" data-cc-menu="filter">'+
       '<button type="button" class="cc-menu-trigger" data-menu-toggle="filter" aria-haspopup="menu" aria-controls="cc-menu-filter" aria-expanded="'+(openMenu==="filter")+'">Filtro: '+esc(filterLabel)+' <span aria-hidden="true">▾</span></button>'+
@@ -504,6 +521,8 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
     :"";
    const body=finalReviewOpen
     ?renderFinalReview(load,review,summary,allowed)
+    :buscando
+     ?resultados
     :viewMode==="single"
      ?buildOneByOne(load,review,summary,allowed,toast)
      :'<div class="cc-groups" id="ccLines">'+sections.join("")+'</div>';
@@ -515,6 +534,15 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
      (review.closedAt?"Ver revisión final":"Revisión final antes de cerrar")+'</button>':"")+
     '<p id="ccMessage" role="status" class="status"></p>'+(!finalReviewOpen&&viewMode==="list"?toast:""));
    updateStickyOffset();
+   const campoArticulo=root.querySelector("#ccArticulo");
+   if(campoArticulo){
+    campoArticulo.oninput=event=>{
+     articulo=event.target.value;render();
+     const input=root.querySelector("#ccArticulo");
+     if(input){input.focus();input.setSelectionRange(articulo.length,articulo.length);}
+    };
+    root.querySelector("#ccArticuloBorrar")?.addEventListener("click",()=>{articulo="";render();root.querySelector("#ccArticulo")?.focus();});
+   }
    root.querySelectorAll("[data-menu-toggle]").forEach(button=>button.onclick=()=>{
     const name=button.dataset.menuToggle;
     openMenu=openMenu===name?null:name;
