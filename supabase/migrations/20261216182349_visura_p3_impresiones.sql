@@ -1,3 +1,6 @@
+-- Aplicada en Supabase control-cargas-movil el 16/12/2026 con el OK de Jose
+-- (supabase_migrations.schema_migrations, versión 20261216182349, nombre visura_p3_impresiones).
+-- NO volver a aplicar en producción.
 -- VISURA PRUEBA_3 · Registro de hojas de carga enviadas a imprimir desde el panel.
 -- Guarda, por carga, cuántas veces se ha mandado a imprimir y cuándo, para que todos los
 -- dispositivos del almacén lo vean y para cotejarlo con el Excel «Panel de cargas» del ERP.

@@ -131,6 +131,6 @@ test("Panel: botón del Excel, marca de impresa y registro al imprimir",()=>{
  assert.ok(html.includes("anotarImpresas([reportId])"));
  assert.ok(html.includes("impresiones:{storage:localStorage,clave:IMPKEY}"));
  assert.ok(readFileSync(new URL("../sw.js",import.meta.url),"utf8").includes('"./src/excel-panel-cargas.mjs"'));
- const sql=readFileSync(new URL("../supabase/migrations/20261216180000_visura_p3_impresiones.sql",import.meta.url),"utf8");
+ const sql=readFileSync(new URL("../supabase/migrations/20261216182349_visura_p3_impresiones.sql",import.meta.url),"utf8");
  assert.ok(sql.includes("create function public.visura_p3_marcar_impresas"));
 });
