@@ -1,0 +1,36 @@
+// VISURA PREPARA · Control de Cargas: estado de preparación (panel de hojas de carga)
+// y filtro de las cargas del día. Funciones puras; la consulta a Supabase la hace app.mjs.
+
+// Mismo «día de trabajo» que el botón «Hoy» del panel de hojas de carga:
+// el siguiente día laborable (las cargas se preparan la víspera).
+export function diaDeTrabajo(ahora=new Date()){
+ const d=new Date(ahora);
+ do{d.setDate(d.getDate()+1);}while(d.getDay()===0||d.getDay()===6);
+ return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+}
+// Fecha de carga de la hoja (dd/mm/aa, dd/mm/aaaa o aaaa-mm-dd) en formato aaaa-mm-dd.
+export function diaDeCarga(load){
+ const s=String(load?.date||load?.fecha||"").trim();
+ const m=s.match(/^(\d{2})\/(\d{2})\/(\d{2}|\d{4})$/);
+ if(m)return (m[3].length===2?"20":"")+m[3]+"-"+m[2]+"-"+m[1];
+ return /^\d{4}-\d{2}-\d{2}$/.test(s)?s:"";
+}
+export function esDelDia(load,dia){return diaDeCarga(load)===dia;}
+
+const ORDEN={sin_iniciar:0,en_preparacion:1,finalizada:2};
+// Fila compartida de la carga: la de su misma huella de PDF; si no hay, la más avanzada.
+export function filaPreparacion(filas,load){
+ const propias=(filas||[]).filter(f=>f&&f.codigo===load?.id);
+ const hash=load?.pdfHash||load?.pdf_hash;
+ const exacta=hash&&propias.find(f=>f.pdf_hash===hash);
+ if(exacta)return exacta;
+ return propias.sort((a,b)=>(ORDEN[b.estado]??0)-(ORDEN[a.estado]??0))[0]||null;
+}
+// Estado que se ve en la tarjeta. La verificación física manda; si aún no ha empezado,
+// una carga asignada a un operario en el panel sale como «Iniciada».
+export function estadoTarjeta(estadoVerificacion,fila){
+ if(estadoVerificacion!=="pendiente")return estadoVerificacion;
+ if(fila?.estado==="en_preparacion")return "iniciada";
+ if(fila?.estado==="finalizada")return "controlada";
+ return "pendiente";
+}
