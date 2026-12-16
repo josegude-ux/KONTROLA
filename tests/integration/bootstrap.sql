@@ -3,10 +3,17 @@
 drop schema if exists storage cascade;
 drop schema if exists auth cascade;
 drop schema if exists public cascade;
+drop schema if exists inventa cascade;
 create schema public;
 create schema auth;
 create schema storage;
 create schema test;
+-- Copia mínima de las tablas de INVENTA que lee la ficha de artículo (mismo Supabase, esquema inventa).
+create schema inventa;
+create table inventa.products(code text primary key,description text not null,unit text,barcode text,created_at timestamptz not null default now());
+create table inventa.bc_import_batches(id uuid primary key,created_by uuid,file_name text not null,warehouse text not null,expected_rows integer,status text not null,created_at timestamptz not null default now(),committed_at timestamptz,stock_rows integer,product_count integer,location_count integer,negative_count integer);
+create table inventa.bc_import_current(singleton boolean primary key default true,import_id uuid not null references inventa.bc_import_batches(id),updated_at timestamptz not null default now());
+create table inventa.bc_import_lines(import_id uuid not null references inventa.bc_import_batches(id),row_number integer not null,product_code text not null,description text,unit text,location_code text,zone text,lot text,expiry_date date,quantity numeric not null,primary key(import_id,row_number));
 
 do $$begin
  if not exists(select 1 from pg_roles where rolname='anon') then create role anon nologin;end if;

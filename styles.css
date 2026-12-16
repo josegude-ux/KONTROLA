@@ -1271,3 +1271,26 @@ footer{padding:18px;text-align:center;background:#fff;border-top:1px solid #e6e8
 #controlChecklistView .cc-destino{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 #controlChecklistView .cc-destino button{min-height:48px;border:1.5px solid #b9cfe2;border-radius:12px;background:#fff;color:#0B2647;font:inherit;font-size:17px;font-weight:850;cursor:pointer}
 #controlChecklistView .cc-destino button[aria-pressed="true"]{background:#0B2647;border-color:#0B2647;color:#fff}
+
+/* Ficha de artículo en Control de Cargas: ubicaciones y existencias (inventario de INVENTA, solo lectura). */
+#controlChecklistView button.cc-ficha-open{appearance:none;border:0;background:none;padding:0;margin:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+#controlChecklistView button.cc-ficha-open .cc-description{text-decoration:underline dotted #8fb0c9;text-underline-offset:3px}
+#controlChecklistView .cc-single-ficha{margin-top:10px;min-height:44px;width:100%;border:1px solid #cadbe9;border-radius:12px;background:#fff;color:#163f5d;font:inherit;font-weight:750;cursor:pointer}
+.cc-ficha .cc-ficha-sku{color:#647a8b;font-weight:700;font-size:14px;letter-spacing:.03em}
+.cc-ficha h3{font-size:19px;line-height:1.2;margin:2px 0 12px}
+.cc-ficha p.cc-ficha-cargando{color:#647a8b}
+.cc-ficha p.cc-ficha-aviso{background:#fff5e6;border:1px solid #f1c27d;border-radius:10px;color:#7a4b00;padding:8px 10px}
+.cc-ficha .cc-ficha-total{display:flex;justify-content:space-between;align-items:baseline;background:#e5f1fa;border-radius:12px;padding:10px 12px}
+.cc-ficha .cc-ficha-total strong{font-size:24px}
+.cc-ficha .cc-ficha-total small{font-size:13px;color:#647a8b}
+.cc-ficha p.cc-ficha-fecha{font-size:13px;margin:6px 0 10px}
+.cc-ficha ul{list-style:none;margin:0;padding:0}
+.cc-ficha .cc-ficha-lista{display:grid;gap:8px;max-height:45vh;overflow:auto}
+.cc-ficha .cc-ficha-ubic{border:1px solid #cadbe9;border-radius:12px;padding:8px 10px}
+.cc-ficha .cc-ficha-ubic--prevista{border:2px solid #2f7dbb;background:#f3f9fe}
+.cc-ficha .cc-ficha-ubic-cab{display:flex;align-items:center;gap:8px;font-size:18px}
+.cc-ficha .cc-ficha-ubic-cab strong{margin-left:auto}
+.cc-ficha .cc-ficha-tag{font-size:11px;font-weight:800;background:#2f7dbb;color:#fff;border-radius:99px;padding:2px 8px}
+.cc-ficha .cc-ficha-lotes li{display:grid;grid-template-columns:1fr auto auto;gap:10px;font-size:13px;color:#647a8b;padding-top:3px}
+.cc-ficha .cc-ficha-lotes li span:last-child{min-width:3ch;text-align:right;color:#173b57;font-weight:700}
+.cc-ficha .cc-ficha-caducado{color:#b42318 !important}

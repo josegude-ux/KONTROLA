@@ -1,4 +1,4 @@
 {
-  "version": "0.3.81",
-  "notes": "VISURA PREPARA 0.3.81: la verificación física de Control de Cargas se comparte entre todos los móviles del almacén (artículos comprobados, incidencias de cantidad y cierre). Sin conexión, lo marcado se guarda y se envía al volver la red."
+  "version": "0.3.82",
+  "notes": "VISURA PREPARA 0.3.82: en Control de Cargas, al tocar un artículo se abre su ficha con las ubicaciones y existencias (lote y caducidad) según el último inventario del ERP subido en INVENTA. Solo consulta: no es stock en tiempo real."
 }
