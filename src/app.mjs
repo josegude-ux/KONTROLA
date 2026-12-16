@@ -4,6 +4,7 @@ import {fechaAlmacen} from "./business-date.mjs";
 import {fechaOperativa,fechaCargaAcreditada,fechaRecepcionAcreditada,verificablesHoy,sinFechaVerificables,pendientesRecepcion,resetJornada} from "./control-cargas-jornada.mjs";
 import {articulosDeCargas,buscarArticulosDeCargas,ubicacionesEnCargas,validarVistaPreviaMovimiento} from "./prepara-consulta.mjs";
 import {filtrarArchivoLogico} from "./archive-view.mjs";
+import {claveParaEntrar,necesitaClaveNueva,validarClaveNueva} from "./primer-acceso.mjs";
 import {SUPABASE_URL,SUPABASE_KEY,PDF_BUCKET,APP_VERSION} from "./config.mjs";
 import {agruparPasillos,ordenarCargas,formatearHuecosPalets} from "./logic.mjs";
 import {buildVerificationLines,parseCheckedQuantity,summarizeVerification} from "./verification.mjs";
@@ -82,6 +83,7 @@ function loggedOut(message=""){
     const node=$(id);if(node)node.replaceChildren();
   }
   $("loginPassword").value="";
+  mostrarFormularioClaveNueva(false);
   $("historyDownload").disabled=true;$("historyPrint").disabled=true;
   visible($("reportView"),false);
   document.body.classList.remove("report-open");
@@ -93,6 +95,14 @@ async function authorize(authUser){
   if(error)throw error;
   const ownProfile=Array.isArray(data)?data[0]:data;
   if(!ownProfile?.activo||ownProfile.id!==authUser.id||!["operario","responsable","administrador"].includes(ownProfile.rol))throw Error("Cuenta no habilitada. Solicita acceso a administración.");
+  if(necesitaClaveNueva(authUser)){
+    // Primer acceso: no se entra en la app hasta elegir contraseña propia.
+    visible($("shell"),false);visible($("loginView"),true);
+    mostrarFormularioClaveNueva(true);
+    status("authMessage","Hola "+(ownProfile.nombre||"")+". Antes de seguir, elige tu contraseña.");
+    return;
+  }
+  mostrarFormularioClaveNueva(false);
   user=authUser;profile=ownProfile;
   $("userName").textContent=ownProfile.nombre||authUser.email||"Usuario";
   $("profileName").textContent=ownProfile.nombre||authUser.email||"";
@@ -229,18 +239,42 @@ $("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();
   if(!client)return status("authMessage","No hay conexión con Supabase.","error");
   const email=$("loginEmail").value.trim(),password=$("loginPassword").value;
-  if(!email||!password)return;
+  if(!email)return;
   const button=$("loginButton");button.disabled=true;
   status("authMessage","Comprobando credenciales…");
   try{
-    const {data,error}=await client.auth.signInWithPassword({email,password});
-    if(error)throw error;
+    const {data,error}=await client.auth.signInWithPassword({email,password:claveParaEntrar(password)});
+    if(error){
+      if(!password&&/invalid login credentials/i.test(error.message||""))throw Error("Este usuario ya tiene contraseña. Escríbela para entrar.");
+      throw error;
+    }
     await authorize(data.user);
     $("loginPassword").value="";
   }catch(err){
     const msg=errorText(err);
     await client.auth.signOut().catch(()=>{});
     status("authMessage",msg,"error");
+  }finally{button.disabled=false;}
+});
+function mostrarFormularioClaveNueva(mostrar){
+  $("loginForm").hidden=mostrar;
+  $("newPasswordForm").hidden=!mostrar;
+  $("newPassword").value="";$("newPasswordRepeat").value="";
+}
+$("newPasswordForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!client)return status("authMessage","No hay conexión con Supabase.","error");
+  const clave=$("newPassword").value,repetida=$("newPasswordRepeat").value;
+  const fallo=validarClaveNueva(clave,repetida);
+  if(fallo)return status("authMessage",fallo,"error");
+  const button=$("newPasswordButton");button.disabled=true;
+  status("authMessage","Guardando contraseña…");
+  try{
+    const {data,error}=await client.auth.updateUser({password:clave,data:{debe_cambiar_clave:false}});
+    if(error)throw error;
+    await authorize(data.user);
+  }catch(err){
+    status("authMessage","No se ha podido guardar la contraseña: "+errorText(err),"error");
   }finally{button.disabled=false;}
 });
 async function refreshLoads(){

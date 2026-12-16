@@ -39,11 +39,18 @@
     <p class="muted">Identifícate para consultar tus cargas y registrar su preparación.</p>
     <form id="loginForm">
       <label>Correo de usuario<input id="loginEmail" type="email" autocomplete="username" required></label>
-      <label>Contraseña<input id="loginPassword" type="password" autocomplete="current-password" required></label>
+      <label>Contraseña<input id="loginPassword" type="password" autocomplete="current-password"></label>
+      <p class="hint">¿Primera vez? Escribe tu usuario, deja la contraseña en blanco y pulsa Entrar.</p>
       <button class="primary full" type="submit" id="loginButton">Entrar</button>
     </form>
+    <form id="newPasswordForm" hidden>
+      <p class="muted"><b>Primer acceso.</b> Elige tu contraseña. La usarás a partir de ahora para entrar.</p>
+      <label>Contraseña nueva<input id="newPassword" type="password" autocomplete="new-password" minlength="6" required></label>
+      <label>Repite la contraseña<input id="newPasswordRepeat" type="password" autocomplete="new-password" minlength="6" required></label>
+      <button class="primary full" type="submit" id="newPasswordButton">Guardar contraseña y entrar</button>
+    </form>
     <p id="authMessage" class="status" role="status" aria-live="polite"></p>
-    <p class="hint">Las cuentas son habilitadas por administración. No existen usuarios de demostración.<br>Versión <span id="loginVersion">0.3.71</span></p>
+    <p class="hint">Las cuentas son habilitadas por administración. No existen usuarios de demostración.<br>Versión <span id="loginVersion">0.3.72</span></p>
   </div>
 </section>
 <div id="shell" hidden>
@@ -464,7 +471,7 @@
     <section id="settingsView" class="view" hidden>
       <div class="page-heading"><button type="button" data-back="home" class="back-button">← Volver</button><h1>Ajustes</h1></div>
       <section class="panel">
-        <p><b>Aplicación:</b> VISURA PREPARA</p><p><b>Versión:</b> <span id="appVersion">0.3.71</span></p>
+        <p><b>Aplicación:</b> VISURA PREPARA</p><p><b>Versión:</b> <span id="appVersion">0.3.72</span></p>
         <p><b>Usuario:</b> <span id="profileName"></span></p><p><b>Perfil:</b> <span id="profileRole"></span></p>
         <div class="actions"><button type="button" id="checkUpdates" class="secondary">Buscar actualización</button><button id="logout" type="button" class="ghost-danger">Cerrar sesión</button></div>
         <div class="status" id="settingsStatus" role="status" aria-live="polite"></div>
