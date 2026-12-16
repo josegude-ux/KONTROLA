@@ -825,7 +825,12 @@ async function openChecklist(){
   }
   if(user?.id!==accountId||$("controlChecklistView").hidden)return;
   checklistUi?.clear?.();
-  checklistUi=createChecklistUI($("controlChecklistRoot"),scope,localStorage,{incidencias});
+  // Estado de preparación del panel de hojas de carga (solo lectura): una carga asignada sale «Iniciada».
+  const preparacion=client?async()=>{
+   const {data,error}=await client.from("visura_p3_cargas").select("codigo,pdf_hash,estado,operario_nombre").eq("almacen","COR_01_COR").limit(2000);
+   if(error)throw error;return data||[];
+  }:null;
+  checklistUi=createChecklistUI($("controlChecklistRoot"),scope,localStorage,{incidencias,preparacion});
  }catch(error){global("No se pudo abrir la verificación: "+String(error?.message||error),"error");}
 }
 $("openReview").addEventListener("click",()=>{void openChecklist();});
