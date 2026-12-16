@@ -728,9 +728,10 @@ footer{padding:18px;text-align:center;background:#fff;border-top:1px solid #e6e8
 #controlChecklistView .cc-single-card.cc-state-ok{background:#edf8f1;border-color:#b6dcc5}
 #controlChecklistView .cc-single-card.cc-state-incident{background:#fff2ea;border-color:#ecc1aa}
 #controlChecklistView .cc-single-position{text-align:right;font-size:11px;font-weight:750;color:#60758a}
-#controlChecklistView .cc-single-location{font-size:clamp(28px,8vw,43px);font-weight:900;line-height:1.12;color:#0B2647}
-#controlChecklistView .cc-single-sku{font-size:13px;font-weight:800;color:#65798c;letter-spacing:.2px}
-#controlChecklistView .cc-single-description{font-size:clamp(15px,4vw,19px);line-height:1.3;color:#23394d;white-space:normal;overflow-wrap:anywhere}
+#controlChecklistView .cc-single-location{font-size:clamp(15px,4vw,18px);font-weight:800;color:#536d85}
+#controlChecklistView .cc-single-sku{font-size:13px;font-weight:700;color:#65798c;letter-spacing:.2px;margin-left:8px}
+#controlChecklistView .cc-single-secondary{margin-top:10px}
+#controlChecklistView .cc-single-description{font-size:clamp(26px,7.2vw,38px);font-weight:900;line-height:1.15;color:#0B2647;white-space:normal;overflow-wrap:anywhere}
 #controlChecklistView .cc-single-quantity{margin-top:auto;font-size:clamp(27px,8vw,46px);font-weight:900;text-align:center;color:#0B2647;overflow-wrap:normal}
 #controlChecklistView .cc-single-nav{display:flex;gap:16px;justify-content:space-between;align-items:center}
 #controlChecklistView .cc-single-nav button{min-height:44px;min-width:104px;flex:1;background:#e9f1f7;color:#0B2647;border:1px solid #cbd8e5;border-radius:10px;font-weight:800;padding:5px 10px}
@@ -749,8 +750,8 @@ footer{padding:18px;text-align:center;background:#fff;border-top:1px solid #e6e8
 #controlChecklistView .cc-single-toast-inline{margin:12px 0}
 @media(orientation:landscape) and (max-height:540px){
  #controlChecklistView .cc-single-card{min-height:180px;padding:12px 14px;gap:5px}
- #controlChecklistView .cc-single-location{font-size:27px}
- #controlChecklistView .cc-single-description{font-size:14px}
+ #controlChecklistView .cc-single-location{font-size:15px}
+ #controlChecklistView .cc-single-description{font-size:25px}
  #controlChecklistView .cc-single-quantity{font-size:27px}
  #controlChecklistView .cc-single-area{gap:6px}
 }

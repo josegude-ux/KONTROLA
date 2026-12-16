@@ -101,3 +101,9 @@ test("Filtro Coruña / Ferrol en la lista de cargas, Coruña por defecto",()=>{
  assert.match(ui,/operatingP3Route\(load\)===destino/);
  assert.ok(css.includes(".cc-destino"));
 });
+test("Uno a uno: la descripción va primero y en grande; ubicación y código, secundarios",()=>{
+ const i=ui.indexOf('cc-single-description'),j=ui.indexOf('class="cc-single-location"');
+ assert.ok(i>0&&j>i,"la descripción va antes que la ubicación");
+ assert.match(css,/\.cc-single-description\{font-size:clamp\(26px,7\.2vw,38px\);font-weight:900/);
+ assert.match(css,/\.cc-single-location\{font-size:clamp\(15px,4vw,18px\)/);
+});

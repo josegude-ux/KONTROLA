@@ -1,4 +1,4 @@
 {
-  "version": "0.3.83",
-  "notes": "VISURA PREPARA 0.3.83: el día de trabajo cambia a las 12:00 del mediodía y no a medianoche, para que el turno de noche siga viendo en Control de Cargas y en el panel las cargas que está revisando."
+  "version": "0.3.84",
+  "notes": "VISURA PREPARA 0.3.84: en la verificación «uno a uno» la descripción del artículo sale grande y la primera; ubicación y código pasan a letra pequeña."
 }
