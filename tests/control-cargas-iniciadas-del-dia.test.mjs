@@ -89,3 +89,9 @@ test("Buscador de artículos: nombre, código o ubicación; sin tildes ni mayús
  assert.match(ui,/id="ccArticulo"/);
  assert.match(ui,/Buscar artículo/);
 });
+test("Filtro Coruña / Ferrol en la lista de cargas, Coruña por defecto",()=>{
+ assert.match(ui,/destino="CORUÑA"/);
+ assert.match(ui,/data-destino="/);
+ assert.match(ui,/operatingP3Route\(load\)===destino/);
+ assert.ok(css.includes(".cc-destino"));
+});

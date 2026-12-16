@@ -1267,3 +1267,7 @@ footer{padding:18px;text-align:center;background:#fff;border-top:1px solid #e6e8
 #controlChecklistView .cc-article-search button{min-width:44px;min-height:44px;border:1px solid #cadbe9;border-radius:11px;background:#f2f4f7;color:#0B2647;font-size:18px;font-weight:800;cursor:pointer}
 #controlChecklistView .cc-search-count{margin:8px 2px;font-weight:800;color:#35475b}
 #controlChecklistView .cc-search-meta{display:block;font-size:12px;font-weight:700;color:#536d85;margin-top:2px}
+/* Control de Cargas: filtro Coruña / Ferrol (Coruña por defecto) */
+#controlChecklistView .cc-destino{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+#controlChecklistView .cc-destino button{min-height:48px;border:1.5px solid #b9cfe2;border-radius:12px;background:#fff;color:#0B2647;font:inherit;font-size:17px;font-weight:850;cursor:pointer}
+#controlChecklistView .cc-destino button[aria-pressed="true"]{background:#0B2647;border-color:#0B2647;color:#fff}

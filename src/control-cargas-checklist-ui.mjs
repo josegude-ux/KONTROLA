@@ -28,7 +28,7 @@ export function articuloCoincide(product,termino){
 }
 export function createChecklistUI(root,scope,storage=localStorage,{incidencias=null,preparacion=null,iniciarEnPanel=null}={}){
  // Estado de preparación compartido (panel de hojas de carga): solo lectura.
- let filasPrep=[],verTodas=false;
+ let filasPrep=[],verTodas=false,destino="CORUÑA";
  async function cargarPreparacion(){
   if(!preparacion)return;
   try{const filas=await preparacion();if(Array.isArray(filas)){filasPrep=filas;if(!selected&&!incSub&&!disposed&&document.activeElement?.id!=="ccSearch")render();}}catch{}
@@ -382,7 +382,8 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
    const loads=read();
    const dia=diaDeTrabajo();
    const delDia=loads.filter(load=>esDelDia(load,dia));
-   const visibles=verTodas?loads:delDia;
+   const delDestino=load=>operatingP3Route(load)===destino;
+   const visibles=(verTodas?loads:delDia).filter(delDestino);
    root.classList.toggle("cc-active",Boolean(selected));
    root.classList.toggle("cc-mode-single",Boolean(selected)&&viewMode==="single");
    root.closest("#controlChecklistView")?.classList.toggle("cc-detail-open",Boolean(selected));
@@ -390,8 +391,10 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
     const fechaDia=dia.split("-").reverse().join("/");
     set('<div class="line"><h2>'+(verTodas?'Todas las cargas ('+loads.length+')':'Cargas del '+esc(fechaDia)+' ('+delDia.length+')')+'</h2><button type="button" id="ccRefresh" class="secondary">Actualizar</button></div>'+
      '<p class="muted">Origen: hojas ya importadas en Preparación · PRUEBA_3, en este dispositivo.'+(verTodas?'':' Se muestran solo las cargas del día de trabajo.')+'</p>'+
+     '<div class="cc-destino" role="group" aria-label="Filtrar por destino">'+["CORUÑA","FERROL"].map(d=>
+      '<button type="button" data-destino="'+d+'" aria-pressed="'+(destino===d)+'">'+(d==="CORUÑA"?"Coruña":"Ferrol")+' ('+(verTodas?loads:delDia).filter(l=>operatingP3Route(l)===d).length+')</button>').join("")+'</div>'+
      '<button type="button" id="ccVerTodas" class="secondary full">'+(verTodas?'Ver solo las cargas del '+esc(fechaDia):'Ver todas las cargas ('+loads.length+')')+'</button>'+
-     (!verTodas&&!delDia.length?'<p class="muted">No hay cargas importadas para el '+esc(fechaDia)+'.</p>':"")+
+     (!visibles.length?'<p class="muted">No hay cargas de '+(destino==="CORUÑA"?"Coruña":"Ferrol")+(verTodas?'':' para el '+esc(fechaDia))+'.</p>':"")+
      (incidencias?'<p id="ccIncAviso" class="muted" role="status"></p>'+(incidencias.revisor?'<button type="button" id="ccIncResumen" class="secondary full">⚠ Resumen de incidencias</button>':""):"")+
      '<label>Buscar carga<input id="ccSearch" type="search" placeholder="LP, ruta o matrícula" value="'+esc(query)+'"></label>'+
      '<div class="cc-load-list">'+ordenarPorEstado(visibles.filter(load=>(load.id+" "+(load.route||"")+" "+(load.plate||load.matricula||"")).toLocaleLowerCase("es-ES").includes(query.toLocaleLowerCase("es-ES"))),load=>{
@@ -423,6 +426,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
     }
     root.querySelector("#ccRefresh").onclick=()=>{render();void cargarPreparacion();};
     root.querySelector("#ccVerTodas").onclick=()=>{verTodas=!verTodas;render();};
+    root.querySelectorAll("[data-destino]").forEach(b=>b.onclick=()=>{destino=b.dataset.destino;render();});
     root.querySelector("#ccSearch").oninput=event=>{
      query=event.target.value;render();
      const input=root.querySelector("#ccSearch");
