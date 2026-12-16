@@ -312,6 +312,8 @@ main.wrap>.smallprint{grid-area:foot;margin:9px auto 0}
 .c-estado{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .c-estado .estado-chip{font-size:12px;padding:4px 10px;white-space:nowrap}
 .c-estado .verif{font-size:12px;font-weight:800;line-height:1.3}
+.print-mark{display:inline-block;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;margin-top:4px;white-space:nowrap}.print-mark.si{background:#e3f4e8;color:#17663a}.print-mark.no{background:#fdeceb;color:#a3261b}
+.excel-check{scroll-margin-top:230px}.excel-check .grupo{margin:12px 0}.excel-check .grupo h4{margin:0 0 6px}.excel-check table{width:100%;border-collapse:collapse;font-size:13px}.excel-check td,.excel-check th{border-bottom:1px solid #dde5ee;padding:6px 4px;text-align:left;vertical-align:top}.excel-check .aviso{color:#8a5a00;font-size:12px}.excel-check .resumen{display:flex;gap:10px;flex-wrap:wrap}.excel-check .resumen div{flex:1;min-width:110px;border-radius:10px;padding:10px;background:#f3f6fa}.excel-check .resumen strong{display:block;font-size:24px}
 @media(min-width:851px){
  .loads-panel #loadList .list-btn{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(170px,.8fr);align-items:start;gap:6px 12px;padding:10px 12px;margin:0;border-radius:8px}
  .loads-panel #loadList .list-btn>.c-hoja{grid-column:1;grid-row:1}
@@ -352,11 +354,12 @@ main.wrap>.smallprint{grid-area:foot;margin:9px auto 0}
 <body>
 <header class="head" id="p3StandaloneHead"><div class="brand-row"><a href="./" id="p3BackToVisura" class="p3-back-visura">← Volver a VISURA</a><div class="brand-mark">VISURA <span>PREPARA</span></div><div class="head-context">OPERACIONES · ALMACÉN</div></div><div class="eyebrow">CENTRO DE OPERACIONES LOGÍSTICAS</div><h1>Preparación de cargas</h1></header>
 <main class="wrap">
-<div class="toolbar"><div><h2>Preparación de cargas</h2><div class="muted">Ordenadas por peso · Datos locales de este dispositivo</div></div><div class="stats-toolbar"><button class="btn light" type="button" id="openStats">▥ Estadísticas locales anteriores</button><label class="btn" for="pdfs">＋ Importar PDF</label><input id="pdfs" type="file" accept="application/pdf,.pdf" multiple class="hidden"></div></div>
+<div class="toolbar"><div><h2>Preparación de cargas</h2><div class="muted">Ordenadas por peso · Datos locales de este dispositivo</div></div><div class="stats-toolbar"><button class="btn light" type="button" id="openStats">▥ Estadísticas locales anteriores</button><label class="btn light" for="excelErp" title="Compara el Excel «Panel de cargas» con lo que hay en VISURA">⇄ Comprobar Excel del ERP</label><input id="excelErp" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden"><label class="btn" for="pdfs">＋ Importar PDF</label><input id="pdfs" type="file" accept="application/pdf,.pdf" multiple class="hidden"></div></div>
 
 <div class="notice"><strong id="installedVersion">Hojas de carga</strong> · Una importación, todos los listados.</div>
 <div id="feedback" class="notice" role="status" aria-live="polite">Puedes seleccionar varias hojas de carga desde Archivos o OneDrive.</div>
 <div class="cards"><div class="metric"><strong id="nLoads">0</strong><span>Cargas locales</span></div><div class="metric"><strong id="nRefs">0</strong><span>Referencias</span></div><div class="metric"><strong id="nWeight">0</strong><span>Kg totales</span></div><div class="metric"><strong id="nImported">0</strong><span>Importadas sin incidencias</span></div><div class="metric metric-alert"><strong id="nIncidents">0</strong><span>Incidencias</span><a class="metric-link" id="incidentsLink" href="#incidentPanel" hidden>Ver incidencias</a></div></div>
+<section class="panel hidden excel-check" id="excelCheckPanel" aria-label="Comprobación con el Excel del ERP"><div class="line"><h3>Comprobación con el Excel del ERP</h3><button class="btn ghost" type="button" id="closeExcelCheck">Cerrar</button></div><div id="excelCheckContent"></div></section>
 <section class="panel hidden" id="incidentPanel" aria-label="Detalle de incidencias"><div class="line"><h3>Detalle de incidencias</h3><button class="btn ghost" type="button" id="closeIncidentPanel">Cerrar</button></div><div id="incidentPanelContent"></div></section>
 <div id="validationOverview" class="validation-overview" aria-live="polite"></div>
 <section class="panel daily-panel" id="dailyPanel" style="margin-top:14px" aria-label="Resumen diario"><div class="section-kicker">CONTROL DEL DÍA</div><h3>Resumen diario</h3><div class="destination-counters" id="destinationCounters" aria-live="polite"><div class="destination-counter"><small>CORUÑA</small><strong>0</strong><span>cargas</span></div><div class="destination-counter"><small>FERROL</small><strong>0</strong><span>cargas</span></div></div><p class="muted">Este resumen cuenta los PDF de este dispositivo. Las copias compartidas se muestran por separado en el listado filtrado.</p><div class="section-kicker">ESTADOS DE PREPARACIÓN</div><div class="d-grid" id="dailyCounts" aria-live="polite"></div><p class="thin" id="dailyNote"></p><p class="thin">Ruta operativa: destino utilizado por VISURA al imprimir las hojas de frío, no el campo Ruta del PDF.</p></section>
@@ -914,6 +917,26 @@ function cargasImprimibles(){
  // Se imprimen de más a menos bultos (total de bultos, no referencias).
  return loads.filter(r=>selectedIds.has(r.id)&&visibles.has(r.id)).sort(ordenPorBultos);
 }
+// Hojas enviadas a imprimir (este aparato + servidor). Solo consta que se abrió la impresión.
+let ultimasImpresas=[],syncImpresiones=null;
+const IMPKEY='visura_p3_impresiones_pendientes'+VISURA_SCOPE;
+function colaImpresionLocal(){try{const v=JSON.parse(localStorage.getItem(IMPKEY)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch{return {};}}
+function impresionDe(codigo){
+ if(syncImpresiones)return syncImpresiones.impresas().get(codigo)||null;
+ const en=colaImpresionLocal()[codigo];return en?{veces:1,ultima_en:en,pendiente:true}:null;
+}
+function horaCorta(iso){const d=new Date(iso);return Number.isNaN(d.getTime())?'':d.toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}
+function marcaImpresionHTML(codigo){
+ const i=impresionDe(codigo);
+ if(!i)return '<span class="print-mark no">Sin imprimir</span>';
+ return '<span class="print-mark si" title="Enviada a imprimir desde VISURA">🖨 Impresa '+html(horaCorta(i.ultima_en))+(i.veces>1?' · '+i.veces+' veces':'')+(i.pendiente?' · pendiente de enviar':'')+'</span>';
+}
+function anotarImpresas(codigos){
+ const lista=[...new Set((codigos||[]).filter(Boolean))];if(!lista.length)return;
+ if(syncImpresiones)syncImpresiones.marcarImpresas(lista);
+ else{const cola=colaImpresionLocal(),en=new Date().toISOString();for(const c of lista)cola[c]=en;try{localStorage.setItem(IMPKEY,JSON.stringify(cola));}catch{}}
+ list();
+}
 try{const raw=JSON.parse(localStorage.getItem(KEY)||'[]');loads=Array.isArray(raw)?raw:[]}catch{}
 try{const raw=JSON.parse(localStorage.getItem(OPKEY)||'[]');operators=Array.isArray(raw)?raw:[]}catch{}
 const fmt=n=>Number(n||0).toLocaleString('es-ES',{maximumFractionDigits:2});
@@ -950,7 +973,7 @@ function publicadaCardHTML(r){
  return '<div class="load-entry"><div class="list-btn" role="button" tabindex="0" data-estado="Publicada" data-load="'+html(r.codigo)+'" aria-label="Carga publicada '+html(r.codigo)+'">'+
   '<div class="line"><strong>'+html(r.codigo)+'</strong><strong>'+fmt(r.weight)+' kg</strong></div>'+
   '<div class="mini">'+html(r.matricula||'Sin matrícula')+' · Ruta: '+html(r.ruta||'Sin dato')+' · '+html(r.driver||'Repartidor pendiente')+'</div>'+
-  '<div class="mini">Publicada en el servidor · '+html(r.referencias==null?'referencias sin verificar':r.referencias+' referencias')+'</div>'+
+  '<div class="mini">Publicada en el servidor · '+html(r.referencias==null?'referencias sin verificar':r.referencias+' referencias')+'</div>'+marcaImpresionHTML(r.codigo)+
  '</div></div>';
 }
 if(window.parent!==window)window.parent.postMessage({type:'kontrola-pedir-estados'},location.origin);
@@ -1017,7 +1040,7 @@ function list(){
    // Tres bloques: hoja/peso (izquierda), datos logísticos (centro), estado (derecha). En móvil se apilan.
    '<div class="c-hoja"><div class="nm">'+html(r.driver||'Repartidor pendiente')+' · '+html(r.plate||'Sin matrícula')+'</div><div class="sub">'+html(r.id)+' · '+fmt(r.weight)+' kg</div></div>'+
    '<div class="c-datos"><div class="sub">Ruta: '+html(r.route||'Sin dato')+'</div><div class="qty"><span>'+(r.declaredTotal==null?'Bultos sin verificar':fmt(r.declaredTotal)+' bultos')+'</span><span>'+(r.refs==null?'Ref. sin verificar':r.refs+' referencias')+'</span></div>'+(r.observations?'<div class="sub">Observaciones: '+html(r.observations)+'</div>':'')+(valid?'':'<div class="validation-message">'+html(firstIncident(r))+'</div>')+'</div>'+
-   '<div class="c-estado"><span class="estado-chip" data-estado="'+html(visual)+'">'+html(visual)+'</span><span class="'+(valid?'ok':'error')+' verif">'+(valid?'✓ Verificada · Lista para imprimir':'⚠ Con incidencias · Imprimible con aviso')+'</span></div>'+
+   '<div class="c-estado"><span class="estado-chip" data-estado="'+html(visual)+'">'+html(visual)+'</span><span class="'+(valid?'ok':'error')+' verif">'+(valid?'✓ Verificada · Lista para imprimir':'⚠ Con incidencias · Imprimible con aviso')+'</span>'+marcaImpresionHTML(r.id)+'</div>'+
    '<div class="card-actions">'+controlBtnHTML(r,visual)+'<button type="button" class="btn light" data-action="destination" data-id="'+html(r.id)+'">Destino: '+html(operatingP3Route(r)||'Sin asignar')+' ▾</button><select class="load-destination hidden" data-destination-id="'+html(r.id)+'" aria-label="Destino individual de '+html(r.id)+'"><option value="CORUÑA" '+(operatingP3Route(r)==='CORUÑA'?'selected':'')+'>CORUÑA</option><option value="FERROL" '+(operatingP3Route(r)==='FERROL'?'selected':'')+'>FERROL</option></select><button type="button" class="btn light" data-action="report" data-id="'+html(r.id)+'">▤ Generar listado'+(valid?'':' (provisional)')+'</button>'+ 
    ''+
    '</div></div></div>';
@@ -1421,6 +1444,7 @@ async function printSelectedLoads(){
   $('printReport').disabled=false;$('printReport').textContent='▤ Imprimir / Guardar PDF';
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   window.print();
+  anotarImpresas(picked.filter(r=>!missing.includes(r.id)).map(r=>r.id));
  }catch(err){
   if(opened){
    limpiarVista($('originalPages'));$('reportPaper').replaceChildren();
@@ -1449,7 +1473,7 @@ $('generateAll').addEventListener('click',async()=>{
   limpiarVista(target);$('reportPaper').replaceChildren();reportMode='batch';reportId=null;
   $('reportScreen').classList.add('show','batch-mode');$('reportScreen').scrollTop=0;
   $('printReport').disabled=true;$('printReport').textContent='Preparando todos los listados…';
-  ultimasFichas=[];
+  ultimasFichas=[];ultimasImpresas=plan.preparation.map(r=>r.id);
   if(avisosImportacion.length){
    const cover=document.createElement('section');cover.className='batch-aviso';
    const h=document.createElement('h2');h.textContent='Atención: PDF no importados';
@@ -1480,7 +1504,7 @@ $('generateAll').addEventListener('click',async()=>{
   $('printContents').textContent=plan.preparation.length+' cargas de preparación · '+plan.reports.map(r=>'FRÍO '+r.destination+': '+r.loads.reduce((n,l)=>n+l.cold.length,0)+' líneas'+(r.destination==='FERROL'?' + '+r.loads.reduce((n,l)=>n+l.barrels.length,0)+' líneas de barriles':'')+' ('+r.date+')').join(' · ');
   $('printReport').textContent='Imprimir / Guardar TODO en PDF';$('printReport').disabled=false;
   notify('Conjunto preparado: '+plan.preparation.length+' cargas con mercancía COR_01_COR y '+plan.reports.length+' listados de frío.'+(plan.withoutCor.length?' Sin mercancía de Coruña: '+plan.withoutCor.map(r=>r.id).join(', ')+'.':''),'ok');
- }catch(e){limpiarVista(target);$('reportPaper').replaceChildren();$('reportScreen').classList.remove('show','batch-mode');reportMode='single';alert('No se ha generado el conjunto: '+e.message);}
+ }catch(e){ultimasImpresas=[];limpiarVista(target);$('reportPaper').replaceChildren();$('reportScreen').classList.remove('show','batch-mode');reportMode='single';alert('No se ha generado el conjunto: '+e.message);}
  finally{generating=false;syncSelectionUI();$('printReport').disabled=false;}
 });
 
@@ -1542,7 +1566,7 @@ function openExtraList(build){
  if(importing||generating)return;
  let out;try{out=build();}catch(error){alert(error.message);return;}
  const target=$('originalPages');limpiarVista(target);$('reportPaper').replaceChildren();
- reportMode='batch';reportId=null;target.innerHTML=out.html;
+ reportMode='batch';reportId=null;ultimasImpresas=[];target.innerHTML=out.html;
  $('reportScreen').classList.add('show','batch-mode');$('reportScreen').scrollTop=0;
  $('printContents').textContent=out.summary;
  $('printReport').textContent='Imprimir / Guardar PDF';$('printReport').disabled=false;
@@ -1565,11 +1589,11 @@ $('printDelivery').addEventListener('click',()=>openExtraList(deliverySheetHTML)
 $('printSelected').addEventListener('click',()=>$('generateAll').click());
 $('controlSelected').addEventListener('click',async()=>{const btn=$('controlSelected');if(btn.disabled||!p3Controller)return;btn.disabled=true;try{const res=await p3Controller.controlledMany(cargasParaControlar());if(res&&res.total)notify(res.ok+' de '+res.total+' cargas dadas por controladas'+(res.ok<res.total?'. Revisa las que quedan pendientes.':'.'),res.ok===res.total?'ok':'warn');}catch(error){notify('No se han podido controlar las cargas: '+String(error?.message||error),'warn');}finally{list();}});
 $('detailReport').addEventListener('click',()=>{if(chosen)openReport(chosen)});
-$('closeReport').addEventListener('click',()=>{$('reportScreen').classList.remove('show','batch-mode');reportId=null;reportMode='single';limpiarVista($('originalPages'));$('reportPaper').replaceChildren()});
+$('closeReport').addEventListener('click',()=>{ultimasImpresas=[];$('reportScreen').classList.remove('show','batch-mode');reportId=null;reportMode='single';limpiarVista($('originalPages'));$('reportPaper').replaceChildren()});
 $('printReport').addEventListener('click',async()=>{
  if(reportMode==='batch'){
  const button=$('printReport');button.disabled=true;
- try{await printPrepared($('originalPages').innerHTML);}catch(e){alert('No se ha enviado el documento a imprimir: '+e.message);}finally{button.disabled=false;}
+ try{await printPrepared($('originalPages').innerHTML);anotarImpresas(ultimasImpresas);}catch(e){alert('No se ha enviado el documento a imprimir: '+e.message);}finally{button.disabled=false;}
  return;
  }
  if(!reportId)return;
@@ -1579,6 +1603,7 @@ $('printReport').addEventListener('click',async()=>{
   const count=await prepararMercancia(reportId,$('originalPages'));
   if(!count)throw new Error('No se han detectado páginas de mercancía');
   window.print();
+  anotarImpresas([reportId]);
  }catch(err){
   limpiarVista($('originalPages'));
   alert('No se ha podido preparar la impresión: '+(err.message||err));
@@ -1692,8 +1717,62 @@ async function importarCargaServidor({file,codigo,hash}){
   return 'importada';
  }finally{importing=false;}
 }
+// Comprobación con el Excel «Panel de cargas» del ERP: qué falta por meter y qué falta por imprimir.
+let ultimoCotejo=null;
+function filaCotejoHTML(c,extra=''){
+ return '<tr><td><b>'+html(c.codigo)+'</b>'+(c.aviso?'<div class="aviso">'+html(c.aviso)+'</div>':'')+'</td><td>'+html(apodoRepartidor(c.repartidor)||c.repartidor||'')+'</td><td>'+html(c.observaciones||'')+'</td><td>'+(c.clientes==null?'':c.clientes+' cli.')+'</td>'+extra+'</tr>';
+}
+function tablaCotejo(titulo,filas,vacio,extra){
+ return '<div class="grupo"><h4>'+html(titulo)+' ('+filas.length+')</h4>'+(filas.length?'<table><thead><tr><th>Carga</th><th>Repartidor</th><th>Observaciones</th><th>Clientes</th>'+(extra?'<th>Impresión</th>':'')+'</tr></thead><tbody>'+filas.map(c=>filaCotejoHTML(c,extra?'<td>'+html(horaCorta(c.impresion?.ultima_en))+(c.impresion?.veces>1?' · '+c.impresion.veces+' veces':'')+'</td>':'')).join('')+'</tbody></table>':'<p class="muted">'+html(vacio)+'</p>')+'</div>';
+}
+function pintarCotejo(){
+ const res=ultimoCotejo;if(!res)return;
+ const locales=new Set(loads.map(r=>r.id));
+ const seleccionables=res.faltanImprimir.filter(c=>locales.has(c.codigo));
+ $('excelCheckContent').innerHTML=
+  '<p class="muted">Excel '+html(res.archivo)+(res.fecha?' · cargas del '+html(res.fecha.split('-').reverse().join('/')):'')+'. '+html(res.nota)+'</p>'+
+  '<div class="resumen"><div><small>En el Excel</small><strong>'+res.total+'</strong></div><div style="background:#fdeceb"><small>Faltan por meter</small><strong>'+res.faltanMeter.length+'</strong></div><div style="background:#fff4d6"><small>Sin imprimir</small><strong>'+res.faltanImprimir.length+'</strong></div><div style="background:#e3f4e8"><small>Impresas</small><strong>'+res.impresas.length+'</strong></div></div>'+
+  tablaCotejo('Faltan por meter en VISURA',res.faltanMeter,'Están todas en VISURA.')+
+  tablaCotejo('Metidas pero sin imprimir',res.faltanImprimir,'No queda ninguna por imprimir.')+
+  (seleccionables.length?'<button class="btn" type="button" id="excelSelectPending">☑ Marcar para imprimir las '+seleccionables.length+' que faltan</button>':'')+
+  '<details><summary style="margin:12px 0;cursor:pointer">Ya impresas ('+res.impresas.length+')</summary>'+tablaCotejo('Impresas',res.impresas,'Ninguna impresa todavía.',true)+'</details>'+
+  '<p class="thin">«Impresa» quiere decir que se mandó a imprimir desde VISURA (Generar listado o Generar todos los listados). VISURA no puede saber si la impresora sacó el papel.</p>';
+ $('excelCheckPanel').classList.remove('hidden');
+}
+async function cotejarExcel(file){
+ notify('Leyendo el Excel '+file.name+'…');
+ const {leerExcelPanelCargas,cotejarConVisura}=await import('./src/excel-panel-cargas.mjs');
+ const cargas=await leerExcelPanelCargas(await blobArrayBuffer(file));
+ const enVisura=new Set([...loads.map(r=>r.id),...publishedRows.map(r=>r.codigo),...(p3Controller?.remoteRows()||[]).map(r=>r.codigo)]);
+ let impresas=syncImpresiones?syncImpresiones.impresas():new Map(Object.entries(colaImpresionLocal()).map(([c,en])=>[c,{veces:1,ultima_en:en,pendiente:true}]));
+ let nota='Comparado con el servidor y con este aparato.';
+ try{
+  if(!syncImpresiones)throw new Error('sin conexión con el servidor');
+  const srv=await syncImpresiones.consultarCodigos(cargas.map(c=>c.codigo));
+  for(const c of srv.publicadas)enVisura.add(c);
+  impresas=srv.impresas;
+ }catch(error){nota='Sin conexión con el servidor ('+String(error?.message||error).replace(/[.\s]+$/,'')+'): solo se ha comparado con este aparato.';}
+ const fechas=[...new Set(cargas.map(c=>c.fecha).filter(Boolean))].sort();
+ ultimoCotejo={...cotejarConVisura(cargas,{enVisura,impresas}),archivo:file.name,fecha:fechas.length===1?fechas[0]:'',nota};
+ pintarCotejo();
+ $('excelCheckPanel').scrollIntoView({behavior:'smooth',block:'start'});
+ notify('Excel comprobado: '+ultimoCotejo.faltanMeter.length+' cargas faltan por meter y '+ultimoCotejo.faltanImprimir.length+' faltan por imprimir.',ultimoCotejo.faltanMeter.length||ultimoCotejo.faltanImprimir.length?'warn':'ok');
+}
+$('excelErp').addEventListener('change',async e=>{
+ const file=e.target.files?.[0];e.target.value='';if(!file)return;
+ try{await cotejarExcel(file);}catch(error){notify('No se ha podido comprobar el Excel: '+String(error?.message||error),'warn');}
+});
+$('closeExcelCheck').addEventListener('click',()=>$('excelCheckPanel').classList.add('hidden'));
+$('excelCheckContent').addEventListener('click',e=>{
+ if(e.target.id!=='excelSelectPending'||!ultimoCotejo)return;
+ const locales=new Set(loads.map(r=>r.id));let n=0;
+ for(const c of ultimoCotejo.faltanImprimir)if(locales.has(c.codigo)){selectedIds.add(c.codigo);n++;}
+ if(ultimoCotejo.fecha)$('dailyDate').value=ultimoCotejo.fecha;
+ list();
+ notify(n+' cargas marcadas para imprimir.'+($('dailyRoute').value?'':' Elige Coruña o Ferrol para verlas en la lista.'),'ok');
+});
 let panelSync=null;
-import('./src/prueba3-panel-sync.mjs').then(m=>{panelSync=m.crearSincronizacionPanel({getLoads:()=>loads,importar:importarCargaServidor,normalizar:normalizarLP,render:list,notice:notify,envio:{leerOriginal,huella:fingerprint,dia:dayOf,esActiva:r=>{if(r.estado_descarte==='descartada')return false;const e=descarteAdapter.consultarEstado(r.id,{cargaLocal:r});/* Sin registro de descartes en el aparato: aquí no se ha descartado nada. */return e.estado==='activa'||(e.estado==='indeterminado'&&e.ausente===true&&!e.afectado);}},ajustes:{storage:localStorage,clave:'visura_p3_ajustes_pendientes'+VISURA_SCOPE,aplicar:(codigo,cambios)=>{const r=loads.find(x=>x.id===codigo);if(!r)return false;const antes={...r};Object.assign(r,cambios);if(!persist()){Object.assign(r,antes);return false;}return true;}}});return panelSync.sincronizar();}).catch(error=>{notify('No se han podido recibir cargas del servidor: '+String(error?.message||error).replace(/[.\s]+$/,'')+'. Los datos de este dispositivo siguen intactos.','warn');});
+import('./src/prueba3-panel-sync.mjs').then(m=>{panelSync=m.crearSincronizacionPanel({getLoads:()=>loads,importar:importarCargaServidor,normalizar:normalizarLP,render:list,notice:notify,envio:{leerOriginal,huella:fingerprint,dia:dayOf,esActiva:r=>{if(r.estado_descarte==='descartada')return false;const e=descarteAdapter.consultarEstado(r.id,{cargaLocal:r});/* Sin registro de descartes en el aparato: aquí no se ha descartado nada. */return e.estado==='activa'||(e.estado==='indeterminado'&&e.ausente===true&&!e.afectado);}},impresiones:{storage:localStorage,clave:IMPKEY},ajustes:{storage:localStorage,clave:'visura_p3_ajustes_pendientes'+VISURA_SCOPE,aplicar:(codigo,cambios)=>{const r=loads.find(x=>x.id===codigo);if(!r)return false;const antes={...r};Object.assign(r,cambios);if(!persist()){Object.assign(r,antes);return false;}return true;}}});syncImpresiones=panelSync;list();return panelSync.sincronizar();}).catch(error=>{notify('No se han podido recibir cargas del servidor: '+String(error?.message||error).replace(/[.\s]+$/,'')+'. Los datos de este dispositivo siguen intactos.','warn');});
 import('./src/prueba3-tiempos.mjs').then(m=>m.iniciarTiemposPrueba3({scope:VISURA_SCOPE.slice(8),getLoads:()=>loads,render:list,openLocal:openDetail,readOriginal:leerOriginal,notice:notify,enDiaEnCurso:r=>dayOf(r)===diaDeTrabajo()})).then(c=>{p3Controller=c;list();}).catch(error=>{notify('Control de tiempos compartido no disponible: '+String(error?.message||error).replace(/[.\s]+$/,'')+'. Los datos locales siguen intactos.','warn');});
 </script>
 </body></html>

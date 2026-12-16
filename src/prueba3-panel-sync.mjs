@@ -101,8 +101,33 @@ export function ajustesParaAplicar(filas,locales,pendientes={}){
  return out;
 }
 
+// Hojas enviadas a imprimir: cola local (sin red) → visura_p3_impresiones. Se agrupan por hora
+// de impresión para mandar cada lote de una vez.
+export function lotesImpresion(cola){
+ const porHora=new Map();
+ for(const [codigo,en] of Object.entries(cola&&typeof cola==="object"?cola:{})){
+  if(!CODE.test(codigo)||!Number.isFinite(Date.parse(en)))continue;
+  if(!porHora.has(en))porHora.set(en,[]);
+  porHora.get(en).push(codigo);
+ }
+ const out=[];
+ for(const [en,codigos] of porHora)for(let i=0;i<codigos.length;i+=200)out.push({en,codigos:codigos.slice(i,i+200).sort()});
+ return out.sort((a,b)=>a.en.localeCompare(b.en));
+}
+// Une lo que dice el servidor con lo pendiente de enviar de este aparato.
+export function mezclarImpresiones(servidor,cola){
+ const out=new Map(servidor instanceof Map?servidor:[]);
+ for(const [codigo,en] of Object.entries(cola&&typeof cola==="object"?cola:{})){
+  const previa=out.get(codigo);
+  if(!previa)out.set(codigo,{veces:1,ultima_en:en,pendiente:true});
+  else if(String(en)>String(previa.ultima_en||""))out.set(codigo,{...previa,ultima_en:en,pendiente:true});
+ }
+ return out;
+}
+
 export function crearSincronizacionPanel({getLoads,importar,notice=()=>{},render=()=>{},normalizar,client=null,intervaloMs=120000,almacen=ALMACEN_P3,ahora=()=>new Date(),
- envio=null,ajustes=null}){
+ envio=null,ajustes=null,impresiones=null}){
+ // impresiones: {storage, clave}
  // ajustes: {storage, clave, aplicar(codigo,cambios)->bool}
  // envio: {leerOriginal(id)->Blob|null, huella(blob)->hex, dia(r)->"AAAA-MM-DD", esActiva(r)->bool}
  if(typeof importar!=="function"||typeof getLoads!=="function")throw Error("Sincronización del panel mal configurada.");
@@ -171,6 +196,83 @@ export function crearSincronizacionPanel({getLoads,importar,notice=()=>{},render
    if(ajustes.aplicar(a.codigo,a.cambios))res.ajustesRecibidos++;
   }
  }
+ // ---- Hojas impresas ----
+ let impresasServidor=new Map();
+ function leerColaImp(){
+  if(!impresiones)return {};
+  try{const v=JSON.parse(impresiones.storage.getItem(impresiones.clave)||"{}");return v&&typeof v==="object"&&!Array.isArray(v)?v:{};}catch{return {};}
+ }
+ function escribirColaImp(c){try{impresiones.storage.setItem(impresiones.clave,JSON.stringify(c));return true;}catch{return false;}}
+ function marcarImpresas(codigos){
+  if(!impresiones)return false;
+  const en=ahora().toISOString(),cola=leerColaImp();
+  let n=0;
+  for(const c of Array.isArray(codigos)?codigos:[])if(CODE.test(String(c||""))){cola[c]=en;n++;}
+  if(!n)return false;
+  const ok=escribirColaImp(cola);
+  void enviarImpresiones().then(()=>render()).catch(()=>{});
+  return ok;
+ }
+ let enviandoImp=null;
+ function enviarImpresiones(res={impresionesEnviadas:0,errores:[]}){
+  if(!impresiones)return Promise.resolve(res);
+  if(enviandoImp)return enviandoImp.then(()=>res);
+  enviandoImp=(async()=>{
+   if(typeof navigator!=="undefined"&&navigator.onLine===false)return res;
+   for(const lote of lotesImpresion(leerColaImp())){
+    if(detenido)break;
+    const {data,error}=await db.rpc("visura_p3_marcar_impresas",{p_almacen:almacen,p_codigos:lote.codigos,p_en:lote.en});
+    if(error){
+     const definitivo=["22023","42501"].includes(String(error.code||""));
+     res.errores.push("impresión: "+String(error.message||error));
+     if(!definitivo)break;
+    }else{
+     res.impresionesEnviadas+=lote.codigos.length;
+     for(const f of Array.isArray(data)?data:[])impresasServidor.set(f.out_codigo,{veces:f.out_veces,ultima_en:f.out_ultima_en});
+    }
+    // Solo se retira lo que no se ha vuelto a imprimir mientras se enviaba.
+    const cola=leerColaImp();
+    for(const c of lote.codigos)if(cola[c]===lote.en)delete cola[c];
+    escribirColaImp(cola);
+   }
+   return res;
+  })().finally(()=>{enviandoImp=null;});
+  return enviandoImp;
+ }
+ async function recibirImpresiones(){
+  if(!impresiones||detenido)return;
+  const desde=new Date(ahora().getTime()-14*86400000).toISOString();
+  const {data,error}=await db.from("visura_p3_impresiones").select("codigo,veces,ultima_en")
+   .eq("almacen",almacen).gte("ultima_en",desde).limit(2000);
+  if(error)throw error;
+  const m=new Map();for(const f of data||[])m.set(f.codigo,{veces:f.veces,ultima_en:f.ultima_en});
+  const firma=x=>JSON.stringify([...x].sort((a,b)=>a[0].localeCompare(b[0])));
+  const cambio=firma(m)!==firma(impresasServidor);
+  impresasServidor=m;
+  return cambio;
+ }
+ function impresas(){return mezclarImpresiones(impresasServidor,leerColaImp());}
+ // Para el cotejo con el Excel: qué códigos tiene ya el servidor y cuáles constan impresos.
+ async function consultarCodigos(codigos){
+  const lista=[...new Set((Array.isArray(codigos)?codigos:[]).filter(c=>CODE.test(String(c||""))))];
+  const publicadas=new Set();
+  if(!lista.length)return {publicadas,impresas:impresas()};
+  const {data:sesion}=await db.auth.getUser();
+  if(!sesion?.user)throw Error("Inicia sesión en VISURA PREPARA para cotejar con el servidor");
+  for(let i=0;i<lista.length;i+=150){
+   const parte=lista.slice(i,i+150);
+   const {data,error}=await db.from("kontrola_cargas").select("codigo").eq("almacen",almacen).in("codigo",parte);
+   if(error)throw error;
+   for(const f of data||[])publicadas.add(f.codigo);
+   if(impresiones){
+    const r=await db.from("visura_p3_impresiones").select("codigo,veces,ultima_en").eq("almacen",almacen).in("codigo",parte);
+    if(r.error)throw r.error;
+    for(const f of r.data||[])impresasServidor.set(f.codigo,{veces:f.veces,ultima_en:f.ultima_en});
+   }
+  }
+  try{await enviarImpresiones();}catch{}
+  return {publicadas,impresas:impresas()};
+ }
  async function enviarPendientes(res,desde){
   if(!envio||detenido||!(await puedePublicar()))return;
   const candidatas=candidatasParaEnviar(getLoads(),{desde,dia:envio.dia,esActiva:envio.esActiva,omitir:omitirEnvio,normalizar,ahora:ahora()});
@@ -196,7 +298,7 @@ export function crearSincronizacionPanel({getLoads,importar,notice=()=>{},render
   if(ocupado||detenido)return {importadas:0,omitidas:0,ocupado:true};
   if(typeof navigator!=="undefined"&&navigator.onLine===false)return {importadas:0,omitidas:0,sinRed:true};
   ocupado=true;
-  const res={importadas:0,omitidas:0,enviadas:0,ajustesEnviados:0,ajustesRecibidos:0,errores:[]};
+  const res={importadas:0,omitidas:0,enviadas:0,ajustesEnviados:0,ajustesRecibidos:0,impresionesEnviadas:0,errores:[]};
   try{
    const {data:sesion}=await db.auth.getUser();
    if(!sesion?.user)return res;
@@ -223,7 +325,8 @@ export function crearSincronizacionPanel({getLoads,importar,notice=()=>{},render
    }
    try{await enviarPendientes(res,desde);}catch(err){res.errores.push("envío: "+String(err?.message||err));}
    try{await enviarAjustes(res);await recibirAjustes(res);}catch(err){res.errores.push("ajustes: "+String(err?.message||err));}
-   if(res.importadas||res.ajustesRecibidos)render();
+   if(impresiones){try{await enviarImpresiones(res);res.impresionesLeidas=await recibirImpresiones();}catch(err){res.errores.push("impresiones: "+String(err?.message||err));}}
+   if(res.importadas||res.ajustesRecibidos||res.impresionesLeidas)render();
    const texto=resumenRonda(res);
    if(texto)notice(texto,"ok");
    return res;
@@ -235,5 +338,5 @@ export function crearSincronizacionPanel({getLoads,importar,notice=()=>{},render
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")lanzar();});
   timer=setInterval(()=>{if(document.visibilityState==="visible")lanzar();},intervaloMs);
  }
- return {sincronizar,publicar,guardarAjuste,detener(){detenido=true;if(timer)clearInterval(timer);}};
+ return {sincronizar,publicar,guardarAjuste,marcarImpresas,impresas,consultarCodigos,detener(){detenido=true;if(timer)clearInterval(timer);}};
 }

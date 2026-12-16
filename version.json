@@ -1,4 +1,4 @@
 {
-  "version": "0.3.73",
-  "notes": "VISURA PREPARA 0.3.73: las cargas y la hoja de matrículas se imprimen de más a menos bultos (total de bultos). La hoja de matrículas muestra los bultos y el nombre corto del repartidor."
+  "version": "0.3.74",
+  "notes": "VISURA PREPARA 0.3.74: el panel de hojas de carga apunta qué cargas se han mandado a imprimir (visible en todos los aparatos) y permite subir el Excel «Panel de cargas» del ERP para ver cuáles faltan por meter en VISURA o por imprimir."
 }
