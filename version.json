@@ -1,4 +1,4 @@
 {
-  "version": "0.3.69",
-  "notes": "VISURA PREPARA 0.3.69: LEONARDO GERMAN DIJKSTRA FERNANDEZ se imprime como LEO en la hoja de repartos y las hojas de frío."
+  "version": "0.3.70",
+  "notes": "VISURA PREPARA 0.3.70: Control de incidencias al volver el camión (falta, cambiado, sobrante, rotura) desde cada carga en Control de Cargas, revisión por responsables y resumen con filtros."
 }

@@ -780,8 +780,17 @@ async function openChecklist(){
   if(user?.id!==accountId||$("controlChecklistView").hidden)return;
   const scope="_visura_"+Array.from(new Uint8Array(digest).slice(0,12),n=>n.toString(16).padStart(2,"0")).join("");
   const {createChecklistUI}=await import("./control-cargas-checklist-ui.mjs");
+  // Control de incidencias de recepción: solo con sesión real de Supabase.
+  let incidencias=null;
+  if(client&&profile?.rol){
+   try{
+    const {createIncidenciasController}=await import("./incidencias-recepcion-ui.mjs");
+    incidencias=createIncidenciasController({client,perfil:profile,userId:accountId});
+   }catch{incidencias=null;}
+  }
+  if(user?.id!==accountId||$("controlChecklistView").hidden)return;
   checklistUi?.clear?.();
-  checklistUi=createChecklistUI($("controlChecklistRoot"),scope);
+  checklistUi=createChecklistUI($("controlChecklistRoot"),scope,localStorage,{incidencias});
  }catch(error){global("No se pudo abrir la verificación: "+String(error?.message||error),"error");}
 }
 $("openReview").addEventListener("click",()=>{void openChecklist();});
