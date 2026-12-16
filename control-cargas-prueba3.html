@@ -1489,9 +1489,11 @@ $('generateAll').addEventListener('click',async()=>{
    block.append(original,summary);target.appendChild(block);
    await prepararMercancia(r.id,original,{append:true});buildReport(r,summary);
    // El destino aparece en todas las hojas de la carga.
-   const etiquetaDestino='<div class="destino-banner destino-'+(r.destination==='FERROL'?'ferrol':'coruna')+'" style="position:absolute;top:3mm;right:4mm;margin:0;z-index:2;font-size:24px;padding:10px 18px">DESTINO: '+html(r.destination||'SIN DESTINO')+'</div>';
-   // La matrícula del vehículo de la carga aparece a la misma altura, en el margen izquierdo.
-   const etiquetaMatricula='<div style="position:absolute;top:3mm;left:4mm;margin:0;z-index:2;font-weight:800;font-size:24px;letter-spacing:1px;color:#0B2647">MATRÍCULA: '+html(r.plate||'Sin matrícula')+'</div>';
+   const etiquetaDestino='<div class="destino-banner destino-'+(r.destination==='FERROL'?'ferrol':'coruna')+'" style="position:absolute;top:-5mm;right:4mm;margin:0;z-index:2;font-size:24px;padding:10px 18px">DESTINO: '+html(r.destination||'SIN DESTINO')+'</div>';
+   // Nombre corto del repartidor y matrícula a la misma altura, en el margen izquierdo (pedido por Jose el 16/12/2026).
+   // Todo el renglón (repartidor y destino) va dos líneas más arriba para no tapar la casilla del transportista.
+   const textoRepartidor=(apodoRepartidor(driverOf(r))||'SIN REPARTIDOR')+': '+(plateOf(r)||'Sin matrícula');
+   const etiquetaMatricula='<div class="etiqueta-repartidor" style="position:absolute;top:-5mm;left:4mm;max-width:56%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;z-index:2;font-weight:800;font-size:'+(textoRepartidor.length>24?18:24)+'px;letter-spacing:1px;color:#0B2647">'+html(textoRepartidor)+'</div>';
    original.querySelectorAll('.original-print-page').forEach(pg=>{pg.style.position='relative';pg.insertAdjacentHTML('beforeend',etiquetaDestino+etiquetaMatricula);});
    // Cada carga ocupa un número par de caras (impresión a doble cara).
    const caras=original.querySelectorAll('.original-print-page').length+1;

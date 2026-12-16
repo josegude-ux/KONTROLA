@@ -1,4 +1,4 @@
-> **16/12/2026 · 0.3.75 (rama `feat/apodos-panel-completo-20261216`).** Apodos en todo el panel de cargas (tarjetas, detalle, listado de preparación), en la app principal (lista, detalle, revisión), report.mjs, aisle-matrix y listas R7. Nuevos PONTE (variante con Ponte) y SANTI. `apodosEquipo` para varios nombres. CSV del historial mantiene nombre completo.
+> **16/12/2026 · 0.3.76 (rama `feat/apodos-panel-completo-20261216`).** Apodos en todo el panel de cargas (tarjetas, detalle, listado de preparación), en la app principal (lista, detalle, revisión), report.mjs, aisle-matrix y listas R7. Nuevos PONTE (variante con Ponte) y SANTI. `apodosEquipo` para varios nombres. CSV del historial mantiene nombre completo.
 
 > **16/12/2026 · 0.3.73 (rama `feat/matriculas-apodos-orden-bultos-20261216`).** Impresión de cargas (cargasImprimibles) y matrículas ordenadas por total de bultos desc (`src/orden-bultos.mjs`: declaredTotal, si no actualTotal; sin dato al final). Matrículas: columna Bultos y apodos.
 
