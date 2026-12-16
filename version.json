@@ -1,4 +1,4 @@
 {
-  "version": "0.3.72",
-  "notes": "VISURA PREPARA 0.3.72: primer acceso sin contraseña; la app obliga a cada trabajador a elegir su contraseña la primera vez."
+  "version": "0.3.73",
+  "notes": "VISURA PREPARA 0.3.73: las cargas y la hoja de matrículas se imprimen de más a menos bultos (total de bultos). La hoja de matrículas muestra los bultos y el nombre corto del repartidor."
 }
