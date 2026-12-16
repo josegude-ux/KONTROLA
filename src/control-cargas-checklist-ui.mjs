@@ -1,5 +1,6 @@
 import {readLoads,getReview,saveReview,markLine,reviewSummary,closeReview,verificationAllowed} from "./control-cargas-checklist.mjs";
-import {diaDeTrabajo,esDelDia,filaPreparacion,estadoTarjeta} from "./control-cargas-preparacion.mjs";
+import {operatingP3Route} from "./prueba3-filtros.mjs";
+import {diaDeTrabajo,esDelDia,filaPreparacion,estadoTarjeta,ordenarPorEstado} from "./control-cargas-preparacion.mjs";
 
 // Solo presentación: no se altera el contrato local ni el formato de las revisiones.
 const FEATURES=Object.freeze({compact:true,tap:true,pending:true,groups:true,sticky:true});
@@ -17,7 +18,7 @@ const aisleOf=product=>{
  return match?.[1]||(location.startsWith("ZFRIO")?"FRÍO":location?"OTRAS UBICACIONES":"SIN UBICACIÓN");
 };
 const MODE_KEY="visura_prepara_verificacion_modo_v1";
-export function createChecklistUI(root,scope,storage=localStorage,{incidencias=null,preparacion=null}={}){
+export function createChecklistUI(root,scope,storage=localStorage,{incidencias=null,preparacion=null,iniciarEnPanel=null}={}){
  // Estado de preparación compartido (panel de hojas de carga): solo lectura.
  let filasPrep=[],verTodas=false;
  async function cargarPreparacion(){
@@ -383,7 +384,10 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
      (!verTodas&&!delDia.length?'<p class="muted">No hay cargas importadas para el '+esc(fechaDia)+'.</p>':"")+
      (incidencias?'<p id="ccIncAviso" class="muted" role="status"></p>'+(incidencias.revisor?'<button type="button" id="ccIncResumen" class="secondary full">⚠ Resumen de incidencias</button>':""):"")+
      '<label>Buscar carga<input id="ccSearch" type="search" placeholder="LP, ruta o matrícula" value="'+esc(query)+'"></label>'+
-     '<div class="cc-load-list">'+visibles.filter(load=>(load.id+" "+(load.route||"")+" "+(load.plate||load.matricula||"")).toLocaleLowerCase("es-ES").includes(query.toLocaleLowerCase("es-ES"))).map(load=>{
+     '<div class="cc-load-list">'+ordenarPorEstado(visibles.filter(load=>(load.id+" "+(load.route||"")+" "+(load.plate||load.matricula||"")).toLocaleLowerCase("es-ES").includes(query.toLocaleLowerCase("es-ES"))),load=>{
+      const {review}=getReview(storage,scope,load);
+      return estadoTarjeta(estadoTarjetaVerificacion(review,reviewSummary(review,load)),filaPreparacion(filasPrep,load));
+     }).map(load=>{
       const {review,stale}=getReview(storage,scope,load),summary=reviewSummary(review,load);
       const fila=filaPreparacion(filasPrep,load);
       const state=estadoTarjeta(estadoTarjetaVerificacion(review,summary),fila);
@@ -391,13 +395,13 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
       const label={"pendiente":"Pendiente","iniciada":"Iniciada","controlada":"Controlada","en-proceso":"En proceso","finalizada":"Finalizada"}[state];
       const symbol={"pendiente":"◷","iniciada":"▶","controlada":"✓","en-proceso":"↻","finalizada":"✓"}[state];
       const plate=String(load.plate||load.matricula||"").trim();
-      return '<button type="button" class="cc-load-card cc-load-card--'+state+'" data-load="'+esc(load.id)+
+      return '<button type="button" class="cc-load-card cc-load-card--'+state+'" data-state="'+state+'" data-load="'+esc(load.id)+
        '" aria-label="'+esc("Abrir carga "+load.id+"; matrícula "+(plate||"no indicada")+"; "+label+(quien?" por "+quien:"")+"; "+summary.checked+" de "+summary.total+" comprobadas")+'">'+
        '<span class="cc-load-main"><strong class="cc-load-id">'+esc(load.id)+'</strong>'+
         '<span class="cc-load-plate"><small>MATRÍCULA</small><strong>'+esc(plate||"No indicada")+'</strong></span></span>'+
        '<span class="cc-load-info"><span class="cc-load-state"><span aria-hidden="true">'+symbol+'</span> '+label+'</span>'+
         (quien?'<span class="cc-load-operario">'+esc(quien)+'</span>':"")+
-        '<span class="cc-load-route">'+esc(load.route||"Sin ruta")+'</span>'+
+        '<span class="cc-load-route">'+esc(operatingP3Route(load)||load.route||load.ruta||"Sin destino")+'</span>'+
         '<span class="cc-load-progress">'+summary.checked+'/'+summary.total+' comprobadas</span>'+
         (stale?'<span class="cc-load-warning">Hoja modificada · revisar</span>':"")+'</span>'+
        '<span class="cc-load-arrow" aria-hidden="true">›</span></button>'+
@@ -416,7 +420,14 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
     };
     root.querySelectorAll("[data-load]").forEach(button=>button.onclick=event=>{
      if(!isShortClick(event))return;
-     selected=button.dataset.load;filter=FEATURES.pending?"pending":"all";resetDisplay();render();
+     const id=button.dataset.load;
+     const abrir=()=>{selected=id;filter=FEATURES.pending?"pending":"all";resetDisplay();render();};
+     const load=loads.find(item=>item.id===id);
+     if(!iniciarEnPanel||!load||button.dataset.state!=="pendiente"){abrir();return;}
+     button.disabled=true;
+     Promise.resolve(iniciarEnPanel(load,filaPreparacion(filasPrep,load),filasPrep))
+      .then(ok=>{if(disposed)return;if(ok){abrir();void cargarPreparacion();}else button.disabled=false;})
+      .catch(error=>{button.disabled=false;alert("No se ha podido iniciar en el panel: "+String(error?.message||error));});
     });
     return;
    }

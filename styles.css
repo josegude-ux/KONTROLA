@@ -1252,3 +1252,12 @@ footer{padding:18px;text-align:center;background:#fff;border-top:1px solid #e6e8
 #controlChecklistView .inc-filtros input:not([type=checkbox]),#controlChecklistView .inc-filtros select{width:100%;min-width:0;box-sizing:border-box;min-height:46px}
 #controlChecklistView .inc-filtros .inc-check{display:flex;grid-template-columns:none}
 #controlChecklistView .inc-filtros .inc-check input{width:24px;height:24px;min-height:0;margin:0}
+/* Control de Cargas: elegir operario al empezar una carga (sale iniciada en el panel) */
+.cc-pick{border:0;border-radius:18px;padding:22px;width:min(94vw,440px);max-height:85vh;color:#173b57;box-shadow:0 18px 90px #101e3a66}
+.cc-pick::backdrop{background:#0b243b99}
+.cc-pick h3{font-size:22px;margin:0 0 8px}
+.cc-pick p{color:#647a8b;margin:0 0 12px}
+.cc-pick .p3-pick-list{display:grid;gap:9px;max-height:50vh;overflow:auto}
+.cc-pick button{min-height:56px;width:100%;border:1px solid #cadbe9;border-radius:12px;background:#e5f1fa;color:#163f5d;font:inherit;font-size:17px;font-weight:750;padding:10px;cursor:pointer}
+.cc-pick .cc-pick-ver{margin-top:12px;background:#fff}
+.cc-pick .p3-cancel{margin-top:8px;background:#f2f4f7}

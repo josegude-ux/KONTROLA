@@ -34,3 +34,12 @@ export function estadoTarjeta(estadoVerificacion,fila){
  if(fila?.estado==="finalizada")return "controlada";
  return "pendiente";
 }
+
+// Orden de la lista: primero las iniciadas (para seguir su control), luego las que se están
+// verificando, las pendientes y al final las ya controladas o finalizadas. Dentro de cada
+// grupo se respeta el orden original.
+const PRIORIDAD={"iniciada":0,"en-proceso":1,"pendiente":2,"controlada":3,"finalizada":4};
+export function ordenarPorEstado(cargas,estadoDe){
+ return cargas.map((load,i)=>({load,i,p:PRIORIDAD[estadoDe(load)]??2}))
+  .sort((a,b)=>a.p-b.p||a.i-b.i).map(x=>x.load);
+}

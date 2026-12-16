@@ -34,10 +34,11 @@ test('integración UI P3: remotas filtradas y acceso directo para Safari',()=>{
  assert.match(app,/window.location.assign\(standalone.href\)/);
  assert.match(sw,/prueba3-filtros.mjs/);
  assert.match(h,/filter\(matchesState\)\.filter\(matchesLoadSearch\)/);
- assert.match(h,/\['dailyDate','dailyOperator','dailyRoute','dailyPlate','loadSearch'\]/);
+ assert.match(h,/\['dailyDate','dailyOperator','dailyPlate','loadSearch'\]\)\$\(id\)\.value='';\$\('dailyRoute'\)\.value='CORUÑA'/);
+ assert.match(h,/<option value="CORUÑA" selected>Coruña<\/option>/);
 });
 
-test('RUTA operativa se determina por destino o camión CR/FR, nunca por texto Ruta del PDF',()=>{
+test('RUTA operativa: destino o camión CR/FR; sin dato, CORUÑA por defecto (nunca el texto Ruta del PDF)',()=>{
  const local=[
   {id:'CR',truck:'CR123',route:'NORTE'},
   {id:'FR',destination:'FERROL',route:'NORTE'},
@@ -45,21 +46,21 @@ test('RUTA operativa se determina por destino o camión CR/FR, nunca por texto R
  ];
  assert.equal(operatingP3Route(local[0]),'CORUÑA');
  assert.equal(operatingP3Route(local[1]),'FERROL');
- assert.equal(operatingP3Route(local[2]),'');
- assert.equal(matchesOperatingP3Route(local[2],'SIN_ASIGNAR'),true);
+ assert.equal(operatingP3Route(local[2]),'CORUÑA');
+ assert.equal(matchesOperatingP3Route(local[2],'SIN_ASIGNAR'),false);
  assert.equal(matchesOperatingP3Route(local[2],'FERROL'),false);
  assert.equal(matchesOperatingP3Route(local[0],'CORUÑA'),true);
  assert.equal(matchesOperatingP3Route({destination:'Coruna'},'CORUÑA'),true);
 });
-test('remotas sin destino acreditado no se clasifican por ruta textual o matrícula',()=>{
+test('remotas sin destino acreditado van a CORUÑA, nunca por ruta textual o matrícula',()=>{
  const remote=[
   {codigo:'A',destino:'FERROL',ruta:'NORTE'},
   {codigo:'B',destination:'CORUÑA',ruta:'SUR'},
   {codigo:'C',ruta:'FERROL',matricula:'FR2222'}
  ];
  assert.deepEqual(remoteP3Filtered(remote,{route:'FERROL'}).map(x=>x.codigo),['A']);
- assert.deepEqual(remoteP3Filtered(remote,{route:'CORUÑA'}).map(x=>x.codigo),['B']);
- assert.deepEqual(remoteP3Filtered(remote,{route:'SIN_ASIGNAR'}).map(x=>x.codigo),['C']);
+ assert.deepEqual(remoteP3Filtered(remote,{route:'CORUÑA'}).map(x=>x.codigo),['B','C']);
+ assert.deepEqual(remoteP3Filtered(remote,{route:'SIN_ASIGNAR'}).map(x=>x.codigo),[]);
  const before=JSON.stringify(remote);remoteP3Filtered(remote,{route:'FERROL'});
  assert.equal(JSON.stringify(remote),before);
 });

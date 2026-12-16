@@ -481,7 +481,7 @@ const {coldLoad,reportHTML}=(()=>{
 function coldLoad(pages, fileName){
  const text=pages.flatMap(p=>p.items.map(i=>i.text)).join(' ').replace(/\s+/g,' ');
  const truck=text.match(/Cami[oó]n\s*:\s*([A-Z0-9]+)/i)?.[1]?.toUpperCase()||'';
- const destination=truck.startsWith('FR')?'FERROL':truck.startsWith('CR')?'CORUÑA':'';
+ const destination=truck.startsWith('FR')?'FERROL':'CORUÑA';
  const warehouses=[...text.matchAll(/Almac[eé]n\s*:\s*(COR_\d+_[A-Z]+)/gi)].map(m=>m[1].toUpperCase());
  if(!warehouses.length)throw new Error(fileName+': no se reconoce el almacén; revisar el PDF.');
  const hasCor=warehouses.includes('COR_01_COR');
