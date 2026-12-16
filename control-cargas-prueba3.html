@@ -358,7 +358,7 @@ main.wrap>.smallprint{grid-area:foot;margin:9px auto 0}
 
 <div class="notice"><strong id="installedVersion">Hojas de carga</strong> · Una importación, todos los listados.</div>
 <div id="feedback" class="notice" role="status" aria-live="polite">Puedes seleccionar varias hojas de carga desde Archivos o OneDrive.</div>
-<div class="cards"><div class="metric"><strong id="nLoads">0</strong><span>Cargas locales</span></div><div class="metric"><strong id="nRefs">0</strong><span>Referencias</span></div><div class="metric"><strong id="nWeight">0</strong><span>Kg totales</span></div><div class="metric"><strong id="nImported">0</strong><span>Importadas sin incidencias</span></div><div class="metric metric-alert"><strong id="nIncidents">0</strong><span>Incidencias</span><a class="metric-link" id="incidentsLink" href="#incidentPanel" hidden>Ver incidencias</a></div></div>
+<div class="cards"><div class="metric"><strong id="nLoads">0</strong><span id="nLoadsLabel">Cargas locales</span></div><div class="metric"><strong id="nRefs">0</strong><span>Referencias</span></div><div class="metric"><strong id="nWeight">0</strong><span>Kg totales</span></div><div class="metric"><strong id="nImported">0</strong><span>Importadas sin incidencias</span></div><div class="metric metric-alert"><strong id="nIncidents">0</strong><span>Incidencias</span><a class="metric-link" id="incidentsLink" href="#incidentPanel" hidden>Ver incidencias</a></div></div>
 <section class="panel hidden excel-check" id="excelCheckPanel" aria-label="Comprobación con el Excel del ERP"><div class="line"><h3>Comprobación con el Excel del ERP</h3><button class="btn ghost" type="button" id="closeExcelCheck">Cerrar</button></div><div id="excelCheckContent"></div></section>
 <section class="panel hidden" id="incidentPanel" aria-label="Detalle de incidencias"><div class="line"><h3>Detalle de incidencias</h3><button class="btn ghost" type="button" id="closeIncidentPanel">Cerrar</button></div><div id="incidentPanelContent"></div></section>
 <div id="validationOverview" class="validation-overview" aria-live="polite"></div>
@@ -944,7 +944,7 @@ const fmtQty=n=>Number(n||0).toLocaleString('es-ES',{maximumFractionDigits:3});
 const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(loads));localStorage.setItem(OPKEY,JSON.stringify(operators));return true}catch(e){notify('No se ha podido guardar: '+e.message,'warn');return false}}
 function notify(msg,t=''){const el=$('feedback');el.className='notice '+t;el.textContent=msg}
-function renderIncidentPanel(){const records=loads.filter(r=>!isVerified(r));const errors=lastImportErrors||[];const notices=lastImportNotices||[];const panel=$('incidentPanel');const link=$('incidentsLink');const has=records.length+errors.length>0;link.hidden=!has;const rows=records.map(r=>'<p><b>'+html(r.id)+'</b> · '+html(firstIncident(r))+'</p>').join('');const fileErrors=errors.map(x=>'<p>'+html(x)+'</p>').join('');const notes=notices.map(x=>'<p>'+html(x)+'</p>').join('');$('incidentPanelContent').innerHTML=(rows||fileErrors||notes)?rows+fileErrors+notes:'<p class="muted">No hay incidencias pendientes.</p>';if(!has)panel.classList.add('hidden')}
+function renderIncidentPanel(){const diaInc=$('dailyDate').value;const records=loads.filter(r=>!isVerified(r)&&(!diaInc||dayOf(r)===diaInc));const errors=lastImportErrors||[];const notices=lastImportNotices||[];const panel=$('incidentPanel');const link=$('incidentsLink');const has=records.length+errors.length>0;link.hidden=!has;const rows=records.map(r=>'<p><b>'+html(r.id)+'</b> · '+html(firstIncident(r))+'</p>').join('');const fileErrors=errors.map(x=>'<p>'+html(x)+'</p>').join('');const notes=notices.map(x=>'<p>'+html(x)+'</p>').join('');$('incidentPanelContent').innerHTML=(rows||fileErrors||notes)?rows+fileErrors+notes:'<p class="muted">No hay incidencias pendientes.</p>';if(!has)panel.classList.add('hidden')}
 $('incidentsLink').addEventListener('click',e=>{e.preventDefault();$('incidentPanel').classList.remove('hidden');$('incidentPanel').scrollIntoView({behavior:'smooth',block:'start'})});$('closeIncidentPanel').addEventListener('click',()=>$('incidentPanel').classList.add('hidden'));
 const stateOf=r=>r.status==='En preparación'?'En curso':r.status||'Pendiente';
 const isVerified=r=>r.verified===true&&Array.isArray(r.products)&&(r.products.length>0||r.hasCor===false);
@@ -1003,18 +1003,23 @@ function matchesLoadSearch(r){
 function list(){
  for(const id of selectedIds)if(!loads.some(r=>r.id===id))selectedIds.delete(id);
  const prio={'En preparación':0,'Sin iniciar':1,'Finalizada':2};loads.sort((a,b)=>(prio[p3Controller?.status(a)||'Sin iniciar']??1)-(prio[p3Controller?.status(b)||'Sin iniciar']??1)||(Number(b.weight)||0)-(Number(a.weight)||0));
- $('nLoads').textContent=loads.length;
- $('nRefs').textContent=loads.reduce((n,l)=>n+Number(l.refs||0),0);
- $('nWeight').textContent=fmt(loads.reduce((n,l)=>n+Number(l.weight||0),0));
- const verified=loads.filter(isVerified).length;
- const issues=loads.length-verified;
+ // Contadores de cabecera: solo la fecha elegida (por defecto, el día de trabajo).
+ // Las cargas antiguas NO se borran: siguen en «Todo el historial» y en el informe de rendimiento.
+ const diaContadores=$('dailyDate').value;
+ const enDia=diaContadores?loads.filter(r=>dayOf(r)===diaContadores):loads;
+ $('nLoads').textContent=enDia.length;
+ $('nLoadsLabel').textContent=diaContadores?'Cargas del día '+diaContadores.split('-').reverse().join('/'):'Cargas locales (todo el historial)';
+ $('nRefs').textContent=enDia.reduce((n,l)=>n+Number(l.refs||0),0);
+ $('nWeight').textContent=fmt(enDia.reduce((n,l)=>n+Number(l.weight||0),0));
+ const verified=enDia.filter(isVerified).length;
+ const issues=enDia.length-verified;
  $('nImported').textContent=verified;
  $('nIncidents').textContent=issues;
  renderIncidentPanel();
- const destinationRows=[...loads,...(p3Controller?.remoteRows()||[]).map(normalizeP3Remote)];
+ const destinationRows=[...enDia,...remoteP3Filtered(p3Controller?.remoteRows()||[],{day:diaContadores,route:''})];
  const destinationCount=route=>destinationRows.filter(r=>operatingP3Route(r)===route).length;
  $('destinationCounters').innerHTML=[['CORUÑA',destinationCount('CORUÑA')],['FERROL',destinationCount('FERROL')]].map(([name,n])=>'<div class="destination-counter '+(name==='FERROL'?'ferrol':'coruna')+'"><small>'+name+'</small><strong>'+n+'</strong><span>cargas identificadas</span></div>').join('');
- $('validationOverview').textContent=verified+' cargas verificadas · '+issues+' con incidencias. '+loads.filter(r=>r.hasCor===false).length+' sin mercancía COR_01_COR.';
+ $('validationOverview').textContent=verified+' cargas verificadas · '+issues+' con incidencias. '+enDia.filter(r=>r.hasCor===false).length+' sin mercancía COR_01_COR.';
  dailySummary();
  const matchSearch=matchesLoadSearch;
  // Sin ruta elegida (Coruña o Ferrol) no se muestra ninguna carga.

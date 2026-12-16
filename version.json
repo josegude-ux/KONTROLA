@@ -1,4 +1,4 @@
 {
-  "version": "0.3.84",
-  "notes": "VISURA PREPARA 0.3.84: en la verificación «uno a uno» la descripción del artículo sale grande y la primera; ubicación y código pasan a letra pequeña."
+  "version": "0.3.85",
+  "notes": "VISURA PREPARA 0.3.85: en el panel de hojas de carga los contadores de arriba (cargas, referencias, kilos, Coruña/Ferrol e incidencias) cuentan solo el día elegido; las cargas antiguas no se borran y siguen en «Todo el historial»."
 }
