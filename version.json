@@ -1,4 +1,4 @@
 {
-  "version": "0.3.70",
-  "notes": "VISURA PREPARA 0.3.70: Control de incidencias al volver el camión (falta, cambiado, sobrante, rotura) desde cada carga en Control de Cargas, revisión por responsables y resumen con filtros."
+  "version": "0.3.71",
+  "notes": "VISURA PREPARA 0.3.71: en el panel de hojas de carga, botón «Carga controlada» para varias cargas seleccionadas a la vez."
 }

@@ -66,3 +66,21 @@ test("PRUEBA_3: reintentos de cola conservan el mismo UUID de operación",async(
  assert.match(source,/client\.rpc\("visura_p3_comando",item\.args\)/,
    "El reenvío debe usar los argumentos persistidos");
 });
+
+test("PRUEBA_3: «Carga controlada» en bloque, una sola confirmación y sin repetir finalizadas",async()=>{
+ const calls=[],textos=[];
+ const estados={"LP26-000001":"En preparación","LP26-000002":"Sin iniciar","LP26-000003":"Finalizada"};
+ const fn=new Function("status","confirm","command","notice","alert",
+   section("async function controlledMany(list){","function remoteOpen(r){")+"return controlledMany;"
+ )(r=>estados[r.id],t=>{textos.push(t);return true;},async(r,tipo)=>{calls.push([r.id,tipo]);return true;},()=>{},()=>{});
+ const res=await fn([{id:"LP26-000001"},{id:"LP26-000002"},{id:"LP26-000003"}]);
+ assert.equal(textos.length,1,"Una sola confirmación para todo el bloque");
+ assert.match(textos[0],/2 cargas/);
+ assert.match(textos[0],/1 no tiene la preparación iniciada/);
+ assert.deepEqual(calls,[["LP26-000001","controlada"],["LP26-000002","controlada"]]);
+ assert.deepEqual(res,{ok:2,total:2});
+ const cancel=new Function("status","confirm","command","notice","alert",
+   section("async function controlledMany(list){","function remoteOpen(r){")+"return controlledMany;"
+ )(r=>estados[r.id],()=>false,async()=>{throw Error("no debe llamar");},()=>{},()=>{});
+ assert.deepEqual(await cancel([{id:"LP26-000001"}]),{ok:0,total:0},"Cancelar no cambia nada");
+});
