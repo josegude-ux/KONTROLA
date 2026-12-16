@@ -1,4 +1,4 @@
 {
-  "version": "0.3.71",
-  "notes": "VISURA PREPARA 0.3.71: en el panel de hojas de carga, botón «Carga controlada» para varias cargas seleccionadas a la vez."
+  "version": "0.3.72",
+  "notes": "VISURA PREPARA 0.3.72: primer acceso sin contraseña; la app obliga a cada trabajador a elegir su contraseña la primera vez."
 }
