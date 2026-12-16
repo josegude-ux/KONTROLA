@@ -9,7 +9,8 @@ export function operatingP3Route(row){
  if(/^CR[A-Z0-9]/.test(truck))return 'CORUÑA';
  if(/^FR[A-Z0-9]/.test(truck))return 'FERROL';
  // No inferir el destino desde row.route / row.ruta (texto potencial del PDF).
- return '';
+ // 16/12/2026: por decisión de Jose, sin destino indicado la carga va a CORUÑA por defecto.
+ return 'CORUÑA';
 }
 export function matchesOperatingP3Route(row,selected){
  if(!selected)return true;
