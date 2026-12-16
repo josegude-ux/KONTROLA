@@ -40,7 +40,7 @@ test("Control de Cargas: solo cargas del día, con acceso a todas; sin escritura
  assert.match(ui,/id="ccVerTodas"/);
  assert.match(ui,/Ver todas las cargas/);
  assert.doesNotMatch(ui,/client\.rpc\(|createClient\(|visura_p3_comando/);
- assert.match(app,/from\("visura_p3_cargas"\)\.select\("codigo,pdf_hash,estado,operario_nombre"\)/);
+ assert.match(app,/from\("visura_p3_cargas"\)\.select\("codigo,pdf_hash,estado,operario_id,operario_nombre"\)/);
  assert.doesNotMatch(app,/visura_p3_cargas"\)\.(update|insert|delete|upsert)/);
  for(const value of ["iniciada","controlada"])assert.ok(css.includes("cc-load-card--"+value));
  assert.ok(sw.includes('"./src/control-cargas-preparacion.mjs"'));
@@ -51,4 +51,29 @@ test("Orden: iniciadas arriba, luego en proceso, pendientes y al final las termi
  const orden=ordenarPorEstado(Object.keys(estados).map(id=>({id})),l=>estados[l.id]).map(l=>l.id);
  assert.deepEqual(orden,["C","E","D","A","F","B"]);
  assert.match(ui,/ordenarPorEstado\(/);
+});
+test("Dos sentidos: empezar en Control de Cargas inicia la carga en el panel, sin tocar las ya asignadas",async()=>{
+ const {crearInicioPanel,necesitaOperario,datosCarga}=await import("../src/control-cargas-iniciar-panel.mjs");
+ assert.equal(necesitaOperario(null),true);
+ assert.equal(necesitaOperario({estado:"sin_iniciar"}),true);
+ assert.equal(necesitaOperario({estado:"en_preparacion"}),false);
+ assert.equal(necesitaOperario({estado:"finalizada"}),false);
+ assert.deepEqual(datosCarga({weight:"120.5",visits:3,refs:"x",route:"R1",plate:"1234ABC"}),{peso:120.5,visitas:3,referencias:null,ruta:"R1",matricula:"1234ABC"});
+ // Carga ya asignada a otro operario: se abre sin preguntar ni llamar al servidor.
+ let llamadas=0;
+ const client={from(){llamadas++;throw Error("no debe consultar");},rpc(){llamadas++;throw Error("no debe escribir");}};
+ const iniciar=crearInicioPanel({client,avisar:()=>{}});
+ assert.equal(await iniciar({id:"LP26-1",pdfHash:"a".repeat(64)},{estado:"en_preparacion",operario_nombre:"OTRO"}),true);
+ assert.equal(llamadas,0);
+ // Sin huella de PDF: se abre igualmente, sin escribir.
+ assert.equal(await iniciar({id:"LP26-1"},null),true);
+ assert.equal(llamadas,0);
+ const ui2=readFileSync(new URL("../src/control-cargas-iniciar-panel.mjs",import.meta.url),"utf8");
+ assert.match(ui2,/client\.rpc\("visura_p3_comando"/);
+ assert.match(ui2,/Solo consultar/);
+ assert.match(ui,/button\.dataset\.state!=="pendiente"/);
+ assert.ok(sw.includes('"./src/control-cargas-iniciar-panel.mjs"'));
+});
+test("Tarjeta: muestra el destino operativo (Coruña/Ferrol) en lugar de «Sin ruta»",()=>{
+ assert.match(ui,/operatingP3Route\(load\)\|\|load\.route\|\|load\.ruta\|\|"Sin destino"/);
 });
