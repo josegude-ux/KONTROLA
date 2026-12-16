@@ -556,7 +556,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
       '<button type="button" class="cc-menu-trigger" data-menu-toggle="view" aria-haspopup="menu" aria-controls="cc-menu-view" aria-expanded="'+(openMenu==="view")+'">Vista: '+esc(viewLabel)+' <span aria-hidden="true">▾</span></button>'+
       '<div id="cc-menu-view" class="cc-menu-popup" role="menu" aria-label="Modo de presentación"'+(openMenu==="view"?"":' hidden')+'>'+modes+'</div></div>'+
      '<div class="cc-menu cc-menu--history" data-cc-menu="history">'+
-      '<button type="button" class="cc-menu-trigger" data-menu-toggle="history" aria-haspopup="dialog" aria-controls="cc-menu-history" aria-expanded="'+(openMenu==="history")+'">Últimos 5 movimientos <span aria-hidden="true">▾</span></button>'+
+      '<button type="button" class="cc-menu-trigger" data-menu-toggle="history" aria-haspopup="dialog" aria-controls="cc-menu-history" aria-expanded="'+(openMenu==="history")+'"><span class="cc-solo-ancho">Últimos 5 movimientos</span><span class="cc-solo-movil">Movimientos</span> <span aria-hidden="true">▾</span></button>'+
       '<div id="cc-menu-history" class="cc-menu-popup cc-menu-popup--history" role="region" aria-label="Últimos cinco movimientos"'+(openMenu==="history"?"":' hidden')+'>'+
        renderHistory(load,review,allowed)+'</div></div></div></div>';
    const toast=FEATURES.pending&&undo?.loadId===load.id

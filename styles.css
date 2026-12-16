@@ -1344,3 +1344,40 @@ footer{padding:18px;text-align:center;background:#fff;border-top:1px solid #e6e8
  #controlChecklistView .cc-linea .cc-description{font-size:20px}
  #controlChecklistView .cc-linea>.cc-quantity-action{font-size:18px}
 }
+
+/* 0.3.86 · Control de Cargas: tamaños de letra coherentes en móvil, tablet y ordenador. */
+#controlChecklistView .cc-solo-movil{display:none}
+#controlChecklistView .cc-menu-row{grid-template-columns:auto auto minmax(0,1fr)}
+#controlChecklistView .cc-menu-trigger{white-space:nowrap;padding:5px 8px;font-size:12.5px}
+#controlChecklistView .cc-toolbar .cc-progress strong{font-size:15px}
+#controlChecklistView .cc-toolbar .cc-load-id{font-size:13px}
+#controlChecklistView .cc-aisle-head{font-size:14px}
+#controlChecklistView .cc-final-entry{font-size:16px}
+#controlChecklistView .cc-load-state,#controlChecklistView .cc-load-route,#controlChecklistView .cc-load-progress{font-size:14px}
+@media(max-width:699px){
+ #controlChecklistView .cc-solo-ancho{display:none}
+ #controlChecklistView .cc-solo-movil{display:inline}
+}
+@media(max-width:375px){
+ #controlChecklistView .cc-menu-trigger{padding:5px 5px;font-size:11.5px}
+}
+@media(min-width:700px){
+ #controlChecklistRoot h2{font-size:24px}
+ #controlChecklistRoot .muted{font-size:16px}
+ #controlChecklistView [data-destino]{font-size:20px;min-height:52px}
+ #controlChecklistView #ccVerTodas,#controlChecklistView #ccSearch,#controlChecklistView #ccArticulo{font-size:18px}
+ #controlChecklistView .cc-load-state,#controlChecklistView .cc-load-route,#controlChecklistView .cc-load-progress{font-size:16px}
+ #controlChecklistView .cc-menu-trigger{font-size:16px;min-height:50px}
+ #controlChecklistView .cc-toolbar .cc-progress strong{font-size:18px}
+ #controlChecklistView .cc-toolbar .cc-load-id{font-size:16px}
+ #controlChecklistView .cc-aisle-head{font-size:17px;min-height:44px}
+ #controlChecklistView .cc-final-entry{font-size:19px;min-height:56px}
+ #controlChecklistView .cc-single-secondary{font-size:20px}
+ #controlChecklistView .cc-single-position{font-size:15px}
+ #controlChecklistView .cc-single-nav button{font-size:20px;min-height:56px}
+ #controlChecklistView .cc-single-primary{font-size:24px;min-height:84px}
+ #controlChecklistView .cc-single-primary strong{font-size:26px}
+ #controlChecklistView .cc-single-actions{grid-template-columns:minmax(0,1fr) 130px;gap:20px}
+ #controlChecklistView .cc-single-incident{width:100%;min-height:84px;font-size:24px}
+ #controlChecklistView .cc-single-incident small{font-size:15px}
+}
