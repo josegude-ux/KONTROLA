@@ -6,7 +6,7 @@ const APODOS=[
  ["ARIEL",["Ariel Sebastián Pose Petrella"]],
  ["JAYRO",["Jairo Manso Campillo","Jayro Manso Campillo"]],
  ["RAÚL",["Raúl Fernández Barbeito"]],
- ["LEO",["Leonardo Germán Gisca Fernández","Leonardo Germán Gistra Fernández"]],
+ ["LEO",["Leonardo Germán Gisca Fernández","Leonardo Germán Gistra Fernández","Leonardo Germán Dijkstra Fernández"]],
  ["SERGIO",["Sergio Sánchez Naveira"]],
  ["MANOLIÑO",["Manuel Sánchez Agilda"]],
  ["JAIME ROJO",["Jaime Rojo Martínez"]],

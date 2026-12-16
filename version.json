@@ -1,4 +1,4 @@
 {
-  "version": "0.3.68",
-  "notes": "VISURA PREPARA 0.3.68: nombres de repartidores en MAYÚSCULAS en la hoja de repartos y las hojas de frío; ahora se reconocen también JAYRO, GISTRA y DOPICO como vienen en el PDF."
+  "version": "0.3.69",
+  "notes": "VISURA PREPARA 0.3.69: LEONARDO GERMAN DIJKSTRA FERNANDEZ se imprime como LEO en la hoja de repartos y las hojas de frío."
 }

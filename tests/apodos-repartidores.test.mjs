@@ -6,6 +6,7 @@ test("apodos de las hojas de frío",()=>{
  assert.equal(apodoRepartidor("ARIEL SEBASTIAN POSE PETRELLA"),"ARIEL");
  assert.equal(apodoRepartidor("DC2 Leonardo Germán Gisca Fernández"),"LEO");
  assert.equal(apodoRepartidor("DC2 LEONARDO GERMAN GISTRA FERNANDEZ"),"LEO");
+ assert.equal(apodoRepartidor("DC2 LEONARDO GERMAN DIJKSTRA FERNANDEZ"),"LEO");
  assert.equal(apodoRepartidor("JAYRO MANSO CAMPILLO"),"JAYRO");
  assert.equal(apodoRepartidor("Jairo Manso Campillo"),"JAYRO");
  assert.equal(apodoRepartidor("JORGE DOPICO MEDIN"),"JORGE");
