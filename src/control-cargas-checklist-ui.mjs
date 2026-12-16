@@ -26,7 +26,7 @@ export function articuloCoincide(product,termino){
  const texto=normalizar([product?.description,product?.sku,product?.location].join(" "));
  return palabras.every(p=>texto.includes(p));
 }
-export function createChecklistUI(root,scope,storage=localStorage,{incidencias=null,preparacion=null,iniciarEnPanel=null,verificacion=null}={}){
+export function createChecklistUI(root,scope,storage=localStorage,{incidencias=null,preparacion=null,iniciarEnPanel=null,verificacion=null,fichaArticulo=null}={}){
  // Estado de preparación compartido (panel de hojas de carga): solo lectura.
  let filasPrep=[],verTodas=false,destino="CORUÑA";
  // Verificación compartida entre móviles: descarga lo marcado en otros aparatos.
@@ -280,8 +280,11 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
    (review.lines[index]?.note?" · "+esc(review.lines[index].note):"")+'</div>':"";
   // En LISTA se destaca el producto que debe verificarse: sin ubicación ni código visual.
   // Los campos originales se conservan en la carga y en el modo UNO A UNO.
+  // Tocar la descripción abre la ficha del artículo (ubicaciones y existencias), si está disponible.
+  const ficha=fichaArticulo&&product.sku;
   const details='<div class="cc-item-details">'+
-   '<span class="cc-product"><span class="cc-description">'+esc(description)+'</span></span>'+
+   (ficha?'<button type="button" class="cc-product cc-ficha-open" data-ficha="'+index+'" aria-label="Ver ficha de '+esc(product.sku)+'"><span class="cc-description">'+esc(description)+'</span></button>'
+    :'<span class="cc-product"><span class="cc-description">'+esc(description)+'</span></span>')+
    (conDatos?'<span class="cc-search-meta">'+esc([product.sku,product.location].filter(Boolean).join(" · "))+'</span>':"")+
    '</div>';
   // El botón de cantidad reutiliza data-toggle y el guardado local existente.
@@ -326,7 +329,8 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
     '<div class="cc-single-location">'+esc(product.location||"SIN UBICACIÓN")+'</div>'+
     '<div class="cc-single-sku">'+esc(product.sku||"")+'</div>'+
     '<div class="cc-single-description">'+esc(product.description||"Sin descripción")+'</div>'+
-    '<div class="cc-single-quantity">'+esc(quantity)+'</div></section>'+
+    '<div class="cc-single-quantity">'+esc(quantity)+'</div>'+
+    (fichaArticulo&&product.sku?'<button type="button" class="cc-single-ficha" data-ficha="'+active.index+'">Ver ubicaciones y existencias</button>':"")+'</section>'+
    '<div class="cc-single-nav">'+
     '<button type="button" data-one-nav="prev">← Anterior</button>'+
     '<button type="button" data-one-nav="next">Saltar →</button></div>'+
@@ -597,6 +601,10 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
     const index=Number(button.dataset.toggle);
     const status=statusOf(getReview(storage,scope,load).review,index);
     apply(load,index,status==="ok"?"pending":"ok",null,"",true);
+   });
+   root.querySelectorAll("[data-ficha]").forEach(button=>button.onclick=()=>{
+    const product=load.products[Number(button.dataset.ficha)];
+    if(product)void fichaArticulo?.(product);
    });
    root.querySelectorAll("[data-ok]").forEach(button=>button.onclick=()=>apply(load,Number(button.dataset.ok),"ok",null,"",true));
    root.querySelectorAll("[data-reset]").forEach(button=>button.onclick=()=>apply(load,Number(button.dataset.reset),"pending"));

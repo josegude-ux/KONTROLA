@@ -838,7 +838,11 @@ async function openChecklist(){
   let verificacion=null;
   if(client){const {crearSyncVerificacion}=await import("./control-cargas-verificacion-sync.mjs");verificacion=crearSyncVerificacion({client,storage:localStorage,scope});}
   if(user?.id!==accountId||$("controlChecklistView").hidden)return;
-  checklistUi=createChecklistUI($("controlChecklistRoot"),scope,localStorage,{incidencias,preparacion,iniciarEnPanel,verificacion});
+  // Ficha de artículo (ubicaciones y existencias del último inventario de INVENTA): solo lectura.
+  let fichaArticulo=null;
+  if(client){const {crearFichaArticulo}=await import("./ficha-articulo.mjs");fichaArticulo=crearFichaArticulo({client});}
+  if(user?.id!==accountId||$("controlChecklistView").hidden)return;
+  checklistUi=createChecklistUI($("controlChecklistRoot"),scope,localStorage,{incidencias,preparacion,iniciarEnPanel,verificacion,fichaArticulo});
  }catch(error){global("No se pudo abrir la verificación: "+String(error?.message||error),"error");}
 }
 $("openReview").addEventListener("click",()=>{void openChecklist();});
