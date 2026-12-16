@@ -29,10 +29,17 @@ test("PRUEBA_3 mantiene frío y separa persistencia por usuario",()=>{
  for(const k of ["control_cargas_originales_prueba_integrada_2","control_cargas_prueba_integrada_2","control_cargas_operarios_prueba_2"])
    assert.ok(source.includes(k+"'"+ "+VISURA_SCOPE"),k);
 });
-test("Versión 0.3.84 y módulo incluidos en GitHub Pages",()=>{
- assert.equal(JSON.parse(read("version.json")).version,"0.3.84");
- assert.equal(JSON.parse(read("package.json")).version,"0.3.84");
- assert.ok(read("src/config.mjs").includes('APP_VERSION="0.3.84"'));
+test("Versión 0.3.85 y módulo incluidos en GitHub Pages",()=>{
+ assert.equal(JSON.parse(read("version.json")).version,"0.3.85");
+ assert.equal(JSON.parse(read("package.json")).version,"0.3.85");
+ assert.ok(read("src/config.mjs").includes('APP_VERSION="0.3.85"'));
  assert.ok(read("sw.js").includes('"./control-cargas-prueba3.html"'));
  assert.ok(read(".github/workflows/pages.yml").includes("cp index.html styles.css manifest.webmanifest sw.js version.json control-cargas-prueba3.html dist/"));
+});
+test("Contadores del panel cuentan solo el día elegido y no borran cargas",()=>{
+ const source=read("control-cargas-prueba3.html");
+ assert.ok(source.includes("const enDia=diaContadores?loads.filter(r=>dayOf(r)===diaContadores):loads;"));
+ assert.ok(source.includes("$('nLoads').textContent=enDia.length;"));
+ assert.ok(source.includes("remoteP3Filtered(p3Controller?.remoteRows()||[],{day:diaContadores,route:''})"));
+ assert.ok(!/loads\s*=\s*loads\.filter\([^)]*dayOf/.test(source),"no se recortan las cargas guardadas");
 });
