@@ -1,4 +1,4 @@
 {
-  "version": "0.3.80",
-  "notes": "VISURA PREPARA 0.3.80: filtro Coruña / Ferrol en la lista de cargas de Control de Cargas (Coruña marcada por defecto)."
+  "version": "0.3.81",
+  "notes": "VISURA PREPARA 0.3.81: la verificación física de Control de Cargas se comparte entre todos los móviles del almacén (artículos comprobados, incidencias de cantidad y cierre). Sin conexión, lo marcado se guarda y se envía al volver la red."
 }

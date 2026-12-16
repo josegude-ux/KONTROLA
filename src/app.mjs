@@ -834,7 +834,11 @@ async function openChecklist(){
   let iniciarEnPanel=null;
   if(client){const {crearInicioPanel}=await import("./control-cargas-iniciar-panel.mjs");iniciarEnPanel=crearInicioPanel({client});}
   if(user?.id!==accountId||$("controlChecklistView").hidden)return;
-  checklistUi=createChecklistUI($("controlChecklistRoot"),scope,localStorage,{incidencias,preparacion,iniciarEnPanel});
+  // Verificación física compartida entre móviles (lo marcado se guarda también en el servidor).
+  let verificacion=null;
+  if(client){const {crearSyncVerificacion}=await import("./control-cargas-verificacion-sync.mjs");verificacion=crearSyncVerificacion({client,storage:localStorage,scope});}
+  if(user?.id!==accountId||$("controlChecklistView").hidden)return;
+  checklistUi=createChecklistUI($("controlChecklistRoot"),scope,localStorage,{incidencias,preparacion,iniciarEnPanel,verificacion});
  }catch(error){global("No se pudo abrir la verificación: "+String(error?.message||error),"error");}
 }
 $("openReview").addEventListener("click",()=>{void openChecklist();});

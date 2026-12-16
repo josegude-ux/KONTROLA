@@ -26,9 +26,20 @@ export function articuloCoincide(product,termino){
  const texto=normalizar([product?.description,product?.sku,product?.location].join(" "));
  return palabras.every(p=>texto.includes(p));
 }
-export function createChecklistUI(root,scope,storage=localStorage,{incidencias=null,preparacion=null,iniciarEnPanel=null}={}){
+export function createChecklistUI(root,scope,storage=localStorage,{incidencias=null,preparacion=null,iniciarEnPanel=null,verificacion=null}={}){
  // Estado de preparación compartido (panel de hojas de carga): solo lectura.
  let filasPrep=[],verTodas=false,destino="CORUÑA";
+ // Verificación compartida entre móviles: descarga lo marcado en otros aparatos.
+ let sincronizando=false,timerSync=null;
+ const tranquilo=()=>!incSub&&!disposed&&!undo&&!finalReviewOpen&&!openMenu&&!document.querySelector("dialog[open]")&&
+  !["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName);
+ async function sincronizar(){
+  if(!verificacion||sincronizando||disposed)return;
+  sincronizando=true;
+  try{if(await verificacion.descargar(read())&&tranquilo())render();}catch{}
+  finally{sincronizando=false;}
+ }
+ if(verificacion)timerSync=setInterval(()=>{if(document.visibilityState==="visible"&&navigator.onLine!==false)void sincronizar();},15000);
  async function cargarPreparacion(){
   if(!preparacion)return;
   try{const filas=await preparacion();if(Array.isArray(filas)){filasPrep=filas;if(!selected&&!incSub&&!disposed&&document.activeElement?.id!=="ccSearch")render();}}catch{}
@@ -168,6 +179,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
    const before=actual.review.lines[index]||null;
    const next=markLine(actual.review,load,index,status,quantity,note);
    saveReview(storage,scope,next);
+   verificacion?.marcar(load,index,status,quantity,note,next.updatedAt);
    if(FEATURES.pending&&status==="ok"){
     clearUndo();
     undo={loadId:load.id,index,from:before?.status||"pending",quantity:before?.actualQty??null,note:before?.note||""};
@@ -424,7 +436,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
      root.querySelector("#ccIncResumen")?.addEventListener("click",()=>abrirIncidencias("resumen"));
      void decorarIncidencias(loads,++incSerial);
     }
-    root.querySelector("#ccRefresh").onclick=()=>{render();void cargarPreparacion();};
+    root.querySelector("#ccRefresh").onclick=()=>{render();void cargarPreparacion();void sincronizar();};
     root.querySelector("#ccVerTodas").onclick=()=>{verTodas=!verTodas;render();};
     root.querySelectorAll("[data-destino]").forEach(b=>b.onclick=()=>{destino=b.dataset.destino;render();});
     root.querySelector("#ccSearch").oninput=event=>{
@@ -435,7 +447,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
     root.querySelectorAll("[data-load]").forEach(button=>button.onclick=event=>{
      if(!isShortClick(event))return;
      const id=button.dataset.load;
-     const abrir=()=>{articulo="";selected=id;filter=FEATURES.pending?"pending":"all";resetDisplay();render();};
+     const abrir=()=>{articulo="";selected=id;filter=FEATURES.pending?"pending":"all";resetDisplay();render();void sincronizar();};
      const load=loads.find(item=>item.id===id);
      if(!iniciarEnPanel||!load||button.dataset.state!=="pendiente"){abrir();return;}
      button.disabled=true;
@@ -662,7 +674,9 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
       JSON.stringify(again.review)!==JSON.stringify(fresh.review)){
       throw Error("La revisión ha cambiado durante la confirmación. Vuelve a comprobarla.");
      }
-     saveReview(storage,scope,closeReview(again.review,load,{acceptIncidents:total.incidents>0}));
+     const cerrada=closeReview(again.review,load,{acceptIncidents:total.incidents>0});
+     saveReview(storage,scope,cerrada);
+     verificacion?.cerrar(load,total.incidents>0,cerrada.closedAt);
      clearUndo();render();
     }catch(error){message(error);}
    });
@@ -671,12 +685,13 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
  }
  render();
  void cargarPreparacion();
+ void sincronizar();
  return {refresh:render,back:()=>{
   if(!disposed&&incSub){if(!incSub.back?.())cerrarIncidencias();return true;}
   if(disposed||!selected)return false;
   selected=null;resetDisplay();render();void cargarPreparacion();return true;
  },clear:()=>{
-  disposed=true;incSub?.clear?.();incSub=null;resetDisplay();resizeObserver?.disconnect();pointerGestures.clear();
+  disposed=true;if(timerSync)clearInterval(timerSync);incSub?.clear?.();incSub=null;resetDisplay();resizeObserver?.disconnect();pointerGestures.clear();
    root.removeEventListener("pointerdown",gestureDown);root.removeEventListener("pointermove",gestureMove);
    root.removeEventListener("pointerup",gestureEnd);root.removeEventListener("pointercancel",gestureCancel);
    document.removeEventListener("pointerdown",handleOutsidePointer);document.removeEventListener("focusin",handleMenuFocus);
