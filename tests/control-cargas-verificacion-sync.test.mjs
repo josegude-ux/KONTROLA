@@ -85,7 +85,7 @@ test("La app conecta la verificación compartida",()=>{
  assert.match(ui,/verificacion\?\.cerrar\(/);
  assert.match(app,/crearSyncVerificacion\(\{client,storage:localStorage,scope\}\)/);
  assert.ok(sw.includes('"./src/control-cargas-verificacion-sync.mjs"'));
- const sql=readFileSync(new URL("../supabase/migrations/20261216230000_visura_p3_verificacion_compartida.sql",import.meta.url),"utf8");
+ const sql=readFileSync(new URL("../supabase/migrations/20261216225704_visura_p3_verificacion_compartida.sql",import.meta.url),"utf8");
  assert.match(sql,/create table public\.visura_p3_verif_lineas/);
  assert.doesNotMatch(sql,/alter table public\.(?!visura_p3_verif)/);
 });

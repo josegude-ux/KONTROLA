@@ -1,5 +1,7 @@
 -- VISURA PREPARA · Control de Cargas: verificación física compartida entre dispositivos.
--- PENDIENTE de aplicar en producción: solo con el OK de Jose.
+-- Aplicada en Supabase control-cargas-movil el 16/12/2026 con el OK de Jose
+-- (supabase_migrations.schema_migrations, versión 20261216225704, nombre visura_p3_verificacion_compartida).
+-- NO volver a aplicar en producción.
 -- Guarda, por carga (código + huella del PDF) y por línea de la hoja, si el artículo está
 -- comprobado o con incidencia de cantidad, y el cierre de la revisión. Así todos los móviles
 -- del almacén ven el mismo avance. Gana el último cambio que llega al servidor.
