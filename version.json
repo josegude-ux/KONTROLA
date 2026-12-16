@@ -1,4 +1,4 @@
 {
-  "version": "0.3.79",
-  "notes": "VISURA PREPARA 0.3.79: buscador de artículos dentro de cada carga en Control de Cargas (por nombre, código o ubicación)."
+  "version": "0.3.80",
+  "notes": "VISURA PREPARA 0.3.80: filtro Coruña / Ferrol en la lista de cargas de Control de Cargas (Coruña marcada por defecto)."
 }
