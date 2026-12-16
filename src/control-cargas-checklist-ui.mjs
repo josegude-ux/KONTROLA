@@ -1,5 +1,5 @@
 import {readLoads,getReview,saveReview,markLine,reviewSummary,closeReview,verificationAllowed} from "./control-cargas-checklist.mjs";
-import {diaDeTrabajo,esDelDia,filaPreparacion,estadoTarjeta} from "./control-cargas-preparacion.mjs";
+import {diaDeTrabajo,esDelDia,filaPreparacion,estadoTarjeta,ordenarPorEstado} from "./control-cargas-preparacion.mjs";
 
 // Solo presentación: no se altera el contrato local ni el formato de las revisiones.
 const FEATURES=Object.freeze({compact:true,tap:true,pending:true,groups:true,sticky:true});
@@ -383,7 +383,10 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
      (!verTodas&&!delDia.length?'<p class="muted">No hay cargas importadas para el '+esc(fechaDia)+'.</p>':"")+
      (incidencias?'<p id="ccIncAviso" class="muted" role="status"></p>'+(incidencias.revisor?'<button type="button" id="ccIncResumen" class="secondary full">⚠ Resumen de incidencias</button>':""):"")+
      '<label>Buscar carga<input id="ccSearch" type="search" placeholder="LP, ruta o matrícula" value="'+esc(query)+'"></label>'+
-     '<div class="cc-load-list">'+visibles.filter(load=>(load.id+" "+(load.route||"")+" "+(load.plate||load.matricula||"")).toLocaleLowerCase("es-ES").includes(query.toLocaleLowerCase("es-ES"))).map(load=>{
+     '<div class="cc-load-list">'+ordenarPorEstado(visibles.filter(load=>(load.id+" "+(load.route||"")+" "+(load.plate||load.matricula||"")).toLocaleLowerCase("es-ES").includes(query.toLocaleLowerCase("es-ES"))),load=>{
+      const {review}=getReview(storage,scope,load);
+      return estadoTarjeta(estadoTarjetaVerificacion(review,reviewSummary(review,load)),filaPreparacion(filasPrep,load));
+     }).map(load=>{
       const {review,stale}=getReview(storage,scope,load),summary=reviewSummary(review,load);
       const fila=filaPreparacion(filasPrep,load);
       const state=estadoTarjeta(estadoTarjetaVerificacion(review,summary),fila);

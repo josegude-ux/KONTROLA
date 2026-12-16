@@ -45,3 +45,10 @@ test("Control de Cargas: solo cargas del día, con acceso a todas; sin escritura
  for(const value of ["iniciada","controlada"])assert.ok(css.includes("cc-load-card--"+value));
  assert.ok(sw.includes('"./src/control-cargas-preparacion.mjs"'));
 });
+test("Orden: iniciadas arriba, luego en proceso, pendientes y al final las terminadas",async()=>{
+ const {ordenarPorEstado}=await import("../src/control-cargas-preparacion.mjs");
+ const estados={A:"pendiente",B:"finalizada",C:"iniciada",D:"en-proceso",E:"iniciada",F:"controlada"};
+ const orden=ordenarPorEstado(Object.keys(estados).map(id=>({id})),l=>estados[l.id]).map(l=>l.id);
+ assert.deepEqual(orden,["C","E","D","A","F","B"]);
+ assert.match(ui,/ordenarPorEstado\(/);
+});

@@ -1,4 +1,4 @@
 {
-  "version": "0.3.77",
-  "notes": "VISURA PREPARA 0.3.77: en Control de Cargas, una carga asignada a un operario en el panel de hojas de carga sale como «Iniciada» (con el nombre del operario). La lista muestra solo las cargas del día de trabajo; el resto sigue disponible con «Ver todas las cargas»."
+  "version": "0.3.78",
+  "notes": "VISURA PREPARA 0.3.78: en Control de Cargas, las cargas iniciadas salen arriba del todo, después las que se están verificando, las pendientes y al final las ya controladas o finalizadas."
 }
