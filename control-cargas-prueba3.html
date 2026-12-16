@@ -993,7 +993,8 @@ $('dailyToday').addEventListener('click',()=>{$('dailyDate').value=diaDeTrabajo(
 $('dailyReset').addEventListener('click',()=>{for(const id of ['dailyDate','dailyOperator','dailyPlate','loadSearch'])$(id).value='';$('dailyRoute').value='CORUÑA';filter='Todas';list()});
 // Día de trabajo: las cargas que se preparan hoy llevan la fecha de mañana (salen a reparto mañana).
 // Se salta sábado y domingo: el viernes prepara las cargas del lunes.
-function diaDeTrabajo(){const d=new Date();do{d.setDate(d.getDate()+1);}while(d.getDay()===0||d.getDay()===6);return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
+// Turno de noche: el día de trabajo cambia a las 12:00, no a medianoche.
+function diaDeTrabajo(){const d=new Date(Date.now()-12*3600000);do{d.setDate(d.getDate()+1);}while(d.getDay()===0||d.getDay()===6);return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
 $('dailyDate').value=diaDeTrabajo();
 function matchesLoadSearch(r){
  const term=$('loadSearch').value.trim().toLocaleLowerCase('es-ES');

@@ -1,4 +1,4 @@
 {
-  "version": "0.3.82",
-  "notes": "VISURA PREPARA 0.3.82: en Control de Cargas, al tocar un artículo se abre su ficha con las ubicaciones y existencias (lote y caducidad) según el último inventario del ERP subido en INVENTA. Solo consulta: no es stock en tiempo real."
+  "version": "0.3.83",
+  "notes": "VISURA PREPARA 0.3.83: el día de trabajo cambia a las 12:00 del mediodía y no a medianoche, para que el turno de noche siga viendo en Control de Cargas y en el panel las cargas que está revisando."
 }
