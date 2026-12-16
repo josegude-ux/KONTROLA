@@ -87,14 +87,14 @@ test("fotos reducidas a 1600 px como máximo",()=>{
 });
 
 test("sin Business Central ni existencias en el código nuevo",()=>{
- for(const f of ["src/incidencias-recepcion.mjs","src/incidencias-recepcion-ui.mjs","supabase/migrations/20261216020000_visura_incidencias_recepcion.sql"]){
+ for(const f of ["src/incidencias-recepcion.mjs","src/incidencias-recepcion-ui.mjs","supabase/migrations/20261216082154_visura_incidencias_recepcion.sql"]){
   const s=readFileSync(new URL("../"+f,import.meta.url),"utf8");
   assert.doesNotMatch(s,/inventa\.|bc_import|existencias/i,f);
  }
 });
 
 test("la migración solo crea cosas nuevas y no toca kontrola_incidencias",()=>{
- const s=readFileSync(new URL("../supabase/migrations/20261216020000_visura_incidencias_recepcion.sql",import.meta.url),"utf8").split("\n").filter(l=>!l.trim().startsWith("--")).join("\n");
+ const s=readFileSync(new URL("../supabase/migrations/20261216082154_visura_incidencias_recepcion.sql",import.meta.url),"utf8").split("\n").filter(l=>!l.trim().startsWith("--")).join("\n");
  assert.doesNotMatch(s,/alter table public\.(kontrola|visura_p3)|drop |kontrola_incidencias/i);
  assert.match(s,/create table public\.visura_inc_incidencias/);
  assert.match(s,/create table public\.visura_inc_eventos/);

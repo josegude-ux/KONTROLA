@@ -1,5 +1,7 @@
 -- VISURA PREPARA · Control de incidencias al volver el camión del reparto.
--- PROPUESTA: NO aplicada en producción. Aplicar solo con el OK expreso de Jose.
+-- Aplicada en Supabase control-cargas-movil el 16/12/2026 con el OK de Jose
+-- (supabase_migrations.schema_migrations, versión 20261216082154, nombre visura_incidencias_recepcion).
+-- NO volver a aplicar en producción.
 -- Todo es NUEVO: una tabla, funciones y una carpeta privada de fotos.
 -- No cambia ninguna tabla, política ni función existente.
 --
