@@ -209,6 +209,23 @@ export async function iniciarTiemposPrueba3({scope,getLoads,render,openLocal,rea
   if(!confirm("¿Confirmas que la carga está controlada? Se cerrará su tiempo de preparación con la hora del servidor."))return;
   await command(r,"controlada");
  }
+ // «Carga controlada» para varias cargas con una sola confirmación. Cada carga usa el mismo
+ // comando del servidor que el botón individual (sin cambios en Supabase).
+ async function controlledMany(list){
+  const todo=(list||[]).filter(r=>r&&status(r)!=="Finalizada");
+  if(!todo.length){alert("No hay cargas seleccionadas pendientes de controlar.");return {ok:0,total:0};}
+  const sinOperario=todo.filter(r=>status(r)==="Sin iniciar").length;
+  const codigos=todo.map(r=>r.id||r.codigo);
+  const texto="Se darán por controladas "+todo.length+(todo.length===1?" carga":" cargas")+":\n"+codigos.slice(0,12).join(", ")+(codigos.length>12?" y "+(codigos.length-12)+" más":"")+
+   (sinOperario?"\n\nAtención: "+sinOperario+(sinOperario===1?" no tiene":" no tienen")+" la preparación iniciada y "+(sinOperario===1?"quedará":"quedarán")+" sin operario.":"")+
+   "\n\nSe cerrará su tiempo de preparación con la hora del servidor. ¿Confirmar?";
+  if(!confirm(texto))return {ok:0,total:0};
+  let ok=0;
+  for(const r of todo){
+   try{if(await command(r,"controlada"))ok++;}catch(error){notice(String(r.id||r.codigo)+": "+String(error?.message||error),"warn");}
+  }
+  return {ok,total:todo.length};
+ }
  function remoteOpen(r){
   alert("Copia compartida "+r.codigo+"\nEstado: "+status(r)+"\nOperario: "+(r.operario_nombre||"Sin asignar")+"\nPeso: "+(r.peso_kg??"—")+" kg · "+(r.visitas??"—")+" visitas · "+(r.referencias??"—")+" referencias\n\nEl PDF original está en el otro dispositivo. Impórtalo aquí para comprobar mercancía e imprimir.");
  }
@@ -229,5 +246,5 @@ export async function iniciarTiemposPrueba3({scope,getLoads,render,openLocal,rea
  try{await refresh();}catch(e){notice("Modo sin conexión: "+String(e.message||e),"warn");}
  await syncCopies().catch(e=>notice(String(e.message||e),"warn"));
  await flush().catch(e=>notice(String(e.message||e),"warn"));
- return {status,badge,remoteRows,remoteCard,remoteByKey:k=>remoteRows().find(r=>key(r)===k),beforeOpen,remoteOpen,controlled,reassign,syncCopies,refresh};
+ return {status,badge,remoteRows,remoteCard,remoteByKey:k=>remoteRows().find(r=>key(r)===k),beforeOpen,remoteOpen,controlled,controlledMany,reassign,syncCopies,refresh};
 }

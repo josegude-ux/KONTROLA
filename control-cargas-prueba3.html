@@ -69,7 +69,7 @@
 .load-check input{width:23px;height:23px;accent-color:#227ab8;cursor:pointer}
 .batch-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .batch-toolbar .btn{font-size:12px;padding:10px;min-height:40px}
-.batch-toolbar #printSelected{flex:1}
+.batch-toolbar #printSelected,.batch-toolbar #controlSelected{flex:1}
 #reportScreen.batch-mode #originalPages{display:block}
 #reportScreen.batch-mode #reportPaper{display:none}
 .batch-load{margin-bottom:18px}
@@ -363,7 +363,7 @@ main.wrap>.smallprint{grid-area:foot;margin:9px auto 0}
 <div class="prep-tools" id="prepTools"><div class="section-kicker">PLANIFICACIÓN</div><div class="unified-filters"><div class="stats-filter"><label for="dailyDate">Fecha de carga</label><input type="date" id="dailyDate"></div><div class="stats-filter"><label for="dailyOperator">Operario</label><select id="dailyOperator"></select></div><div class="stats-filter"><label for="dailyRoute">Ruta operativa</label><select id="dailyRoute"><option value="" selected disabled>Elige Coruña o Ferrol</option><option value="CORUÑA">Coruña</option><option value="FERROL">Ferrol</option></select></div><div class="stats-filter"><label for="dailyPlate">Matrícula</label><select id="dailyPlate"></select></div></div><div class="actions"><button class="btn light" id="dailyToday">Hoy</button><button class="btn ghost" id="dailyReset">Todo el historial</button></div><label for="loadSearch" class="formlabel">Buscar carga</label><input class="p3-search" id="loadSearch" type="search" placeholder="LP, ruta o matrícula" autocomplete="off"><div class="filters" id="filters"><button class="filter active" data-filter="Todas">Todas</button><button class="filter" data-filter="Sin iniciar">Pendientes</button><button class="filter" data-filter="En preparación">En preparación</button><button class="filter" data-filter="Preparadas">Preparadas</button><button class="filter" data-filter="En control">En control</button><button class="filter" data-filter="Cerradas">Cerradas</button></div>
 <div class="selection-row"><button class="btn light" id="selectAll" type="button">☑ Seleccionar todas</button><button class="btn light" id="selectVisible" type="button">Marcar visibles</button><button class="btn ghost" id="clearSelection" type="button">Desmarcar</button></div>
 <p id="p3FilteredCount" class="p3-filter-count" aria-live="polite"></p><p id="p3UndatedNotice" class="p3-filter-note" aria-live="polite"></p></div>
-<section class="panel loads-panel"><div class="line"><div><h3>Cargas importadas</h3><div class="muted">Pulsa una carga para registrar su preparación.</div></div></div><div class="batch-toolbar"><button class="btn" id="printSelected" type="button" disabled>▤ Imprimir seleccionadas (0)</button></div><div class="bottom"><button class="btn" id="generateAll" disabled>Generar todos los listados (0)</button><button class="btn light" id="printPlates" type="button" disabled>Matrículas por peso · Coruña</button><button class="btn light" id="printDelivery" type="button" disabled>Hoja de reparto · Coruña</button></div><details><summary style="margin:12px 0;cursor:pointer">Revisar destinos Coruña / Ferrol</summary><div id="coldDestinations"></div></details><div class="load-table-head" aria-hidden="true"><span>HOJA / PESO</span><span>DATOS LOGÍSTICOS</span><span>ESTADO / ACCIONES</span></div><div id="loadList"></div><div class="bottom"><button class="btn light" id="backup">Guardar copia</button><label class="btn ghost" for="restoreInput">Restaurar copia</label><input id="restoreInput" type="file" accept="application/json,.json" class="hidden"><button class="btn ghost" id="clear">Eliminar cargas</button></div></section>
+<section class="panel loads-panel"><div class="line"><div><h3>Cargas importadas</h3><div class="muted">Pulsa una carga para registrar su preparación.</div></div></div><div class="batch-toolbar"><button class="btn" id="printSelected" type="button" disabled>▤ Imprimir seleccionadas (0)</button><button class="btn light" id="controlSelected" type="button" disabled>✓ Carga controlada (0)</button></div><div class="bottom"><button class="btn" id="generateAll" disabled>Generar todos los listados (0)</button><button class="btn light" id="printPlates" type="button" disabled>Matrículas por peso · Coruña</button><button class="btn light" id="printDelivery" type="button" disabled>Hoja de reparto · Coruña</button></div><details><summary style="margin:12px 0;cursor:pointer">Revisar destinos Coruña / Ferrol</summary><div id="coldDestinations"></div></details><div class="load-table-head" aria-hidden="true"><span>HOJA / PESO</span><span>DATOS LOGÍSTICOS</span><span>ESTADO / ACCIONES</span></div><div id="loadList"></div><div class="bottom"><button class="btn light" id="backup">Guardar copia</button><label class="btn ghost" for="restoreInput">Restaurar copia</label><input id="restoreInput" type="file" accept="application/json,.json" class="hidden"><button class="btn ghost" id="clear">Eliminar cargas</button></div></section>
 <p class="smallprint">Prueba local · Guarda el PDF generado · Las copias JSON no incluyen los PDF originales</p>
 </main>
 
@@ -924,9 +924,13 @@ $('incidentsLink').addEventListener('click',e=>{e.preventDefault();$('incidentPa
 const stateOf=r=>r.status==='En preparación'?'En curso':r.status||'Pendiente';
 const isVerified=r=>r.verified===true&&Array.isArray(r.products)&&(r.products.length>0||r.hasCor===false);
 const firstIncident=r=>Array.isArray(r.warnings)&&r.warnings.length?r.warnings[0]:'El recuento todavía no se ha podido verificar. Reimporta el PDF.';
+function cargasParaControlar(){return p3Controller?cargasImprimibles().filter(r=>p3Controller.status(r)!=='Finalizada'):[];}
 function syncSelectionUI(){
  const btn=$('printSelected');const n=cargasImprimibles().length;
  btn.disabled=n===0;btn.textContent='Preparación + frío ('+n+')';
+ // «Carga controlada» en bloque: solo las seleccionadas y visibles que aún no están finalizadas.
+ const nControl=cargasParaControlar().length;
+ $('controlSelected').disabled=nControl===0||!p3Controller;$('controlSelected').textContent='✓ Carga controlada ('+nControl+')';
  $('generateAll').disabled=n===0||importing||generating; $('printPlates').disabled=$('printDelivery').disabled=n===0||importing||generating; $('generateAll').textContent='Generar todos los listados ('+n+')';
  $('coldDestinations').innerHTML=loads.map(r=>'<label class="formlabel">'+html(r.id)+' · '+html(r.truck||'Camión no identificado')+'<select data-destination-id="'+html(r.id)+'"><option value="">Elegir destino</option>'+['CORUÑA','FERROL'].map(d=>'<option '+(r.destination===d?'selected':'')+'>'+d+'</option>').join('')+'</select></label>').join('');
 }
@@ -1560,6 +1564,7 @@ $('printDelivery').addEventListener('click',()=>openExtraList(deliverySheetHTML)
 
 
 $('printSelected').addEventListener('click',()=>$('generateAll').click());
+$('controlSelected').addEventListener('click',async()=>{const btn=$('controlSelected');if(btn.disabled||!p3Controller)return;btn.disabled=true;try{const res=await p3Controller.controlledMany(cargasParaControlar());if(res&&res.total)notify(res.ok+' de '+res.total+' cargas dadas por controladas'+(res.ok<res.total?'. Revisa las que quedan pendientes.':'.'),res.ok===res.total?'ok':'warn');}catch(error){notify('No se han podido controlar las cargas: '+String(error?.message||error),'warn');}finally{list();}});
 $('detailReport').addEventListener('click',()=>{if(chosen)openReport(chosen)});
 $('closeReport').addEventListener('click',()=>{$('reportScreen').classList.remove('show','batch-mode');reportId=null;reportMode='single';limpiarVista($('originalPages'));$('reportPaper').replaceChildren()});
 $('printReport').addEventListener('click',async()=>{
