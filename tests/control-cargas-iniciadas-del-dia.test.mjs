@@ -77,3 +77,15 @@ test("Dos sentidos: empezar en Control de Cargas inicia la carga en el panel, si
 test("Tarjeta: muestra el destino operativo (Coruña/Ferrol) en lugar de «Sin ruta»",()=>{
  assert.match(ui,/operatingP3Route\(load\)\|\|load\.route\|\|load\.ruta\|\|"Sin destino"/);
 });
+test("Buscador de artículos: nombre, código o ubicación; sin tildes ni mayúsculas; varias palabras",async()=>{
+ const {articuloCoincide}=await import("../src/control-cargas-checklist-ui.mjs");
+ const p={description:"Mahou Clásica Lata 33cl",sku:"10234",location:"A12-03"};
+ assert.ok(articuloCoincide(p,"clasica"));
+ assert.ok(articuloCoincide(p,"MAHOU lata"));
+ assert.ok(articuloCoincide(p,"1023"));
+ assert.ok(articuloCoincide(p,"a12"));
+ assert.ok(!articuloCoincide(p,"alhambra"));
+ assert.ok(articuloCoincide(p,"  "));
+ assert.match(ui,/id="ccArticulo"/);
+ assert.match(ui,/Buscar artículo/);
+});
