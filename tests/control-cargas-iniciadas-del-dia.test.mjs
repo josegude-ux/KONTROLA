@@ -8,10 +8,16 @@ const app=readFileSync(new URL("../src/app.mjs",import.meta.url),"utf8");
 const css=readFileSync(new URL("../styles.css",import.meta.url),"utf8");
 const sw=readFileSync(new URL("../sw.js",import.meta.url),"utf8");
 
-test("Día de trabajo: siguiente laborable, igual que el botón Hoy del panel",()=>{
- assert.equal(diaDeTrabajo(new Date(2026,11,16,19,0)),"2026-12-17"); // miércoles → jueves
- assert.equal(diaDeTrabajo(new Date(2026,11,18,10,0)),"2026-12-21"); // viernes → lunes
+test("Día de trabajo: siguiente laborable; cambia a las 12:00 por el turno de noche",()=>{
+ assert.match(readFileSync(new URL("../control-cargas-prueba3.html",import.meta.url),"utf8"),/function diaDeTrabajo\(\)\{const d=new Date\(Date\.now\(\)-12\*3600000\)/);
+ assert.equal(diaDeTrabajo(new Date(2026,11,16,19,0)),"2026-12-17"); // miércoles tarde → jueves
+ // Turno de noche: pasada la medianoche se siguen viendo las del jueves hasta las 12:00.
+ assert.equal(diaDeTrabajo(new Date(2026,11,17,0,5)),"2026-12-17");
+ assert.equal(diaDeTrabajo(new Date(2026,11,17,11,59)),"2026-12-17");
+ assert.equal(diaDeTrabajo(new Date(2026,11,17,12,0)),"2026-12-18");
+ assert.equal(diaDeTrabajo(new Date(2026,11,18,13,0)),"2026-12-21"); // viernes tarde → lunes
  assert.equal(diaDeTrabajo(new Date(2026,11,19,10,0)),"2026-12-21"); // sábado → lunes
+ assert.equal(diaDeTrabajo(new Date(2026,11,21,8,0)),"2026-12-21"); // lunes mañana → lunes
 });
 test("Fecha de la hoja en sus formatos habituales",()=>{
  assert.equal(diaDeCarga({date:"17/12/2026"}),"2026-12-17");

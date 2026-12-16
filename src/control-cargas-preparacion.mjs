@@ -3,8 +3,11 @@
 
 // Mismo «día de trabajo» que el botón «Hoy» del panel de hojas de carga:
 // el siguiente día laborable (las cargas se preparan la víspera).
+// El turno trabaja de noche: el día no cambia a medianoche sino a las 12:00 del mediodía
+// (hasta esa hora se siguen viendo las cargas que se estaban revisando).
+export const HORA_CAMBIO_DIA=12;
 export function diaDeTrabajo(ahora=new Date()){
- const d=new Date(ahora);
+ const d=new Date(new Date(ahora).getTime()-HORA_CAMBIO_DIA*3600000);
  do{d.setDate(d.getDate()+1);}while(d.getDay()===0||d.getDay()===6);
  return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
 }
