@@ -158,15 +158,12 @@ export async function leerDatosInforme(client,{almacen,dia}){
  return {cargas:filas,preparacion};
 }
 
-// ---------- Acumulado: semana, mes y año (desde el servidor, todo el año) ----------
-const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-// Semana de lunes a domingo, mes natural y año natural del día de trabajo, hasta ese día incluido.
+// ---------- Acumulado: mes y año (desde el servidor, todo el año) ----------
+// Mes natural y año natural del día de trabajo, hasta ese día incluido (Jose quitó la semana el 17/12).
 export function periodosAcumulado(dia){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(dia||""))return [];
- const [y,m,d]=dia.split("-").map(Number),f=new Date(y,m-1,d);
- const lunes=new Date(y,m-1,d-((f.getDay()+6)%7));
- return [{clave:"semana",etiqueta:"Semana",desde:iso(lunes),hasta:dia},
-  {clave:"mes",etiqueta:"Mes",desde:dia.slice(0,8)+"01",hasta:dia},
+ const y=Number(dia.slice(0,4));
+ return [{clave:"mes",etiqueta:"Mes",desde:dia.slice(0,8)+"01",hasta:dia},
   {clave:"anio",etiqueta:"Año "+y,desde:y+"-01-01",hasta:dia}];
 }
 // periodos: [{clave,etiqueta,desde,hasta,filas:[{nombre,cargas,kg,cajas,botellas,barriles,otros}]}] (filas de la función del servidor).

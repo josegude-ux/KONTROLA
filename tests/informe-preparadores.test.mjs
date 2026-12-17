@@ -70,10 +70,9 @@ test("Panel: botón e informe solo para responsable y administración",()=>{
  assert.ok(readFileSync(new URL("../sw.js",import.meta.url),"utf8").includes('"./src/informe-preparadores.mjs"'));
 });
 
-test("Acumulado: semana desde el lunes, mes y año naturales",()=>{
- assert.deepEqual(periodosAcumulado("2026-12-17").map(p=>[p.clave,p.desde,p.hasta]),[["semana","2026-12-14","2026-12-17"],["mes","2026-12-01","2026-12-17"],["anio","2026-01-01","2026-12-17"]]);
- assert.equal(periodosAcumulado("2027-01-03")[0].desde,"2026-12-28","domingo: semana del lunes anterior");
- assert.equal(periodosAcumulado("2027-01-04")[2].desde,"2027-01-01","el año 2027 empieza limpio");
+test("Acumulado: mes y año naturales, sin semana",()=>{
+ assert.deepEqual(periodosAcumulado("2026-12-17").map(p=>[p.clave,p.desde,p.hasta]),[["mes","2026-12-01","2026-12-17"],["anio","2026-01-01","2026-12-17"]]);
+ assert.equal(periodosAcumulado("2027-01-04")[1].desde,"2027-01-01","el año 2027 empieza limpio");
 });
 
 test("Acumulado: % de bultos por periodo y «Sin preparador» al final",()=>{
