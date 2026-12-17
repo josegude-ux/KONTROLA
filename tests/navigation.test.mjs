@@ -101,7 +101,7 @@ test("La navegación conserva los accesos previos y los regresos al submenú",()
 
 test("La versión y el caché están preparados para instalar nuevas pantallas",()=>{
   const version=JSON.parse(read("version.json")).version;
-  assert.equal(version,"0.3.92");
+  assert.equal(version,"0.3.93");
   assert.equal(JSON.parse(read("package.json")).version,version);
   assert.equal(JSON.parse(read("package-lock.json")).version,version);
   assert.ok(read("src/config.mjs").includes(`APP_VERSION="${version}"`));
@@ -347,4 +347,12 @@ test("0.3.91: en móvil los filtros del panel de cargas no se quedan fijos",()=>
 
 test("0.3.92: el rol operario se muestra como controlador",()=>{
  assert.ok(read("src/app.mjs").includes('ownProfile.rol==="operario"?"controlador":ownProfile.rol'));
+});
+
+test("0.3.93: un solo «Volver» arriba también dentro del panel de cargas",()=>{
+ const app=read("src/app.mjs"),panel=read("control-cargas-prueba3.html");
+ assert.ok(app.includes('if(view==="cargasMenuView")volverDesdePanelCargas();'));
+ assert.ok(app.includes('postMessage({type:"visura-atras"},location.origin)'));
+ assert.ok(panel.includes("body.p3-embebido #back,body.p3-embebido #closeStats,body.p3-embebido #closeReport{display:none!important}"));
+ assert.ok(panel.includes("type:'visura-atras-respuesta'"));
 });

@@ -1,4 +1,4 @@
 {
-  "version": "0.3.92",
-  "notes": "VISURA PREPARA 0.3.92: las cuentas con rol operario aparecen como «controlador»: son quienes controlan las cargas. Los preparadores no entran en la app; solo se elige su nombre al empezar cada carga."
+  "version": "0.3.93",
+  "notes": "VISURA PREPARA 0.3.93: en ordenador y tablet, el «← Volver» de arriba a la izquierda vuelve a la pantalla anterior también dentro de Hojas de carga (cierra la carga, el listado o las estadísticas) y desaparecen los botones «Volver a cargas»."
 }

@@ -913,6 +913,23 @@ $("goHome").addEventListener("click",()=>switchView("homeView"));
 document.querySelectorAll("[data-back='home']").forEach(b=>b.addEventListener("click",()=>switchView("homeView")));
 $("backToLoads").addEventListener("click",()=>switchView(detailBackView));
 $("backToReviewLoads").addEventListener("click",()=>switchView("reviewLoadsView"));
+// 0.3.93: en ordenador y tablet el panel de cargas va dentro de un marco. El «← Volver» de arriba
+// cierra primero la pantalla abierta del panel (carga, listado, estadísticas) y solo si no hay
+// ninguna vuelve al menú anterior. Si el panel no contesta, se vuelve al menú como antes.
+let esperaAtrasPanel=null;
+function volverDesdePanelCargas(){
+  const frame=$("prueba3Frame");
+  if(!frame?.contentWindow||!frame.dataset.scope){switchView(prueba3Parent);return;}
+  clearTimeout(esperaAtrasPanel);
+  esperaAtrasPanel=setTimeout(()=>{esperaAtrasPanel=null;switchView(prueba3Parent);},400);
+  frame.contentWindow.postMessage({type:"visura-atras"},location.origin);
+}
+window.addEventListener("message",event=>{
+  if(event.origin!==location.origin||event.source!==$("prueba3Frame")?.contentWindow)return;
+  if(event.data?.type!=="visura-atras-respuesta"||esperaAtrasPanel===null)return;
+  clearTimeout(esperaAtrasPanel);esperaAtrasPanel=null;
+  if(!event.data.cerrada)switchView(prueba3Parent);
+});
 $("globalBack").addEventListener("click",()=>{
   const view=document.querySelector("#shell .view:not([hidden])")?.id;
   const backButtons={
@@ -930,7 +947,7 @@ $("globalBack").addEventListener("click",()=>{
     reviewLoadsView:"backFromReviewLoads",
     reviewDetailView:"backToReviewLoads"
   };
-  if(view==="cargasMenuView")switchView(prueba3Parent);
+  if(view==="cargasMenuView")volverDesdePanelCargas();
   else if(view==="preparacionMenuView"||view==="settingsView")switchView("homeView");
   else if(view==="adminView")switchView(adminParent);
   else if(backButtons[view])$(backButtons[view]).click();
