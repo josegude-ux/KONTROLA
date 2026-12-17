@@ -33,7 +33,27 @@ export function readReviews(storage,scope){
 export function getReview(storage,scope,load){
  const data=readReviews(storage,scope),review=data[load.id];
  if(!review)return {review:newReview(load),stale:false};
- return {review,stale:review.sourceSignature!==sourceSignature(load)};
+ if(review.sourceSignature===sourceSignature(load))return {review,stale:false};
+ // 17/12 Jose: si la hoja se vuelve a subir con cambios, la verificación sigue con la hoja nueva.
+ const nueva=revisionHojaNueva(review,load);
+ return nueva?{review:nueva,stale:false}:{review,stale:true};
+}
+const claveLinea=p=>JSON.stringify([String(p.sku||""),String(p.location||""),String(p.unit||""),Number(p.qty)]);
+// Revisión para la hoja nueva: se conservan las líneas marcadas cuyo artículo, ubicación, unidad
+// y cantidad no han cambiado; el resto queda pendiente. Nunca se arrastra un cierre.
+export function revisionHojaNueva(review,load,now=new Date().toISOString()){
+ let antiguas,hashAntiguo;
+ try{({products:antiguas,pdfHash:hashAntiguo}=JSON.parse(review.sourceSignature));}catch{return null;}
+ // Solo con un PDF nuevo (otra huella). Si el mismo PDF se lee distinto, sigue bloqueada.
+ if(!hashAntiguo||!load?.pdfHash||hashAntiguo===load.pdfHash)return null;
+ if(!Array.isArray(antiguas)||!Array.isArray(load?.products))return null;
+ const libres=new Map();
+ antiguas.forEach((p,i)=>{if(!review.lines?.[i])return;const k=claveLinea(p);if(!libres.has(k))libres.set(k,[]);libres.get(k).push(i);});
+ const lines={};let conservadas=0;
+ load.products.forEach((p,j)=>{const cola=libres.get(claveLinea(p));if(cola?.length){lines[j]={...review.lines[cola.shift()]};conservadas++;}});
+ const marcadas=Object.keys(review.lines||{}).length;
+ return {...newReview(load,now),lines,sincronizado:false,
+  hojaCambiada:{en:now,conservadas,descartadas:marcadas-conservadas,estabaCerrada:!!review.closedAt}};
 }
 export function markLine(review,load,line,status,actualQty=null,note="",now=new Date().toISOString()){
  if(review.closedAt)throw Error("La revisión está cerrada");
