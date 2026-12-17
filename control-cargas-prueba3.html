@@ -1572,10 +1572,26 @@ let ultimasFichas=[];
 // «Frío del día» imprime aparte, de una vez, las fichas y el listado de frío de todas las cargas del día.
 $('generateAll').addEventListener('click',()=>generarConjunto('preparacion'));
 $('printCold').addEventListener('click',()=>generarConjunto('frio'));
+async function actualizarAntesDelFrio(){
+ const btn=$('printCold');const texto=btn.textContent;btn.disabled=true;btn.textContent='Actualizando con el servidor…';
+ let res=null,fallo='';
+ try{
+  if(!panelSync)fallo='todavía no hay conexión con el servidor';
+  else for(let i=0;i<20;i++){res=await panelSync.sincronizar();if(!res?.ocupado)break;await new Promise(r=>setTimeout(r,500));}
+  if(!fallo&&res?.ocupado)fallo='el servidor sigue ocupado';
+  if(!fallo&&res?.sinRed)fallo='el aparato no tiene conexión';
+  if(!fallo&&res?.errores?.length)fallo=res.errores[0];
+ }catch(e){fallo=String(e?.message||e);}
+ finally{btn.textContent=texto;syncSelectionUI();}
+ if(fallo)return confirm('No se ha podido actualizar con el servidor ('+fallo+'). El frío puede salir sin las últimas cargas metidas desde otros aparatos. ¿Imprimir igualmente?');
+ return true;
+}
 async function generarConjunto(modo){
  if(importing||generating)return;
  const soloFrio=modo==='frio';
  const avisosImportacion=soloFrio?[]:lastImportErrors.slice(); // Se imprime igualmente y se deja constancia en el listado.
+ // 0.3.102: antes del frío se actualiza con el servidor, para que entren las cargas metidas desde otros aparatos.
+ if(soloFrio&&!await actualizarAntesDelFrio())return;
  let plan;
  // Preparación: solo las cargas marcadas y visibles. Frío: todas las del día y la ruta.
  try{plan=planCombined(soloFrio?cargasFrioDelDia():cargasImprimibles(),{soloFrio})}catch(e){alert(e.message);return;}
