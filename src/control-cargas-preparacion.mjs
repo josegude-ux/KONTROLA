@@ -11,6 +11,11 @@ export function diaDeTrabajo(ahora=new Date()){
  do{d.setDate(d.getDate()+1);}while(d.getDay()===0||d.getDay()===6);
  return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
 }
+// Fecha de hoy en España (aaaa-mm-dd), sin el cambio de las 12:00: son las cargas que
+// salieron a repartir hoy y cuyos camiones vuelven hoy (Vuelta de reparto / incidencias).
+export function fechaHoy(ahora=new Date()){
+ return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(ahora));
+}
 // Fecha de carga de la hoja (dd/mm/aa, dd/mm/aaaa o aaaa-mm-dd) en formato aaaa-mm-dd.
 export function diaDeCarga(load){
  const s=String(load?.date||load?.fecha||"").trim();

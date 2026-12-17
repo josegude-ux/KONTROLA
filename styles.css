@@ -1388,3 +1388,5 @@ footer{padding:18px;text-align:center;background:#fff;border-top:1px solid #e6e8
 .auth-checking-note{display:none;text-align:center;font-weight:700;color:#0b2647}
 body.auth-checking .auth-checking-note{display:block}
 body.auth-checking #loginView h1,body.auth-checking #loginView .muted,body.auth-checking #loginForm,body.auth-checking #newPasswordForm,body.auth-checking #authMessage{display:none}
+#controlChecklistView .cc-modo button{display:grid;gap:2px;justify-items:center;padding:8px}
+#controlChecklistView .cc-modo button small{font-size:13px;font-weight:600;opacity:.85}
