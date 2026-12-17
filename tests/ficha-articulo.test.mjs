@@ -35,3 +35,14 @@ test("escapa textos del inventario",()=>{
 test("fecha de inventario sin fecha en el nombre usa la de subida",()=>{
  assert.equal(fechaInventario({archivo:"inventario.xlsx",subido_en:"2026-12-10T18:33:42Z"}),"10/12/2026");
 });
+
+test("separa almacén, camiones y devoluciones",async()=>{
+ const {grupoDeZona}=await import("../src/ficha-articulo.mjs");
+ const f=prepararFicha({sku:"PRD0005422",total:2533,inventario:{archivo:"20261210-x.xlsx"},lineas:[
+  {ubicacion:"DEV",zona:"10-MERMAS",cantidad:14},{ubicacion:"RET-06",zona:"10-1RET",cantidad:1534},
+  {ubicacion:"Z10-CALM-CAR-27",zona:"10-CARGA",cantidad:731},{ubicacion:"ZLIQUIDAC",zona:"10-LIQUIDA",cantidad:7}]});
+ assert.equal(f.enAlmacen,1534);assert.equal(f.enCamiones,731);assert.equal(f.devoluciones,21);
+ assert.deepEqual(f.ubicaciones.map(u=>u.ubicacion),["RET-06","Z10-CALM-CAR-27","DEV","ZLIQUIDAC"]);
+ assert.equal(grupoDeZona("","Z10-ABC-CAR-01"),"camion");
+ assert.match(htmlFicha(f,{}),/En almacén/);
+});

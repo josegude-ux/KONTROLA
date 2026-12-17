@@ -17,6 +17,17 @@ export function fechaInventario(inventario){
  return subido&&!Number.isNaN(subido.getTime())?subido.toLocaleDateString("es-ES",{timeZone:"Europe/Madrid"}):"";
 }
 
+// Zonas del diario que NO son mercancía disponible en estanterías.
+// 10-CARGA: ubicaciones de carga (Z10-…-CAR-…), ya en camiones. 10-MERMAS / 10-LIQUIDA: devoluciones, mermas y liquidación.
+const ZONAS_FUERA={"10-CARGA":"camion","10-MERMAS":"devolucion","10-LIQUIDA":"devolucion"};
+export function grupoDeZona(zona,ubicacion=""){
+ const z=String(zona||"").trim().toUpperCase();
+ if(ZONAS_FUERA[z])return ZONAS_FUERA[z];
+ if(!z&&/^Z10-.*-CAR-/.test(String(ubicacion).toUpperCase()))return "camion";
+ return "almacen";
+}
+const ORDEN_GRUPO={almacen:0,camion:1,devolucion:2};
+
 // Agrupa las líneas del inventario por ubicación (una ubicación puede tener varios lotes).
 // Marca caducados respecto a «hoy» y la ubicación prevista en la carga.
 export function prepararFicha(data,{ubicacionCarga="",hoy=new Date()}={}){
@@ -25,16 +36,17 @@ export function prepararFicha(data,{ubicacionCarga="",hoy=new Date()}={}){
  const grupos=new Map();
  for(const l of Array.isArray(data?.lineas)?data.lineas:[]){
   const ubicacion=String(l?.ubicacion||"SIN UBICACIÓN").trim().toUpperCase();
-  if(!grupos.has(ubicacion))grupos.set(ubicacion,{ubicacion,zona:String(l?.zona||""),total:0,lotes:[],prevista:ubicacion===prevista});
+  if(!grupos.has(ubicacion))grupos.set(ubicacion,{ubicacion,zona:String(l?.zona||""),grupo:grupoDeZona(l?.zona,ubicacion),total:0,lotes:[],prevista:ubicacion===prevista});
   const g=grupos.get(ubicacion);
   const cad=String(l?.caducidad||"").slice(0,10);
   g.total+=num(l?.cantidad);
   g.lotes.push({lote:String(l?.lote||""),caducidad:cad,caducado:Boolean(cad)&&cad<hoyIso,cantidad:num(l?.cantidad)});
  }
- const ubicaciones=[...grupos.values()].sort((a,b)=>Number(b.prevista)-Number(a.prevista)||a.ubicacion.localeCompare(b.ubicacion,"es",{numeric:true}));
+ const ubicaciones=[...grupos.values()].sort((a,b)=>Number(b.prevista)-Number(a.prevista)||ORDEN_GRUPO[a.grupo]-ORDEN_GRUPO[b.grupo]||a.ubicacion.localeCompare(b.ubicacion,"es",{numeric:true}));
+ const suma=g=>ubicaciones.filter(u=>u.grupo===g).reduce((t,u)=>t+u.total,0);
  return {
   sku:String(data?.sku||""),descripcion:String(data?.descripcion||""),unidad:String(data?.unidad||""),
-  total:num(data?.total),fecha:fechaInventario(data?.inventario),hayInventario:Boolean(data?.inventario),
+  total:num(data?.total),enAlmacen:suma("almacen"),enCamiones:suma("camion"),devoluciones:suma("devolucion"),fecha:fechaInventario(data?.inventario),hayInventario:Boolean(data?.inventario),
   ubicaciones,previstaEnInventario:!prevista||ubicaciones.some(u=>u.prevista)
  };
 }
@@ -46,21 +58,35 @@ export function htmlFicha(f,product={}){
  if(!f.hayInventario){
   return cabecera+'<p class="cc-ficha-aviso">No hay ningún inventario de este almacén subido en INVENTA.</p>';
  }
- const resumen='<div class="cc-ficha-total"><span>Existencias</span><strong>'+esc(cantidad(f.total))+(unidad?' <small>'+esc(unidad)+'</small>':"")+'</strong></div>'+
+ const u=unidad?' <small>'+esc(unidad)+'</small>':"";
+ const resumen='<div class="cc-ficha-total"><span>En almacén</span><strong>'+esc(cantidad(f.enAlmacen))+u+'</strong></div>'+
+  '<dl class="cc-ficha-desglose">'+
+   '<div><dt>En camiones (zona de carga)</dt><dd>'+esc(cantidad(f.enCamiones))+'</dd></div>'+
+   '<div><dt>Devoluciones, mermas y liquidación</dt><dd>'+esc(cantidad(f.devoluciones))+'</dd></div>'+
+   '<div class="cc-ficha-desglose-total"><dt>Total en el inventario del ERP</dt><dd>'+esc(cantidad(f.total))+'</dd></div>'+
+  '</dl>'+
   '<p class="cc-ficha-fecha">Según el inventario del '+esc(f.fecha||"—")+'. No es stock en tiempo real.</p>';
  if(!f.ubicaciones.length){
   return cabecera+resumen+'<p class="cc-ficha-aviso">Este artículo no aparece en ese inventario.</p>';
  }
  const aviso=product.location&&!f.previstaEnInventario
   ?'<p class="cc-ficha-aviso">La ubicación de la hoja ('+esc(product.location)+') no aparece en el inventario.</p>':"";
- const filas=f.ubicaciones.map(u=>'<li class="cc-ficha-ubic'+(u.prevista?" cc-ficha-ubic--prevista":"")+'">'+
+ const fila=u=>'<li class="cc-ficha-ubic'+(u.prevista?" cc-ficha-ubic--prevista":"")+(u.grupo!=="almacen"?" cc-ficha-ubic--fuera":"")+'">'+
   '<div class="cc-ficha-ubic-cab"><b>'+esc(u.ubicacion)+'</b>'+(u.prevista?'<span class="cc-ficha-tag">En la hoja</span>':"")+
   '<strong>'+esc(cantidad(u.total))+'</strong></div>'+
   '<ul class="cc-ficha-lotes">'+u.lotes.map(l=>'<li'+(l.caducado?' class="cc-ficha-caducado"':"")+'>'+
    '<span>'+(l.lote?"Lote "+esc(l.lote):"Sin lote")+'</span>'+
    '<span>'+(l.caducidad?(l.caducado?"Caducado ":"Cad. ")+esc(fecha(l.caducidad)):"")+'</span>'+
-   '<span>'+esc(cantidad(l.cantidad))+'</span></li>').join("")+'</ul></li>').join("");
- return cabecera+resumen+aviso+'<ul class="cc-ficha-lista">'+filas+'</ul>';
+   '<span>'+esc(cantidad(l.cantidad))+'</span></li>').join("")+'</ul></li>';
+ // En almacén, a la vista. Camiones y devoluciones, plegados para no tapar lo que hay en estanterías.
+ const enAlmacen=f.ubicaciones.filter(u=>u.grupo==="almacen"||u.prevista);
+ const plegado=(grupo,titulo)=>{
+  const lista=f.ubicaciones.filter(u=>u.grupo===grupo&&!u.prevista);
+  return lista.length?'<details class="cc-ficha-plegado"><summary>'+esc(titulo)+' ('+lista.length+' ubicaci'+(lista.length===1?"ón":"ones")+')</summary><ul class="cc-ficha-lista">'+lista.map(fila).join("")+'</ul></details>':"";
+ };
+ return cabecera+resumen+aviso+
+  (enAlmacen.length?'<ul class="cc-ficha-lista">'+enAlmacen.map(fila).join("")+'</ul>':'<p class="cc-ficha-aviso">No hay existencias en estanterías según el inventario.</p>')+
+  plegado("camion","Ver ubicaciones en camiones")+plegado("devolucion","Ver devoluciones, mermas y liquidación");
 }
 
 // Abre la ficha en un diálogo. consultar(sku) devuelve el JSON de visura_ficha_articulo.
