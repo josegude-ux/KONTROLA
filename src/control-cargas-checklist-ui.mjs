@@ -454,8 +454,9 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
       const label={"pendiente":"Pendiente","iniciada":"Iniciada","controlada":"Controlada","en-proceso":"En proceso","finalizada":"Finalizada"}[state];
       const symbol={"pendiente":"◷","iniciada":"▶","controlada":"✓","en-proceso":"↻","finalizada":"✓"}[state];
       const plate=String(load.plate||load.matricula||"").trim();
-      return '<button type="button" class="cc-load-card cc-load-card--'+state+'" data-state="'+state+'" data-load="'+esc(load.id)+
-       '" aria-label="'+esc("Abrir carga "+load.id+"; matrícula "+(plate||"no indicada")+"; "+label+(quien?" por "+quien:"")+"; "+summary.checked+" de "+summary.total+" comprobadas")+'">'+
+      // En «Incidencias de cargas» la tarjeta no abre la verificación: solo se usa el botón «Incidencias».
+      return (reparto?'<div class="cc-load-card cc-load-card--solo cc-load-card--'+state+'" data-state="'+state+'" role="group" aria-label="'+esc("Carga "+load.id+"; matrícula "+(plate||"no indicada")+"; "+label)+'">':'<button type="button" class="cc-load-card cc-load-card--'+state+'" data-state="'+state+'" data-load="'+esc(load.id)+
+       '" aria-label="'+esc("Abrir carga "+load.id+"; matrícula "+(plate||"no indicada")+"; "+label+(quien?" por "+quien:"")+"; "+summary.checked+" de "+summary.total+" comprobadas")+'">')+
        '<span class="cc-load-main"><strong class="cc-load-id">'+esc(load.id)+'</strong>'+
         '<span class="cc-load-plate"><small>MATRÍCULA</small><strong>'+esc(plate||"No indicada")+'</strong></span></span>'+
        '<span class="cc-load-info"><span class="cc-load-state"><span aria-hidden="true">'+symbol+'</span> '+label+'</span>'+
@@ -463,7 +464,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
         '<span class="cc-load-route">'+esc(operatingP3Route(load)||load.route||load.ruta||"Sin destino")+'</span>'+
         '<span class="cc-load-progress">'+summary.checked+'/'+summary.total+' comprobadas</span>'+
         (stale?'<span class="cc-load-warning">Hoja modificada · revisar</span>':"")+'</span>'+
-       '<span class="cc-load-arrow" aria-hidden="true">›</span></button>'+
+       (reparto?'</div>':'<span class="cc-load-arrow" aria-hidden="true">›</span></button>')+
        (incidencias?'<div class="cc-inc-slot" data-inc-slot="'+esc(load.id)+'" hidden></div>':"");
      }).join("")+'</div>');
     if(incidencias){

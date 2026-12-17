@@ -119,3 +119,9 @@ test("0.3.95: pestañas «Verificación de cargas» (día de trabajo) e «Incide
  assert.match(ui,/reparto\?fechaHoy\(\):diaDeTrabajo\(\)/);
  assert.match(sw,/0395-vuelta-reparto/);
 });
+
+test("0.3.95: en «Incidencias de cargas» la tarjeta no abre la verificación",()=>{
+ assert.match(ui,/reparto\?'<div class="cc-load-card cc-load-card--solo/);
+ assert.match(ui,/reparto\?'<\/div>':'<span class="cc-load-arrow"/);
+ assert.match(css,/\.cc-load-card--solo\{/);
+});
