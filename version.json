@@ -1,4 +1,4 @@
 {
   "version": "0.3.90",
-  "notes": "VISURA PREPARA 0.3.90: el panel de cargas se divide. Preparación → Preparación de cargas: importar PDF, comprobar el Excel del ERP e imprimir listados, matrículas y hojas de reparto. Operaciones (inicio): cargas del turno (Carga controlada, cambiar operario, Excel del ERP y Cierre del día)."
+  "notes": "VISURA PREPARA 0.3.90: panel de cargas dividido y con permisos. Preparación → Preparación de cargas: importar PDF, Excel del ERP e imprimir listados, matrículas y hojas de reparto. Operaciones: cargas del turno (Carga controlada y Cierre del día). Los operarios solo ven las cargas, el listado de cada una y «Carga controlada»; importar, imprimir en bloque, copias, eliminar, cambiar operario y estadísticas quedan para responsable y administrador."
 }

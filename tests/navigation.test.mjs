@@ -331,3 +331,12 @@ test("0.3.90: Preparación abre el panel para importar e imprimir; Operaciones, 
  assert.ok(app.includes('standalone.searchParams.set("modo",fromPrep?"preparacion":"control")'),"iPhone");
  assert.ok(app.includes('"&modo="+modo'),"ordenador y tablet");
 });
+
+test("0.3.90: permisos del panel: operario sin importar, imprimir en bloque, copias ni eliminar",()=>{
+ const panel=read("control-cargas-prueba3.html");
+ assert.ok(panel.includes('body:not([data-rol="responsable"]):not([data-rol="administrador"]) .solo-resp{display:none!important}'));
+ for(const id of ['for="pdfs"','for="excelErp"','id="printSelected"','id="generateAll"','id="printPlates"','id="printDelivery"','id="backup"','for="restoreInput"','id="clear"','id="controlSelected"','id="p3Reassign"','id="openStats"'])
+  assert.match(panel,new RegExp('class="solo-resp [^"]*"[^>]*'+id),id);
+ assert.ok(panel.includes("document.body.dataset.rol=perfil.rol"));
+ assert.ok(!/class="solo-resp[^"]*"[^>]*id="(p3Controlled|detailReport)"/.test(panel),"el operario conserva Carga controlada y Generar listado");
+});
