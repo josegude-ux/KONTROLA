@@ -894,7 +894,10 @@ async function openChecklist(){
   }:null;
   // Lo que se empieza en Control de Cargas sale iniciado en el panel (con el operario elegido).
   let iniciarEnPanel=null;
-  if(client){const {crearInicioPanel}=await import("./control-cargas-iniciar-panel.mjs");iniciarEnPanel=crearInicioPanel({client});}
+  // Preparador obligatorio para verificar y registro de errores de preparación (0.3.108).
+  let elegirPreparador=null,errores=null;
+  if(client){const m=await import("./control-cargas-iniciar-panel.mjs");iniciarEnPanel=m.crearInicioPanel({client});elegirPreparador=m.crearElegirPreparador({client});
+   const {crearErrores}=await import("./errores-preparacion.mjs");errores=crearErrores({client,storage:localStorage,scope,avisar:t=>global(t,"error")});}
   if(user?.id!==accountId||$("controlChecklistView").hidden)return;
   // Verificación física compartida entre móviles (lo marcado se guarda también en el servidor).
   let verificacion=null;
@@ -911,7 +914,7 @@ async function openChecklist(){
   let fichaArticulo=null;
   if(client){const {crearFichaArticulo}=await import("./ficha-articulo.mjs");fichaArticulo=crearFichaArticulo({client});}
   if(user?.id!==accountId||$("controlChecklistView").hidden)return;
-  checklistUi=createChecklistUI($("controlChecklistRoot"),scope,localStorage,{incidencias,preparacion,iniciarEnPanel,verificacion,fichaArticulo,servidor});
+  checklistUi=createChecklistUI($("controlChecklistRoot"),scope,localStorage,{incidencias,preparacion,iniciarEnPanel,verificacion,fichaArticulo,servidor,errores,elegirPreparador});
  }catch(error){global("No se pudo abrir la verificación: "+String(error?.message||error),"error");}
 }
 $("openReview").addEventListener("click",()=>{void openChecklist();});

@@ -100,6 +100,7 @@ export function informeHTML(r){
   :'<p class="ip-sub">Todavía no hay cargas empezadas en este día de trabajo.</p>')+
   (notas(r).length?'<ul class="ip-notas">'+notas(r).map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':"")+
   acumuladoHTML(r.acumulado)+
+  erroresHTML(r.errores)+
  '</div>';
 }
 
@@ -114,7 +115,7 @@ export function informePDF(jsPDF,r){
  doc.setFont("helvetica","normal");doc.setFontSize(9);color([90,104,117]);
  doc.text("Solo cargas de Coruña · Generado el "+horaES(r.generado)+" · % sobre el total de bultos del día",M,y);y+=6;
  if(r.sinServidor){color([138,90,0]);doc.text(doc.splitTextToSize("Aviso: "+r.sinServidor,W-2*M),M,y);y+=8;}
- if(!r.filas.length){color([20,32,44]);doc.setFontSize(11);doc.text("Todavía no hay cargas empezadas en este día de trabajo.",M,y);acumuladoPDF(doc,r.acumulado,y+10);return doc;}
+ if(!r.filas.length){color([20,32,44]);doc.setFontSize(11);doc.text("Todavía no hay cargas empezadas en este día de trabajo.",M,y);erroresPDF(doc,r.errores,acumuladoPDF(doc,r.acumulado,y+10)+6);return doc;}
  const cols=[{t:"Preparador",w:46,l:true},{t:"% total",w:21},{t:"Bultos",w:18},{t:"Cajas",w:17},{t:"Botellas",w:18},{t:"Barriles",w:17},{t:"Otros",w:14},{t:"Kilos",w:20},{t:"Cargas",w:15}];
  const fila=(vals,bold,linea=[221,229,238])=>{
   doc.setFont("helvetica",bold?"bold":"normal");doc.setFontSize(10);
@@ -139,7 +140,8 @@ export function informePDF(jsPDF,r){
  }
  const ns=notas(r);
  if(ns.length){y+=2;doc.setFontSize(8.5);color([90,104,117]);for(const x of ns){const p=doc.splitTextToSize("• "+x,W-2*M);if(y+p.length*4>287){doc.addPage();y=M+4;}doc.text(p,M,y);y+=p.length*4;}}
- y+=6;acumuladoPDF(doc,r.acumulado,y);
+ y+=6;y=acumuladoPDF(doc,r.acumulado,y);
+ erroresPDF(doc,r.errores,y+6);
  return doc;
 }
 export function nombreArchivoInforme(r){return "Preparadores_Coruna_"+(r.dia||"sin-fecha")+".pdf";}
@@ -222,4 +224,95 @@ export function acumuladoPDF(doc,a,yIni){
  fila(["TOTAL bultos",...a.periodos.map(p=>n0(p.total))],true);
  return y;
 }
-export const INFORME_CSS=INFORME_CSS_BASE+ACUMULADO_CSS;
+
+// ---------- Errores de preparación (0.3.108) ----------
+// Detectados por el controlador al verificar (visura_p3_errores). % = errores / líneas controladas
+// del preparador (solo cargas con verificación física: las no verificadas no pueden tener errores).
+// Los de motivo «no había existencias» no cuentan contra el preparador: se muestran aparte.
+const TIPO_TXT={falta:"Falta",sobra:"Sobra",cambiado:"Cambiado",roto:"Roto"};
+const MOTIVO_TXT={lectura:"Leyó mal la hoja",ubicacion:"Ubicación equivocada",despiste:"Despiste",sin_existencias:"No había existencias",otro:"Otro"};
+export function periodosErrores(dia){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(dia||""))return [];
+ return [{clave:"dia",etiqueta:"Día",desde:dia,hasta:dia},...periodosAcumulado(dia)];
+}
+// periodos: [{clave,etiqueta,desde,hasta,filas:[{nombre,cargas,lineas,errores,faltas,sobras,cambiados,rotos,sin_existencias}]}]
+export function resumenErrores(periodos=[],detalle=[]){
+ const nombres=new Set();
+ const pp=periodos.map(p=>{
+  const m=new Map();let lineas=0,errores=0,sinEx=0;
+  for(const f of p.filas||[]){
+   const nombre=texto(f.nombre)||SIN_PREPARADOR;
+   const prev=m.get(nombre)||{lineas:0,errores:0,cargas:0,faltas:0,sobras:0,cambiados:0,rotos:0,sinEx:0};
+   const v={lineas:prev.lineas+num(f.lineas),errores:prev.errores+num(f.errores),cargas:prev.cargas+num(f.cargas),faltas:prev.faltas+num(f.faltas),sobras:prev.sobras+num(f.sobras),cambiados:prev.cambiados+num(f.cambiados),rotos:prev.rotos+num(f.rotos),sinEx:prev.sinEx+num(f.sin_existencias)};
+   m.set(nombre,v);lineas+=num(f.lineas);errores+=num(f.errores);sinEx+=num(f.sin_existencias);nombres.add(nombre);
+  }
+  for(const v of m.values())v.pct=v.lineas?v.errores*100/v.lineas:0;
+  return {...p,m,lineas,errores,sinEx,pct:lineas?errores*100/lineas:0};
+ });
+ const ultimo=pp[pp.length-1];
+ const orden=[...nombres].sort((a,b)=>(a===SIN_PREPARADOR)-(b===SIN_PREPARADOR)||(ultimo?.m.get(b)?.pct||0)-(ultimo?.m.get(a)?.pct||0)||a.localeCompare(b,"es"));
+ const vacio={lineas:0,errores:0,cargas:0,faltas:0,sobras:0,cambiados:0,rotos:0,sinEx:0,pct:0};
+ return {periodos:pp.map(({m,filas,...p})=>p),filas:orden.map(nombre=>({nombre,valores:pp.map(p=>p.m.get(nombre)||vacio)})),detalle};
+}
+export function erroresHTML(e){
+ if(!e)return "";
+ if(e.error)return '<h3 class="ip-h3">Errores de preparación</h3><p class="ip-alerta">⚠ '+esc(e.error)+'</p>';
+ const hayDatos=e.filas.some(f=>f.valores.some(v=>v.lineas||v.errores));
+ if(!hayDatos)return '<h3 class="ip-h3">Errores de preparación</h3><p class="ip-sub">Todavía no hay cargas verificadas en estos periodos.</p>';
+ const cab=e.periodos.map(p=>'<th>'+esc(p.etiqueta)+(p.clave!=="dia"?'<div class="ip-mini">desde '+esc(desdeES(p.desde))+'</div>':"")+'</th>').join("");
+ const celda=v=>'<td><b>'+(v.lineas?pctTxt(v.pct):"—")+'</b><div class="ip-mini">'+v.errores+' de '+n0(v.lineas)+' líneas</div></td>';
+ const filas=e.filas.map(f=>'<tr'+(f.nombre===SIN_PREPARADOR?' class="ip-sin"':"")+'><td class="ip-nom">'+esc(f.nombre)+'</td>'+f.valores.map(celda).join("")+'</tr>').join("");
+ const tot='<tr class="ip-total"><th class="ip-nom">TOTAL</th>'+e.periodos.map(p=>'<th>'+(p.lineas?pctTxt(p.pct):"—")+'<div class="ip-mini">'+p.errores+' de '+n0(p.lineas)+' líneas</div></th>').join("")+'</tr>';
+ const dia=e.filas.map(f=>({nombre:f.nombre,v:f.valores[0]})).filter(x=>x.v.errores);
+ const tipos=dia.length?'<p class="ip-sub">Tipos de fallo del día: '+dia.map(x=>esc(x.nombre)+' — '+[["faltas","faltas"],["sobras","sobras"],["cambiados","cambiados"],["rotos","rotos"]].filter(([k])=>x.v[k]).map(([k,t])=>x.v[k]+" "+t).join(", ")).join(" · ")+'</p>':"";
+ const sinEx=e.periodos[0]?.sinEx?'<p class="ip-sub">'+e.periodos[0].sinEx+' fallo'+(e.periodos[0].sinEx===1?"":"s")+' del día por falta de existencias: no cuenta'+(e.periodos[0].sinEx===1?"":"n")+' para el preparador.</p>':"";
+ const det=(e.detalle||[]).length?'<div class="ip-scroll"><table class="ip-tabla ip-err"><thead><tr><th class="ip-nom">Preparador</th><th class="ip-nom">Carga</th><th class="ip-nom">Artículo</th><th>Pedido</th><th>Había</th><th class="ip-nom">Fallo</th><th class="ip-nom">Motivo</th><th class="ip-nom">Controló</th></tr></thead><tbody>'+
+  e.detalle.map(d=>'<tr><td class="ip-nom">'+esc(d.preparador_nombre)+'</td><td class="ip-nom">'+esc(d.codigo)+'</td><td class="ip-nom">'+esc(d.descripcion||d.sku)+'</td><td>'+esc(num(d.cantidad_pedida))+'</td><td>'+esc(num(d.cantidad_encontrada))+'</td><td class="ip-nom">'+esc(TIPO_TXT[d.tipo]||d.tipo)+'</td><td class="ip-nom">'+esc(MOTIVO_TXT[d.motivo]||"")+(d.nota?' · '+esc(d.nota):"")+'</td><td class="ip-nom">'+esc(d.controlador_nombre)+'</td></tr>').join("")+'</tbody></table></div>':"";
+ return '<h3 class="ip-h3">Errores de preparación (% sobre líneas controladas)</h3><div class="ip-scroll"><table class="ip-tabla ip-acum"><thead><tr><th class="ip-nom">Preparador</th>'+cab+'</tr></thead><tbody>'+filas+tot+'</tbody></table></div>'+
+  tipos+sinEx+(det?'<h3 class="ip-h3">Errores del día</h3>'+det:"");
+}
+export async function leerErrores(client,{almacen,dia,excluir=[]}){
+ const periodos=periodosErrores(dia);
+ const res=await Promise.all(periodos.map(p=>client.rpc("visura_p3_informe_errores",{p_almacen:almacen,p_desde:p.desde,p_hasta:p.hasta,p_excluir:[...excluir]})));
+ for(const r of res)if(r.error)throw r.error;
+ // Detalle del día: errores (no anulados) de las cargas con fecha de ese día.
+ const k=await client.from("kontrola_cargas").select("codigo").eq("almacen",almacen).eq("fecha",dia).limit(1000);
+ if(k.error)throw k.error;
+ const ex=new Set(excluir);
+ const codigos=[...new Set((k.data||[]).map(c=>texto(c.codigo)).filter(c=>CODE.test(c)&&!ex.has(c)))];
+ let detalle=[];
+ if(codigos.length){
+  const d=await client.from("visura_p3_errores").select("codigo,linea,sku,descripcion,cantidad_pedida,cantidad_encontrada,tipo,motivo,nota,preparador_nombre,controlador_nombre,creado_en")
+   .eq("almacen",almacen).eq("anulado",false).in("codigo",codigos).order("preparador_nombre").order("codigo").order("linea").limit(2000);
+  if(d.error)throw d.error;detalle=d.data||[];
+ }
+ return resumenErrores(periodos.map((p,i)=>({...p,filas:res[i].data||[]})),detalle);
+}
+export function erroresPDF(doc,e,yIni){
+ let y=yIni;const W=210,M=12;
+ if(!e||e.error||!e.filas?.length)return y;
+ if(y>235){doc.addPage();y=M+4;}
+ doc.setFont("helvetica","bold");doc.setFontSize(11);doc.setTextColor(20,32,44);doc.text("Errores de preparación (% sobre líneas controladas)",M,y);y+=6;
+ const wN=56,wP=(W-2*M-wN)/e.periodos.length;
+ const fila=(vals,bold,color=[20,32,44])=>{
+  if(y>285){doc.addPage();y=M+4;}
+  doc.setFont("helvetica",bold?"bold":"normal");doc.setFontSize(9.5);doc.setTextColor(...color);
+  doc.text(doc.splitTextToSize(String(vals[0]),wN-2)[0],M,y);
+  vals.slice(1).forEach((v,i)=>doc.text(String(v),M+wN+wP*(i+1)-1,y,{align:"right"}));
+  y+=2.5;doc.setDrawColor(221,229,238);doc.line(M,y,W-M,y);y+=4.5;
+ };
+ const c=v=>(v.lineas?pctTxt(v.pct):"—")+" · "+v.errores+"/"+n0(v.lineas);
+ fila(["Preparador",...e.periodos.map(p=>p.etiqueta)],true);
+ for(const f of e.filas)fila([f.nombre,...f.valores.map(c)],false,f.nombre===SIN_PREPARADOR?[138,90,0]:[20,32,44]);
+ fila(["TOTAL",...e.periodos.map(c)],true);
+ if(e.detalle?.length){
+  y+=3;doc.setFont("helvetica","bold");doc.setFontSize(11);doc.setTextColor(20,32,44);if(y>270){doc.addPage();y=M+4;}doc.text("Errores del día",M,y);y+=5;
+  doc.setFont("helvetica","normal");doc.setFontSize(8.5);
+  for(const d of e.detalle){
+   const linea=[d.preparador_nombre,d.codigo,d.descripcion||d.sku,"pedido "+num(d.cantidad_pedida)+", había "+num(d.cantidad_encontrada),TIPO_TXT[d.tipo]||d.tipo,MOTIVO_TXT[d.motivo]||"","controló "+(d.controlador_nombre||"")].filter(Boolean).join(" · ");
+   const p=doc.splitTextToSize(linea,W-2*M);if(y+p.length*4>287){doc.addPage();y=M+4;}doc.text(p,M,y);y+=p.length*4;
+  }
+ }
+ return y;
+}
+export const INFORME_CSS=INFORME_CSS_BASE+ACUMULADO_CSS+'.ip-err td,.ip-err th{font-size:12px}';

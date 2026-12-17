@@ -52,6 +52,6 @@ test("Control de Cargas usa el lector del servidor y la app lo pasa",()=>{
  assert.match(ui,/cargarServidor\(\)\.then\(\(\)=>sincronizar\(\)\)/);
  assert.match(app,/crearLectorServidor\(\{client,completador:crearCompletadorCabeceras\(/);
  assert.match(sw,/\.\/src\/cabecera-pdf\.mjs/);
- assert.match(app,/fichaArticulo,servidor\}\)/);
+ assert.match(app,/fichaArticulo,servidor[,}]/);
  assert.match(sw,/\.\/src\/control-cargas-servidor\.mjs/);
 });
