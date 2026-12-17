@@ -109,7 +109,8 @@ async function authorize(authUser){
   user=authUser;profile=ownProfile;
   $("userName").textContent=ownProfile.nombre||authUser.email||"Usuario";
   $("profileName").textContent=ownProfile.nombre||authUser.email||"";
-  $("profileRole").textContent=ownProfile.rol;
+  // Los preparadores no usan VISURA: quien entra con rol «operario» es el controlador de cargas.
+  $("profileRole").textContent=ownProfile.rol==="operario"?"controlador":ownProfile.rol;
   visible($("openAdmin"),ownProfile.rol==="administrador");
   visible($("cargasAdministrar"),ownProfile.rol==="administrador");
   visible($("cargasImportar"),ownProfile.rol==="administrador");
