@@ -1,4 +1,4 @@
 {
-  "version": "0.3.85",
-  "notes": "VISURA PREPARA 0.3.85: en el panel de hojas de carga los contadores de arriba (cargas, referencias, kilos, Coruña/Ferrol e incidencias) cuentan solo el día elegido; las cargas antiguas no se borran y siguen en «Todo el historial»."
+  "version": "0.3.86",
+  "notes": "VISURA PREPARA 0.3.86: en la verificación física (vista «Lista») cada artículo ocupa una sola línea: aviso de incidencia, descripción y botón de cantidad. La letra de la descripción se adapta al ancho de cada aparato (iPhone, Android, tablet y ordenador); solo los nombres muy largos pasan a dos líneas."
 }

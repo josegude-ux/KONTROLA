@@ -1295,3 +1295,89 @@ footer{padding:18px;text-align:center;background:#fff;border-top:1px solid #e6e8
 .cc-ficha .cc-ficha-lotes li{display:grid;grid-template-columns:1fr auto auto;gap:10px;font-size:13px;color:#647a8b;padding-top:3px}
 .cc-ficha .cc-ficha-lotes li span:last-child{min-width:3ch;text-align:right;color:#173b57;font-weight:700}
 .cc-ficha .cc-ficha-caducado{color:#b42318 !important}
+
+/* 0.3.86 · LISTA de verificación en UNA línea por artículo, adaptada a cada pantalla.
+   Orden: incidencia (icono) · descripción · cantidad. La descripción ajusta su letra por JS
+   (ajustarDescripciones) entre su tamaño máximo y --cc-desc-min. */
+#controlChecklistView .cc-aisle:has(.cc-linea){gap:5px}
+#controlChecklistView .cc-aisle:has(.cc-linea)>.cc-row{margin:0}
+#controlChecklistView .cc-row-main.cc-linea{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 4px;min-height:0}
+#controlChecklistView .cc-linea>.cc-incident-action{flex:0 0 40px;width:40px;min-width:40px;height:44px;min-height:44px;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid #e3c3b0;border-radius:9px;background:#fff7f0;color:#a34821}
+#controlChecklistView .cc-linea>.cc-incident-action::before{content:none}
+#controlChecklistView .cc-linea>.cc-incident-action span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#controlChecklistView .cc-linea>.cc-item-details{flex:1 1 0;min-width:0;display:block;padding:0}
+#controlChecklistView .cc-linea .cc-product{display:block;width:100%;min-width:0;overflow:hidden;padding:0;border:0;background:none;text-align:left}
+#controlChecklistView .cc-linea .cc-description{--cc-desc-min:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset;line-clamp:unset;font-size:16px;line-height:1.25;font-weight:750;color:#14253f;letter-spacing:-.01em}
+#controlChecklistView .cc-linea .cc-description.cc-desc-larga{white-space:normal;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
+#controlChecklistView .cc-linea .cc-search-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;margin-top:1px}
+#controlChecklistView .cc-linea>.cc-quantity-action{flex:0 0 auto;width:auto;min-width:84px;height:44px;min-height:44px;margin:0;padding:0 10px;display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;white-space:nowrap;border:0;border-radius:10px;background:#1b4fa0;color:#fff;font-size:15px;font-weight:800;align-self:center}
+#controlChecklistView .cc-linea>.cc-quantity-action[aria-pressed="true"]{background:#227348}
+#controlChecklistView .cc-linea>.cc-quantity-action .cc-qty-label{white-space:nowrap}
+#controlChecklistView .cc-linea>.cc-quantity-action .cc-qty-check{font-size:16px}
+#controlChecklistView .cc-row .cc-incident-note{padding:0 8px 5px 56px;font-size:13px}
+/* Teléfonos: aprovechar el ancho completo en la carga abierta */
+@media(max-width:699px){
+ #shell .container:has(> #controlChecklistView.cc-detail-open:not([hidden])){padding-left:6px;padding-right:6px}
+ #controlChecklistView.cc-detail-open #controlChecklistRoot{padding-left:4px;padding-right:4px}
+ #controlChecklistView .cc-row-main.cc-linea{gap:6px}
+ #controlChecklistView .cc-linea>.cc-incident-action{flex-basis:36px;width:36px;min-width:36px}
+ #controlChecklistView .cc-linea .cc-description{--cc-desc-min:11px}
+ #controlChecklistView .cc-linea>.cc-quantity-action{min-width:72px;padding:0 8px;font-size:14px;gap:3px}
+}
+/* Teléfonos estrechos (iPhone SE / mini) */
+@media(max-width:375px){
+ #controlChecklistView .cc-row-main.cc-linea{gap:6px;padding:3px}
+ #controlChecklistView .cc-linea>.cc-incident-action{flex-basis:36px;width:36px;min-width:36px}
+ #controlChecklistView .cc-linea .cc-description{--cc-desc-min:10.5px;font-size:15px}
+ #controlChecklistView .cc-linea>.cc-quantity-action{min-width:76px;padding:0 8px;font-size:14px}
+}
+/* Tablet */
+@media(min-width:700px){
+ #controlChecklistView .cc-aisle:has(.cc-linea){gap:7px}
+ #controlChecklistView .cc-row-main.cc-linea{gap:12px;padding:6px 8px}
+ #controlChecklistView .cc-linea>.cc-incident-action{flex-basis:48px;width:48px;min-width:48px;height:52px}
+ #controlChecklistView .cc-linea .cc-description{--cc-desc-min:15px;font-size:21px}
+ #controlChecklistView .cc-linea>.cc-quantity-action{min-width:120px;height:52px;padding:0 16px;font-size:19px}
+}
+/* Ordenador */
+@media(min-width:1100px) and (hover:hover){
+ #controlChecklistView .cc-linea .cc-description{font-size:20px}
+ #controlChecklistView .cc-linea>.cc-quantity-action{font-size:18px}
+}
+
+/* 0.3.86 · Control de Cargas: tamaños de letra coherentes en móvil, tablet y ordenador. */
+#controlChecklistView .cc-solo-movil{display:none}
+#controlChecklistView .cc-menu-row{grid-template-columns:auto auto minmax(0,1fr)}
+#controlChecklistView .cc-menu-trigger{white-space:nowrap;padding:5px 8px;font-size:12.5px}
+#controlChecklistView .cc-toolbar .cc-progress strong{font-size:15px}
+#controlChecklistView .cc-toolbar .cc-load-id{font-size:13px}
+#controlChecklistView .cc-aisle-head{font-size:14px}
+#controlChecklistView .cc-final-entry{font-size:16px}
+#controlChecklistView .cc-load-state,#controlChecklistView .cc-load-route,#controlChecklistView .cc-load-progress{font-size:14px}
+@media(max-width:699px){
+ #controlChecklistView .cc-solo-ancho{display:none}
+ #controlChecklistView .cc-solo-movil{display:inline}
+}
+@media(max-width:375px){
+ #controlChecklistView .cc-menu-trigger{padding:5px 5px;font-size:11.5px}
+}
+@media(min-width:700px){
+ #controlChecklistRoot h2{font-size:24px}
+ #controlChecklistRoot .muted{font-size:16px}
+ #controlChecklistView [data-destino]{font-size:20px;min-height:52px}
+ #controlChecklistView #ccVerTodas,#controlChecklistView #ccSearch,#controlChecklistView #ccArticulo{font-size:18px}
+ #controlChecklistView .cc-load-state,#controlChecklistView .cc-load-route,#controlChecklistView .cc-load-progress{font-size:16px}
+ #controlChecklistView .cc-menu-trigger{font-size:16px;min-height:50px}
+ #controlChecklistView .cc-toolbar .cc-progress strong{font-size:18px}
+ #controlChecklistView .cc-toolbar .cc-load-id{font-size:16px}
+ #controlChecklistView .cc-aisle-head{font-size:17px;min-height:44px}
+ #controlChecklistView .cc-final-entry{font-size:19px;min-height:56px}
+ #controlChecklistView .cc-single-secondary{font-size:20px}
+ #controlChecklistView .cc-single-position{font-size:15px}
+ #controlChecklistView .cc-single-nav button{font-size:20px;min-height:56px}
+ #controlChecklistView .cc-single-primary{font-size:24px;min-height:84px}
+ #controlChecklistView .cc-single-primary strong{font-size:26px}
+ #controlChecklistView .cc-single-actions{grid-template-columns:minmax(0,1fr) 130px;gap:20px}
+ #controlChecklistView .cc-single-incident{width:100%;min-height:84px;font-size:24px}
+ #controlChecklistView .cc-single-incident small{font-size:15px}
+}

@@ -152,7 +152,28 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
  root.addEventListener("keydown",handleMenuKeydown);
 
  const read=()=>readLoads(storage,scope);
- const set=content=>{root.innerHTML=content;};
+ // Descripción en una línea: reduce la letra hasta que quepa (mínimo --cc-desc-min);
+ // si aun así no cabe (nombres muy largos), pasa a dos líneas para no esconder datos.
+ function ajustarDescripciones(){
+  const rango=document.createRange();
+  // Ancho real del texto (con decimales) frente al hueco disponible.
+  const sobra=el=>{rango.selectNodeContents(el);return rango.getBoundingClientRect().width>el.getBoundingClientRect().width;};
+  for(const el of root.querySelectorAll(".cc-linea .cc-description")){
+   el.style.fontSize="";el.classList.remove("cc-desc-larga");
+   const css=getComputedStyle(el);
+   let size=parseFloat(css.fontSize);
+   const min=parseFloat(css.getPropertyValue("--cc-desc-min"))||12;
+   while(sobra(el)&&size>min){size=Math.max(min,size-.5);el.style.fontSize=size+"px";}
+   // Si ni con la letra mínima cabe, mejor dos líneas que cortar el nombre.
+   if(sobra(el))el.classList.add("cc-desc-larga");
+  }
+ }
+ let ajusteTimer=null;
+ const alRedimensionar=()=>{clearTimeout(ajusteTimer);ajusteTimer=setTimeout(ajustarDescripciones,120);};
+ globalThis.addEventListener?.("resize",alRedimensionar);
+ // La letra definitiva puede llegar después del primer pintado: se reajusta al cargar.
+ globalThis.document?.fonts?.ready?.then(()=>{if(!disposed)ajustarDescripciones();});
+ const set=content=>{root.innerHTML=content;ajustarDescripciones();};
  function clearUndo(){
   if(undoTimer!==null)clearTimeout(undoTimer);
   undoTimer=null;undo=null;
@@ -297,9 +318,10 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
    '" title="Registrar incidencia" aria-label="Incidencia de '+esc(product.sku||description)+'"'+attrs+'>'+
    '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3ZM12 9v4M12 17h.01"/></svg>'+
    '<span>Incidencia</span></button>';
-  // Diseño B: descripción e incidencia a la izquierda; confirmar a la derecha, a toda la altura.
+  // Una sola línea por artículo: incidencia (icono) · descripción · cantidad.
+  // La letra de la descripción se ajusta al ancho de cada pantalla (ajustarDescripciones).
   return '<div class="cc-row cc-state-'+esc(state)+'" data-line-index="'+index+'">'+
-   '<div class="cc-row-main"><div class="cc-item-left">'+details+incidentButton+'</div>'+confirm+'</div>'+note+'</div>';
+   '<div class="cc-row-main cc-linea">'+incidentButton+details+confirm+'</div>'+note+'</div>';
  }
 
  function buildOneByOne(load,review,summary,allowed,toast){
@@ -534,7 +556,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
       '<button type="button" class="cc-menu-trigger" data-menu-toggle="view" aria-haspopup="menu" aria-controls="cc-menu-view" aria-expanded="'+(openMenu==="view")+'">Vista: '+esc(viewLabel)+' <span aria-hidden="true">▾</span></button>'+
       '<div id="cc-menu-view" class="cc-menu-popup" role="menu" aria-label="Modo de presentación"'+(openMenu==="view"?"":' hidden')+'>'+modes+'</div></div>'+
      '<div class="cc-menu cc-menu--history" data-cc-menu="history">'+
-      '<button type="button" class="cc-menu-trigger" data-menu-toggle="history" aria-haspopup="dialog" aria-controls="cc-menu-history" aria-expanded="'+(openMenu==="history")+'">Últimos 5 movimientos <span aria-hidden="true">▾</span></button>'+
+      '<button type="button" class="cc-menu-trigger" data-menu-toggle="history" aria-haspopup="dialog" aria-controls="cc-menu-history" aria-expanded="'+(openMenu==="history")+'"><span class="cc-solo-ancho">Últimos 5 movimientos</span><span class="cc-solo-movil">Movimientos</span> <span aria-hidden="true">▾</span></button>'+
       '<div id="cc-menu-history" class="cc-menu-popup cc-menu-popup--history" role="region" aria-label="Últimos cinco movimientos"'+(openMenu==="history"?"":' hidden')+'>'+
        renderHistory(load,review,allowed)+'</div></div></div></div>';
    const toast=FEATURES.pending&&undo?.loadId===load.id
@@ -700,7 +722,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
   if(disposed||!selected)return false;
   selected=null;resetDisplay();render();void cargarPreparacion();return true;
  },clear:()=>{
-  disposed=true;if(timerSync)clearInterval(timerSync);incSub?.clear?.();incSub=null;resetDisplay();resizeObserver?.disconnect();pointerGestures.clear();
+  disposed=true;if(timerSync)clearInterval(timerSync);globalThis.removeEventListener?.("resize",alRedimensionar);clearTimeout(ajusteTimer);incSub?.clear?.();incSub=null;resetDisplay();resizeObserver?.disconnect();pointerGestures.clear();
    root.removeEventListener("pointerdown",gestureDown);root.removeEventListener("pointermove",gestureMove);
    root.removeEventListener("pointerup",gestureEnd);root.removeEventListener("pointercancel",gestureCancel);
    document.removeEventListener("pointerdown",handleOutsidePointer);document.removeEventListener("focusin",handleMenuFocus);
