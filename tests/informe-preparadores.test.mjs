@@ -90,7 +90,7 @@ test("Acumulado: % de bultos por periodo y «Sin preparador» al final",()=>{
 });
 
 test("Acumulado: función del servidor de solo lectura y destino guardado al registrar la carga",()=>{
- const sql=readFileSync(new URL("../supabase/migrations/20261217140000_visura_p3_informe_preparadores.sql",import.meta.url),"utf8");
+ const sql=readFileSync(new URL("../supabase/migrations/20261217133935_visura_p3_informe_preparadores.sql",import.meta.url),"utf8");
  assert.match(sql,/create function public\.visura_p3_informe_preparadores/);
  assert.ok(!/\b(insert|update|delete|alter|drop)\b/i.test(sql.replace(/--.*$/gm,"")),"solo lectura");
  assert.ok(sql.includes("kontrola_puede_almacen")&&sql.includes("<>'FERROL'"));

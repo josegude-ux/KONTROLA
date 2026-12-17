@@ -1,3 +1,6 @@
+-- Aplicada en Supabase control-cargas-movil el 17/12/2026 con el OK de Jose
+-- (supabase_migrations.schema_migrations, versión 20261217133935, nombre visura_p3_informe_preparadores).
+-- NO volver a aplicar en producción.
 -- VISURA PREPARA 0.3.94 · Informe de preparadores: acumulado semanal, mensual y anual.
 -- Función NUEVA y SOLO DE LECTURA: no cambia tablas, políticas ni funciones existentes.
 -- Suma, por preparador, las cargas EMPEZADAS (en preparación o finalizadas) cuya fecha de carga
