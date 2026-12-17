@@ -101,7 +101,7 @@ test("La navegación conserva los accesos previos y los regresos al submenú",()
 
 test("La versión y el caché están preparados para instalar nuevas pantallas",()=>{
   const version=JSON.parse(read("version.json")).version;
-  assert.equal(version,"0.3.115");
+  assert.equal(version,"0.3.116");
   assert.equal(JSON.parse(read("package.json")).version,version);
   assert.equal(JSON.parse(read("package-lock.json")).version,version);
   assert.ok(read("src/config.mjs").includes(`APP_VERSION="${version}"`));
@@ -326,7 +326,7 @@ test("0.3.90: Preparación abre el panel para importar e imprimir; Operaciones, 
  assert.ok(panel.includes('body[data-modo="control"] .solo-prep,body[data-modo="preparacion"] .solo-control{display:none!important}'));
  for(const id of ['for="pdfs"','id="printSelected"','id="generateAll"','id="printPlates"','id="printDelivery"','id="detailReport"'])
   assert.match(panel,new RegExp('class="[^"]*solo-prep[^"]*"[^>]*'+id.replace(/"/g,'"')+'|'+id+'[^>]*class="[^"]*solo-prep'),id);
- for(const id of ['id="controlSelected"','id="openCierre"','id="p3Controlled"'])
+ for(const id of ['id="openCierre"'])
   assert.match(panel,new RegExp('class="[^"]*solo-control[^"]*"[^>]*'+id+'|'+id+'[^>]*class="[^"]*solo-control'),id);
  assert.ok(app.includes('standalone.searchParams.set("modo",fromPrep?"preparacion":"control")'),"iPhone");
  assert.ok(app.includes('"&modo="+modo'),"ordenador y tablet");
@@ -364,4 +364,10 @@ test("0.3.114: «Cambiar operario» visible para el supervisor en Preparación y
  const panel=read("control-cargas-prueba3.html");
  assert.ok(panel.includes('<button class="solo-resp btn light" type="button" id="p3Reassign"'),"solo responsable/administrador, en los dos modos");
  assert.ok(panel.includes("$('p3ReassignHint').textContent="),"explica por qué está desactivado");
+});
+
+test("0.3.116: «Carga controlada» también en Preparación de cargas",()=>{
+ const panel=read("control-cargas-prueba3.html");
+ assert.ok(panel.includes('<button class="btn" type="button" id="p3Controlled"'),"botón de la carga, en los dos modos");
+ assert.ok(panel.includes('<button class="solo-resp btn light" id="controlSelected"'),"en bloque, supervisor, en los dos modos");
 });

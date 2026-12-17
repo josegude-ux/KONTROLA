@@ -1,4 +1,4 @@
 {
-  "version": "0.3.115",
-  "notes": "VISURA PREPARA 0.3.115: todos los buscadores de la app (Control de Cargas, Revisión, Historial, Preparación…) tienen una cruz ✕ para borrar lo escrito de un toque, también en iPhone."
+  "version": "0.3.116",
+  "notes": "VISURA PREPARA 0.3.116: en Preparación de cargas vuelve a estar el botón «✓ Carga controlada», dentro de cada carga y en bloque para las cargas marcadas (supervisor), igual que en Operaciones."
 }
