@@ -1,3 +1,4 @@
+import {activarBorrarBusquedas} from "./borrar-busqueda.mjs";
 import {mountControlHorario} from "./control-horario/control-horario.mjs";
 import {mountEtiquetasCarga} from "./etiquetas-carga-ui.mjs";
 import {fechaAlmacen} from "./business-date.mjs";
@@ -1636,3 +1637,5 @@ $("preparacionControlHorario").addEventListener("click",async()=>{
   });
 });
 $("backFromControlHorario").addEventListener("click",()=>{desmontarControlHorario();switchView("preparacionMenuView")});
+// 0.3.115: cruz para borrar lo escrito en todos los buscadores.
+try{activarBorrarBusquedas(document);}catch{}
