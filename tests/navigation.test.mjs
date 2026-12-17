@@ -101,7 +101,7 @@ test("La navegación conserva los accesos previos y los regresos al submenú",()
 
 test("La versión y el caché están preparados para instalar nuevas pantallas",()=>{
   const version=JSON.parse(read("version.json")).version;
-  assert.equal(version,"0.3.88");
+  assert.equal(version,"0.3.89");
   assert.equal(JSON.parse(read("package.json")).version,version);
   assert.equal(JSON.parse(read("package-lock.json")).version,version);
   assert.ok(read("src/config.mjs").includes(`APP_VERSION="${version}"`));
@@ -308,4 +308,15 @@ test("los PDF leídos se muestran solo durante la sesión y se mantienen al refr
  assert.match(app,/cached&&cargaHuecosPendientes\(enriched\)/);
  assert.match(app,/legacyHeaderCache\.clear\(\)/);
  assert.match(app,/id\.textContent=r\.codigo\+\(observaciones\?" - "\+observaciones:""\)/);
+});
+
+test("0.3.89: volver desde Hojas de carga con sesión guardada no enseña usuario y contraseña",()=>{
+ const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+ const css=readFileSync(new URL("../styles.css",import.meta.url),"utf8");
+ const app=readFileSync(new URL("../src/app.mjs",import.meta.url),"utf8");
+ assert.ok(html.indexOf('classList.add("auth-checking")')<html.indexOf('id="loginView"'),"se marca antes de pintar el acceso");
+ assert.ok(html.includes("Abriendo VISURA…"));
+ assert.ok(css.includes("body.auth-checking #loginForm"));
+ assert.equal((app.match(/classList\.remove\("auth-checking"\)/g)||[]).length,3,"se quita al entrar, al pedir clave nueva y al cerrar sesión");
+ assert.ok(app.includes("await usuarioGuardado(client)"),"un fallo puntual de red no cierra la sesión");
 });

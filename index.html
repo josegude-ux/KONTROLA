@@ -32,6 +32,7 @@
 <link rel="stylesheet" href="./assets/css/control-horario.css">
 </head>
 <body>
+<script>/* Sesión guardada: no enseñar el formulario mientras se comprueba (vuelta desde Hojas de carga). */try{for(var i=0;i<localStorage.length;i++){if(/^sb-.+-auth-token$/.test(localStorage.key(i))){document.body.classList.add("auth-checking");break;}}}catch(e){}</script>
 <section id="loginView" class="auth-view">
   <div class="auth-card">
     <div class="visura-brand-intro"><div class="app-brand"><img src="./assets/visura-prepara.svg" alt="VISURA PREPARA" width="240" height="56"><span>VISURA · OPERACIONES DE ALMACÉN</span></div><img class="visura-identity-image" src="./assets/brand/visura-prepara-3d.webp" width="768" height="768" alt="VISURA PREPARA: almacén, mercancía y verificación de pedidos"></div>
@@ -49,8 +50,9 @@
       <label>Repite la contraseña<input id="newPasswordRepeat" type="password" autocomplete="new-password" minlength="6" required></label>
       <button class="primary full" type="submit" id="newPasswordButton">Guardar contraseña y entrar</button>
     </form>
+    <p class="auth-checking-note">Abriendo VISURA…</p>
     <p id="authMessage" class="status" role="status" aria-live="polite"></p>
-    <p class="hint">Las cuentas son habilitadas por administración. No existen usuarios de demostración.<br>Versión <span id="loginVersion">0.3.88</span></p>
+    <p class="hint">Las cuentas son habilitadas por administración. No existen usuarios de demostración.<br>Versión <span id="loginVersion">0.3.89</span></p>
   </div>
 </section>
 <div id="shell" hidden>
@@ -471,7 +473,7 @@
     <section id="settingsView" class="view" hidden>
       <div class="page-heading"><button type="button" data-back="home" class="back-button">← Volver</button><h1>Ajustes</h1></div>
       <section class="panel">
-        <p><b>Aplicación:</b> VISURA PREPARA</p><p><b>Versión:</b> <span id="appVersion">0.3.88</span></p>
+        <p><b>Aplicación:</b> VISURA PREPARA</p><p><b>Versión:</b> <span id="appVersion">0.3.89</span></p>
         <p><b>Usuario:</b> <span id="profileName"></span></p><p><b>Perfil:</b> <span id="profileRole"></span></p>
         <div class="actions"><button type="button" id="checkUpdates" class="secondary">Buscar actualización</button><button id="logout" type="button" class="ghost-danger">Cerrar sesión</button></div>
         <div class="status" id="settingsStatus" role="status" aria-live="polite"></div>

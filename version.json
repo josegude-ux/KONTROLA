@@ -1,4 +1,4 @@
 {
-  "version": "0.3.88",
-  "notes": "VISURA PREPARA 0.3.88: nuevo botón «Cierre del día» en el panel de cargas (solo responsable y administrador). Resume las cargas del día (controladas, a medias, sin empezar), las incidencias de recepción del turno y lo que falta: sin controlar, sin imprimir y, con el Excel del ERP, lo que falta por meter. Se puede imprimir o guardar en PDF."
+  "version": "0.3.89",
+  "notes": "VISURA PREPARA 0.3.89: el botón «← Volver a VISURA» de Hojas de carga vuelve al inicio con la sesión abierta. Mientras se comprueba la sesión se ve «Abriendo VISURA…» en lugar del usuario y contraseña, y un corte breve de red ya no cierra la sesión."
 }
