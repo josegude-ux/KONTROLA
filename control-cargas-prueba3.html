@@ -1590,7 +1590,7 @@ async function generarConjunto(modo){
  if(importing||generating)return;
  const soloFrio=modo==='frio';
  const avisosImportacion=soloFrio?[]:lastImportErrors.slice(); // Se imprime igualmente y se deja constancia en el listado.
- // 0.3.102: antes del frío se actualiza con el servidor, para que entren las cargas metidas desde otros aparatos.
+ // 0.3.104: antes del frío se actualiza con el servidor, para que entren las cargas metidas desde otros aparatos.
  if(soloFrio&&!await actualizarAntesDelFrio())return;
  let plan;
  // Preparación: solo las cargas marcadas y visibles. Frío: todas las del día y la ruta.

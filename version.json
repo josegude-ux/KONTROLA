@@ -1,4 +1,4 @@
 {
-  "version": "0.3.102",
-  "notes": "VISURA PREPARA 0.3.102: al pulsar «❄ Frío del día» el panel se actualiza primero con el servidor, así el listado de frío incluye las cargas metidas desde cualquier otro aparato. Si no hay conexión, avisa antes de imprimir."
+  "version": "0.3.104",
+  "notes": "VISURA PREPARA 0.3.104: al pulsar «❄ Frío del día» el panel se actualiza primero con el servidor, así el listado de frío incluye las cargas metidas desde cualquier otro aparato. Si no hay conexión, avisa antes de imprimir."
 }
