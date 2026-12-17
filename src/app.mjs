@@ -88,6 +88,7 @@ function loggedOut(message=""){
   $("historyDownload").disabled=true;$("historyPrint").disabled=true;
   visible($("reportView"),false);
   document.body.classList.remove("report-open");
+  document.body.classList.remove("auth-checking");
   visible($("shell"),false);visible($("loginView"),true);
   status("authMessage",message,message?"error":"");
 }
@@ -98,6 +99,7 @@ async function authorize(authUser){
   if(!ownProfile?.activo||ownProfile.id!==authUser.id||!["operario","responsable","administrador"].includes(ownProfile.rol))throw Error("Cuenta no habilitada. Solicita acceso a administración.");
   if(necesitaClaveNueva(authUser)){
     // Primer acceso: no se entra en la app hasta elegir contraseña propia.
+    document.body.classList.remove("auth-checking");
     visible($("shell"),false);visible($("loginView"),true);
     mostrarFormularioClaveNueva(true);
     status("authMessage","Hola "+(ownProfile.nombre||"")+". Antes de seguir, elige tu contraseña.");
@@ -114,6 +116,7 @@ async function authorize(authUser){
   visible($("recepcionIncidenciasAdmin"),ownProfile.rol==="administrador");
   visible($("importLoadsShortcut"),ownProfile.rol==="administrador");
   visible($("preparacionControlHorario"),ownProfile.rol==="administrador");
+  document.body.classList.remove("auth-checking");
   visible($("loginView"),false);visible($("shell"),true);switchView("homeView");
   await loadWarehouses();
   await refreshOperatorDashboard().catch(()=>{});
@@ -199,6 +202,24 @@ async function refreshOperatorDashboard(){
     ?"Sin cargas en "+warehouseName+" con estos estados. Comprueba el almacén seleccionado: mostrar cero no significa que los datos se hayan eliminado."
     :"Mostrando datos de "+warehouseName+".";
 }
+// Al volver de «Hojas de carga» la página se recarga: un fallo puntual de red
+// (iPhone recién despertado, cobertura) no debe tratarse como sesión cerrada.
+function falloDeRed(error){
+  return !!error&&(error.name==="AuthRetryableFetchError"||Number(error.status)===0||/fetch|network|load failed|conex/i.test(String(error.message||"")));
+}
+async function usuarioGuardado(client){
+  let respuesta=await client.auth.getUser();
+  for(let intento=0;intento<2&&falloDeRed(respuesta.error);intento++){
+    await new Promise(r=>setTimeout(r,1200));
+    respuesta=await client.auth.getUser();
+  }
+  if(falloDeRed(respuesta.error)){
+    // La sesión sigue guardada en el aparato: el servidor la comprueba en authorize().
+    const {data}=await client.auth.getSession();
+    if(data?.session?.user)return {data:{user:data.session.user},error:null};
+  }
+  return respuesta;
+}
 async function initialize(){
   if(RECEPCION_LAB){
     // MODO AISLADO: omite Supabase, autenticación empresarial y todas las escrituras.
@@ -226,10 +247,10 @@ async function initialize(){
       client,getUser:()=>user,bucket:PDF_BUCKET,global,errorText,
       onPublished:()=>Promise.all([refreshLoads(),refreshOperatorDashboard()])
     });
-    const {data,error}=await client.auth.getUser();
+    const {data,error}=await usuarioGuardado(client);
     if(error && !/session missing|auth session missing/i.test(error.message||""))throw error;
     if(data?.user) {
-      try{await authorize(data.user)}catch(e){loggedOut(errorText(e));}
+      try{await authorize(data.user)}catch(e){loggedOut(falloDeRed(e)?"Sin conexión con el servidor. Tu sesión sigue guardada: comprueba la cobertura y vuelve a abrir VISURA.":errorText(e));}
     } else loggedOut();
     client.auth.onAuthStateChange((event,session)=>{
       if(event==="SIGNED_OUT"||!session)loggedOut();
