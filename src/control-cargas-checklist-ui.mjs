@@ -393,11 +393,11 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
   return '<div class="cc-single-area">'+
    '<section class="cc-single-card cc-state-'+esc(state)+'" aria-label="Artículo '+(active.index+1)+'">'+
     '<div class="cc-single-position">Artículo '+(items.findIndex(item=>item.index===active.index)+1)+' de '+items.length+'</div>'+
-    // Lo que se lee para comprobar es la descripción: va grande. Ubicación y código, secundarios.
+    // 17/12 Jose: primero la cantidad; luego la descripción (grande) y, secundarios, ubicación y código.
+    '<div class="cc-single-quantity">'+esc(quantity)+'</div>'+
     '<div class="cc-single-description">'+esc(product.description||"Sin descripción")+'</div>'+
     '<div class="cc-single-secondary"><span class="cc-single-location">'+esc(product.location||"SIN UBICACIÓN")+'</span>'+
      (product.sku?' <span class="cc-single-sku">'+esc(product.sku)+'</span>':"")+'</div>'+
-    '<div class="cc-single-quantity">'+esc(quantity)+'</div>'+
     (fichaArticulo&&product.sku?'<button type="button" class="cc-single-ficha" data-ficha="'+active.index+'">Ver ubicaciones y existencias</button>':"")+'</section>'+
    '<div class="cc-single-nav">'+
     '<button type="button" data-one-nav="prev">← Anterior</button>'+
