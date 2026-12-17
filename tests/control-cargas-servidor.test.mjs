@@ -51,6 +51,6 @@ test("Control de Cargas usa el lector del servidor y la app lo pasa",()=>{
  assert.match(ui,/combinarCargas\(readLoads\(storage,scope\),cargasSrv\)/);
  assert.match(ui,/cargarServidor\(\)\.then\(\(\)=>sincronizar\(\)\)/);
  assert.match(app,/crearLectorServidor\(\{client\}\)/);
- assert.match(app,/fichaArticulo,servidor\}\)/);
+ assert.match(app,/fichaArticulo,servidor[,}]/);
  assert.match(sw,/\.\/src\/control-cargas-servidor\.mjs/);
 });

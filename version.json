@@ -1,4 +1,4 @@
 {
-  "version": "0.3.106",
-  "notes": "VISURA PREPARA 0.3.106: Control de Cargas filtra Coruña/Ferrol igual que el panel en todos los móviles (el panel comparte el destino de cada hoja, incluido el del camión) y las observaciones se suben de todas las hojas del panel. Quitado el dibujo del camión junto al repartidor. En cada tarjeta, las observaciones van debajo de la matrícula y el recuento queda solo en números (p. ej. 3/12). Las cargas sin matrícula ponen «Sin matrícula» en vez de «Huecos»."
+  "version": "0.3.107",
+  "notes": "VISURA PREPARA 0.3.107: control de errores de preparación. Al marcar una línea en rojo en Control de Cargas se anota la cantidad encontrada, el tipo de fallo (falta, sobra, artículo cambiado, roto) y el motivo si se sabe; el error queda guardado en el servidor aunque luego se corrija la carga, y se puede anular si se marcó por equivocación. Para verificar una carga es obligatorio elegir el preparador. El Informe de preparadores añade «Errores de preparación»: % de errores sobre las líneas controladas de cada preparador (día, mes y año) y la lista de errores del día. Los fallos por falta de existencias no cuentan para el preparador."
 }

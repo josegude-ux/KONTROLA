@@ -2,6 +2,8 @@ import {readLoads,getReview,saveReview,markLine,reviewSummary,closeReview,verifi
 import {operatingP3Route} from "./prueba3-filtros.mjs";
 import {apodosEquipo} from "./apodos-repartidores.mjs";
 import {combinarCargas} from "./control-cargas-servidor.mjs";
+import {sincronizable} from "./control-cargas-verificacion-sync.mjs";
+import {pedirIncidencia,textoError} from "./errores-preparacion.mjs";
 import {diaDeTrabajo,fechaHoy,esDelDia,filaPreparacion,estadoTarjeta,ordenarPorEstado} from "./control-cargas-preparacion.mjs";
 
 // Solo presentación: no se altera el contrato local ni el formato de las revisiones.
@@ -41,9 +43,9 @@ export function articuloCoincide(product,termino){
  const texto=normalizar([product?.description,product?.sku,product?.location].join(" "));
  return palabras.every(p=>texto.includes(p));
 }
-export function createChecklistUI(root,scope,storage=localStorage,{incidencias=null,preparacion=null,iniciarEnPanel=null,verificacion=null,fichaArticulo=null,servidor=null}={}){
+export function createChecklistUI(root,scope,storage=localStorage,{incidencias=null,preparacion=null,iniciarEnPanel=null,verificacion=null,fichaArticulo=null,servidor=null,errores=null,elegirPreparador=null}={}){
  // Estado de preparación compartido (panel de hojas de carga): solo lectura.
- let filasPrep=[],verTodas=false,destino="CORUÑA",modo="preparacion";
+ let filasPrep=[],prepCargada=false,verTodas=false,destino="CORUÑA",modo="preparacion";
  // Verificación compartida entre móviles: descarga lo marcado en otros aparatos.
  let sincronizando=false,timerSync=null;
  const tranquilo=()=>!incSub&&!disposed&&!undo&&!finalReviewOpen&&!openMenu&&!document.querySelector("dialog[open]")&&
@@ -53,11 +55,12 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
   sincronizando=true;
   try{if(await verificacion.descargar(read())&&tranquilo())render();}catch{}
   finally{sincronizando=false;}
+  if(selected){try{void cargarErrores(read().find(l=>l.id===selected));}catch{}}
  }
  if(verificacion)timerSync=setInterval(()=>{if(document.visibilityState==="visible"&&navigator.onLine!==false)void sincronizar();},15000);
  async function cargarPreparacion(){
   if(!preparacion)return;
-  try{const filas=await preparacion();if(Array.isArray(filas)){filasPrep=filas;if(!selected&&!incSub&&!disposed&&document.activeElement?.id!=="ccSearch")render();}}catch{}
+  try{const filas=await preparacion();if(Array.isArray(filas)){filasPrep=filas;prepCargada=true;if(!selected&&!incSub&&!disposed&&document.activeElement?.id!=="ccSearch")render();}}catch{}
  }
  // Control de incidencias de recepción: pantalla aparte dentro de esta misma vista.
  let incSub=null,incSerial=0;
@@ -87,6 +90,12 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
   });
  }
  let articulo="";
+ // Errores de preparación de la carga abierta (servidor + lo pendiente de enviar).
+ const mapaErrores=load=>errores?errores.local(load):new Map();
+ async function cargarErrores(load){
+  if(!errores||!load)return;
+  try{await errores.descargar(load);if(selected===load.id&&tranquilo())render();}catch{}
+ }
  let selected=null,filter="all",query="",undo=null,undoTimer=null,resizeObserver=null,disposed=false;
  let viewMode="list",oneCursor=null,oneLockUntil=0,finalReviewOpen=false,openMenu=null;
  try{viewMode=storage.getItem(MODE_KEY)==="single"?"single":"list";}catch{}
@@ -216,7 +225,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
   const el=root.querySelector("#ccMessage");
   if(el){el.textContent=String(error?.message||error);el.classList.add("error");}
  }
- function apply(load,index,status,quantity=null,note="",animate=false){
+ function apply(load,index,status,quantity=null,note="",animate=false,detalle=null){
   try{
    const actual=getReview(storage,scope,load);
    if(actual.stale)throw Error("La hoja de origen ha cambiado.");
@@ -224,6 +233,14 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
    const next=markLine(actual.review,load,index,status,quantity,note);
    saveReview(storage,scope,next);
    verificacion?.marcar(load,index,status,quantity,note,next.updatedAt);
+   // Registro de errores: una incidencia queda registrada aunque luego se corrija (ok).
+   // Volver a «pendiente» desde una incidencia (deshacer) la anula: fue un toque por error.
+   if(errores){
+    if(status==="incident"){
+     const previo=errores.local(load).get(index);
+     errores.registrar(load,index,load.products[index],{cantidad:quantity,nota:note,tipo:detalle?.tipo||(previo&&!previo.anulado&&!["falta","sobra"].includes(previo.tipo)?previo.tipo:""),motivo:detalle?detalle.motivo:(previo?.motivo||"")});
+    }else if(status==="pending"&&before?.status==="incident")errores.anular(load,index);
+   }
    if(FEATURES.pending&&status==="ok"){
     clearUndo();
     undo={loadId:load.id,index,from:before?.status||"pending",quantity:before?.actualQty??null,note:before?.note||""};
@@ -320,8 +337,11 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
   const description=product.description||"Sin descripción";
   const quantity=String(product.qty??"—")+(product.unit?" "+String(product.unit):"");
   const attrs=enabled?"":" disabled";
+  const err=mapaErrores(load).get(index);
   const note=incident?'<div class="cc-incident-note">Comprobado: '+esc(review.lines[index]?.actualQty)+
-   (review.lines[index]?.note?" · "+esc(review.lines[index].note):"")+'</div>':"";
+   (err&&!err.anulado?" · "+esc(textoError(err)):"")+
+   (review.lines[index]?.note?" · "+esc(review.lines[index].note):"")+'</div>'
+   :(err&&!err.anulado?'<div class="cc-incident-note cc-error-corregido">Error corregido · '+esc(textoError(err))+'</div>':"");
   // En LISTA se destaca el producto que debe verificarse: sin ubicación ni código visual.
   // Los campos originales se conservan en la carga y en el modo UNO A UNO.
   // Tocar la descripción abre la ficha del artículo (ubicaciones y existencias), si está disponible.
@@ -391,6 +411,16 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
  }
  function requestIncident(load,index,advance=false){
   const product=load.products[index];
+  if(errores){
+   const actual=getReview(storage,scope,load).review.lines[index];
+   const previo=errores.local(load).get(index);
+   void pedirIncidencia(product,actual?.status==="incident"?{cantidad:actual.actualQty,nota:actual.note,tipo:previo?.tipo,motivo:previo?.motivo}:null).then(r=>{
+    if(!r||disposed||selected!==load.id)return;
+    if(advance){oneCursor=index+1;oneLockUntil=performance.now()+400;}
+    apply(load,index,"incident",r.cantidad,r.nota,false,{tipo:r.tipo,motivo:r.motivo});
+   });
+   return;
+  }
   const raw=prompt("Cantidad comprobada para "+product.sku+" (esperada "+product.qty+"):");
   if(raw===null)return;
   const normalized=raw.trim().replace(",",".");
@@ -421,13 +451,19 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
     '<button type="button" data-final-ok="'+index+'">Marcar correcto</button></div>':"")+
    '</article>'
   ).join("");
+  const registrados=[...mapaErrores(load).entries()].filter(([,e])=>!e.anulado).sort((a,b)=>a[0]-b[0]);
+  const listaErrores=errores?'<h4>Errores de preparación registrados</h4>'+(registrados.length?registrados.map(([index,e])=>
+   '<article class="cc-final-incident"><div class="cc-final-incident-text"><strong>'+esc(load.products[index]?.description||load.products[index]?.sku||"Artículo")+'</strong>'+
+   '<small>'+esc(textoError(e))+(review.lines[index]?.status==="ok"?" · corregido":"")+'</small></div>'+
+   (editable?'<div class="cc-final-incident-actions"><button type="button" data-final-anular="'+index+'">Anular (marcado por error)</button></div>':"")+'</article>').join("")
+   :'<p class="cc-final-no-incidents">Ningún error registrado en esta carga.</p>'):"";
   return '<section class="cc-final-review" aria-label="Revisión final de la carga">'+
    '<h3>Revisión final · '+esc(load.id)+'</h3>'+
    '<div class="cc-final-metrics">'+
     '<span><b>'+good+'</b> correctos</span><span><b>'+summary.incidents+'</b> incidencias</span>'+
     '<span><b>'+summary.pending+'</b> pendientes</span></div>'+notices+
    (incidents.length?'<h4>Incidencias registradas</h4>'+detail:
-    '<p class="cc-final-no-incidents">Sin incidencias registradas.</p>')+
+    '<p class="cc-final-no-incidents">Sin incidencias registradas.</p>')+listaErrores+
    '<div class="cc-final-actions">'+
     '<button type="button" data-final-back>Volver a la comprobación</button>'+
     (summary.pending?'<button type="button" data-final-pending>Ir a pendientes</button>':"")+
@@ -509,7 +545,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
     root.querySelectorAll("[data-load]").forEach(button=>button.onclick=event=>{
      if(!isShortClick(event))return;
      const id=button.dataset.load;
-     const abrir=()=>{articulo="";selected=id;filter=FEATURES.pending?"pending":"all";resetDisplay();render();void sincronizar();};
+     const abrir=()=>{articulo="";selected=id;filter=FEATURES.pending?"pending":"all";resetDisplay();render();void sincronizar();void cargarErrores(loads.find(item=>item.id===id));};
      const load=loads.find(item=>item.id===id);
      if(!iniciarEnPanel||!load||button.dataset.state!=="pendiente"){abrir();return;}
      button.disabled=true;
@@ -522,7 +558,12 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
    const load=loads.find(item=>item.id===selected);
    if(!load){selected=null;resetDisplay();render();return;}
    const {review,stale}=getReview(storage,scope,load),summary=reviewSummary(review,load);
-   const allowed=verificationAllowed(load)&&!stale;
+   // 17/12 Jose: para verificar en Control de Cargas el preparador es obligatorio.
+   const preparador=String(filaPreparacion(filasPrep,load)?.operario_nombre||"").trim();
+   const faltaPrep=Boolean(errores)&&sincronizable(load)&&!review.closedAt&&!preparador;
+   const allowed=verificationAllowed(load)&&!stale&&!faltaPrep;
+   const avisoPrep=faltaPrep?'<div class="cc-sin-prep" role="alert"><p>'+(prepCargada?'Para verificar esta carga hay que elegir el preparador.':'Comprobando el preparador de la carga…')+'</p>'+
+    (prepCargada&&elegirPreparador?'<button type="button" data-elegir-prep>👷 Elegir preparador</button>':"")+'</div>':"";
    const warning=stale
     ?"La hoja de origen ha cambiado. Esta revisión queda bloqueada para evitar validar cantidades anteriores."
     :!verificationAllowed(load)
@@ -578,7 +619,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
    const viewLabel=viewMode==="single"?"Uno a uno":"Lista";
    const toolbar='<div class="cc-toolbar'+(FEATURES.sticky?" is-sticky":"")+'">'+
     '<div class="cc-heading"><strong class="cc-plate" aria-label="Matrícula del camión">'+esc(plate)+
-    '</strong><span class="cc-load-id">'+esc(load.id)+'</span></div>'+
+    '</strong><span class="cc-load-id">'+esc(load.id)+'</span>'+(preparador?'<span class="cc-load-prep">👷 '+esc(preparador)+'</span>':"")+'</div>'+
     '<div class="cc-progress"><strong>'+summary.checked+'/'+summary.total+
     ' comprobadas · '+summary.incidents+' incidencias</strong></div>'+
     '<div class="cc-article-search"><input id="ccArticulo" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Buscar artículo: nombre, código o ubicación" aria-label="Buscar artículo en esta carga" value="'+esc(articulo)+'">'+
@@ -604,7 +645,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
     :viewMode==="single"
      ?buildOneByOne(load,review,summary,allowed,toast)
      :'<div class="cc-groups" id="ccLines">'+sections.join("")+'</div>';
-   set((warning?'<p role="alert" class="status error">'+esc(warning)+'</p>':"")+
+   set(avisoPrep+(warning?'<p role="alert" class="status error">'+esc(warning)+'</p>':"")+
     (review.closedAt?'<p class="status">Revisión cerrada: '+esc(review.closedAt)+'</p>':"")+
     toolbar+
     (()=>{const d=datosReparto(load);return finalReviewOpen?"":'<div class="cc-reparto">'+
@@ -714,11 +755,24 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
     if(!isShortClick(event)||!allowed||review.closedAt)return;
     requestIncident(load,Number(button.dataset.finalEdit));
    });
+   root.querySelector("[data-elegir-prep]")?.addEventListener("click",event=>{
+    const button=event.currentTarget;button.disabled=true;
+    Promise.resolve(elegirPreparador(load,filaPreparacion(filasPrep,load),filasPrep))
+     .then(async ok=>{if(ok)await cargarPreparacion();if(!disposed&&selected===load.id)render();})
+     .catch(error=>{button.disabled=false;message(error);});
+   });
+   root.querySelectorAll("[data-final-anular]").forEach(button=>button.onclick=()=>{
+    const index=Number(button.dataset.finalAnular);
+    const latest=getReview(storage,scope,load);
+    if(latest.stale||latest.review.closedAt||!errores)return;
+    if(!confirm("¿Anular este error? Úsalo solo si se marcó por equivocación: no contará para el preparador."))return;
+    errores.anular(load,index);render();
+   });
    root.querySelectorAll("[data-final-ok]").forEach(button=>button.onclick=event=>{
     if(!isShortClick(event)||!allowed||review.closedAt)return;
     const index=Number(button.dataset.finalOk);
     if(getReview(storage,scope,load).review.lines[index]?.status!=="incident"){render();return;}
-    if(!confirm("¿Confirmar como correcto este artículo y eliminar su incidencia?"))return;
+    if(!confirm(errores?"¿Ya está corregido? El artículo queda correcto y el error sigue registrado para el preparador.":"¿Confirmar como correcto este artículo y eliminar su incidencia?"))return;
     const latest=getReview(storage,scope,load);
     if(latest.stale||latest.review.closedAt||latest.review.lines[index]?.status!=="incident"){
      message("El artículo ha cambiado. Actualiza la revisión.");return;
