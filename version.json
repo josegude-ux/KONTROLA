@@ -1,4 +1,4 @@
 {
-  "version": "0.3.91",
-  "notes": "VISURA PREPARA 0.3.91: en el móvil el bloque de filtros del panel de cargas ya no se queda fijo arriba al bajar por la lista. En ordenador sigue fijo."
+  "version": "0.3.92",
+  "notes": "VISURA PREPARA 0.3.92: las cuentas con rol operario aparecen como «controlador»: son quienes controlan las cargas. Los preparadores no entran en la app; solo se elige su nombre al empezar cada carga."
 }
