@@ -1,3 +1,4 @@
+import {ordenPorBultos} from "./orden-bultos.mjs";
 // VISURA PREPARA · Control de Cargas: estado de preparación (panel de hojas de carga)
 // y filtro de las cargas del día. Funciones puras; la consulta a Supabase la hace app.mjs.
 
@@ -45,9 +46,9 @@ export function estadoTarjeta(estadoVerificacion,fila){
 
 // Orden de la lista: primero las iniciadas (para seguir su control), luego las que se están
 // verificando, las pendientes y al final las ya controladas o finalizadas. Dentro de cada
-// grupo se respeta el orden original.
+// grupo, de más a menos bultos (igual que el listado de reparto impreso).
 const PRIORIDAD={"iniciada":0,"en-proceso":1,"pendiente":2,"controlada":3,"finalizada":4};
 export function ordenarPorEstado(cargas,estadoDe){
  return cargas.map((load,i)=>({load,i,p:PRIORIDAD[estadoDe(load)]??2}))
-  .sort((a,b)=>a.p-b.p||a.i-b.i).map(x=>x.load);
+  .sort((a,b)=>a.p-b.p||ordenPorBultos(a.load,b.load)||a.i-b.i).map(x=>x.load);
 }
