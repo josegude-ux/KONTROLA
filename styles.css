@@ -1408,3 +1408,16 @@ body.auth-checking #loginView h1,body.auth-checking #loginView .muted,body.auth-
 .cc-ficha .cc-ficha-plegado summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:750;color:#163f5d}
 .cc-ficha .cc-ficha-plegado .cc-ficha-ubic-cab{font-size:15px}
 .cc-ficha .cc-ficha-plegado summary::before{content:"▸";margin-right:8px}.cc-ficha .cc-ficha-plegado[open] summary::before{content:"▾"}
+
+/* Verificación: repartidor y observaciones de la hoja, y cantidad destacada en «uno a uno». */
+#controlChecklistView .cc-load-repartidor{font-weight:750;color:#163f5d}
+#controlChecklistView .cc-reparto{display:grid;gap:6px;margin:0 0 10px;padding:9px 11px;border:1px solid #cadbe9;border-radius:12px;background:#f6fafd}
+#controlChecklistView .cc-reparto div{display:flex;gap:8px;align-items:baseline;min-width:0}
+#controlChecklistView .cc-reparto span{flex:0 0 auto;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#607489}
+#controlChecklistView .cc-reparto strong{font-size:15px;color:#0B2647;overflow-wrap:anywhere}
+#controlChecklistView .cc-reparto-obs strong{font-weight:600;color:#647a8b}
+#controlChecklistView .cc-reparto-obs--con{background:#fff5e6;border-radius:8px;padding:5px 7px;margin:0 -4px}
+#controlChecklistView .cc-reparto-obs--con strong{color:#7a4b00;font-weight:700}
+#controlChecklistView .cc-single-quantity{display:inline-block;align-self:center;background:#0B2647;color:#fff;border-radius:16px;padding:8px 22px;box-shadow:0 4px 14px #0b264733;line-height:1.1}
+#controlChecklistView .cc-single-card.cc-state-ok .cc-single-quantity{background:#1c7a43}
+#controlChecklistView .cc-single-card.cc-state-incident .cc-single-quantity{background:#b42318}

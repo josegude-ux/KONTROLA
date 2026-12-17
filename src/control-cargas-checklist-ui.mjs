@@ -1,5 +1,6 @@
 import {readLoads,getReview,saveReview,markLine,reviewSummary,closeReview,verificationAllowed} from "./control-cargas-checklist.mjs";
 import {operatingP3Route} from "./prueba3-filtros.mjs";
+import {apodosEquipo} from "./apodos-repartidores.mjs";
 import {combinarCargas} from "./control-cargas-servidor.mjs";
 import {diaDeTrabajo,fechaHoy,esDelDia,filaPreparacion,estadoTarjeta,ordenarPorEstado} from "./control-cargas-preparacion.mjs";
 
@@ -18,6 +19,14 @@ const aisleOf=product=>{
  const match=location.match(/^([A-Z]{1,4}\d{2,3})(?=$|[-\s])/);
  return match?.[1]||(location.startsWith("ZFRIO")?"FRÍO":location?"OTRAS UBICACIONES":"SIN UBICACIÓN");
 };
+// Repartidor (con apodo) y observaciones de la cabecera de la hoja de carga.
+// El repartidor que guarda el servidor a veces es un código (p. ej. «CC0»): solo se usa si parece un nombre.
+const pareceNombre=v=>/[A-ZÁÉÍÓÚÑ]{2,}\s+[A-ZÁÉÍÓÚÑ]{2,}/i.test(String(v||""));
+export function datosReparto(load){
+ const conductor=String(load?.driver||"").trim();
+ const equipo=[pareceNombre(conductor)||load?.origen!=="servidor"?conductor:"",String(load?.companion||"").trim()].filter(Boolean).join(" / ");
+ return {repartidor:equipo?apodosEquipo(equipo):"",observaciones:String(load?.observations||load?.observaciones||"").replace(/\s+/g," ").trim()};
+}
 const MODE_KEY="visura_prepara_verificacion_modo_v1";
 // Buscador de artículos dentro de una carga: descripción, código o ubicación, sin tildes ni mayúsculas.
 const normalizar=v=>String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es-ES").trim();
@@ -470,6 +479,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
         '<span class="cc-load-plate"><small>MATRÍCULA</small><strong>'+esc(plate||"No indicada")+'</strong></span></span>'+
        '<span class="cc-load-info"><span class="cc-load-state"><span aria-hidden="true">'+symbol+'</span> '+label+'</span>'+
         (quien?'<span class="cc-load-operario">'+esc(quien)+'</span>':"")+
+        (datosReparto(load).repartidor?'<span class="cc-load-repartidor">🚚 '+esc(datosReparto(load).repartidor)+'</span>':"")+
         '<span class="cc-load-route">'+esc(operatingP3Route(load)||load.route||load.ruta||"Sin destino")+'</span>'+
         '<span class="cc-load-progress">'+summary.checked+'/'+summary.total+' comprobadas</span>'+
         (stale?'<span class="cc-load-warning">Hoja modificada · revisar</span>':"")+'</span>'+
@@ -590,6 +600,9 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
    set((warning?'<p role="alert" class="status error">'+esc(warning)+'</p>':"")+
     (review.closedAt?'<p class="status">Revisión cerrada: '+esc(review.closedAt)+'</p>':"")+
     toolbar+
+    (()=>{const d=datosReparto(load);return finalReviewOpen?"":'<div class="cc-reparto">'+
+     '<div><span>Repartidor</span><strong>'+esc(d.repartidor||"Sin dato")+'</strong></div>'+
+     '<div class="cc-reparto-obs'+(d.observaciones?" cc-reparto-obs--con":"")+'"><span>Observaciones</span><strong>'+esc(d.observaciones||"Sin observaciones")+'</strong></div></div>';})()+
     body+
     (!finalReviewOpen&&viewMode==="list"?'<button type="button" class="cc-final-entry" data-final-open>'+
      (review.closedAt?"Ver revisión final":"Revisión final antes de cerrar")+'</button>':"")+
