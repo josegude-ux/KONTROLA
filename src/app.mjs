@@ -52,8 +52,28 @@ function switchView(id,{force=false}={}){
   if(id!=="detailView")stopPreparationClock();
   global();
   window.scrollTo({top:0,behavior:"instant"});
+  armarAtrasNavegador(id);
   return true;
 }
+// 0.3.93: la flecha atrás del navegador (y el gesto/botón atrás del móvil) hace lo mismo que
+// «← Volver»: mientras no se está en el inicio hay una entrada de historial de reserva; al
+// pulsar atrás se gasta, se vuelve un paso dentro de la app y, si no se ha llegado al inicio,
+// se vuelve a poner. En el inicio, atrás sale de la app como siempre.
+let reservaAtras=false;
+function armarAtrasNavegador(id){
+  if(id!=="homeView"&&!reservaAtras&&!$("shell").hidden){
+    history.pushState({visuraAtras:true},"",location.href);reservaAtras=true;
+  }
+}
+window.addEventListener("popstate",()=>{
+  if(!reservaAtras||history.state?.visuraAtras)return;
+  reservaAtras=false;
+  const view=document.querySelector("#shell .view:not([hidden])")?.id;
+  if($("shell").hidden||!view||view==="homeView")return;
+  $("globalBack").click();
+  // La vuelta desde Hojas de carga puede tardar un instante (lo confirma el panel).
+  setTimeout(()=>{const ahora=document.querySelector("#shell .view:not([hidden])")?.id;if(ahora&&ahora!=="homeView")armarAtrasNavegador(ahora);},450);
+});
 function loggedOut(message=""){
   desmontarControlHorario();
   checklistUi?.clear?.();checklistUi=null;

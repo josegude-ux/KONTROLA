@@ -353,6 +353,9 @@ test("0.3.93: un solo «Volver» arriba también dentro del panel de cargas",()=
  const app=read("src/app.mjs"),panel=read("control-cargas-prueba3.html");
  assert.ok(app.includes('if(view==="cargasMenuView")volverDesdePanelCargas();'));
  assert.ok(app.includes('postMessage({type:"visura-atras"},location.origin)'));
- assert.ok(panel.includes("body.p3-embebido #back,body.p3-embebido #closeStats,body.p3-embebido #closeReport{display:none!important}"));
+ assert.ok(panel.includes("body.p3-embebido #back,body.p3-embebido #closeStats,body.p3-embebido #closeReport,body.p3-solo #back,body.p3-solo #closeStats,body.p3-solo #closeReport{display:none!important}"));
  assert.ok(panel.includes("type:'visura-atras-respuesta'"));
+ assert.ok(panel.includes("body.p3-solo .screen{top:var(--p3-head-h,0px)}"),"iPhone: la cabecera no queda tapada");
+ assert.ok(panel.includes("atras.addEventListener('click',e=>{if(p3CerrarPantalla())e.preventDefault();});"));
+ assert.ok(app.includes('history.pushState({visuraAtras:true},"",location.href)'),"flecha atrás del navegador");
 });
