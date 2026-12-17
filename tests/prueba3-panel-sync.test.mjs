@@ -45,7 +45,7 @@ function clienteFalso(rows,{fallaDescarga=new Set()}={}){
   insert(){llamadas.escrituras++;},update(){llamadas.escrituras++;},delete(){llamadas.escrituras++;},upsert(){llamadas.escrituras++;}};
  return {llamadas,client:{
   auth:{getUser:async()=>({data:{user:{id:"u1"}}})},
-  // 0.3.104: la cabecera (repartidor, observaciones, destino) se comparte por RPC, no es escritura directa.
+  // 0.3.105: la cabecera (repartidor, observaciones, destino) se comparte por RPC, no es escritura directa.
   rpc:async n=>n==="visura_p3_guardar_cabeceras"?{data:0,error:null}:{data:null,error:Error("rpc inesperada "+n)},
   from(t){assert.equal(t,"kontrola_cargas");consulta.filtros=[];return consulta;},
   storage:{from(b){assert.equal(b,"kontrola-pdfs");return {download:async path=>{llamadas.descargas.push(path);if([...fallaDescarga].some(c=>path.includes(c)))return {data:null,error:Error("sin permiso")};return {data:new Blob(["%PDF"]),error:null};},upload(){llamadas.escrituras++;},remove(){llamadas.escrituras++;}};}}

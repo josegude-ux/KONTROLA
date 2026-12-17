@@ -69,7 +69,7 @@ export function crearLectorServidor({client,almacen="COR_01_COR",ahora=()=>new D
   const cab=new Map((cabeceras.error?[]:cabeceras.data||[]).map(c=>[c.codigo,c]));
   if(cargas.error)throw cargas.error;
   const aj=new Map((p3.error?[]:p3.data||[]).map(f=>[f.codigo,{destino:f.ruta}]));
-  // Desde 0.3.104 el panel sube también el destino que él muestra (Coruña/Ferrol, incluido el del camión).
+  // Desde 0.3.105 el panel sube también el destino que él muestra (Coruña/Ferrol, incluido el del camión).
   for(const c of cab.values())if(c.destino)aj.set(c.codigo,{...aj.get(c.codigo),destino:c.destino});
   // El ajuste manual del panel manda sobre lo guardado al publicar.
   for(const a of ajustes.error?[]:ajustes.data||[])aj.set(a.codigo,{...aj.get(a.codigo),...a,destino:a.destino||aj.get(a.codigo)?.destino||""});

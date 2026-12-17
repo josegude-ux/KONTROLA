@@ -29,10 +29,10 @@ test("PRUEBA_3 mantiene frío y separa persistencia por usuario",()=>{
  for(const k of ["control_cargas_originales_prueba_integrada_2","control_cargas_prueba_integrada_2","control_cargas_operarios_prueba_2"])
    assert.ok(source.includes(k+"'"+ "+VISURA_SCOPE"),k);
 });
-test("Versión 0.3.104 y módulo incluidos en GitHub Pages",()=>{
- assert.equal(JSON.parse(read("version.json")).version,"0.3.104");
- assert.equal(JSON.parse(read("package.json")).version,"0.3.104");
- assert.ok(read("src/config.mjs").includes('APP_VERSION="0.3.104"'));
+test("Versión 0.3.105 y módulo incluidos en GitHub Pages",()=>{
+ assert.equal(JSON.parse(read("version.json")).version,"0.3.105");
+ assert.equal(JSON.parse(read("package.json")).version,"0.3.105");
+ assert.ok(read("src/config.mjs").includes('APP_VERSION="0.3.105"'));
  assert.ok(read("sw.js").includes('"./control-cargas-prueba3.html"'));
  assert.ok(read(".github/workflows/pages.yml").includes("cp index.html styles.css manifest.webmanifest sw.js version.json control-cargas-prueba3.html dist/"));
 });
@@ -43,7 +43,7 @@ test("Contadores del panel cuentan solo el día elegido y no borran cargas",()=>
  assert.ok(source.includes("remoteP3Filtered(p3Controller?.remoteRows()||[],{day:diaContadores,route:''})"));
  assert.ok(!/loads\s*=\s*loads\.filter\([^)]*dayOf/.test(source),"no se recortan las cargas guardadas");
 });
-test("Filtro «Sin imprimir» en el panel de cargas (0.3.101)",()=>{
+test("Filtro «Sin imprimir» en el panel de cargas (0.3.100)",()=>{
  const source=read("control-cargas-prueba3.html");
  assert.ok(source.includes('id="filterUnprinted"'),"botón en la fila de filtros");
  assert.ok(source.includes("(!soloSinImprimir||sinImprimir(r))"),"se suma al filtro de estado, también para imprimir y marcar visibles");
@@ -57,4 +57,9 @@ test("Frío del día se imprime aparte de la preparación (0.3.101)",()=>{
  assert.ok(source.includes("if(soloFrio)plan={...plan,preparation:[]};else plan={...plan,reports:[]};"),"preparación sin frío y frío sin preparación");
  assert.ok(source.includes("function cargasFrioDelDia(){const ruta=$('dailyRoute').value;if(!ruta)return [];return dailyRows(loads,{day:$('dailyDate').value})"),"frío de todo el día y ruta, sin depender de la selección");
  assert.ok(source.includes("ultimasImpresas=plan.preparation.map(r=>r.id)"),"el frío no marca cargas como impresas");
+});
+test("Frío del día se actualiza con el servidor antes de imprimir (0.3.104)",()=>{
+ const source=read("control-cargas-prueba3.html");
+ assert.ok(source.includes("if(soloFrio&&!await actualizarAntesDelFrio())return;"));
+ assert.ok(source.includes("res=await panelSync.sincronizar()"));
 });
