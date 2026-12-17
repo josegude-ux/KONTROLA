@@ -1,4 +1,4 @@
 {
-  "version": "0.3.93",
-  "notes": "VISURA PREPARA 0.3.93: un solo «← Volver» arriba a la izquierda que vuelve a la pantalla anterior en todas las pantallas, también dentro de Hojas de carga (ordenador, tablet y iPhone); desaparecen los «Volver a cargas». En iPhone la cabecera queda visible encima de la carga. La flecha atrás del navegador y el gesto atrás del móvil hacen lo mismo."
+  "version": "0.3.94",
+  "notes": "VISURA PREPARA 0.3.94: «Informe de preparadores» en el panel de cargas (responsable y administración): kilos, cajas, botellas, barriles, otros bultos y % del total de bultos de cada preparador en el día de trabajo, con gráfica, Imprimir y Guardar PDF."
 }
