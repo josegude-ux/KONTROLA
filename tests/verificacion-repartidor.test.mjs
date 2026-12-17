@@ -31,3 +31,9 @@ test("el panel solo sube cabeceras nuevas o cambiadas",async()=>{
  assert.equal(f[0].firma,"JUAN||A|CORUÑA");
  assert.equal(f[1].destino,"FERROL");
 });
+
+test("«Huecos» no es una matrícula",async()=>{
+ const {matriculaDe}=await import("../src/control-cargas-checklist-ui.mjs");
+ assert.equal(matriculaDe({plate:"Huecos"}),"");
+ assert.equal(matriculaDe({plate:"2554JRM"}),"2554JRM");
+});
