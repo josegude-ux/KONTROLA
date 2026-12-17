@@ -16,7 +16,7 @@ test("reconoce la unidad kilogramo en sus formas",()=>{
   for(const t of ["UD","CAJA","PACK","PIEZA",""])assert.ok(!esUnidadKg(t),t);
 });
 
-test("saca solo las líneas en KG, con referencia, kilos decimales y carga; sin devoluciones",()=>{
+test("saca solo las líneas en KG, con referencia, kilos decimales y carga; una línea por cliente; sin devoluciones",()=>{
   const pages=[
     cliente(1,"CLIENTE A","CLI001","LP26-23642",[...linea(210,"PRD0014634","YOGUR FICTICIO PACK","2","PACK"),...linea(227,"PRD0008131","QUESO BARRA /KG","9,34","KG")]),
     cliente(2,"CLIENTE B","CLI002","LP26-23642",[...linea(210,"PRD0008131","QUESO BARRA /KG","4,206","KG"),...linea(227,"PRD0016115","DEV. QUESO KG","-3","KG")]),
@@ -31,7 +31,8 @@ test("saca solo las líneas en KG, con referencia, kilos decimales y carga; sin 
   const r=resumenKilos([...lineas,...extraerLineasKg(pages,"a.pdf")]);
   assert.equal(r.devoluciones,1);
   assert.equal(r.cargas.length,1);
-  assert.deepEqual(r.cargas[0].referencias.map(x=>[x.referencia,x.kilos]),[["PRD0008131",13.546],["PRD0014631",191.18]]);
+  // Una línea por cliente y referencia.
+  assert.deepEqual(r.cargas[0].referencias.map(x=>[x.cliente,x.referencia,x.kilos]),[["CLIENTE A","PRD0008131",9.34],["CLIENTE B","PRD0008131",4.206],["CLIENTE B","PRD0014631",191.18]]);
   assert.equal(r.cargas[0].totalKilos,204.726);
 });
 

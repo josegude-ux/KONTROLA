@@ -217,7 +217,7 @@ export function extraerLineasKg(pages,origen=""){
   return lineas;
 }
 
-// Agrupa por carga → referencia, sumando kilos y guardando el reparto por cliente.
+// Agrupa por carga y da una línea por cliente y referencia (Jose, 17/12: «una línea por cliente»).
 // Quita líneas repetidas (mismo PDF importado dos veces) y aparta devoluciones y cantidades ilegibles.
 export function resumenKilos(lineas){
   const vistas=new Set(),cargas=new Map(),avisos=[];let devoluciones=0;
@@ -227,12 +227,12 @@ export function resumenKilos(lineas){
     if(l.kilos===null||!Number.isFinite(l.kilos)){avisos.push("Cantidad ilegible en "+l.referencia+" ("+l.cliente+")");continue;}
     if(l.kilos<=0){devoluciones++;continue;}
     if(!cargas.has(l.carga))cargas.set(l.carga,{carga:l.carga,ruta:l.ruta,referencias:new Map()});
-    const refs=cargas.get(l.carga).referencias;
-    if(!refs.has(l.referencia))refs.set(l.referencia,{referencia:l.referencia,descripcion:l.descripcion,kilos:0,clientes:[]});
-    const r=refs.get(l.referencia);r.kilos+=l.kilos;r.clientes.push({cliente:l.cliente,kilos:l.kilos});
+    const refs=cargas.get(l.carga).referencias,k=(l.codigoCliente||l.cliente)+"|"+l.referencia;
+    if(!refs.has(k))refs.set(k,{cliente:l.cliente,referencia:l.referencia,descripcion:l.descripcion,kilos:0,orden:refs.size});
+    refs.get(k).kilos+=l.kilos;
   }
   const lista=[...cargas.values()].map(c=>{
-    const referencias=[...c.referencias.values()].map(r=>({...r,kilos:Math.round(r.kilos*1000)/1000})).sort((a,b)=>a.descripcion.localeCompare(b.descripcion,"es"));
+    const referencias=[...c.referencias.values()].map(r=>({...r,kilos:Math.round(r.kilos*1000)/1000})).sort((a,b)=>a.orden-b.orden);
     return {carga:c.carga,ruta:c.ruta,referencias,totalKilos:Math.round(referencias.reduce((t,r)=>t+r.kilos,0)*1000)/1000};
   });
   return {cargas:lista,devoluciones,avisos};
@@ -240,10 +240,10 @@ export function resumenKilos(lineas){
 
 const fmtKg=n=>Number(n).toLocaleString("es-ES",{minimumFractionDigits:0,maximumFractionDigits:3});
 
-// Hoja A4 para imprimir: por cada carga, una tabla con referencia, descripción y kilos (suma de todos sus clientes).
+// Hoja A4 para imprimir: por cada carga, una línea por cliente y referencia con sus kilos.
 export function htmlListadoKilos(resumen,{fecha=new Date()}={}){
   const e=escaparHtml;
-  const bloques=resumen.cargas.map(c=>`<section class="carga"><h2>${e(c.ruta)} · Carga ${e(c.carga)} <span>${fmtKg(c.totalKilos)} kg</span></h2><table><thead><tr><th>Referencia</th><th>Descripción</th><th class="n">Kilos</th><th class="ok">✓</th></tr></thead><tbody>${c.referencias.map(r=>`<tr><td>${e(r.referencia)}</td><td>${e(r.descripcion)}</td><td class="n">${fmtKg(r.kilos)}</td><td class="ok"></td></tr>`).join("")}</tbody><tfoot><tr><td colspan="2">Total ${c.referencias.length} referencia${c.referencias.length===1?"":"s"}</td><td class="n">${fmtKg(c.totalKilos)}</td><td></td></tr></tfoot></table></section>`).join("");
+  const bloques=resumen.cargas.map(c=>`<section class="carga"><h2>${e(c.ruta)} · Carga ${e(c.carga)} <span>${fmtKg(c.totalKilos)} kg</span></h2><table><thead><tr><th>Cliente</th><th>Referencia</th><th>Descripción</th><th class="n">Kilos</th><th class="ok">✓</th></tr></thead><tbody>${c.referencias.map(r=>`<tr><td class="cl">${e(r.cliente)}</td><td>${e(r.referencia)}</td><td>${e(r.descripcion)}</td><td class="n">${fmtKg(r.kilos)}</td><td class="ok"></td></tr>`).join("")}</tbody><tfoot><tr><td colspan="3">Total ${c.referencias.length} línea${c.referencias.length===1?"":"s"}</td><td class="n">${fmtKg(c.totalKilos)}</td><td></td></tr></tfoot></table></section>`).join("");
   const vacio=resumen.cargas.length?"":`<p class="vacio">No hay ninguna línea en kilogramos en las hojas elegidas.</p>`;
   return `<!doctype html><html lang="es"><meta charset="utf-8"><title>Listado de kilos</title><style>
 @page{size:A4 portrait;margin:12mm}*{box-sizing:border-box}body{font:12px Arial,Helvetica,sans-serif;color:#111;margin:0}
@@ -260,7 +260,7 @@ export async function generarPdfListadoKilos(resumen,{pdfLib=null,fecha=new Date
   const doc=await PDFDocument.create();doc.setTitle("Listado de kilos");doc.setCreator("VISURA PREPARA");
   const normal=await doc.embedFont(StandardFonts.Helvetica),negrita=await doc.embedFont(StandardFonts.HelveticaBold);
   const M=34,W=A4.ancho,H=A4.alto,rojo=rgb(...ROJO),gris=rgb(.55,.55,.55);
-  const xRef=M,xDesc=M+80,xKg=W-M-40,xOk=W-M-26;
+  const xCli=M,xRef=M+150,xDesc=M+222,xKg=W-M-40,xOk=W-M-26;
   let page,y;
   const nueva=()=>{page=doc.addPage([W,H]);y=H-M;};
   const recortar=(t,font,size,ancho)=>{t=textoImprimible(t,font);while(t&&font.widthOfTextAtSize(t,size)>ancho)t=t.slice(0,-1);return t;};
@@ -276,8 +276,9 @@ export async function generarPdfListadoKilos(resumen,{pdfLib=null,fecha=new Date
     y-=19;page.drawLine({start:{x:M,y},end:{x:W-M,y},thickness:1.5,color:rojo});y-=4;
     for(const r of c.referencias){
       sitio(18);
-      page.drawText(r.referencia,{x:xRef,y:y-12,size:10,font:normal});
-      page.drawText(recortar(r.descripcion,normal,10,xKg-xDesc-60),{x:xDesc,y:y-12,size:10,font:normal});
+      page.drawText(recortar(r.cliente,negrita,9,xRef-xCli-6),{x:xCli,y:y-12,size:9,font:negrita});
+      page.drawText(r.referencia,{x:xRef,y:y-12,size:9,font:normal});
+      page.drawText(recortar(r.descripcion,normal,9,xKg-xDesc-50),{x:xDesc,y:y-12,size:9,font:normal});
       const kg=fmtKg(r.kilos);page.drawText(kg,{x:xKg+10-negrita.widthOfTextAtSize(kg,12),y:y-12,size:12,font:negrita});
       page.drawRectangle({x:xOk,y:y-14,width:12,height:12,borderColor:gris,borderWidth:.8});
       y-=17;page.drawLine({start:{x:M,y:y+2},end:{x:W-M,y:y+2},thickness:.4,color:rgb(.8,.8,.8)});
