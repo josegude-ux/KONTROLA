@@ -27,6 +27,11 @@ export function datosReparto(load){
  const equipo=[pareceNombre(conductor)||load?.origen!=="servidor"||load?.cabeceraCompartida?conductor:"",String(load?.companion||"").trim()].filter(Boolean).join(" / ");
  return {repartidor:equipo?apodosEquipo(equipo):"",observaciones:String(load?.observations||load?.observaciones||"").replace(/\s+/g," ").trim()};
 }
+// Una matrícula siempre lleva números: si el PDF no la trae, el lector coge la palabra siguiente («Huecos»).
+export function matriculaDe(load){
+ return [load?.plate,load?.matricula,String(load?.truck||"").replace(/^CR/i,"")].map(v=>String(v||"").trim())
+  .find(v=>/\d/.test(v)&&!/^huecos/i.test(v))||"";
+}
 const MODE_KEY="visura_prepara_verificacion_modo_v1";
 // Buscador de artículos dentro de una carga: descripción, código o ubicación, sin tildes ni mayúsculas.
 const normalizar=v=>String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es-ES").trim();
@@ -471,12 +476,12 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
       const quien=(state==="iniciada"||state==="controlada")&&fila?.operario_nombre?String(fila.operario_nombre):"";
       const label={"pendiente":"Pendiente","iniciada":"Iniciada","controlada":"Controlada","en-proceso":"En proceso","finalizada":"Finalizada"}[state];
       const symbol={"pendiente":"◷","iniciada":"▶","controlada":"✓","en-proceso":"↻","finalizada":"✓"}[state];
-      const plate=String(load.plate||load.matricula||"").trim();
+      const plate=matriculaDe(load);
       // En «Incidencias de cargas» la tarjeta no abre la verificación: solo se usa el botón «Incidencias».
       return (reparto?'<div class="cc-load-card cc-load-card--solo cc-load-card--'+state+'" data-state="'+state+'" role="group" aria-label="'+esc("Carga "+load.id+"; matrícula "+(plate||"no indicada")+"; "+label)+'">':'<button type="button" class="cc-load-card cc-load-card--'+state+'" data-state="'+state+'" data-load="'+esc(load.id)+
        '" aria-label="'+esc("Abrir carga "+load.id+"; matrícula "+(plate||"no indicada")+"; "+label+(quien?" por "+quien:"")+"; "+summary.checked+" de "+summary.total+" comprobadas")+'">')+
        '<span class="cc-load-main"><strong class="cc-load-id">'+esc(load.id)+'</strong>'+
-        '<span class="cc-load-plate"><small>MATRÍCULA</small><strong>'+esc(plate||"No indicada")+'</strong></span>'+
+        '<span class="cc-load-plate"><small>MATRÍCULA</small><strong>'+esc(plate||"Sin matrícula")+'</strong></span>'+
         // 17/12 Jose: las observaciones de la hoja, debajo de la matrícula.
         (datosReparto(load).observaciones?'<span class="cc-load-obs">'+esc(datosReparto(load).observaciones)+'</span>':"")+'</span>'+
        '<span class="cc-load-info"><span class="cc-load-state"><span aria-hidden="true">'+symbol+'</span> '+label+'</span>'+
@@ -568,7 +573,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
    const modes=[["list","Lista"],["single","Uno a uno"]].map(([value,label])=>
     '<button type="button" class="cc-menu-option" role="menuitemradio" aria-checked="'+(viewMode===value)+
     '" data-mode="'+value+'">'+label+'</button>').join("");
-   const plate=String(load.plate||load.matricula||"").trim()||"Matrícula no indicada";
+   const plate=matriculaDe(load)||"Sin matrícula";
    const filterLabel={all:"Todas",pending:"Pendientes",incident:"Incidencias"}[filter]||"Todas";
    const viewLabel=viewMode==="single"?"Uno a uno":"Lista";
    const toolbar='<div class="cc-toolbar'+(FEATURES.sticky?" is-sticky":"")+'">'+
