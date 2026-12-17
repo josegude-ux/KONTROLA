@@ -1,4 +1,4 @@
 {
-  "version": "0.3.110",
-  "notes": "VISURA PREPARA 0.3.110: el supervisor (responsable o administrador) vuelve a ver «Cambiar operario» al abrir una carga del panel, tanto desde Preparación como desde Operaciones. Solo se puede cambiar mientras la carga está en preparación; si no, la pantalla explica por qué."
+  "version": "0.3.111",
+  "notes": "VISURA PREPARA 0.3.111: si una carga se vuelve a subir con un PDF nuevo, Control de Cargas deja verificarla con la hoja nueva en vez de bloquearla. Lo ya comprobado que no cambia se conserva y lo cambiado vuelve a pendiente, con aviso. Se comparte con todos los móviles."
 }

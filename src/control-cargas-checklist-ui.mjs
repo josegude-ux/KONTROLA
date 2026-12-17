@@ -566,10 +566,13 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
    const allowed=verificationAllowed(load)&&!stale&&!faltaPrep;
    const avisoPrep=faltaPrep?'<div class="cc-sin-prep" role="alert"><p>'+(prepCargada?'Para verificar esta carga hay que elegir el preparador.':'Comprobando el preparador de la carga…')+'</p>'+
     (prepCargada&&elegirPreparador?'<button type="button" data-elegir-prep>👷 Elegir preparador</button>':"")+'</div>':"";
+   const cambio=review.hojaCambiada&&!review.closedAt?review.hojaCambiada:null;
    const warning=stale
     ?"La hoja de origen ha cambiado. Esta revisión queda bloqueada para evitar validar cantidades anteriores."
     :!verificationAllowed(load)
-     ?"La extracción de PRUEBA_3 no está verificada. Revisa la hoja original antes de continuar.":"";
+     ?"La extracción de PRUEBA_3 no está verificada. Revisa la hoja original antes de continuar."
+     :cambio&&(cambio.descartadas||cambio.estabaCerrada)
+      ?"La hoja se ha vuelto a subir con cambios. Se verifica con la hoja nueva: "+(cambio.conservadas?cambio.conservadas+" líneas que no cambian siguen comprobadas":"no se ha conservado ninguna línea")+(cambio.descartadas?" y "+cambio.descartadas+" vuelven a pendiente":"")+".":"";
    const groups=new Map();
    load.products.forEach((product,index)=>{
     const key=FEATURES.groups?aisleOf(product):"ARTÍCULOS";
@@ -647,7 +650,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
     :viewMode==="single"
      ?buildOneByOne(load,review,summary,allowed,toast)
      :'<div class="cc-groups" id="ccLines">'+sections.join("")+'</div>';
-   set(avisoPrep+(warning?'<p role="alert" class="status error">'+esc(warning)+'</p>':"")+
+   set(avisoPrep+(warning?'<p role="alert" class="status '+(stale||!verificationAllowed(load)?'error':'warn')+'">'+esc(warning)+'</p>':"")+
     (review.closedAt?'<p class="status">Revisión cerrada: '+esc(review.closedAt)+'</p>':"")+
     toolbar+
     (()=>{const d=datosReparto(load);return finalReviewOpen?"":'<div class="cc-reparto">'+
