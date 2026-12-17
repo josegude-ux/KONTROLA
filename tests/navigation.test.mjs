@@ -101,7 +101,7 @@ test("La navegación conserva los accesos previos y los regresos al submenú",()
 
 test("La versión y el caché están preparados para instalar nuevas pantallas",()=>{
   const version=JSON.parse(read("version.json")).version;
-  assert.equal(version,"0.3.90");
+  assert.equal(version,"0.3.91");
   assert.equal(JSON.parse(read("package.json")).version,version);
   assert.equal(JSON.parse(read("package-lock.json")).version,version);
   assert.ok(read("src/config.mjs").includes(`APP_VERSION="${version}"`));
@@ -310,7 +310,7 @@ test("los PDF leídos se muestran solo durante la sesión y se mantienen al refr
  assert.match(app,/id\.textContent=r\.codigo\+\(observaciones\?" - "\+observaciones:""\)/);
 });
 
-test("0.3.90: volver desde Hojas de carga con sesión guardada no enseña usuario y contraseña",()=>{
+test("0.3.89: volver desde Hojas de carga con sesión guardada no enseña usuario y contraseña",()=>{
  const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
  const css=readFileSync(new URL("../styles.css",import.meta.url),"utf8");
  const app=readFileSync(new URL("../src/app.mjs",import.meta.url),"utf8");
@@ -339,4 +339,8 @@ test("0.3.90: permisos del panel: operario sin importar, imprimir en bloque, cop
   assert.match(panel,new RegExp('class="solo-resp [^"]*"[^>]*'+id),id);
  assert.ok(panel.includes("document.body.dataset.rol=perfil.rol"));
  assert.ok(!/class="solo-resp[^"]*"[^>]*id="(p3Controlled|detailReport)"/.test(panel),"el operario conserva Carga controlada y Generar listado");
+});
+
+test("0.3.91: en móvil los filtros del panel de cargas no se quedan fijos",()=>{
+ assert.ok(read("control-cargas-prueba3.html").includes("@media(max-width:900px){.prep-tools{position:static}}"));
 });

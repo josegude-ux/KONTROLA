@@ -180,6 +180,8 @@ body{background:#f2f5f8;color:#142d43}
 #p3StandaloneHead h1{font-size:clamp(21px,2.1vw,29px);letter-spacing:-.7px;margin-top:3px}
 main.wrap{max-width:none;padding:17px 32px 28px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"toolbar" "version" "feedback" "metrics" "validation" "daily" "prep" "loads" "foot";align-items:start;gap:0}
 .prep-tools{position:sticky;top:8px;z-index:20;box-shadow:0 4px 14px #163b5612}
+/* 0.3.91: en móvil los filtros ya no se quedan fijos (tapaban media pantalla). */
+@media(max-width:900px){.prep-tools{position:static}}
 main.wrap>.toolbar{grid-area:toolbar;align-items:center;margin-bottom:8px}
 main.wrap>.toolbar h2{font-size:19px;color:#163b56}
 main.wrap>.toolbar .muted{font-size:12px}
