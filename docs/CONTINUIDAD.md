@@ -4,6 +4,8 @@
 
 > **16/12/2026 · 0.3.71 (rama `feat/controlar-cargas-en-bloque-20261216`, BORRADOR pendiente de OK).** Panel de hojas de carga: botón «✓ Carga controlada (n)» junto a «Preparación + frío» que cierra con una sola confirmación las cargas seleccionadas y visibles no finalizadas (`controlledMany` en `src/prueba3-tiempos.mjs`, mismo RPC `visura_p3_comando` tipo «controlada» que el botón individual). Sin cambios en Supabase. Reversión: revertir el commit.
 
+> **17/12/2026 · 0.3.97 (rama `fix/cabecera-impresion-cortada-20261217`, BORRADOR pendiente de OK).** Impresión de cargas: el renglón «APODO: MATRÍCULA» y «DESTINO» salía cortado (top:-5mm fuera del folio). Ahora la hoja original baja 10 mm (máx. 259 mm) y el renglón va en ese hueco, sin cortarse ni tapar la casilla del transportista. `plateOf` ignora «Huecos» y textos sin números (el PDF sin matrícula).
+
 > **17/12/2026 · 0.3.96 (rama `feat/control-cargas-servidor-20261217`, BORRADOR pendiente de OK).** Control de Cargas lee las cargas publicadas de los últimos 7 días desde `kontrola_cargas` (productos ya guardados al publicar) y las une con las del móvil (`src/control-cargas-servidor.mjs`): misma hoja → la del móvil; distinta → la del servidor. Destino: ajuste manual del panel o `visura_p3_cargas.ruta`; sin destino → Coruña. Sin cambios en Supabase. Reversión: cerrar la PR.
 
 > **17/12/2026 · 0.3.95 (rama `feat/vuelta-de-reparto-20261217`, publicada con OK de Jose).** Control de Cargas con dos pestañas: «Verificación de cargas» (día de trabajo, cambia a las 12:00) e «Incidencias de cargas» (fecha de hoy en Madrid, `fechaHoy`), para encontrar las cargas que vuelven del reparto; en Incidencias la tarjeta no abre la verificación (solo botón «Incidencias»). Sin Supabase. Reversión: cerrar la PR.
