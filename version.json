@@ -1,4 +1,4 @@
 {
-  "version": "0.3.105",
-  "notes": "VISURA PREPARA 0.3.105: el buscador «Buscar carga» del panel de cargas (LP, ruta o matrícula) tiene una cruz ✕ para borrar lo escrito de un toque, también en iPhone."
+  "version": "0.3.106",
+  "notes": "VISURA PREPARA 0.3.106: Control de Cargas filtra Coruña/Ferrol igual que el panel en todos los móviles (el panel comparte el destino de cada hoja, incluido el del camión) y las observaciones se suben de todas las hojas del panel. Quitado el dibujo del camión junto al repartidor. En cada tarjeta, las observaciones van debajo de la matrícula y el recuento queda solo en números (p. ej. 3/12). Las cargas sin matrícula ponen «Sin matrícula» en vez de «Huecos»."
 }

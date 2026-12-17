@@ -18,10 +18,11 @@ test("Verificación: solo el cierre real muestra Finalizada",()=>{
  assert.equal(estadoTarjetaVerificacion({closedAt:null},{checked:0,total:72}),"pendiente");
 });
 test("Tarjetas: matrícula de PRUEBA_3 visible y buscable, nunca una matrícula de ejemplo",()=>{
- assert.match(ui,/String\(load\.plate\|\|load\.matricula\|\|""\)/);
+ // 0.3.106: la matrícula sale de matriculaDe (ignora «Huecos»); sin matrícula se dice «Sin matrícula».
+ assert.match(ui,/load\?\.plate,load\?\.matricula/);
  assert.match(ui,/class="cc-load-plate"/);
- assert.match(ui,/load\.plate\|\|load\.matricula/);
- assert.match(ui,/No indicada/);
+ assert.match(ui,/const plate=matriculaDe\(load\)/);
+ assert.match(ui,/Sin matrícula/);
  assert.doesNotMatch(ui,/4863JPP|2554JRM|4686FRG/);
 });
 test("Tarjetas: estados con etiquetas y colores, gesto seguro, sin nuevas escrituras",()=>{

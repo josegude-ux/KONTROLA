@@ -25,8 +25,15 @@ test("cabecera compartida del servidor completa la carga",async()=>{
 });
 test("el panel solo sube cabeceras nuevas o cambiadas",async()=>{
  const {cabecerasParaEnviar}=await import("../src/prueba3-panel-sync.mjs");
- const locales=[{id:"LP26-10001",driver:"JUAN",observations:"A"},{id:"LP26-10002",driver:"ANA"},{id:"XX",driver:"Z"},{id:"LP26-10003"}];
- const f=cabecerasParaEnviar(locales,{"LP26-10002":"ANA||"});
- assert.deepEqual(f.map(x=>x.codigo),["LP26-10001"]);
- assert.equal(f[0].firma,"JUAN||A");
+ const locales=[{id:"LP26-10001",driver:"JUAN",observations:"A"},{id:"LP26-10002",driver:"ANA"},{id:"XX",driver:"Z"},{id:"LP26-10003",truck:"FR01"}];
+ const f=cabecerasParaEnviar(locales,{"LP26-10002":"ANA|||CORUÑA"});
+ assert.deepEqual(f.map(x=>x.codigo),["LP26-10001","LP26-10003"]);
+ assert.equal(f[0].firma,"JUAN||A|CORUÑA");
+ assert.equal(f[1].destino,"FERROL");
+});
+
+test("«Huecos» no es una matrícula",async()=>{
+ const {matriculaDe}=await import("../src/control-cargas-checklist-ui.mjs");
+ assert.equal(matriculaDe({plate:"Huecos"}),"");
+ assert.equal(matriculaDe({plate:"2554JRM"}),"2554JRM");
 });
