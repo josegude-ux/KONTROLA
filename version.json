@@ -1,4 +1,4 @@
 {
-  "version": "0.3.111",
-  "notes": "VISURA PREPARA 0.3.111: si una carga se vuelve a subir con un PDF nuevo, Control de Cargas deja verificarla con la hoja nueva en vez de bloquearla. Lo ya comprobado que no cambia se conserva y lo cambiado vuelve a pendiente, con aviso. Se comparte con todos los móviles."
+  "version": "0.3.112",
+  "notes": "VISURA PREPARA 0.3.112: en Control de Cargas el operario de la carga sale en la tarjeta en todos los estados (también en proceso, pendiente y finalizada), no solo en las iniciadas y controladas."
 }
