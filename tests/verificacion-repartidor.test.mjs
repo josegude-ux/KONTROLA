@@ -16,3 +16,17 @@ test("al combinar con el servidor se conservan repartidor y observaciones del pa
  const [c]=combinarCargas([local],[srv]);
  assert.equal(c.driver,"JUAN PEREZ");assert.equal(c.observations,"OJO");
 });
+
+test("cabecera compartida del servidor completa la carga",async()=>{
+ const {conCabecera}=await import("../src/control-cargas-servidor.mjs");
+ const c=conCabecera({id:"LP26-1",driver:"CC0",origen:"servidor"},{repartidor:"JUAN PEREZ",acompanante:"ANA LOPEZ",observaciones:"OJO"});
+ const d=datosReparto(c);
+ assert.equal(d.observaciones,"OJO");assert.ok(d.repartidor.includes(" / "));
+});
+test("el panel solo sube cabeceras nuevas o cambiadas",async()=>{
+ const {cabecerasParaEnviar}=await import("../src/prueba3-panel-sync.mjs");
+ const locales=[{id:"LP26-10001",driver:"JUAN",observations:"A"},{id:"LP26-10002",driver:"ANA"},{id:"XX",driver:"Z"},{id:"LP26-10003"}];
+ const f=cabecerasParaEnviar(locales,{"LP26-10002":"ANA||"});
+ assert.deepEqual(f.map(x=>x.codigo),["LP26-10001"]);
+ assert.equal(f[0].firma,"JUAN||A");
+});

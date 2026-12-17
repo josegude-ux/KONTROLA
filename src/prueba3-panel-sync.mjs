@@ -45,6 +45,23 @@ export function seleccionarCargasParaDescargar(rows,localLoads,{normalizar=s=>St
  }
  return out;
 }
+// Cabecera de cada hoja (repartidor, acompañante y observaciones) que hay que subir al servidor
+// para que la verificación física la vea en todos los móviles. Solo lo nuevo o cambiado.
+const limpio=(v,max)=>String(v??"").replace(/\s+/g," ").trim().slice(0,max);
+export function cabecerasParaEnviar(locales,enviadas={},{max=200}={}){
+ const out=[];
+ for(const r of Array.isArray(locales)?locales:[]){
+  const codigo=String(r?.id||"");
+  if(!CODE.test(codigo))continue;
+  const fila={codigo,repartidor:limpio(r.driver,200),acompanante:limpio(r.companion,200),observaciones:limpio(r.observations,1000)};
+  if(!fila.repartidor&&!fila.acompanante&&!fila.observaciones)continue;
+  const firma=fila.repartidor+"|"+fila.acompanante+"|"+fila.observaciones;
+  if(enviadas[codigo]===firma)continue;
+  out.push({...fila,firma});
+  if(out.length>=max)break;
+ }
+ return out;
+}
 export function resumenRonda(res){
  const n=res.importadas||0,e=res.enviadas||0,partes=[];
  if(n)partes.push(n===1?"Recibida 1 carga del servidor.":"Recibidas "+n+" cargas del servidor.");
@@ -196,6 +213,20 @@ export function crearSincronizacionPanel({getLoads,importar,notice=()=>{},render
    if(ajustes.aplicar(a.codigo,a.cambios))res.ajustesRecibidos++;
   }
  }
+ // ---- Cabeceras (repartidor y observaciones) ----
+ const almacenLocal=(()=>{try{return typeof localStorage!=="undefined"?localStorage:null;}catch{return null;}})();
+ const CLAVE_CAB="visura_p3_cabeceras_enviadas_"+almacen;
+ async function enviarCabeceras(res){
+  let enviadas={};
+  try{enviadas=JSON.parse(almacenLocal?.getItem(CLAVE_CAB)||"{}")||{};}catch{}
+  const filas=cabecerasParaEnviar(getLoads(),enviadas);
+  if(!filas.length||detenido)return;
+  const {error}=await db.rpc("visura_p3_guardar_cabeceras",{p_almacen:almacen,p_filas:filas.map(({firma,...f})=>f)});
+  if(error)throw error;
+  for(const f of filas)enviadas[f.codigo]=f.firma;
+  try{almacenLocal?.setItem(CLAVE_CAB,JSON.stringify(enviadas));}catch{}
+  res.cabecerasEnviadas=filas.length;
+ }
  // ---- Hojas impresas ----
  let impresasServidor=new Map();
  function leerColaImp(){
@@ -325,6 +356,7 @@ export function crearSincronizacionPanel({getLoads,importar,notice=()=>{},render
    }
    try{await enviarPendientes(res,desde);}catch(err){res.errores.push("envío: "+String(err?.message||err));}
    try{await enviarAjustes(res);await recibirAjustes(res);}catch(err){res.errores.push("ajustes: "+String(err?.message||err));}
+   try{await enviarCabeceras(res);}catch(err){res.errores.push("cabeceras: "+String(err?.message||err));}
    if(impresiones){try{await enviarImpresiones(res);res.impresionesLeidas=await recibirImpresiones();}catch(err){res.errores.push("impresiones: "+String(err?.message||err));}}
    if(res.importadas||res.ajustesRecibidos||res.impresionesLeidas)render();
    const texto=resumenRonda(res);
