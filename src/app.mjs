@@ -788,13 +788,15 @@ async function openPrueba3Cargas(parent="homeView"){
     if(/iPhone|iPad|iPod/.test(navigator.userAgent)){
       const standalone=new URL("./control-cargas-prueba3.html",location.href);
       standalone.searchParams.set("visura_scope",scope);
+      standalone.searchParams.set("modo",fromPrep?"preparacion":"control");
       window.location.assign(standalone.href);
       return;
     }
     const frame=$("prueba3Frame");
-    if(frame.dataset.scope!==scope){
-      frame.dataset.scope=scope;
-      frame.src="./control-cargas-prueba3.html?visura_scope="+scope;
+    const modo=fromPrep?"preparacion":"control";
+    if(frame.dataset.scope!==scope||frame.dataset.modo!==modo){
+      frame.dataset.scope=scope;frame.dataset.modo=modo;
+      frame.src="./control-cargas-prueba3.html?visura_scope="+scope+"&modo="+modo;
     }
     void enviarEstadosCargasPrueba3();
   }catch(error){global("Error al abrir Control de Cargas: "+String(error?.message||error),"error");}
