@@ -622,13 +622,17 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
    const plate=matriculaDe(load)||"Sin matrícula";
    const filterLabel={all:"Todas",pending:"Pendientes",incident:"Incidencias"}[filter]||"Todas";
    const viewLabel=viewMode==="single"?"Uno a uno":"Lista";
+   // 17/12 Jose: el aviso «Artículo comprobado» sale encima del buscador, sin mover el botón de verificar.
+   const toast=FEATURES.pending&&undo?.loadId===load.id
+    ?'<div class="cc-toast" role="status"><span>✓ Artículo comprobado</span><button type="button" data-undo>Deshacer</button></div>'
+    :"";
    const toolbar='<div class="cc-toolbar'+(FEATURES.sticky?" is-sticky":"")+'">'+
     '<div class="cc-heading"><strong class="cc-plate" aria-label="Matrícula del camión">'+esc(plate)+
     '</strong><span class="cc-load-id">'+esc(load.id)+'</span>'+(preparador?'<span class="cc-load-prep">👷 '+esc(preparador)+'</span>':"")+'</div>'+
     '<div class="cc-progress"><strong>'+summary.checked+'/'+summary.total+
     ' comprobadas · '+summary.incidents+' incidencias</strong></div>'+
     '<div class="cc-article-search"><input id="ccArticulo" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Buscar artículo: nombre, código o ubicación" aria-label="Buscar artículo en esta carga" value="'+esc(articulo)+'">'+
-     (buscando?'<button type="button" id="ccArticuloBorrar" aria-label="Borrar búsqueda">✕</button>':"")+'</div>'+
+     (buscando?'<button type="button" id="ccArticuloBorrar" aria-label="Borrar búsqueda">✕</button>':"")+(finalReviewOpen?"":toast)+'</div>'+
     '<div class="cc-menu-row" role="group" aria-label="Controles de verificación física">'+
      '<div class="cc-menu" data-cc-menu="filter">'+
       '<button type="button" class="cc-menu-trigger" data-menu-toggle="filter" aria-haspopup="menu" aria-controls="cc-menu-filter" aria-expanded="'+(openMenu==="filter")+'">Filtro: '+esc(filterLabel)+' <span aria-hidden="true">▾</span></button>'+
@@ -640,15 +644,12 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
       '<button type="button" class="cc-menu-trigger" data-menu-toggle="history" aria-haspopup="dialog" aria-controls="cc-menu-history" aria-expanded="'+(openMenu==="history")+'"><span class="cc-solo-ancho">Últimos 5 movimientos</span><span class="cc-solo-movil">Movimientos</span> <span aria-hidden="true">▾</span></button>'+
       '<div id="cc-menu-history" class="cc-menu-popup cc-menu-popup--history" role="region" aria-label="Últimos cinco movimientos"'+(openMenu==="history"?"":' hidden')+'>'+
        renderHistory(load,review,allowed)+'</div></div></div></div>';
-   const toast=FEATURES.pending&&undo?.loadId===load.id
-    ?'<div class="cc-toast" role="status"><span>✓ Artículo comprobado</span><button type="button" data-undo>Deshacer</button></div>'
-    :"";
    const body=finalReviewOpen
     ?renderFinalReview(load,review,summary,allowed)
     :buscando
      ?resultados
     :viewMode==="single"
-     ?buildOneByOne(load,review,summary,allowed,toast)
+     ?buildOneByOne(load,review,summary,allowed,"")
      :'<div class="cc-groups" id="ccLines">'+sections.join("")+'</div>';
    set(avisoPrep+(warning?'<p role="alert" class="status '+(stale||!verificationAllowed(load)?'error':'warn')+'">'+esc(warning)+'</p>':"")+
     (review.closedAt?'<p class="status">Revisión cerrada: '+esc(review.closedAt)+'</p>':"")+
@@ -659,7 +660,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
     body+
     (!finalReviewOpen&&viewMode==="list"?'<button type="button" class="cc-final-entry" data-final-open>'+
      (review.closedAt?"Ver revisión final":"Revisión final antes de cerrar")+'</button>':"")+
-    '<p id="ccMessage" role="status" class="status"></p>'+(!finalReviewOpen&&viewMode==="list"?toast:""));
+    '<p id="ccMessage" role="status" class="status"></p>');
    updateStickyOffset();
    const campoArticulo=root.querySelector("#ccArticulo");
    if(campoArticulo){

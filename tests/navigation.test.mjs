@@ -101,7 +101,7 @@ test("La navegación conserva los accesos previos y los regresos al submenú",()
 
 test("La versión y el caché están preparados para instalar nuevas pantallas",()=>{
   const version=JSON.parse(read("version.json")).version;
-  assert.equal(version,"0.3.113");
+  assert.equal(version,"0.3.114");
   assert.equal(JSON.parse(read("package.json")).version,version);
   assert.equal(JSON.parse(read("package-lock.json")).version,version);
   assert.ok(read("src/config.mjs").includes(`APP_VERSION="${version}"`));
@@ -360,7 +360,7 @@ test("0.3.93: un solo «Volver» arriba también dentro del panel de cargas",()=
  assert.ok(app.includes('history.pushState({visuraAtras:true},"",location.href)'),"flecha atrás del navegador");
 });
 
-test("0.3.113: «Cambiar operario» visible para el supervisor en Preparación y en Operaciones",()=>{
+test("0.3.114: «Cambiar operario» visible para el supervisor en Preparación y en Operaciones",()=>{
  const panel=read("control-cargas-prueba3.html");
  assert.ok(panel.includes('<button class="solo-resp btn light" type="button" id="p3Reassign"'),"solo responsable/administrador, en los dos modos");
  assert.ok(panel.includes("$('p3ReassignHint').textContent="),"explica por qué está desactivado");
