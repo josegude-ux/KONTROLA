@@ -1,7 +1,7 @@
 // Pantalla «Etiquetas de carga»: se eligen una o varias hojas de carga en PDF
 // y se descarga un PDF con las etiquetas (2 por folio, sin repetir clientes).
 // No escribe en el servidor ni guarda nada en el aparato.
-import {extraerCabeceras,quitarDuplicados,generarPdfEtiquetas,nombreArchivoEtiquetas,htmlEtiquetas} from "./etiquetas-carga.mjs";
+import {extraerCabeceras,quitarDuplicados,generarPdfEtiquetas,nombreArchivoEtiquetas,htmlEtiquetas,extraerLineasKg,resumenKilos,htmlListadoKilos,generarPdfListadoKilos} from "./etiquetas-carga.mjs";
 
 let pdfjsPromise;
 function pdfEngine(){
@@ -34,7 +34,7 @@ export async function leerPaginasPdf(file){
 const esIosInstalada=()=>/iPhone|iPad|iPod/i.test(navigator.userAgent||"")&&
   (navigator.standalone===true||window.matchMedia?.("(display-mode: standalone)")?.matches===true);
 
-async function imprimirEnMarco(html){
+async function imprimirEnMarco(html,{ajustar=true}={}){
   document.getElementById("etiquetasPrintFrame")?.remove();
   const frame=document.createElement("iframe");
   frame.id="etiquetasPrintFrame";frame.title="Etiquetas para imprimir";frame.setAttribute("aria-hidden","true");
@@ -44,7 +44,7 @@ async function imprimirEnMarco(html){
   const doc=frame.contentDocument,win=frame.contentWindow;
   if(doc.fonts?.ready)await doc.fonts.ready;
   // Reduce la letra de lo que no quepa en su sitio.
-  doc.querySelectorAll(".et-ruta,.et-cliente,.et-carga").forEach(el=>{
+  if(ajustar)doc.querySelectorAll(".et-ruta,.et-cliente,.et-carga").forEach(el=>{
     let px=parseFloat(win.getComputedStyle(el).fontSize);
     while((el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1||el.getBoundingClientRect().width>el.parentElement.clientWidth)&&px>14){px-=2;el.style.fontSize=px+"px";}
   });
@@ -54,7 +54,8 @@ async function imprimirEnMarco(html){
 export function mountEtiquetasCarga({$}){
   const input=$("etiquetasArchivos"),estado=$("etiquetasEstado"),lista=$("etiquetasLista");
   const generar=$("etiquetasGenerar"),imprimir=$("etiquetasImprimir"),limpiarBtn=$("etiquetasLimpiar");
-  let cabeceras=[],busy=false;
+  const kilosBtn=$("etiquetasKilos"),kilosPdfBtn=$("etiquetasKilosPdf");
+  let cabeceras=[],lineasKg=[],busy=false;
   const setEstado=(texto,nivel="")=>{estado.textContent=texto;estado.className="status "+nivel;};
 
   function pintar(){
@@ -70,10 +71,11 @@ export function mountEtiquetasCarga({$}){
     generar.disabled=busy||!etiquetas.length;
     imprimir.disabled=busy||!etiquetas.length;
     limpiarBtn.disabled=busy||!cabeceras.length;
+    kilosBtn.disabled=busy||!cabeceras.length;kilosPdfBtn.disabled=busy||!cabeceras.length;
     return {etiquetas,duplicadas};
   }
 
-  function reiniciar(){cabeceras=[];input.value="";pintar();setEstado("Elige una o varias hojas de carga en PDF.");}
+  function reiniciar(){cabeceras=[];lineasKg=[];input.value="";pintar();setEstado("Elige una o varias hojas de carga en PDF.");}
 
   input.addEventListener("change",async()=>{
     const files=[...(input.files||[])];
@@ -84,7 +86,9 @@ export function mountEtiquetasCarga({$}){
       for(const [i,file] of files.entries()){
         setEstado("Leyendo "+(i+1)+" de "+files.length+": "+file.name+"…");
         try{
-          const nuevas=extraerCabeceras(await leerPaginasPdf(file),file.name);
+          const paginas=await leerPaginasPdf(file);
+          const nuevas=extraerCabeceras(paginas,file.name);
+          lineasKg.push(...extraerLineasKg(paginas,file.name));
           if(!nuevas.length)sinCabecera.push(file.name);
           cabeceras.push(...nuevas);
         }catch{fallidos.push(file.name);}
@@ -93,6 +97,7 @@ export function mountEtiquetasCarga({$}){
     const {etiquetas,duplicadas}=pintar();
     const partes=[etiquetas.length+" etiqueta"+(etiquetas.length===1?"":"s")+" ("+Math.ceil(etiquetas.length/2)+" folio"+(Math.ceil(etiquetas.length/2)===1?"":"s")+")"];
     if(duplicadas)partes.push(duplicadas+" repetida"+(duplicadas===1?"":"s")+" no se imprime"+(duplicadas===1?"":"n"));
+    const kg=resumenKilos(lineasKg);partes.push(kg.cargas.reduce((n,c)=>n+c.referencias.length,0)+" referencia(s) en kilos");
     if(sinCabecera.length)partes.push("sin clientes en: "+sinCabecera.join(", "));
     if(fallidos.length)partes.push("no se pudo leer: "+fallidos.join(", "));
     setEstado(partes.join(" · "),fallidos.length||sinCabecera.length?"error":"ok");
@@ -134,6 +139,37 @@ export function mountEtiquetasCarga({$}){
     }catch(error){
       if(error?.name!=="AbortError")setEstado("No se pudo imprimir: "+(error?.message||error)+". Prueba con «Descargar PDF de etiquetas».","error");
     }finally{busy=false;pintar();}
+  });
+
+  // Listado de referencias en kilos (Cód. ud.1 = KG) por carga.
+  async function pdfKilos(){const r=resumenKilos(lineasKg);return {r,bytes:await generarPdfListadoKilos(r)};}
+  const nombreKilos=r=>"Kilos_"+(r.cargas.length===1?r.cargas[0].carga:r.cargas.length+"_cargas")+".pdf";
+  kilosPdfBtn.addEventListener("click",async()=>{
+    if(busy||!cabeceras.length)return;busy=true;pintar();
+    try{
+      const {r,bytes}=await pdfKilos();
+      const url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"})),link=document.createElement("a");
+      link.href=url;link.download=nombreKilos(r);document.body.appendChild(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),60000);
+      setEstado("PDF descargado: "+link.download+(r.avisos.length?" · Revisa: "+r.avisos.join("; "):""),r.avisos.length?"error":"ok");
+    }catch(error){setEstado("No se pudo generar el listado de kilos: "+(error?.message||error),"error");}
+    finally{busy=false;pintar();}
+  });
+  kilosBtn.addEventListener("click",async()=>{
+    if(busy||!cabeceras.length)return;busy=true;pintar();
+    try{
+      const r=resumenKilos(lineasKg);
+      if(esIosInstalada()){
+        const file=new File([await generarPdfListadoKilos(r)],nombreKilos(r),{type:"application/pdf"});
+        if(!navigator.share||typeof navigator.canShare==="function"&&!navigator.canShare({files:[file]})){setEstado("Este iPhone no deja imprimir desde la app. Usa «Descargar PDF de kilos».","error");return;}
+        setEstado("En el menú que aparece, elige «Imprimir».","ok");
+        await navigator.share({files:[file],title:"Listado de kilos"});
+      }else{
+        await imprimirEnMarco(htmlListadoKilos(r),{ajustar:false});
+        setEstado("Listado de kilos enviado a imprimir"+(r.avisos.length?" · Revisa: "+r.avisos.join("; "):"")+".",r.avisos.length?"error":"ok");
+      }
+    }catch(error){if(error?.name!=="AbortError")setEstado("No se pudo imprimir el listado de kilos: "+(error?.message||error),"error");}
+    finally{busy=false;pintar();}
   });
 
   limpiarBtn.addEventListener("click",reiniciar);
