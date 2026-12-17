@@ -1,4 +1,4 @@
 {
-  "version": "0.3.89",
-  "notes": "VISURA PREPARA 0.3.89: el botón «← Volver a VISURA» de Hojas de carga vuelve al inicio con la sesión abierta. Mientras se comprueba la sesión se ve «Abriendo VISURA…» en lugar del usuario y contraseña, y un corte breve de red ya no cierra la sesión."
+  "version": "0.3.90",
+  "notes": "VISURA PREPARA 0.3.90: el panel de cargas se divide. Preparación → Preparación de cargas: importar PDF, comprobar el Excel del ERP e imprimir listados, matrículas y hojas de reparto. Operaciones (inicio): solo el control de cargas (Carga controlada, cambiar operario y Cierre del día)."
 }
