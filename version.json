@@ -1,4 +1,4 @@
 {
-  "version": "0.3.87",
-  "notes": "VISURA PREPARA 0.3.87: el panel de hojas de carga se adapta a cada pantalla. En el ordenador cada carga ocupa una franja baja con el estado y los botones en la misma fila (caben el doble de cargas a la vista); en la tablet el estado va en una fila; letra pequeña agrandada."
+  "version": "0.3.88",
+  "notes": "VISURA PREPARA 0.3.88: nuevo botón «Cierre del día» en el panel de cargas (solo responsable y administrador). Resume las cargas del día (controladas, a medias, sin empezar), las incidencias de recepción del turno y lo que falta: sin controlar, sin imprimir y, con el Excel del ERP, lo que falta por meter. Se puede imprimir o guardar en PDF."
 }
