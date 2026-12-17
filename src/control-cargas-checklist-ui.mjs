@@ -511,7 +511,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
       const {review,stale}=getReview(storage,scope,load),summary=reviewSummary(review,load);
       const fila=filaPreparacion(filasPrep,load);
       const state=estadoTarjeta(estadoTarjetaVerificacion(review,summary),fila);
-      const quien=(state==="iniciada"||state==="controlada")&&fila?.operario_nombre?String(fila.operario_nombre):"";
+      const quien=fila?.operario_nombre?String(fila.operario_nombre):"";
       const label={"pendiente":"Pendiente","iniciada":"Iniciada","controlada":"Controlada","en-proceso":"En proceso","finalizada":"Finalizada"}[state];
       const symbol={"pendiente":"◷","iniciada":"▶","controlada":"✓","en-proceso":"↻","finalizada":"✓"}[state];
       const plate=matriculaDe(load);
