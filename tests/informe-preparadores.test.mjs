@@ -39,6 +39,14 @@ test("Informe de preparadores: suma por preparador, % sobre bultos y «Sin prepa
  for(const t of ["RIVADAS","63,0 %","TOTAL","Sin preparador","sin elegir preparador","todo el camión","sin empezar no cuenta"])assert.ok(html.includes(t),t);
 });
 
+test("Solo Coruña: las cargas de Ferrol no cuentan",()=>{
+ const r=resumenPreparadores({dia:"2026-12-17",cargas,preparacion,ferrol:new Set(["LP26-23003"])});
+ assert.deepEqual(r.filas.map(f=>f.nombre),["RIVADAS",SIN_PREPARADOR]);
+ assert.equal(r.total.bultos,150);assert.equal(r.deFerrol,1);
+ const html=informeHTML(r);
+ assert.ok(html.includes("Solo cargas de Coruña")&&html.includes("1 carga de Ferrol no cuenta"));
+});
+
 test("Informe vacío y sin servidor no falla",()=>{
  const r=resumenPreparadores({dia:"2026-12-17",sinServidor:"Sin conexión"});
  assert.equal(r.filas.length,0);
@@ -58,5 +66,6 @@ test("Panel: botón e informe solo para responsable y administración",()=>{
  assert.match(page,/class="solo-control btn light hidden" type="button" id="openPreparadores"/);
  assert.ok(page.includes("$('openPreparadores').classList.remove('hidden')"));
  assert.ok(page.includes("import('./src/informe-preparadores.mjs')"));
+ assert.ok(page.includes("operatingP3Route(r)==='FERROL'")&&page.includes("mixtas,ferrol,sinServidor"));
  assert.ok(readFileSync(new URL("../sw.js",import.meta.url),"utf8").includes('"./src/informe-preparadores.mjs"'));
 });

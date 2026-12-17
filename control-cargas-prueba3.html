@@ -413,7 +413,7 @@ body:not([data-rol="responsable"]):not([data-rol="administrador"]) .solo-resp{di
 <body>
 <header class="head" id="p3StandaloneHead"><div class="brand-row"><a href="./" id="p3BackToVisura" class="p3-back-visura">← Volver a VISURA</a><div class="brand-mark">VISURA <span>PREPARA</span></div><div class="head-context">OPERACIONES · ALMACÉN</div></div><div class="eyebrow">CENTRO DE OPERACIONES LOGÍSTICAS</div><h1>Preparación de cargas</h1></header>
 <main class="wrap">
-<div class="toolbar"><div><h2>Preparación de cargas</h2><div class="muted">Ordenadas por peso · Datos locales de este dispositivo</div></div><div class="stats-toolbar"><button class="solo-resp btn light" type="button" id="openStats">▥ Estadísticas locales anteriores</button><button class="solo-control btn light hidden" type="button" id="openCierre" title="Resumen del turno: cargas controladas, incidencias y lo que falta">📋 Cierre del día</button><button class="solo-control btn light hidden" type="button" id="openPreparadores" title="Kilos, cajas, botellas, barriles y % de bultos de cada preparador en el día">👷 Informe de preparadores</button><label class="solo-resp btn light" for="excelErp" title="Compara el Excel «Panel de cargas» con lo que hay en VISURA">⇄ Comprobar Excel del ERP</label><input id="excelErp" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden"><label class="solo-resp solo-prep btn" for="pdfs">＋ Importar PDF</label><input id="pdfs" type="file" accept="application/pdf,.pdf" multiple class="hidden"></div></div>
+<div class="toolbar"><div><h2>Preparación de cargas</h2><div class="muted">Ordenadas por peso · Datos locales de este dispositivo</div></div><div class="stats-toolbar"><button class="solo-resp btn light" type="button" id="openStats">▥ Estadísticas locales anteriores</button><button class="solo-control btn light hidden" type="button" id="openCierre" title="Resumen del turno: cargas controladas, incidencias y lo que falta">📋 Cierre del día</button><button class="solo-control btn light hidden" type="button" id="openPreparadores" title="Kilos, cajas, botellas, barriles y % de bultos de cada preparador en el día (solo Coruña)">👷 Informe de preparadores</button><label class="solo-resp btn light" for="excelErp" title="Compara el Excel «Panel de cargas» con lo que hay en VISURA">⇄ Comprobar Excel del ERP</label><input id="excelErp" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden"><label class="solo-resp solo-prep btn" for="pdfs">＋ Importar PDF</label><input id="pdfs" type="file" accept="application/pdf,.pdf" multiple class="hidden"></div></div>
 
 <div class="solo-prep notice"><strong id="installedVersion">Hojas de carga</strong> · Una importación, todos los listados.</div>
 <div id="feedback" class="notice" role="status" aria-live="polite">Puedes seleccionar varias hojas de carga desde Archivos o OneDrive.</div>
@@ -1902,7 +1902,7 @@ async function abrirCierre(){
 $('openCierre').addEventListener('click',()=>abrirCierre().catch(e=>notify('No se ha podido preparar el cierre: '+String(e?.message||e),'warn')));
 $('cierreActualizar').addEventListener('click',()=>abrirCierre().catch(e=>notify('No se ha podido actualizar el cierre: '+String(e?.message||e),'warn')));
 $('closeCierre').addEventListener('click',()=>$('cierrePanel').classList.add('hidden'));
-// 0.3.94: informe de preparadores del día de trabajo (Coruña y Ferrol juntos). Solo lectura del servidor.
+// 0.3.94: informe de preparadores del día de trabajo, solo cargas de Coruña. Solo lectura del servidor.
 let prepActual=null;
 async function abrirInformePreparadores(){
  const mod=await import('./src/informe-preparadores.mjs');
@@ -1913,7 +1913,9 @@ async function abrirInformePreparadores(){
  try{datos=await mod.leerDatosInforme(await clienteCierre(),{almacen:'COR_01_COR',dia});}
  catch(error){sinServidor='Sin conexión con el servidor ('+String(error?.message||error).replace(/[.\s]+$/,'')+'): no se puede hacer el informe.';}
  const mixtas=new Set(loads.filter(r=>r.mixedWarehouse).map(r=>r.id));
- prepActual=mod.resumenPreparadores({dia,...datos,mixtas,sinServidor});
+ // Solo Coruña: Ferrol se reconoce en el aparato (camión FR o destino puesto a mano); sin destino = Coruña.
+ const ferrol=new Set([...loads,...(p3Controller?.remoteRows()||[]).map(normalizeP3Remote)].filter(r=>operatingP3Route(r)==='FERROL').map(r=>r.id||r.codigo));
+ prepActual=mod.resumenPreparadores({dia,...datos,mixtas,ferrol,sinServidor});
  $('prepContent').innerHTML=mod.informeHTML(prepActual);$('prepTitulo').textContent=mod.tituloInforme(prepActual);
  $('prepPanel').scrollIntoView({behavior:'smooth',block:'start'});
 }

@@ -1,5 +1,6 @@
 // Informe de preparadores del día · panel de cargas de VISURA PREPARA (solo responsable/admin).
 // Solo LEE datos del servidor: no cambia cargas, tiempos ni preparadores.
+// Solo cargas de CORUÑA (decisión de Jose 17/12): las de Ferrol se dejan fuera.
 // Por cada preparador: cargas, kilos, cajas, botellas, barriles, otros bultos y % del total de bultos del día.
 // Una carga = un preparador (el que eligió el controlador al empezarla). Nunca se reparte entre dos.
 const CODE=/^LP[0-9]{2}-[0-9]{4,6}$/;
@@ -27,8 +28,9 @@ export function bultosPorTipo(productos){
  * dia: 'AAAA-MM-DD' (día de trabajo). cargas: filas de kontrola_cargas del día {codigo,peso_kg,productos}.
  * preparacion: filas de visura_p3_cargas {codigo,estado,operario_nombre,actualizado_en}.
  * mixtas: Set de códigos cuya hoja mezcla almacenes (su peso es el de todo el camión).
+ * ferrol: Set de códigos con destino Ferrol (los sabe el panel por el camión o el destino puesto a mano): no cuentan.
  */
-export function resumenPreparadores({dia="",cargas=[],preparacion=[],mixtas=new Set(),ahora=new Date(),sinServidor=""}={}){
+export function resumenPreparadores({dia="",cargas=[],preparacion=[],mixtas=new Set(),ferrol=new Set(),ahora=new Date(),sinServidor=""}={}){
  const prep=new Map();
  for(const f of preparacion||[]){
   const c=texto(f.codigo);if(!CODE.test(c))continue;
@@ -36,11 +38,12 @@ export function resumenPreparadores({dia="",cargas=[],preparacion=[],mixtas=new 
   if(!prev||String(f.actualizado_en||"")>String(prev.actualizado_en||""))prep.set(c,f);
  }
  const grupos=new Map(),vistos=new Set();
- let sinEmpezar=0;
+ let sinEmpezar=0,deFerrol=0;
  for(const c of cargas||[]){
   const codigo=texto(c.codigo);
   if(!CODE.test(codigo)||vistos.has(codigo))continue;
   vistos.add(codigo);
+  if(ferrol.has(codigo)){deFerrol++;continue;}
   const p=prep.get(codigo);
   const empezada=p&&(p.estado==="en_preparacion"||p.estado==="finalizada");
   if(!empezada){sinEmpezar++;continue;}
@@ -58,7 +61,7 @@ export function resumenPreparadores({dia="",cargas=[],preparacion=[],mixtas=new 
  for(const g of filas)g.pct=total.bultos?g.bultos*100/total.bultos:0;
  // De más a menos bultos; «Sin preparador» siempre al final.
  filas.sort((a,b)=>(a.nombre===SIN_PREPARADOR)-(b.nombre===SIN_PREPARADOR)||b.bultos-a.bultos||a.nombre.localeCompare(b.nombre,"es"));
- return {dia,generado:ahora.toISOString(),sinServidor,filas,total,sinEmpezar};
+ return {dia,generado:ahora.toISOString(),sinServidor,filas,total,sinEmpezar,deFerrol};
 }
 
 // ---------- Presentación ----------
@@ -68,7 +71,7 @@ const n0=n=>String(Math.round(num(n))).replace(/\B(?=(\d{3})+(?!\d))/g,".");
 export const pctTxt=n=>(Math.round(num(n)*10)/10).toLocaleString("es-ES",{minimumFractionDigits:1,maximumFractionDigits:1})+" %";
 const horaES=iso=>{const d=new Date(iso);return Number.isNaN(d.getTime())?"":d.toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});};
 
-export function tituloInforme(r){return "Informe de preparadores · "+fechaES(r.dia);}
+export function tituloInforme(r){return "Informe de preparadores · Coruña · "+fechaES(r.dia);}
 
 function notas(r){
  const out=[];
@@ -76,6 +79,7 @@ function notas(r){
  if(sp)out.push(sp.cargas+(sp.cargas===1?" carga se controló":" cargas se controlaron")+" sin elegir preparador: cuentan en el total pero no se pueden atribuir a nadie.");
  if(r.total.enCurso)out.push(r.total.enCurso+(r.total.enCurso===1?" carga sigue":" cargas siguen")+" en preparación: ya cuentan para su preparador.");
  if(r.total.mixtas)out.push("Kilos: "+r.total.mixtas+(r.total.mixtas===1?" carga lleva":" cargas llevan")+" mercancía de otro almacén y su peso es el de todo el camión (marcado con *).");
+ if(r.deFerrol)out.push(r.deFerrol+(r.deFerrol===1?" carga de Ferrol no cuenta.":" cargas de Ferrol no cuentan."));
  if(r.sinEmpezar)out.push(r.sinEmpezar+(r.sinEmpezar===1?" carga del día sin empezar no cuenta.":" cargas del día sin empezar no cuentan."));
  return out;
 }
@@ -87,7 +91,7 @@ export function informeHTML(r){
  const barras=r.filas.map(f=>'<div class="ip-barra'+(f.nombre===SIN_PREPARADOR?" ip-sin":"")+'"><span class="ip-bn">'+esc(f.nombre)+'</span><span class="ip-bt"><i style="width:'+Math.max(0,Math.min(100,f.pct)).toFixed(1)+'%"></i></span><span class="ip-bp">'+pctTxt(f.pct)+'</span></div>').join("");
  return '<div class="informe-prep">'+
   '<h2 class="ip-titulo">'+esc(tituloInforme(r))+'</h2>'+
-  '<p class="ip-sub">Coruña y Ferrol · Generado el '+esc(horaES(r.generado))+' · % sobre el total de bultos del día</p>'+
+  '<p class="ip-sub">Solo cargas de Coruña · Generado el '+esc(horaES(r.generado))+' · % sobre el total de bultos del día</p>'+
   (r.sinServidor?'<p class="ip-alerta">⚠ '+esc(r.sinServidor)+'</p>':"")+
   (r.filas.length?
    '<div class="ip-scroll"><table class="ip-tabla"><thead><tr><th class="ip-nom">Preparador</th>'+th("% total","%")+th("Bultos","Bultos")+th("Cajas","Cajas")+th("Botellas","Bot.")+th("Barriles","Barr.")+th("Otros","Otros")+th("Kilos","Kg")+th("Cargas","Carg.")+'</tr></thead><tbody>'+
@@ -107,7 +111,7 @@ export function informePDF(jsPDF,r){
  const color=c=>doc.setTextColor(...c);
  doc.setFont("helvetica","bold");doc.setFontSize(16);color([20,32,44]);doc.text(tituloInforme(r),M,y);y+=6;
  doc.setFont("helvetica","normal");doc.setFontSize(9);color([90,104,117]);
- doc.text("Coruña y Ferrol · Generado el "+horaES(r.generado)+" · % sobre el total de bultos del día",M,y);y+=6;
+ doc.text("Solo cargas de Coruña · Generado el "+horaES(r.generado)+" · % sobre el total de bultos del día",M,y);y+=6;
  if(r.sinServidor){color([138,90,0]);doc.text(doc.splitTextToSize("Aviso: "+r.sinServidor,W-2*M),M,y);y+=8;}
  if(!r.filas.length){color([20,32,44]);doc.setFontSize(11);doc.text("Todavía no hay cargas empezadas en este día de trabajo.",M,y);return doc;}
  const cols=[{t:"Preparador",w:46,l:true},{t:"% total",w:21},{t:"Bultos",w:18},{t:"Cajas",w:17},{t:"Botellas",w:18},{t:"Barriles",w:17},{t:"Otros",w:14},{t:"Kilos",w:20},{t:"Cargas",w:15}];
@@ -136,7 +140,7 @@ export function informePDF(jsPDF,r){
  if(ns.length){y+=2;doc.setFontSize(8.5);color([90,104,117]);for(const x of ns){const p=doc.splitTextToSize("• "+x,W-2*M);if(y+p.length*4>287){doc.addPage();y=M+4;}doc.text(p,M,y);y+=p.length*4;}}
  return doc;
 }
-export function nombreArchivoInforme(r){return "Preparadores_"+(r.dia||"sin-fecha")+".pdf";}
+export function nombreArchivoInforme(r){return "Preparadores_Coruna_"+(r.dia||"sin-fecha")+".pdf";}
 
 // ---------- Lectura del servidor (solo lectura) ----------
 export async function leerDatosInforme(client,{almacen,dia}){
