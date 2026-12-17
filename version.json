@@ -1,4 +1,4 @@
 {
-  "version": "0.3.86",
-  "notes": "VISURA PREPARA 0.3.86: en la verificación física (vista «Lista») cada artículo ocupa una sola línea: aviso de incidencia, descripción y botón de cantidad. La letra de la descripción se adapta al ancho de cada aparato (iPhone, Android, tablet y ordenador); solo los nombres muy largos pasan a dos líneas."
+  "version": "0.3.87",
+  "notes": "VISURA PREPARA 0.3.87: el panel de hojas de carga se adapta a cada pantalla. En el ordenador cada carga ocupa una franja baja con el estado y los botones en la misma fila (caben el doble de cargas a la vista); en la tablet el estado va en una fila; letra pequeña agrandada."
 }
