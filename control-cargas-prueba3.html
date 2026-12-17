@@ -313,7 +313,7 @@ main.wrap>.smallprint{grid-area:foot;margin:9px auto 0}
 .c-estado .estado-chip{font-size:12px;padding:4px 10px;white-space:nowrap}
 .c-estado .verif{font-size:12px;font-weight:800;line-height:1.3}
 .print-mark{display:inline-block;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;margin-top:4px;white-space:nowrap}.print-mark.si{background:#e3f4e8;color:#17663a}.print-mark.no{background:#fdeceb;color:#a3261b}
-.excel-check{scroll-margin-top:230px}.excel-check .grupo{margin:12px 0}.excel-check .grupo h4{margin:0 0 6px}.excel-check table{width:100%;border-collapse:collapse;font-size:13px}.excel-check td,.excel-check th{border-bottom:1px solid #dde5ee;padding:6px 4px;text-align:left;vertical-align:top}.excel-check .aviso{color:#8a5a00;font-size:12px}.excel-check .resumen{display:flex;gap:10px;flex-wrap:wrap}.excel-check .resumen div{flex:1;min-width:110px;border-radius:10px;padding:10px;background:#f3f6fa}.excel-check .resumen strong{display:block;font-size:24px}
+.excel-check{scroll-margin-top:230px}#cierreContent .cd-titulo{display:none}.excel-check .grupo{margin:12px 0}.excel-check .grupo h4{margin:0 0 6px}.excel-check table{width:100%;border-collapse:collapse;font-size:13px}.excel-check td,.excel-check th{border-bottom:1px solid #dde5ee;padding:6px 4px;text-align:left;vertical-align:top}.excel-check .aviso{color:#8a5a00;font-size:12px}.excel-check .resumen{display:flex;gap:10px;flex-wrap:wrap}.excel-check .resumen div{flex:1;min-width:110px;border-radius:10px;padding:10px;background:#f3f6fa}.excel-check .resumen strong{display:block;font-size:24px}
 @media(min-width:851px){
  .loads-panel #loadList .list-btn{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(170px,.8fr);align-items:start;gap:6px 12px;padding:10px 12px;margin:0;border-radius:8px}
  .loads-panel #loadList .list-btn>.c-hoja{grid-column:1;grid-row:1}
@@ -403,12 +403,13 @@ main.wrap>.smallprint{grid-area:foot;margin:9px auto 0}
 <body>
 <header class="head" id="p3StandaloneHead"><div class="brand-row"><a href="./" id="p3BackToVisura" class="p3-back-visura">← Volver a VISURA</a><div class="brand-mark">VISURA <span>PREPARA</span></div><div class="head-context">OPERACIONES · ALMACÉN</div></div><div class="eyebrow">CENTRO DE OPERACIONES LOGÍSTICAS</div><h1>Preparación de cargas</h1></header>
 <main class="wrap">
-<div class="toolbar"><div><h2>Preparación de cargas</h2><div class="muted">Ordenadas por peso · Datos locales de este dispositivo</div></div><div class="stats-toolbar"><button class="btn light" type="button" id="openStats">▥ Estadísticas locales anteriores</button><label class="btn light" for="excelErp" title="Compara el Excel «Panel de cargas» con lo que hay en VISURA">⇄ Comprobar Excel del ERP</label><input id="excelErp" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden"><label class="btn" for="pdfs">＋ Importar PDF</label><input id="pdfs" type="file" accept="application/pdf,.pdf" multiple class="hidden"></div></div>
+<div class="toolbar"><div><h2>Preparación de cargas</h2><div class="muted">Ordenadas por peso · Datos locales de este dispositivo</div></div><div class="stats-toolbar"><button class="btn light" type="button" id="openStats">▥ Estadísticas locales anteriores</button><button class="btn light hidden" type="button" id="openCierre" title="Resumen del turno: cargas controladas, incidencias y lo que falta">📋 Cierre del día</button><label class="btn light" for="excelErp" title="Compara el Excel «Panel de cargas» con lo que hay en VISURA">⇄ Comprobar Excel del ERP</label><input id="excelErp" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden"><label class="btn" for="pdfs">＋ Importar PDF</label><input id="pdfs" type="file" accept="application/pdf,.pdf" multiple class="hidden"></div></div>
 
 <div class="notice"><strong id="installedVersion">Hojas de carga</strong> · Una importación, todos los listados.</div>
 <div id="feedback" class="notice" role="status" aria-live="polite">Puedes seleccionar varias hojas de carga desde Archivos o OneDrive.</div>
 <div class="cards"><div class="metric"><strong id="nLoads">0</strong><span id="nLoadsLabel">Cargas locales</span></div><div class="metric"><strong id="nRefs">0</strong><span>Referencias</span></div><div class="metric"><strong id="nWeight">0</strong><span>Kg totales</span></div><div class="metric"><strong id="nImported">0</strong><span>Importadas sin incidencias</span></div><div class="metric metric-alert"><strong id="nIncidents">0</strong><span>Incidencias</span><a class="metric-link" id="incidentsLink" href="#incidentPanel" hidden>Ver incidencias</a></div></div>
 <section class="panel hidden excel-check" id="excelCheckPanel" aria-label="Comprobación con el Excel del ERP"><div class="line"><h3>Comprobación con el Excel del ERP</h3><button class="btn ghost" type="button" id="closeExcelCheck">Cerrar</button></div><div id="excelCheckContent"></div></section>
+<section class="panel hidden excel-check" id="cierrePanel" aria-label="Cierre del día"><div class="line"><h3 id="cierreTitulo">Cierre del día</h3><div class="actions"><button class="btn" type="button" id="cierreImprimir">🖨 Imprimir</button><button class="btn light" type="button" id="cierrePdf">⬇ Guardar PDF</button><button class="btn light" type="button" id="cierreActualizar">↻ Actualizar</button><button class="btn ghost" type="button" id="closeCierre">Cerrar</button></div></div><div id="cierreContent"></div></section>
 <section class="panel hidden" id="incidentPanel" aria-label="Detalle de incidencias"><div class="line"><h3>Detalle de incidencias</h3><button class="btn ghost" type="button" id="closeIncidentPanel">Cerrar</button></div><div id="incidentPanelContent"></div></section>
 <div id="validationOverview" class="validation-overview" aria-live="polite"></div>
 <section class="panel daily-panel" id="dailyPanel" style="margin-top:14px" aria-label="Resumen diario"><div class="section-kicker">CONTROL DEL DÍA</div><h3>Resumen diario</h3><div class="destination-counters" id="destinationCounters" aria-live="polite"><div class="destination-counter"><small>CORUÑA</small><strong>0</strong><span>cargas</span></div><div class="destination-counter"><small>FERROL</small><strong>0</strong><span>cargas</span></div></div><p class="muted">Este resumen cuenta los PDF de este dispositivo. Las copias compartidas se muestran por separado en el listado filtrado.</p><div class="section-kicker">ESTADOS DE PREPARACIÓN</div><div class="d-grid" id="dailyCounts" aria-live="polite"></div><p class="thin" id="dailyNote"></p><p class="thin">Ruta operativa: destino utilizado por VISURA al imprimir las hojas de frío, no el campo Ruta del PDF.</p></section>
@@ -1828,6 +1829,40 @@ $('excelCheckContent').addEventListener('click',e=>{
  list();
  notify(n+' cargas marcadas para imprimir.'+($('dailyRoute').value?'':' Elige Coruña o Ferrol para verlas en la lista.'),'ok');
 });
+// Cierre del día: resumen del turno (solo responsable y administrador). Solo lee datos.
+let cierreActual=null,cierreClient=null;
+async function clienteCierre(){
+ if(!cierreClient){const [{createClient},{SUPABASE_URL,SUPABASE_KEY}]=await Promise.all([import('./vendor/supabase.mjs'),import('./src/config.mjs')]);cierreClient=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});}
+ return cierreClient;
+}
+(async()=>{try{const db=await clienteCierre();const {data,error}=await db.rpc('kontrola_mi_perfil');if(error)return;const perfil=(Array.isArray(data)?data[0]:data)||{};if(perfil.activo===true&&['responsable','administrador'].includes(perfil.rol))$('openCierre').classList.remove('hidden');}catch{}})();
+function cargasDelCierre(dia,ruta){
+ const locales=loads.filter(r=>dayOf(r)===dia&&matchesOperatingP3Route(r,ruta)).map(r=>({codigo:r.id,repartidor:apodosEquipo(r.driver)||r.driver||'',matricula:r.plate||'',peso:r.weight,preparacionLocal:r.finished?'Preparada':''}));
+ const remotas=[...(p3Controller?.remoteRows()||[]),...publishedRows];
+ const remotasDia=remoteP3Filtered(remotas,{day:dia,route:ruta}).map(r=>({codigo:r.codigo||r.id,repartidor:apodosEquipo(r.driver)||r.driver||'',matricula:r.matricula||r.plate||'',peso:r.peso_kg??r.weight}));
+ return [...locales,...remotasDia];
+}
+async function abrirCierre(){
+ const mod=await import('./src/cierre-dia.mjs');
+ if(!document.getElementById('cierreCss')){const st=document.createElement('style');st.id='cierreCss';st.textContent=mod.CIERRE_CSS;document.head.append(st);}
+ const dia=$('dailyDate').value||diaDeTrabajo(),ruta=$('dailyRoute').value||'CORUÑA';
+ const cargas=cargasDelCierre(dia,ruta);
+ $('cierreContent').innerHTML='<p class="muted">Preparando el cierre…</p>';$('cierrePanel').classList.remove('hidden');
+ let servidor={},sinServidor='';
+ try{servidor=await mod.leerDatosCierre(await clienteCierre(),{almacen:'COR_01_COR',codigos:cargas.map(c=>c.codigo),desde:mod.inicioTurno().toISOString()});}
+ catch(error){sinServidor='Sin conexión con el servidor ('+String(error?.message||error).replace(/[.\s]+$/,'')+'): faltan los datos de control e incidencias.';}
+ // Las impresiones de este aparato que aún no han llegado al servidor también cuentan.
+ const impresas=new Map(servidor.impresas||[]);for(const c of Object.keys(colaImpresionLocal()))if(!impresas.has(c))impresas.set(c,{veces:1});
+ if(syncImpresiones)for(const [c,v] of syncImpresiones.impresas())if(!impresas.has(c))impresas.set(c,v);
+ cierreActual=mod.resumenCierre({dia,ruta,cargas,servidor:{...servidor,impresas},estadosPanel:serverStates,cotejo:ultimoCotejo,sinServidor});
+ $('cierreContent').innerHTML=mod.cierreHTML(cierreActual);$('cierreTitulo').textContent=mod.tituloCierre(cierreActual);
+ $('cierrePanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('openCierre').addEventListener('click',()=>abrirCierre().catch(e=>notify('No se ha podido preparar el cierre: '+String(e?.message||e),'warn')));
+$('cierreActualizar').addEventListener('click',()=>abrirCierre().catch(e=>notify('No se ha podido actualizar el cierre: '+String(e?.message||e),'warn')));
+$('closeCierre').addEventListener('click',()=>$('cierrePanel').classList.add('hidden'));
+$('cierreImprimir').addEventListener('click',async()=>{if(!cierreActual)return;try{const mod=await import('./src/cierre-dia.mjs');await printPrepared('<style>'+mod.CIERRE_CSS+'</style>'+mod.cierreHTML(cierreActual));}catch(e){notify('No se ha podido imprimir el cierre: '+String(e?.message||e),'warn');}});
+$('cierrePdf').addEventListener('click',async()=>{if(!cierreActual)return;try{const [mod,jsPDF]=await Promise.all([import('./src/cierre-dia.mjs'),loadPdfEngine()]);mod.cierrePDF(jsPDF,cierreActual).save(mod.nombreArchivoCierre(cierreActual));notify('Cierre guardado en PDF.','ok');}catch(e){notify('No se ha podido guardar el PDF: '+String(e?.message||e),'warn');}});
 let panelSync=null;
 import('./src/prueba3-panel-sync.mjs').then(m=>{panelSync=m.crearSincronizacionPanel({getLoads:()=>loads,importar:importarCargaServidor,normalizar:normalizarLP,render:list,notice:notify,envio:{leerOriginal,huella:fingerprint,dia:dayOf,esActiva:r=>{if(r.estado_descarte==='descartada')return false;const e=descarteAdapter.consultarEstado(r.id,{cargaLocal:r});/* Sin registro de descartes en el aparato: aquí no se ha descartado nada. */return e.estado==='activa'||(e.estado==='indeterminado'&&e.ausente===true&&!e.afectado);}},impresiones:{storage:localStorage,clave:IMPKEY},ajustes:{storage:localStorage,clave:'visura_p3_ajustes_pendientes'+VISURA_SCOPE,aplicar:(codigo,cambios)=>{const r=loads.find(x=>x.id===codigo);if(!r)return false;const antes={...r};Object.assign(r,cambios);if(!persist()){Object.assign(r,antes);return false;}return true;}}});syncImpresiones=panelSync;list();return panelSync.sincronizar();}).catch(error=>{notify('No se han podido recibir cargas del servidor: '+String(error?.message||error).replace(/[.\s]+$/,'')+'. Los datos de este dispositivo siguen intactos.','warn');});
 import('./src/prueba3-tiempos.mjs').then(m=>m.iniciarTiemposPrueba3({scope:VISURA_SCOPE.slice(8),getLoads:()=>loads,render:list,openLocal:openDetail,readOriginal:leerOriginal,notice:notify,enDiaEnCurso:r=>dayOf(r)===diaDeTrabajo()})).then(c=>{p3Controller=c;list();}).catch(error=>{notify('Control de tiempos compartido no disponible: '+String(error?.message||error).replace(/[.\s]+$/,'')+'. Los datos locales siguen intactos.','warn');});
