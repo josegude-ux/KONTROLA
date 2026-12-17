@@ -14,7 +14,9 @@ const integerOrNull=v=>{const n=numberOrNull(v);return Number.isInteger(n)?n:nul
 const metadata=r=>({peso:numberOrNull(r.weight??r.peso_kg),
  visitas:integerOrNull(r.visits??r.visitas),
  referencias:integerOrNull(r.refs??r.referencias),
- ruta:String(r.route??r.ruta??"").slice(0,120),matricula:String(r.plate??r.matricula??"").slice(0,40)});
+ // 0.3.94: se guarda el destino operativo (CORUÑA/FERROL) para que el informe de preparadores
+ // pueda dejar fuera Ferrol desde el servidor durante todo el año. Sin destino calculable, el texto del PDF.
+ ruta:String(operatingP3Route(r)||r.route||r.ruta||"").slice(0,120),matricula:String(r.plate??r.matricula??"").slice(0,40)});
 function openQueue(scope){
  return new Promise((resolve,reject)=>{
   const req=indexedDB.open("visura_p3_tiempos_"+scope,1);

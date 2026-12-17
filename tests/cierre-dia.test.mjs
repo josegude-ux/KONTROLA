@@ -52,7 +52,7 @@ test("El turno empieza a las 12:00",()=>{
 });
 test("Botón solo para responsable y administrador, y solo lectura",()=>{
  const page=readFileSync(new URL("../control-cargas-prueba3.html",import.meta.url),"utf8");
- assert.ok(page.includes('id="openCierre"')&&page.includes("['responsable','administrador'].includes(perfil.rol))$('openCierre').classList.remove('hidden')"));
+ assert.ok(page.includes('id="openCierre"')&&page.includes("['responsable','administrador'].includes(perfil.rol)){$('openCierre').classList.remove('hidden');$('openPreparadores').classList.remove('hidden');"));
  const mod=readFileSync(new URL("../src/cierre-dia.mjs",import.meta.url),"utf8");
  assert.ok(!/\.rpc\(|\.insert\(|\.update\(|\.delete\(|\.upsert\(/.test(mod),"el cierre no escribe en el servidor");
  assert.ok(readFileSync(new URL("../sw.js",import.meta.url),"utf8").includes('"./src/cierre-dia.mjs"'));
