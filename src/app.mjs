@@ -901,7 +901,11 @@ async function openChecklist(){
   if(client){const {crearSyncVerificacion}=await import("./control-cargas-verificacion-sync.mjs");verificacion=crearSyncVerificacion({client,storage:localStorage,scope});}
   // Cargas publicadas en el servidor (con sus productos): cualquier móvil las ve sin abrir el panel.
   let servidor=null;
-  if(client){const {crearLectorServidor}=await import("./control-cargas-servidor.mjs");servidor=crearLectorServidor({client});}
+  if(client){
+   const [{crearLectorServidor},{crearCompletadorCabeceras},{leerPaginasPdf}]=await Promise.all([import("./control-cargas-servidor.mjs"),import("./cabecera-pdf.mjs"),import("./pdf.mjs")]);
+   // Destino (Coruña/Ferrol), repartidor y observaciones leídos del PDF del servidor si nadie los ha subido aún.
+   servidor=crearLectorServidor({client,completador:crearCompletadorCabeceras({client,storage:localStorage,leerPaginas:leerPaginasPdf})});
+  }
   if(user?.id!==accountId||$("controlChecklistView").hidden)return;
   // Ficha de artículo (ubicaciones y existencias del último inventario de INVENTA): solo lectura.
   let fichaArticulo=null;

@@ -1,4 +1,4 @@
 {
-  "version": "0.3.106",
-  "notes": "VISURA PREPARA 0.3.106: Control de Cargas filtra Coruña/Ferrol igual que el panel en todos los móviles (el panel comparte el destino de cada hoja, incluido el del camión) y las observaciones se suben de todas las hojas del panel. Quitado el dibujo del camión junto al repartidor. En cada tarjeta, las observaciones van debajo de la matrícula y el recuento queda solo en números (p. ej. 3/12). Las cargas sin matrícula ponen «Sin matrícula» en vez de «Huecos»."
+  "version": "0.3.107",
+  "notes": "VISURA PREPARA 0.3.107: Control de Cargas saca el destino Coruña/Ferrol (y repartidor y observaciones) de la propia hoja PDF guardada en el servidor, sin depender de que alguien abra el panel. El primer móvil que lo lee lo comparte con todos los demás."
 }
