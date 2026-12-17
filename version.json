@@ -1,4 +1,4 @@
 {
-  "version": "0.3.101",
-  "notes": "VISURA PREPARA 0.3.101: en el panel de cargas el frío se imprime aparte. «Preparación (n)» imprime solo las hojas de preparación de las cargas marcadas (para imprimir por bloques) y el botón nuevo «❄ Frío del día» imprime de una vez las fichas de frío de cada repartidor y el listado de frío de todas las cargas del día y de la ruta elegida (Coruña o Ferrol), sin necesidad de marcarlas. Imprimir el frío no marca las cargas como impresas."
+  "version": "0.3.102",
+  "notes": "VISURA PREPARA 0.3.102: en la verificación física de Control de Cargas se ve el repartidor (con apodo) en cada carga y, dentro de la carga, el repartidor y las observaciones de la hoja. En la vista «uno a uno» la cantidad va en un recuadro de color (azul pendiente, verde correcto, rojo incidencia)."
 }

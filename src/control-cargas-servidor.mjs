@@ -40,7 +40,9 @@ export function combinarCargas(locales,servidor){
   porId.delete(local.id);
   let igual=false;
   try{igual=sourceSignature({...local,pdfHash:String(local.pdfHash||"").toLowerCase()})===sourceSignature(srv);}catch{}
-  out.push(igual?local:{...srv,destination:srv.destination||local.destination,truck:local.truck});
+  // La hoja del servidor no trae acompañante ni observaciones: se conservan las del panel de este móvil.
+  out.push(igual?local:{...srv,destination:srv.destination||local.destination,truck:local.truck,
+   driver:local.driver||srv.driver,companion:local.companion,observations:local.observations});
  }
  return out.concat([...porId.values()]);
 }
