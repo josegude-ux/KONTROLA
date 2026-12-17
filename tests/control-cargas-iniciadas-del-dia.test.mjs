@@ -107,3 +107,21 @@ test("Uno a uno: la descripción va primero y en grande; ubicación y código, s
  assert.match(css,/\.cc-single-description\{font-size:clamp\(26px,7\.2vw,38px\);font-weight:900/);
  assert.match(css,/\.cc-single-location\{font-size:clamp\(15px,4vw,18px\)/);
 });
+
+test("0.3.95: pestañas «Verificación de cargas» (día de trabajo) e «Incidencias de cargas» (fecha de hoy)",async()=>{
+ const {fechaHoy}=await import("../src/control-cargas-preparacion.mjs");
+ const t=new Date("2026-12-17T14:00:00Z");
+ assert.equal(fechaHoy(t),"2026-12-17");
+ assert.equal(diaDeTrabajo(t),"2026-12-18");
+ assert.equal(fechaHoy(new Date("2026-12-17T23:30:00Z")),"2026-12-18"); // medianoche en Madrid
+ assert.match(ui,/Verificación de cargas/);
+ assert.match(ui,/Incidencias de cargas/);
+ assert.match(ui,/reparto\?fechaHoy\(\):diaDeTrabajo\(\)/);
+ assert.match(sw,/0395-vuelta-reparto/);
+});
+
+test("0.3.95: en «Incidencias de cargas» la tarjeta no abre la verificación",()=>{
+ assert.match(ui,/reparto\?'<div class="cc-load-card cc-load-card--solo/);
+ assert.match(ui,/reparto\?'<\/div>':'<span class="cc-load-arrow"/);
+ assert.match(css,/\.cc-load-card--solo\{/);
+});

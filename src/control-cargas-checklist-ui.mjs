@@ -1,6 +1,6 @@
 import {readLoads,getReview,saveReview,markLine,reviewSummary,closeReview,verificationAllowed} from "./control-cargas-checklist.mjs";
 import {operatingP3Route} from "./prueba3-filtros.mjs";
-import {diaDeTrabajo,esDelDia,filaPreparacion,estadoTarjeta,ordenarPorEstado} from "./control-cargas-preparacion.mjs";
+import {diaDeTrabajo,fechaHoy,esDelDia,filaPreparacion,estadoTarjeta,ordenarPorEstado} from "./control-cargas-preparacion.mjs";
 
 // Solo presentación: no se altera el contrato local ni el formato de las revisiones.
 const FEATURES=Object.freeze({compact:true,tap:true,pending:true,groups:true,sticky:true});
@@ -28,7 +28,7 @@ export function articuloCoincide(product,termino){
 }
 export function createChecklistUI(root,scope,storage=localStorage,{incidencias=null,preparacion=null,iniciarEnPanel=null,verificacion=null,fichaArticulo=null}={}){
  // Estado de preparación compartido (panel de hojas de carga): solo lectura.
- let filasPrep=[],verTodas=false,destino="CORUÑA";
+ let filasPrep=[],verTodas=false,destino="CORUÑA",modo="preparacion";
  // Verificación compartida entre móviles: descarga lo marcado en otros aparatos.
  let sincronizando=false,timerSync=null;
  const tranquilo=()=>!incSub&&!disposed&&!undo&&!finalReviewOpen&&!openMenu&&!document.querySelector("dialog[open]")&&
@@ -419,7 +419,10 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
   if(disposed||incSub)return;
   try{
    const loads=read();
-   const dia=diaDeTrabajo();
+   // Pestaña «Incidencias de cargas»: cargas con fecha de hoy (vuelven del reparto).
+   // Pestaña «Verificación de cargas»: cargas del día de trabajo (cambia a las 12:00).
+   const reparto=Boolean(incidencias)&&modo==="reparto";
+   const dia=reparto?fechaHoy():diaDeTrabajo();
    const delDia=loads.filter(load=>esDelDia(load,dia));
    const delDestino=load=>operatingP3Route(load)===destino;
    const visibles=(verTodas?loads:delDia).filter(delDestino);
@@ -428,8 +431,12 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
    root.closest("#controlChecklistView")?.classList.toggle("cc-detail-open",Boolean(selected));
    if(!selected){
     const fechaDia=dia.split("-").reverse().join("/");
-    set('<div class="line"><h2>'+(verTodas?'Todas las cargas ('+loads.length+')':'Cargas del '+esc(fechaDia)+' ('+delDia.length+')')+'</h2><button type="button" id="ccRefresh" class="secondary">Actualizar</button></div>'+
-     '<p class="muted">Origen: hojas ya importadas en Preparación · PRUEBA_3, en este dispositivo.'+(verTodas?'':' Se muestran solo las cargas del día de trabajo.')+'</p>'+
+    const fechaPrep=diaDeTrabajo().split("-").reverse().join("/"),fechaRep=fechaHoy().split("-").reverse().join("/");
+    set((incidencias?'<div class="cc-destino cc-modo" role="tablist" aria-label="Control de cargas">'+
+      '<button type="button" role="tab" data-modo="preparacion" aria-selected="'+(!reparto)+'" aria-pressed="'+(!reparto)+'">Verificación de cargas<small>'+esc(fechaPrep)+'</small></button>'+
+      '<button type="button" role="tab" data-modo="reparto" aria-selected="'+reparto+'" aria-pressed="'+reparto+'">Incidencias de cargas<small>'+esc(fechaRep)+'</small></button></div>':"")+
+     '<div class="line"><h2>'+(verTodas?'Todas las cargas ('+loads.length+')':(reparto?'Incidencias · cargas del ':'Cargas del ')+esc(fechaDia)+' ('+delDia.length+')')+'</h2><button type="button" id="ccRefresh" class="secondary">Actualizar</button></div>'+
+     '<p class="muted">Origen: hojas ya importadas en Preparación · PRUEBA_3, en este dispositivo.'+(verTodas?'':reparto?' Cargas con fecha de hoy: las controladas llevan el botón «Incidencias».':' Se muestran solo las cargas del día de trabajo.')+'</p>'+
      '<div class="cc-destino" role="group" aria-label="Filtrar por destino">'+["CORUÑA","FERROL"].map(d=>
       '<button type="button" data-destino="'+d+'" aria-pressed="'+(destino===d)+'">'+(d==="CORUÑA"?"Coruña":"Ferrol")+' ('+(verTodas?loads:delDia).filter(l=>operatingP3Route(l)===d).length+')</button>').join("")+'</div>'+
      '<button type="button" id="ccVerTodas" class="secondary full">'+(verTodas?'Ver solo las cargas del '+esc(fechaDia):'Ver todas las cargas ('+loads.length+')')+'</button>'+
@@ -447,8 +454,9 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
       const label={"pendiente":"Pendiente","iniciada":"Iniciada","controlada":"Controlada","en-proceso":"En proceso","finalizada":"Finalizada"}[state];
       const symbol={"pendiente":"◷","iniciada":"▶","controlada":"✓","en-proceso":"↻","finalizada":"✓"}[state];
       const plate=String(load.plate||load.matricula||"").trim();
-      return '<button type="button" class="cc-load-card cc-load-card--'+state+'" data-state="'+state+'" data-load="'+esc(load.id)+
-       '" aria-label="'+esc("Abrir carga "+load.id+"; matrícula "+(plate||"no indicada")+"; "+label+(quien?" por "+quien:"")+"; "+summary.checked+" de "+summary.total+" comprobadas")+'">'+
+      // En «Incidencias de cargas» la tarjeta no abre la verificación: solo se usa el botón «Incidencias».
+      return (reparto?'<div class="cc-load-card cc-load-card--solo cc-load-card--'+state+'" data-state="'+state+'" role="group" aria-label="'+esc("Carga "+load.id+"; matrícula "+(plate||"no indicada")+"; "+label)+'">':'<button type="button" class="cc-load-card cc-load-card--'+state+'" data-state="'+state+'" data-load="'+esc(load.id)+
+       '" aria-label="'+esc("Abrir carga "+load.id+"; matrícula "+(plate||"no indicada")+"; "+label+(quien?" por "+quien:"")+"; "+summary.checked+" de "+summary.total+" comprobadas")+'">')+
        '<span class="cc-load-main"><strong class="cc-load-id">'+esc(load.id)+'</strong>'+
         '<span class="cc-load-plate"><small>MATRÍCULA</small><strong>'+esc(plate||"No indicada")+'</strong></span></span>'+
        '<span class="cc-load-info"><span class="cc-load-state"><span aria-hidden="true">'+symbol+'</span> '+label+'</span>'+
@@ -456,7 +464,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
         '<span class="cc-load-route">'+esc(operatingP3Route(load)||load.route||load.ruta||"Sin destino")+'</span>'+
         '<span class="cc-load-progress">'+summary.checked+'/'+summary.total+' comprobadas</span>'+
         (stale?'<span class="cc-load-warning">Hoja modificada · revisar</span>':"")+'</span>'+
-       '<span class="cc-load-arrow" aria-hidden="true">›</span></button>'+
+       (reparto?'</div>':'<span class="cc-load-arrow" aria-hidden="true">›</span></button>')+
        (incidencias?'<div class="cc-inc-slot" data-inc-slot="'+esc(load.id)+'" hidden></div>':"");
      }).join("")+'</div>');
     if(incidencias){
@@ -465,6 +473,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
     }
     root.querySelector("#ccRefresh").onclick=()=>{render();void cargarPreparacion();void sincronizar();};
     root.querySelector("#ccVerTodas").onclick=()=>{verTodas=!verTodas;render();};
+    root.querySelectorAll("[data-modo]").forEach(b=>b.onclick=()=>{modo=b.dataset.modo;verTodas=false;render();});
     root.querySelectorAll("[data-destino]").forEach(b=>b.onclick=()=>{destino=b.dataset.destino;render();});
     root.querySelector("#ccSearch").oninput=event=>{
      query=event.target.value;render();
