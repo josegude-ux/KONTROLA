@@ -476,12 +476,14 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
       return (reparto?'<div class="cc-load-card cc-load-card--solo cc-load-card--'+state+'" data-state="'+state+'" role="group" aria-label="'+esc("Carga "+load.id+"; matrícula "+(plate||"no indicada")+"; "+label)+'">':'<button type="button" class="cc-load-card cc-load-card--'+state+'" data-state="'+state+'" data-load="'+esc(load.id)+
        '" aria-label="'+esc("Abrir carga "+load.id+"; matrícula "+(plate||"no indicada")+"; "+label+(quien?" por "+quien:"")+"; "+summary.checked+" de "+summary.total+" comprobadas")+'">')+
        '<span class="cc-load-main"><strong class="cc-load-id">'+esc(load.id)+'</strong>'+
-        '<span class="cc-load-plate"><small>MATRÍCULA</small><strong>'+esc(plate||"No indicada")+'</strong></span></span>'+
+        '<span class="cc-load-plate"><small>MATRÍCULA</small><strong>'+esc(plate||"No indicada")+'</strong></span>'+
+        // 17/12 Jose: las observaciones de la hoja, debajo de la matrícula.
+        (datosReparto(load).observaciones?'<span class="cc-load-obs">'+esc(datosReparto(load).observaciones)+'</span>':"")+'</span>'+
        '<span class="cc-load-info"><span class="cc-load-state"><span aria-hidden="true">'+symbol+'</span> '+label+'</span>'+
         (quien?'<span class="cc-load-operario">'+esc(quien)+'</span>':"")+
         (datosReparto(load).repartidor?'<span class="cc-load-repartidor">'+esc(datosReparto(load).repartidor)+'</span>':"")+
         '<span class="cc-load-route">'+esc(operatingP3Route(load)||load.route||load.ruta||"Sin destino")+'</span>'+
-        '<span class="cc-load-progress">'+summary.checked+'/'+summary.total+' comprobadas</span>'+
+        '<span class="cc-load-progress">'+summary.checked+'/'+summary.total+'</span>'+
         (stale?'<span class="cc-load-warning">Hoja modificada · revisar</span>':"")+'</span>'+
        (reparto?'</div>':'<span class="cc-load-arrow" aria-hidden="true">›</span></button>')+
        (incidencias?'<div class="cc-inc-slot" data-inc-slot="'+esc(load.id)+'" hidden></div>':"");
