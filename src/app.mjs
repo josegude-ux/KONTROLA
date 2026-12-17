@@ -659,6 +659,13 @@ async function refrescarArticulosCargas(){
     renderOrigenesMovimiento();
   }
 }
+async function abrirFichaArticulo(product){
+  if(!client)return;
+  try{
+    const {crearFichaArticulo}=await import("./ficha-articulo.mjs");
+    await crearFichaArticulo({client,almacen:selectedWarehouse||"COR_01_COR"})(product);
+  }catch(error){global("No se pudo abrir la ficha: "+errorText(error),"error");}
+}
 function renderConsultaArticulos(){
   const list=$("articulosResultados");list.replaceChildren();
   const query=$("articulosBuscar").value.trim();
@@ -675,7 +682,11 @@ function renderConsultaArticulos(){
     const place=document.createElement("span");place.textContent="Ubicación en carga: "+(r.ubicacion||"No indicada");
     const meta=document.createElement("span");meta.className="muted";
     meta.textContent="Carga "+(r.carga||"—")+(r.fecha?" ("+formatoFechaCarga(r.fecha)+")":"")+" · Cantidad en carga: "+(r.cantidadCarga===null?"No disponible":fmt(r.cantidadCarga))+" "+r.unidad;
-    div.append(title,place,meta);list.appendChild(div);
+    // Ficha de existencias (último inventario de INVENTA, solo lectura), la misma de la verificación.
+    const ficha=document.createElement("button");ficha.type="button";ficha.className="secondary prepara-ficha";
+    ficha.textContent="Ver ubicaciones y existencias";
+    ficha.addEventListener("click",()=>{void abrirFichaArticulo({sku:r.sku,description:r.descripcion,location:r.ubicacion,unit:r.unidad});});
+    div.append(title,place,meta,ficha);list.appendChild(div);
   }
 }
 function renderOrigenesMovimiento(){
