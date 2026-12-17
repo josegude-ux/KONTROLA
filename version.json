@@ -1,4 +1,4 @@
 {
-  "version": "0.3.113",
-  "notes": "VISURA PREPARA 0.3.113: en la verificación «uno a uno» la cantidad va arriba del todo y después la descripción, la ubicación y el código."
+  "version": "0.3.114",
+  "notes": "VISURA PREPARA 0.3.114: en la verificación, el aviso «Artículo comprobado · Deshacer» sale encima del buscador de artículos y ya no mueve el botón de verificar, ni en «uno a uno» ni en lista."
 }
