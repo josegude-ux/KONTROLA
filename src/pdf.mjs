@@ -10,6 +10,11 @@ async function pdfEngine(){
 }
 
 export async function parsePdfFile(file,options={}){
+  return parseDocumentPages(await leerPaginasPdf(file),file.name,options);
+}
+
+// Páginas del PDF con el texto y su posición (sin interpretar).
+export async function leerPaginasPdf(file){
   const engine=await pdfEngine();
   const loadingTask=engine.getDocument({data:new Uint8Array(await file.arrayBuffer())});
   const pdf=await loadingTask.promise;
@@ -24,7 +29,7 @@ export async function parsePdfFile(file,options={}){
       }));
       pages.push({number,width:viewport.width,items});
     }
-    return parseDocumentPages(pages,file.name,options);
+    return pages;
   }finally{
     // PDF.js expone destroy() en PDFDocumentLoadingTask, no necesariamente en PDFDocumentProxy.
     await loadingTask.destroy();
