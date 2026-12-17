@@ -1,4 +1,4 @@
 {
-  "version": "0.3.100",
-  "notes": "VISURA PREPARA 0.3.100: el panel de cargas tiene un filtro «🖨 Sin imprimir (n)» que deja ver solo las cargas que aún no se han mandado a imprimir desde VISURA. Se combina con la fecha, Coruña/Ferrol y los estados; con «Marcar visibles» se seleccionan de golpe para imprimirlas."
+  "version": "0.3.101",
+  "notes": "VISURA PREPARA 0.3.101: en el panel de cargas el frío se imprime aparte. «Preparación (n)» imprime solo las hojas de preparación de las cargas marcadas (para imprimir por bloques) y el botón nuevo «❄ Frío del día» imprime de una vez las fichas de frío de cada repartidor y el listado de frío de todas las cargas del día y de la ruta elegida (Coruña o Ferrol), sin necesidad de marcarlas. Imprimir el frío no marca las cargas como impresas."
 }
