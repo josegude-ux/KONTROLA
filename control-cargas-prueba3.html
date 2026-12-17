@@ -401,6 +401,9 @@ main.wrap>.smallprint{grid-area:foot;margin:9px auto 0}
  .loads-panel #loadList .list-btn>.card-actions button{flex:1 1 0;min-width:0;font-size:12px;padding:7px 6px;white-space:nowrap}
 }
 /* 0.3.90: el mismo panel se abre en dos modos. Preparación: importar e imprimir. Operaciones: control de cargas. */
+body.p3-embebido #back,body.p3-embebido #closeStats,body.p3-embebido #closeReport,body.p3-solo #back,body.p3-solo #closeStats,body.p3-solo #closeReport{display:none!important}
+body.p3-solo .screen{top:var(--p3-head-h,0px)}
+@media print{body.p3-solo .screen{top:0!important}#p3StandaloneHead{display:none!important}}
 body[data-modo="control"] .solo-prep,body[data-modo="preparacion"] .solo-control{display:none!important}
 /* Permisos: importar, imprimir en bloque, copias, eliminar, cambiar operario y estadísticas solo para responsable y administrador.
    Hasta confirmar el perfil con el servidor se ocultan (también sin conexión). */
@@ -963,6 +966,34 @@ if(F3A_CHECKLIST_PREPARADO_SOLO_LAB){
 }
 const $=id=>document.getElementById(id);
 $('installedVersion').textContent='Hojas de carga';if(window.self!==window.top)$('p3StandaloneHead').hidden=true;
+// 0.3.93: dentro de VISURA (ordenador/tablet) se usa solo el «← Volver» de arriba de la app:
+// se ocultan los botones de volver propios y el panel cierra su pantalla abierta cuando la app lo pide.
+function p3CerrarPantalla(){for(const id of ['closeReport','closeStats','back']){const pantalla=$(id)?.closest('.screen');if(pantalla?.classList.contains('show')){$(id).click();return true;}}return false;}
+if(window.self!==window.top){document.body.classList.add('p3-embebido');
+ window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==window.parent||e.data?.type!=='visura-atras')return;
+  const cerrada=p3CerrarPantalla();
+  window.parent.postMessage({type:'visura-atras-respuesta',cerrada},location.origin);});}
+else{
+ // 0.3.93 (iPhone: panel como página propia): la cabecera queda siempre visible encima de la carga,
+ // el listado o las estadísticas, y su «← Volver» cierra primero lo que haya abierto.
+ document.body.classList.add('p3-solo');
+ const cab=$('p3StandaloneHead'),atras=$('p3BackToVisura');atras.textContent='← Volver';
+ const medir=()=>document.documentElement.style.setProperty('--p3-head-h',cab.offsetHeight+'px');
+ medir();new ResizeObserver(medir).observe(cab);
+ atras.addEventListener('click',e=>{if(p3CerrarPantalla())e.preventDefault();});
+ // Flecha/gesto atrás: una entrada de historial por cada pantalla abierta.
+ let reservas=0,saltarPop=false,porAtras=false;
+ const abiertas=()=>document.querySelectorAll('.screen.show').length;
+ let antes=abiertas();
+ new MutationObserver(()=>{const ahora=abiertas();
+  if(ahora>antes){for(let i=antes;i<ahora;i++){history.pushState({p3Pantalla:true},'',location.href);reservas++;}}
+  else if(ahora<antes){
+   if(porAtras)porAtras=false; // ya la gastó la flecha atrás
+   else{const sobran=Math.min(reservas,antes-ahora);if(sobran){reservas-=sobran;saltarPop=true;history.go(-sobran);}}
+  }
+  antes=ahora;}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+ window.addEventListener('popstate',()=>{if(saltarPop){saltarPop=false;return;}if(reservas>0){reservas--;porAtras=true;if(!p3CerrarPantalla())porAtras=false;}});
+}
 const KEY='control_cargas_prueba_integrada_2'+VISURA_SCOPE; // Compatibilidad con los datos de v0.4
 const OPKEY='control_cargas_operarios_prueba_2'+VISURA_SCOPE;
 // F2: consulta LOCAL obligatoria en cada PDF; sin red, sin intervención en preparación.

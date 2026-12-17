@@ -32,7 +32,9 @@ test("Consulta de artículos y Movimientos tienen paneles funcionales sin escrit
 test("La vuelta funciona por botón superior sin alterar Control de Cargas",()=>{
   for(const id of ["preparacionArticulosView","preparacionMovimientosView","preparacionMenuView"])
     assert.match(app,new RegExp(id));
-  assert.match(app,/if\(view==="cargasMenuView"\)switchView\(prueba3Parent\)/);
+  // 0.3.93: primero cierra la pantalla abierta del panel; si no hay ninguna, vuelve a prueba3Parent.
+  assert.match(app,/if\(view==="cargasMenuView"\)volverDesdePanelCargas\(\)/);
+  assert.match(app,/if\(!event\.data\.cerrada\)switchView\(prueba3Parent\)/);
   assert.match(app,/\$\("backFromCargasMenu"\)\.addEventListener\("click",\(\)=>switchView\(prueba3Parent\)\)/);
   assert.match(app,/view==="preparacionMenuView"\|\|view==="settingsView"\)switchView\("homeView"\)/);
   assert.match(app,/preparacionArticulosView:"backFromPreparacionArticulos"/);
