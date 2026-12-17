@@ -1,4 +1,4 @@
 {
-  "version": "0.3.103",
-  "notes": "VISURA PREPARA 0.3.103: el repartidor, el acompañante y las observaciones de cada hoja de carga se guardan en el servidor desde el panel, y la verificación física los muestra en todos los móviles."
+  "version": "0.3.104",
+  "notes": "VISURA PREPARA 0.3.104: Control de Cargas filtra Coruña/Ferrol igual que el panel en todos los móviles (el panel comparte el destino de cada hoja, incluido el del camión) y las observaciones se suben de todas las hojas del panel. Quitado el dibujo del camión junto al repartidor."
 }

@@ -64,11 +64,13 @@ export function crearLectorServidor({client,almacen="COR_01_COR",ahora=()=>new D
    // Desde 0.3.94 el panel guarda aquí el destino operativo (CORUÑA/FERROL) de lo que publica.
    client.from("visura_p3_cargas").select("codigo,ruta").eq("almacen",almacen).in("ruta",["CORUÑA","FERROL"]).limit(2000),
    // Desde 0.3.103 el panel sube repartidor, acompañante y observaciones de cada hoja.
-   client.from("visura_p3_cabeceras").select("codigo,repartidor,acompanante,observaciones").eq("almacen",almacen).limit(3000)
+   client.from("visura_p3_cabeceras").select("codigo,repartidor,acompanante,observaciones,destino").eq("almacen",almacen).limit(3000)
   ]);
   const cab=new Map((cabeceras.error?[]:cabeceras.data||[]).map(c=>[c.codigo,c]));
   if(cargas.error)throw cargas.error;
   const aj=new Map((p3.error?[]:p3.data||[]).map(f=>[f.codigo,{destino:f.ruta}]));
+  // Desde 0.3.104 el panel sube también el destino que él muestra (Coruña/Ferrol, incluido el del camión).
+  for(const c of cab.values())if(c.destino)aj.set(c.codigo,{...aj.get(c.codigo),destino:c.destino});
   // El ajuste manual del panel manda sobre lo guardado al publicar.
   for(const a of ajustes.error?[]:ajustes.data||[])aj.set(a.codigo,{...aj.get(a.codigo),...a,destino:a.destino||aj.get(a.codigo)?.destino||""});
   return (cargas.data||[]).filter(r=>!r.archivado&&r.estado!=="descartada")

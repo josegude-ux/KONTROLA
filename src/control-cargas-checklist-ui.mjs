@@ -479,7 +479,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
         '<span class="cc-load-plate"><small>MATRÍCULA</small><strong>'+esc(plate||"No indicada")+'</strong></span></span>'+
        '<span class="cc-load-info"><span class="cc-load-state"><span aria-hidden="true">'+symbol+'</span> '+label+'</span>'+
         (quien?'<span class="cc-load-operario">'+esc(quien)+'</span>':"")+
-        (datosReparto(load).repartidor?'<span class="cc-load-repartidor">🚚 '+esc(datosReparto(load).repartidor)+'</span>':"")+
+        (datosReparto(load).repartidor?'<span class="cc-load-repartidor">'+esc(datosReparto(load).repartidor)+'</span>':"")+
         '<span class="cc-load-route">'+esc(operatingP3Route(load)||load.route||load.ruta||"Sin destino")+'</span>'+
         '<span class="cc-load-progress">'+summary.checked+'/'+summary.total+' comprobadas</span>'+
         (stale?'<span class="cc-load-warning">Hoja modificada · revisar</span>':"")+'</span>'+

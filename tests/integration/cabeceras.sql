@@ -9,6 +9,9 @@ select test.assert(public.visura_p3_guardar_cabeceras('COR_01_COR','[{"codigo":"
 select test.assert((select repartidor='JUAN PEREZ' and observaciones='Llamar' and acompanante='' from public.visura_p3_cabeceras where codigo='LP26-60001'),'recorta espacios');
 select test.assert(public.visura_p3_guardar_cabeceras('COR_01_COR','[{"codigo":"LP26-60001","repartidor":"JUAN PEREZ","observaciones":"Llamar"}]')=0,'sin cambios no reescribe');
 select test.assert(public.visura_p3_guardar_cabeceras('COR_01_COR','[{"codigo":"LP26-60001","repartidor":"JUAN PEREZ","observaciones":"Otra"}]')=1,'cambio se guarda');
+select test.assert(public.visura_p3_guardar_cabeceras('COR_01_COR','[{"codigo":"LP26-60002","repartidor":"ANA","destino":"FERROL"}]')=1,'guarda destino');
+select test.assert((select destino='FERROL' from public.visura_p3_cabeceras where codigo='LP26-60002'),'destino Ferrol');
+do $$begin perform public.visura_p3_guardar_cabeceras('COR_01_COR','[{"codigo":"LP26-60002","destino":"LUGO"}]');raise exception 'debía fallar';exception when sqlstate '22023' then null;end$$;
 do $$begin perform public.visura_p3_guardar_cabeceras('COR_01_COR','[]');raise exception 'debía fallar';exception when sqlstate '22023' then null;end$$;
 do $$begin perform public.visura_p3_guardar_cabeceras('COR_01_COR','[{"codigo":"XX"}]');raise exception 'debía fallar';exception when sqlstate '22023' then null;end$$;
 do $$begin perform public.visura_p3_guardar_cabeceras('COR_01_COR','[{"codigo":"LP26-60001"},{"codigo":"LP26-60001"}]');raise exception 'debía fallar';exception when sqlstate '22023' then null;end$$;

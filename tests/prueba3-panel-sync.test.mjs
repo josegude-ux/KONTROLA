@@ -45,6 +45,8 @@ function clienteFalso(rows,{fallaDescarga=new Set()}={}){
   insert(){llamadas.escrituras++;},update(){llamadas.escrituras++;},delete(){llamadas.escrituras++;},upsert(){llamadas.escrituras++;}};
  return {llamadas,client:{
   auth:{getUser:async()=>({data:{user:{id:"u1"}}})},
+  // 0.3.104: la cabecera (repartidor, observaciones, destino) se comparte por RPC, no es escritura directa.
+  rpc:async n=>n==="visura_p3_guardar_cabeceras"?{data:0,error:null}:{data:null,error:Error("rpc inesperada "+n)},
   from(t){assert.equal(t,"kontrola_cargas");consulta.filtros=[];return consulta;},
   storage:{from(b){assert.equal(b,"kontrola-pdfs");return {download:async path=>{llamadas.descargas.push(path);if([...fallaDescarga].some(c=>path.includes(c)))return {data:null,error:Error("sin permiso")};return {data:new Blob(["%PDF"]),error:null};},upload(){llamadas.escrituras++;},remove(){llamadas.escrituras++;}};}}
  }};
@@ -127,6 +129,7 @@ function clienteEnvio({rol="administrador",enServidor=[],falla=null}={}){
   from(){return q;},
   rpc:async(n,a)=>{log.push([n,a]);
    if(n==="kontrola_mi_perfil")return {data:[{id:"u1",activo:true,rol}],error:null};
+   if(n==="visura_p3_guardar_cabeceras")return {data:0,error:null};
    if(n==="kontrola_reservar_importacion_preparacion")return {data:[{out_id:"imp-"+a.p_codigo,out_documento_ruta:"documentos/"+a.p_codigo+"/"+a.p_hash+".pdf",out_estado:"reservada"}],error:null};
    if(n==="kontrola_publicar_preparacion"){if(falla&&a.p_carga.codigo===falla)return {data:null,error:Error("rechazada")};return {data:[{out_codigo:a.p_carga.codigo,out_revision:1}],error:null};}
    return {data:null,error:Error("rpc inesperada "+n)};},
@@ -163,7 +166,7 @@ test("Envío: un operario no publica nada",async()=>{
  const sync=crearSincronizacionPanel({client,getLoads:()=>[local("LP26-30001")],importar:async()=>"existe",ahora:()=>new Date("2026-12-14T12:00:00Z"),
   envio:{leerOriginal:async()=>new Blob(["x"]),huella:async()=>H1,dia,esActiva:()=>true}});
  assert.equal((await sync.sincronizar()).enviadas,0);
- assert.ok(!log.some(x=>x[0]!=="kontrola_mi_perfil"));
+ assert.ok(!log.some(x=>x[0]!=="kontrola_mi_perfil"&&x[0]!=="visura_p3_guardar_cabeceras"));
  await assert.rejects(sync.publicar({file:new Blob(["x"]),parsed:local("LP26-30001")}),/Solo responsable/);
  sync.detener();
 });

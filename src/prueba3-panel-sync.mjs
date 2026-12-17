@@ -1,6 +1,7 @@
 import {createClient} from "../vendor/supabase.mjs";
 import {SUPABASE_URL,SUPABASE_KEY} from "./config.mjs";
 import {publicarPdfEnServidor} from "./preparacion-publicacion.mjs";
+import {operatingP3Route} from "./prueba3-filtros.mjs";
 
 // PRUEBA_3 · Sincronización del panel de cargas entre dispositivos.
 // Cada carga publicada en el servidor (kontrola_cargas + PDF original en kontrola-pdfs)
@@ -48,14 +49,14 @@ export function seleccionarCargasParaDescargar(rows,localLoads,{normalizar=s=>St
 // Cabecera de cada hoja (repartidor, acompañante y observaciones) que hay que subir al servidor
 // para que la verificación física la vea en todos los móviles. Solo lo nuevo o cambiado.
 const limpio=(v,max)=>String(v??"").replace(/\s+/g," ").trim().slice(0,max);
-export function cabecerasParaEnviar(locales,enviadas={},{max=200}={}){
+export function cabecerasParaEnviar(locales,enviadas={},{max=1000}={}){
  const out=[];
  for(const r of Array.isArray(locales)?locales:[]){
   const codigo=String(r?.id||"");
   if(!CODE.test(codigo))continue;
-  const fila={codigo,repartidor:limpio(r.driver,200),acompanante:limpio(r.companion,200),observaciones:limpio(r.observations,1000)};
-  if(!fila.repartidor&&!fila.acompanante&&!fila.observaciones)continue;
-  const firma=fila.repartidor+"|"+fila.acompanante+"|"+fila.observaciones;
+  const destino=operatingP3Route(r);
+  const fila={codigo,repartidor:limpio(r.driver,200),acompanante:limpio(r.companion,200),observaciones:limpio(r.observations,1000),destino:destino==="FERROL"?"FERROL":"CORUÑA"};
+  const firma=fila.repartidor+"|"+fila.acompanante+"|"+fila.observaciones+"|"+fila.destino;
   if(enviadas[codigo]===firma)continue;
   out.push({...fila,firma});
   if(out.length>=max)break;
@@ -220,12 +221,15 @@ export function crearSincronizacionPanel({getLoads,importar,notice=()=>{},render
   let enviadas={};
   try{enviadas=JSON.parse(almacenLocal?.getItem(CLAVE_CAB)||"{}")||{};}catch{}
   const filas=cabecerasParaEnviar(getLoads(),enviadas);
-  if(!filas.length||detenido)return;
-  const {error}=await db.rpc("visura_p3_guardar_cabeceras",{p_almacen:almacen,p_filas:filas.map(({firma,...f})=>f)});
-  if(error)throw error;
-  for(const f of filas)enviadas[f.codigo]=f.firma;
-  try{almacenLocal?.setItem(CLAVE_CAB,JSON.stringify(enviadas));}catch{}
-  res.cabecerasEnviadas=filas.length;
+  // En lotes de 200 (límite del servidor); lo enviado se recuerda para no repetirlo.
+  for(let i=0;i<filas.length&&!detenido;i+=200){
+   const lote=filas.slice(i,i+200);
+   const {error}=await db.rpc("visura_p3_guardar_cabeceras",{p_almacen:almacen,p_filas:lote.map(({firma,...f})=>f)});
+   if(error)throw error;
+   for(const f of lote)enviadas[f.codigo]=f.firma;
+   try{almacenLocal?.setItem(CLAVE_CAB,JSON.stringify(enviadas));}catch{}
+   res.cabecerasEnviadas=(res.cabecerasEnviadas||0)+lote.length;
+  }
  }
  // ---- Hojas impresas ----
  let impresasServidor=new Map();
