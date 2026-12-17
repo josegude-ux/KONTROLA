@@ -1,4 +1,4 @@
 {
-  "version": "0.3.114",
-  "notes": "VISURA PREPARA 0.3.114: en la verificación, el aviso «Artículo comprobado · Deshacer» sale encima del buscador de artículos y ya no mueve el botón de verificar, ni en «uno a uno» ni en lista."
+  "version": "0.3.115",
+  "notes": "VISURA PREPARA 0.3.115: todos los buscadores de la app (Control de Cargas, Revisión, Historial, Preparación…) tienen una cruz ✕ para borrar lo escrito de un toque, también en iPhone."
 }
