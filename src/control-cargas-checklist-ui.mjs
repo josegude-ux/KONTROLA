@@ -178,6 +178,8 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
  // Cargas publicadas en el servidor (cualquier móvil las ve aunque no haya abierto el panel).
  let cargasSrv=[],cargandoSrv=false;
  const read=()=>servidor?combinarCargas(readLoads(storage,scope),cargasSrv):readLoads(storage,scope);
+ // Al terminar de leer cabeceras de los PDF del servidor se vuelve a pintar la lista.
+ if(servidor)servidor.onCambio=()=>{if(!disposed)cargarServidor();};
  async function cargarServidor(){
   if(!servidor||cargandoSrv||disposed)return;
   cargandoSrv=true;

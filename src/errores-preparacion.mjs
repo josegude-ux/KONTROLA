@@ -1,4 +1,4 @@
-// VISURA PREPARA · Control de errores de preparación (0.3.107, pedido por Jose el 17/12).
+// VISURA PREPARA · Control de errores de preparación (0.3.108, pedido por Jose el 17/12).
 // Cada línea que el controlador marca en rojo deja un REGISTRO DE ERROR en el servidor
 // (visura_p3_errores) que no se borra aunque luego se corrija la carga: así se sabe qué
 // preparador se equivoca más y por qué. Un error marcado por equivocación se ANULA (queda quién).

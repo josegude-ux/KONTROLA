@@ -894,7 +894,7 @@ async function openChecklist(){
   }:null;
   // Lo que se empieza en Control de Cargas sale iniciado en el panel (con el operario elegido).
   let iniciarEnPanel=null;
-  // Preparador obligatorio para verificar y registro de errores de preparación (0.3.107).
+  // Preparador obligatorio para verificar y registro de errores de preparación (0.3.108).
   let elegirPreparador=null,errores=null;
   if(client){const m=await import("./control-cargas-iniciar-panel.mjs");iniciarEnPanel=m.crearInicioPanel({client});elegirPreparador=m.crearElegirPreparador({client});
    const {crearErrores}=await import("./errores-preparacion.mjs");errores=crearErrores({client,storage:localStorage,scope,avisar:t=>global(t,"error")});}
@@ -904,7 +904,11 @@ async function openChecklist(){
   if(client){const {crearSyncVerificacion}=await import("./control-cargas-verificacion-sync.mjs");verificacion=crearSyncVerificacion({client,storage:localStorage,scope});}
   // Cargas publicadas en el servidor (con sus productos): cualquier móvil las ve sin abrir el panel.
   let servidor=null;
-  if(client){const {crearLectorServidor}=await import("./control-cargas-servidor.mjs");servidor=crearLectorServidor({client});}
+  if(client){
+   const [{crearLectorServidor},{crearCompletadorCabeceras},{leerPaginasPdf}]=await Promise.all([import("./control-cargas-servidor.mjs"),import("./cabecera-pdf.mjs"),import("./pdf.mjs")]);
+   // Destino (Coruña/Ferrol), repartidor y observaciones leídos del PDF del servidor si nadie los ha subido aún.
+   servidor=crearLectorServidor({client,completador:crearCompletadorCabeceras({client,storage:localStorage,leerPaginas:leerPaginasPdf})});
+  }
   if(user?.id!==accountId||$("controlChecklistView").hidden)return;
   // Ficha de artículo (ubicaciones y existencias del último inventario de INVENTA): solo lectura.
   let fichaArticulo=null;

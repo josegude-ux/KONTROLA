@@ -54,11 +54,12 @@ export function combinarCargas(locales,servidor){
  return out.concat([...porId.values()]);
 }
 
-export function crearLectorServidor({client,almacen="COR_01_COR",ahora=()=>new Date()}){
- return async function leer(){
+// completador: lee del PDF la cabecera de las cargas que aún no la tienen en el servidor (cabecera-pdf.mjs).
+export function crearLectorServidor({client,almacen="COR_01_COR",ahora=()=>new Date(),completador=null}){
+ const leer=async function(){
   const desde=desdeFecha(ahora());
   const [cargas,ajustes,p3,cabeceras]=await Promise.all([
-   client.from("kontrola_cargas").select("codigo,fecha,ruta,matricula,repartidor,productos,documento_hash,estado,archivado")
+   client.from("kontrola_cargas").select("codigo,fecha,ruta,matricula,repartidor,productos,documento_hash,documento_ruta,estado,archivado")
     .eq("almacen",almacen).gte("fecha",desde).limit(1000),
    client.from("visura_p3_ajustes").select("codigo,destino,ruta").eq("almacen",almacen).limit(2000),
    // Desde 0.3.94 el panel guarda aquí el destino operativo (CORUÑA/FERROL) de lo que publica.
@@ -73,7 +74,18 @@ export function crearLectorServidor({client,almacen="COR_01_COR",ahora=()=>new D
   for(const c of cab.values())if(c.destino)aj.set(c.codigo,{...aj.get(c.codigo),destino:c.destino});
   // El ajuste manual del panel manda sobre lo guardado al publicar.
   for(const a of ajustes.error?[]:ajustes.data||[])aj.set(a.codigo,{...aj.get(a.codigo),...a,destino:a.destino||aj.get(a.codigo)?.destino||""});
-  return (cargas.data||[]).filter(r=>!r.archivado&&r.estado!=="descartada")
-   .map(r=>conCabecera(cargaDesdeServidor(r,aj.get(r.codigo)),cab.get(r.codigo))).filter(Boolean);
+  const filas=(cargas.data||[]).filter(r=>!r.archivado&&r.estado!=="descartada");
+  // Sin cabecera compartida: se usa la leída del PDF en este móvil y se sube al servidor en segundo plano.
+  const faltan=filas.filter(r=>!cab.get(r.codigo)?.destino);
+  if(completador){
+   for(const r of faltan){
+    const c=completador.leida(r.codigo);if(!c)continue;
+    cab.set(r.codigo,{...c,...(cab.get(r.codigo)||{}),destino:c.destino});
+    if(!aj.get(r.codigo)?.destino)aj.set(r.codigo,{...aj.get(r.codigo),destino:c.destino});
+   }
+   if(faltan.length)completador.completar(faltan,{hoy:ahora()}).then(cambio=>{if(cambio)leer.onCambio?.();}).catch(()=>{});
+  }
+  return filas.map(r=>conCabecera(cargaDesdeServidor(r,aj.get(r.codigo)),cab.get(r.codigo))).filter(Boolean);
  };
+ return leer;
 }

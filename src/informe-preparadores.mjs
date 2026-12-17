@@ -225,7 +225,7 @@ export function acumuladoPDF(doc,a,yIni){
  return y;
 }
 
-// ---------- Errores de preparación (0.3.107) ----------
+// ---------- Errores de preparación (0.3.108) ----------
 // Detectados por el controlador al verificar (visura_p3_errores). % = errores / líneas controladas
 // del preparador (solo cargas con verificación física: las no verificadas no pueden tener errores).
 // Los de motivo «no había existencias» no cuentan contra el preparador: se muestran aparte.

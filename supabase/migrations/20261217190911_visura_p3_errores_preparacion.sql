@@ -1,4 +1,4 @@
--- VISURA PREPARA 0.3.107 · Control de errores de preparación (OK de Jose 17/12/2026, 19:00).
+-- VISURA PREPARA 0.3.108 · Control de errores de preparación (OK de Jose 17/12/2026, 19:00).
 -- Aplicada en Supabase control-cargas-movil el 17/12/2026 con el OK de Jose
 -- (supabase_migrations.schema_migrations, versión 20261217190911, nombre visura_p3_errores_preparacion).
 -- NO volver a aplicar en producción.

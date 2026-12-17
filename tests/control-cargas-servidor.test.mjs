@@ -50,7 +50,8 @@ test("Control de Cargas usa el lector del servidor y la app lo pasa",()=>{
  const sw=readFileSync(new URL("../sw.js",import.meta.url),"utf8");
  assert.match(ui,/combinarCargas\(readLoads\(storage,scope\),cargasSrv\)/);
  assert.match(ui,/cargarServidor\(\)\.then\(\(\)=>sincronizar\(\)\)/);
- assert.match(app,/crearLectorServidor\(\{client\}\)/);
+ assert.match(app,/crearLectorServidor\(\{client,completador:crearCompletadorCabeceras\(/);
+ assert.match(sw,/\.\/src\/cabecera-pdf\.mjs/);
  assert.match(app,/fichaArticulo,servidor[,}]/);
  assert.match(sw,/\.\/src\/control-cargas-servidor\.mjs/);
 });
