@@ -1,4 +1,4 @@
 {
-  "version": "0.3.91",
-  "notes": "VISURA PREPARA 0.3.91: en el móvil el bloque de filtros del panel de cargas ya no se queda fijo arriba al bajar por la lista. En ordenador sigue fijo."
+  "version": "0.3.92",
+  "notes": "VISURA PREPARA 0.3.92: el operario de control vuelve a tener «Cambiar operario» en cada carga para corregir el preparador si se equivoca."
 }

@@ -101,7 +101,7 @@ test("La navegación conserva los accesos previos y los regresos al submenú",()
 
 test("La versión y el caché están preparados para instalar nuevas pantallas",()=>{
   const version=JSON.parse(read("version.json")).version;
-  assert.equal(version,"0.3.91");
+  assert.equal(version,"0.3.92");
   assert.equal(JSON.parse(read("package.json")).version,version);
   assert.equal(JSON.parse(read("package-lock.json")).version,version);
   assert.ok(read("src/config.mjs").includes(`APP_VERSION="${version}"`));
@@ -335,7 +335,7 @@ test("0.3.90: Preparación abre el panel para importar e imprimir; Operaciones, 
 test("0.3.90: permisos del panel: operario sin importar, imprimir en bloque, copias ni eliminar",()=>{
  const panel=read("control-cargas-prueba3.html");
  assert.ok(panel.includes('body:not([data-rol="responsable"]):not([data-rol="administrador"]) .solo-resp{display:none!important}'));
- for(const id of ['for="pdfs"','for="excelErp"','id="printSelected"','id="generateAll"','id="printPlates"','id="printDelivery"','id="backup"','for="restoreInput"','id="clear"','id="controlSelected"','id="p3Reassign"','id="openStats"'])
+ for(const id of ['for="pdfs"','for="excelErp"','id="printSelected"','id="generateAll"','id="printPlates"','id="printDelivery"','id="backup"','for="restoreInput"','id="clear"','id="controlSelected"','id="openStats"'])
   assert.match(panel,new RegExp('class="solo-resp [^"]*"[^>]*'+id),id);
  assert.ok(panel.includes("document.body.dataset.rol=perfil.rol"));
  assert.ok(!/class="solo-resp[^"]*"[^>]*id="(p3Controlled|detailReport)"/.test(panel),"el operario conserva Carga controlada y Generar listado");
@@ -343,4 +343,9 @@ test("0.3.90: permisos del panel: operario sin importar, imprimir en bloque, cop
 
 test("0.3.91: en móvil los filtros del panel de cargas no se quedan fijos",()=>{
  assert.ok(read("control-cargas-prueba3.html").includes("@media(max-width:900px){.prep-tools{position:static}}"));
+});
+
+test("0.3.92: el operario de control puede cambiar el preparador",()=>{
+ const panel=read("control-cargas-prueba3.html");
+ assert.ok(panel.includes('class="solo-control btn light" type="button" id="p3Reassign"'));
 });
