@@ -881,12 +881,15 @@ async function openChecklist(){
   // Verificación física compartida entre móviles (lo marcado se guarda también en el servidor).
   let verificacion=null;
   if(client){const {crearSyncVerificacion}=await import("./control-cargas-verificacion-sync.mjs");verificacion=crearSyncVerificacion({client,storage:localStorage,scope});}
+  // Cargas publicadas en el servidor (con sus productos): cualquier móvil las ve sin abrir el panel.
+  let servidor=null;
+  if(client){const {crearLectorServidor}=await import("./control-cargas-servidor.mjs");servidor=crearLectorServidor({client});}
   if(user?.id!==accountId||$("controlChecklistView").hidden)return;
   // Ficha de artículo (ubicaciones y existencias del último inventario de INVENTA): solo lectura.
   let fichaArticulo=null;
   if(client){const {crearFichaArticulo}=await import("./ficha-articulo.mjs");fichaArticulo=crearFichaArticulo({client});}
   if(user?.id!==accountId||$("controlChecklistView").hidden)return;
-  checklistUi=createChecklistUI($("controlChecklistRoot"),scope,localStorage,{incidencias,preparacion,iniciarEnPanel,verificacion,fichaArticulo});
+  checklistUi=createChecklistUI($("controlChecklistRoot"),scope,localStorage,{incidencias,preparacion,iniciarEnPanel,verificacion,fichaArticulo,servidor});
  }catch(error){global("No se pudo abrir la verificación: "+String(error?.message||error),"error");}
 }
 $("openReview").addEventListener("click",()=>{void openChecklist();});
