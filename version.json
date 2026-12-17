@@ -1,4 +1,4 @@
 {
-  "version": "0.3.108",
-  "notes": "VISURA PREPARA 0.3.108: control de errores de preparación. Al marcar una línea en rojo en Control de Cargas se anota la cantidad encontrada, el tipo de fallo (falta, sobra, artículo cambiado, roto) y el motivo si se sabe; el error queda guardado en el servidor aunque luego se corrija la carga, y se puede anular si se marcó por equivocación. Para verificar una carga es obligatorio elegir el preparador. El Informe de preparadores añade «Errores de preparación»: % de errores sobre las líneas controladas de cada preparador (día, mes y año) y la lista de errores del día. Los fallos por falta de existencias no cuentan para el preparador. (Incluye 0.3.107: VISURA PREPARA 0.3.107: Control de Cargas saca el destino Coruña/Ferrol (y repartidor y observaciones) de la propia hoja PDF guardada en el servidor, sin depender de que alguien abra el panel. El primer móvil que lo lee lo comparte con todos los demás.)"
+  "version": "0.3.109",
+  "notes": "VISURA PREPARA 0.3.109: en Control de Cargas, dentro de cada estado, las cargas van ordenadas de más a menos bultos totales, igual que el listado de reparto."
 }

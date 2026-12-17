@@ -23,7 +23,11 @@ export function cargaDesdeServidor(row,ajuste=null){
  return {id:row.codigo,pdfHash:String(row.documento_hash).toLowerCase(),date:fecha,
   route:String(ajuste?.ruta||row.ruta||""),plate:String(row.matricula||""),driver:String(row.repartidor||""),
   ...(destino?{destination:destino}:{}),
-  products,verified:true,origen:"servidor"};
+  products,
+  // Total de bultos de la hoja (el mismo que ordena el listado de reparto).
+  ...(Number.isFinite(Number(row.bultos))&&row.bultos!==null&&row.bultos!==""?{declaredTotal:Number(row.bultos)}:{}),
+  actualTotal:products.reduce((t,p)=>t+(Number.isFinite(p.qty)?p.qty:0),0),
+  verified:true,origen:"servidor"};
 }
 
 // Repartidor, acompañante y observaciones compartidos por el panel (visura_p3_cabeceras).
@@ -59,7 +63,7 @@ export function crearLectorServidor({client,almacen="COR_01_COR",ahora=()=>new D
  const leer=async function(){
   const desde=desdeFecha(ahora());
   const [cargas,ajustes,p3,cabeceras]=await Promise.all([
-   client.from("kontrola_cargas").select("codigo,fecha,ruta,matricula,repartidor,productos,documento_hash,documento_ruta,estado,archivado")
+   client.from("kontrola_cargas").select("codigo,fecha,ruta,matricula,repartidor,productos,documento_hash,documento_ruta,bultos,estado,archivado")
     .eq("almacen",almacen).gte("fecha",desde).limit(1000),
    client.from("visura_p3_ajustes").select("codigo,destino,ruta").eq("almacen",almacen).limit(2000),
    // Desde 0.3.94 el panel guarda aquí el destino operativo (CORUÑA/FERROL) de lo que publica.

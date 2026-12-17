@@ -49,3 +49,11 @@ test("si el servidor ya tiene la cabecera, no se descarga el PDF",async()=>{
  assert.deepEqual(r.map(c=>c.destination),["FERROL","CORUÑA"]);
  await new Promise(r=>setTimeout(r,10));assert.equal(leidas,0);
 });
+
+test("Control ordena dentro de cada estado de más a menos bultos",async()=>{
+ const {ordenarPorEstado}=await import("../src/control-cargas-preparacion.mjs");
+ const {cargaDesdeServidor}=await import("../src/control-cargas-servidor.mjs");
+ const a=cargaDesdeServidor(fila("LP26-20001",{bultos:50})),b=cargaDesdeServidor(fila("LP26-20002",{bultos:120})),c=cargaDesdeServidor(fila("LP26-20003",{bultos:80}));
+ const est={"LP26-20001":"pendiente","LP26-20002":"pendiente","LP26-20003":"iniciada"};
+ assert.deepEqual(ordenarPorEstado([a,b,c],l=>est[l.id]).map(l=>l.id),["LP26-20003","LP26-20002","LP26-20001"]);
+});
