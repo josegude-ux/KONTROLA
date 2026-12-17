@@ -1916,6 +1916,7 @@ async function abrirInformePreparadores(){
  // Solo Coruña: Ferrol se reconoce en el aparato (camión FR o destino puesto a mano); sin destino = Coruña.
  const ferrol=new Set([...loads,...(p3Controller?.remoteRows()||[]).map(normalizeP3Remote)].filter(r=>operatingP3Route(r)==='FERROL').map(r=>r.id||r.codigo));
  prepActual=mod.resumenPreparadores({dia,...datos,mixtas,ferrol,sinServidor});
+ if(!sinServidor){try{prepActual.acumulado=mod.resumenAcumulado(await mod.leerAcumulado(await clienteCierre(),{almacen:'COR_01_COR',dia,excluir:ferrol}));}catch(error){prepActual.acumulado={error:'No se ha podido leer el acumulado ('+String(error?.message||error).replace(/[.\s]+$/,'')+').'};}}
  $('prepContent').innerHTML=mod.informeHTML(prepActual);$('prepTitulo').textContent=mod.tituloInforme(prepActual);
  $('prepPanel').scrollIntoView({behavior:'smooth',block:'start'});
 }

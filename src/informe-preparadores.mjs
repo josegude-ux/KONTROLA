@@ -43,8 +43,8 @@ export function resumenPreparadores({dia="",cargas=[],preparacion=[],mixtas=new 
   const codigo=texto(c.codigo);
   if(!CODE.test(codigo)||vistos.has(codigo))continue;
   vistos.add(codigo);
-  if(ferrol.has(codigo)){deFerrol++;continue;}
   const p=prep.get(codigo);
+  if(ferrol.has(codigo)||texto(p?.ruta).toUpperCase()==="FERROL"){deFerrol++;continue;}
   const empezada=p&&(p.estado==="en_preparacion"||p.estado==="finalizada");
   if(!empezada){sinEmpezar++;continue;}
   const nombre=texto(p.operario_nombre)||SIN_PREPARADOR;
@@ -99,10 +99,11 @@ export function informeHTML(r){
    '<div class="ip-grafica">'+barras+'</div>'
   :'<p class="ip-sub">Todavía no hay cargas empezadas en este día de trabajo.</p>')+
   (notas(r).length?'<ul class="ip-notas">'+notas(r).map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':"")+
+  acumuladoHTML(r.acumulado)+
  '</div>';
 }
 
-export const INFORME_CSS='.informe-prep{font:14px/1.35 Arial,Helvetica,sans-serif;color:#14202c}.ip-titulo{margin:0 0 2px;font-size:20px}.ip-sub{color:#5a6875;font-size:12px;margin:0 0 10px}.ip-alerta{background:#fff4d6;border:1px solid #e0b44a;border-radius:8px;padding:6px 10px}.ip-tabla{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.ip-tabla th,.ip-tabla td{border-bottom:1px solid #dde5ee;padding:6px 5px;text-align:right;white-space:nowrap}.ip-tabla thead th{border-bottom:2px solid #0B2647;font-size:12px}.ip-tabla .ip-nom{text-align:left;white-space:normal}.ip-tabla tr.ip-sin td{color:#8a5a00}.ip-tabla tr.ip-total th{border-top:2px solid #0B2647;border-bottom:0}.ip-grafica{margin:14px 0 6px}.ip-barra{display:grid;grid-template-columns:minmax(90px,150px) 1fr 58px;gap:8px;align-items:center;margin:5px 0;font-size:13px}.ip-bn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ip-bt{background:#eef2f6;border-radius:4px;height:16px;overflow:hidden}.ip-bt i{display:block;height:100%;background:#0B2647}.ip-barra.ip-sin .ip-bt i{background:#c9a24a}.ip-bp{text-align:right;font-variant-numeric:tabular-nums}.ip-notas{color:#5a6875;font-size:12px;padding-left:18px;margin:10px 0 0}.ip-scroll{overflow-x:auto}.ip-c{display:none}@media (max-width:620px){.ip-l{display:none}.ip-c{display:inline}.ip-tabla{font-size:11.5px}.ip-tabla th,.ip-tabla td{padding:5px 2px}.ip-tabla thead th{font-size:10.5px}.ip-barra{grid-template-columns:110px 1fr 52px}}';
+export const INFORME_CSS_BASE='.informe-prep{font:14px/1.35 Arial,Helvetica,sans-serif;color:#14202c}.ip-titulo{margin:0 0 2px;font-size:20px}.ip-sub{color:#5a6875;font-size:12px;margin:0 0 10px}.ip-alerta{background:#fff4d6;border:1px solid #e0b44a;border-radius:8px;padding:6px 10px}.ip-tabla{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.ip-tabla th,.ip-tabla td{border-bottom:1px solid #dde5ee;padding:6px 5px;text-align:right;white-space:nowrap}.ip-tabla thead th{border-bottom:2px solid #0B2647;font-size:12px}.ip-tabla .ip-nom{text-align:left;white-space:normal}.ip-tabla tr.ip-sin td{color:#8a5a00}.ip-tabla tr.ip-total th{border-top:2px solid #0B2647;border-bottom:0}.ip-grafica{margin:14px 0 6px}.ip-barra{display:grid;grid-template-columns:minmax(90px,150px) 1fr 58px;gap:8px;align-items:center;margin:5px 0;font-size:13px}.ip-bn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ip-bt{background:#eef2f6;border-radius:4px;height:16px;overflow:hidden}.ip-bt i{display:block;height:100%;background:#0B2647}.ip-barra.ip-sin .ip-bt i{background:#c9a24a}.ip-bp{text-align:right;font-variant-numeric:tabular-nums}.ip-notas{color:#5a6875;font-size:12px;padding-left:18px;margin:10px 0 0}.ip-scroll{overflow-x:auto}.ip-c{display:none}@media (max-width:620px){.ip-l{display:none}.ip-c{display:inline}.ip-tabla{font-size:11.5px}.ip-tabla th,.ip-tabla td{padding:5px 2px}.ip-tabla thead th{font-size:10.5px}.ip-barra{grid-template-columns:110px 1fr 52px}}';
 
 // ---------- PDF (jsPDF) ----------
 export function informePDF(jsPDF,r){
@@ -113,7 +114,7 @@ export function informePDF(jsPDF,r){
  doc.setFont("helvetica","normal");doc.setFontSize(9);color([90,104,117]);
  doc.text("Solo cargas de Coruña · Generado el "+horaES(r.generado)+" · % sobre el total de bultos del día",M,y);y+=6;
  if(r.sinServidor){color([138,90,0]);doc.text(doc.splitTextToSize("Aviso: "+r.sinServidor,W-2*M),M,y);y+=8;}
- if(!r.filas.length){color([20,32,44]);doc.setFontSize(11);doc.text("Todavía no hay cargas empezadas en este día de trabajo.",M,y);return doc;}
+ if(!r.filas.length){color([20,32,44]);doc.setFontSize(11);doc.text("Todavía no hay cargas empezadas en este día de trabajo.",M,y);acumuladoPDF(doc,r.acumulado,y+10);return doc;}
  const cols=[{t:"Preparador",w:46,l:true},{t:"% total",w:21},{t:"Bultos",w:18},{t:"Cajas",w:17},{t:"Botellas",w:18},{t:"Barriles",w:17},{t:"Otros",w:14},{t:"Kilos",w:20},{t:"Cargas",w:15}];
  const fila=(vals,bold,linea=[221,229,238])=>{
   doc.setFont("helvetica",bold?"bold":"normal");doc.setFontSize(10);
@@ -138,6 +139,7 @@ export function informePDF(jsPDF,r){
  }
  const ns=notas(r);
  if(ns.length){y+=2;doc.setFontSize(8.5);color([90,104,117]);for(const x of ns){const p=doc.splitTextToSize("• "+x,W-2*M);if(y+p.length*4>287){doc.addPage();y=M+4;}doc.text(p,M,y);y+=p.length*4;}}
+ y+=6;acumuladoPDF(doc,r.acumulado,y);
  return doc;
 }
 export function nombreArchivoInforme(r){return "Preparadores_Coruna_"+(r.dia||"sin-fecha")+".pdf";}
@@ -150,8 +152,77 @@ export async function leerDatosInforme(client,{almacen,dia}){
  const codigos=[...new Set(filas.map(c=>texto(c.codigo)))];
  let preparacion=[];
  if(codigos.length){
-  const p=await client.from("visura_p3_cargas").select("codigo,estado,operario_nombre,actualizado_en").eq("almacen",almacen).in("codigo",codigos).limit(5000);
+  const p=await client.from("visura_p3_cargas").select("codigo,estado,operario_nombre,ruta,actualizado_en").eq("almacen",almacen).in("codigo",codigos).limit(5000);
   if(p.error)throw p.error;preparacion=p.data||[];
  }
  return {cargas:filas,preparacion};
 }
+
+// ---------- Acumulado: semana, mes y año (desde el servidor, todo el año) ----------
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+// Semana de lunes a domingo, mes natural y año natural del día de trabajo, hasta ese día incluido.
+export function periodosAcumulado(dia){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(dia||""))return [];
+ const [y,m,d]=dia.split("-").map(Number),f=new Date(y,m-1,d);
+ const lunes=new Date(y,m-1,d-((f.getDay()+6)%7));
+ return [{clave:"semana",etiqueta:"Semana",desde:iso(lunes),hasta:dia},
+  {clave:"mes",etiqueta:"Mes",desde:dia.slice(0,8)+"01",hasta:dia},
+  {clave:"anio",etiqueta:"Año "+y,desde:y+"-01-01",hasta:dia}];
+}
+// periodos: [{clave,etiqueta,desde,hasta,filas:[{nombre,cargas,kg,cajas,botellas,barriles,otros}]}] (filas de la función del servidor).
+export function resumenAcumulado(periodos=[]){
+ const nombres=new Set(),porPeriodo=[];
+ for(const p of periodos){
+  const m=new Map();let total=0;
+  for(const f of p.filas||[]){
+   const nombre=texto(f.nombre)||SIN_PREPARADOR;
+   const b=num(f.cajas)+num(f.botellas)+num(f.barriles)+num(f.otros);
+   const prev=m.get(nombre)||{bultos:0,kg:0,cargas:0};
+   m.set(nombre,{bultos:prev.bultos+b,kg:prev.kg+num(f.kg),cargas:prev.cargas+num(f.cargas)});
+   total+=b;nombres.add(nombre);
+  }
+  for(const v of m.values())v.pct=total?v.bultos*100/total:0;
+  porPeriodo.push({...p,m,total});
+ }
+ const ultimo=porPeriodo[porPeriodo.length-1];
+ const orden=[...nombres].sort((a,b)=>(a===SIN_PREPARADOR)-(b===SIN_PREPARADOR)||(ultimo?.m.get(b)?.bultos||0)-(ultimo?.m.get(a)?.bultos||0)||a.localeCompare(b,"es"));
+ return {periodos:porPeriodo.map(p=>({clave:p.clave,etiqueta:p.etiqueta,desde:p.desde,hasta:p.hasta,total:p.total})),
+  filas:orden.map(nombre=>({nombre,valores:porPeriodo.map(p=>p.m.get(nombre)||{bultos:0,kg:0,cargas:0,pct:0})}))};
+}
+const desdeES=d=>fechaES(d).slice(0,5);
+export function acumuladoHTML(a){
+ if(!a)return "";
+ if(a.error)return '<h3 class="ip-h3">Acumulado</h3><p class="ip-alerta">⚠ '+esc(a.error)+'</p>';
+ if(!a.filas.length)return '<h3 class="ip-h3">Acumulado</h3><p class="ip-sub">Todavía no hay cargas empezadas en estos periodos.</p>';
+ const cab=a.periodos.map(p=>'<th>'+esc(p.etiqueta)+'<div class="ip-mini">desde '+esc(desdeES(p.desde))+'</div></th>').join("");
+ const filas=a.filas.map(f=>'<tr'+(f.nombre===SIN_PREPARADOR?' class="ip-sin"':"")+'><td class="ip-nom">'+esc(f.nombre)+'</td>'+f.valores.map(v=>'<td><b>'+pctTxt(v.pct)+'</b><div class="ip-mini">'+n0(v.bultos)+' bultos</div></td>').join("")+'</tr>').join("");
+ const tot='<tr class="ip-total"><th class="ip-nom">TOTAL</th>'+a.periodos.map(p=>'<th>100 %<div class="ip-mini">'+n0(p.total)+' bultos</div></th>').join("")+'</tr>';
+ return '<h3 class="ip-h3">Acumulado (% de bultos)</h3><div class="ip-scroll"><table class="ip-tabla ip-acum"><thead><tr><th class="ip-nom">Preparador</th>'+cab+'</tr></thead><tbody>'+filas+tot+'</tbody></table></div>';
+}
+const ACUMULADO_CSS='.ip-h3{margin:18px 0 6px;font-size:16px;border-bottom:2px solid #0B2647;padding-bottom:3px}.ip-mini{font-size:11px;color:#5a6875;font-weight:normal}.ip-acum td,.ip-acum th{vertical-align:top}';
+export async function leerAcumulado(client,{almacen,dia,excluir=[]}){
+ const periodos=periodosAcumulado(dia);
+ const res=await Promise.all(periodos.map(p=>client.rpc("visura_p3_informe_preparadores",{p_almacen:almacen,p_desde:p.desde,p_hasta:p.hasta,p_excluir:[...excluir]})));
+ for(const r of res)if(r.error)throw r.error;
+ return periodos.map((p,i)=>({...p,filas:res[i].data||[]}));
+}
+// PDF: tabla compacta del acumulado debajo de la gráfica.
+export function acumuladoPDF(doc,a,yIni){
+ let y=yIni;const W=210,M=12;
+ if(!a||!a.filas?.length){return y;}
+ if(y>240){doc.addPage();y=M+4;}
+ doc.setFont("helvetica","bold");doc.setFontSize(11);doc.setTextColor(20,32,44);doc.text("Acumulado (% de bultos)",M,y);y+=6;
+ const wN=56,wP=(W-2*M-wN)/a.periodos.length;
+ const fila=(vals,bold,color=[20,32,44])=>{
+  if(y>285){doc.addPage();y=M+4;}
+  doc.setFont("helvetica",bold?"bold":"normal");doc.setFontSize(9.5);doc.setTextColor(...color);
+  doc.text(doc.splitTextToSize(String(vals[0]),wN-2)[0],M,y);
+  vals.slice(1).forEach((v,i)=>doc.text(String(v),M+wN+wP*(i+1)-1,y,{align:"right"}));
+  y+=2.5;doc.setDrawColor(221,229,238);doc.line(M,y,W-M,y);y+=4.5;
+ };
+ fila(["Preparador",...a.periodos.map(p=>p.etiqueta+" (desde "+desdeES(p.desde)+")")],true);
+ for(const f of a.filas)fila([f.nombre,...f.valores.map(v=>pctTxt(v.pct)+" · "+n0(v.bultos))],false,f.nombre===SIN_PREPARADOR?[138,90,0]:[20,32,44]);
+ fila(["TOTAL bultos",...a.periodos.map(p=>n0(p.total))],true);
+ return y;
+}
+export const INFORME_CSS=INFORME_CSS_BASE+ACUMULADO_CSS;
