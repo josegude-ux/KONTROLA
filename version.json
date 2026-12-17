@@ -1,4 +1,4 @@
 {
-  "version": "0.3.99",
-  "notes": "VISURA PREPARA 0.3.99: la Consulta de artículos de Preparación filtra por fecha de las cargas (arranca en el día de trabajo, como «Hoy» del panel; se puede elegir otra fecha o «Todas las fechas») y cada resultado muestra la fecha de su carga y un botón «Ver ubicaciones y existencias» con la ficha del último inventario de INVENTA."
+  "version": "0.3.100",
+  "notes": "VISURA PREPARA 0.3.100: el panel de cargas tiene un filtro «🖨 Sin imprimir (n)» que deja ver solo las cargas que aún no se han mandado a imprimir desde VISURA. Se combina con la fecha, Coruña/Ferrol y los estados; con «Marcar visibles» se seleccionan de golpe para imprimirlas."
 }

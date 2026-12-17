@@ -29,10 +29,10 @@ test("PRUEBA_3 mantiene frío y separa persistencia por usuario",()=>{
  for(const k of ["control_cargas_originales_prueba_integrada_2","control_cargas_prueba_integrada_2","control_cargas_operarios_prueba_2"])
    assert.ok(source.includes(k+"'"+ "+VISURA_SCOPE"),k);
 });
-test("Versión 0.3.99 y módulo incluidos en GitHub Pages",()=>{
- assert.equal(JSON.parse(read("version.json")).version,"0.3.99");
- assert.equal(JSON.parse(read("package.json")).version,"0.3.99");
- assert.ok(read("src/config.mjs").includes('APP_VERSION="0.3.99"'));
+test("Versión 0.3.100 y módulo incluidos en GitHub Pages",()=>{
+ assert.equal(JSON.parse(read("version.json")).version,"0.3.100");
+ assert.equal(JSON.parse(read("package.json")).version,"0.3.100");
+ assert.ok(read("src/config.mjs").includes('APP_VERSION="0.3.100"'));
  assert.ok(read("sw.js").includes('"./control-cargas-prueba3.html"'));
  assert.ok(read(".github/workflows/pages.yml").includes("cp index.html styles.css manifest.webmanifest sw.js version.json control-cargas-prueba3.html dist/"));
 });
@@ -42,4 +42,11 @@ test("Contadores del panel cuentan solo el día elegido y no borran cargas",()=>
  assert.ok(source.includes("$('nLoads').textContent=enDia.length;"));
  assert.ok(source.includes("remoteP3Filtered(p3Controller?.remoteRows()||[],{day:diaContadores,route:''})"));
  assert.ok(!/loads\s*=\s*loads\.filter\([^)]*dayOf/.test(source),"no se recortan las cargas guardadas");
+});
+test("Filtro «Sin imprimir» en el panel de cargas (0.3.100)",()=>{
+ const source=read("control-cargas-prueba3.html");
+ assert.ok(source.includes('id="filterUnprinted"'),"botón en la fila de filtros");
+ assert.ok(source.includes("(!soloSinImprimir||sinImprimir(r))"),"se suma al filtro de estado, también para imprimir y marcar visibles");
+ assert.ok(source.includes("function sinImprimir(r){return !impresionDe("),"usa la misma marca «Impresa» de la tarjeta");
+ assert.ok(source.includes("soloSinImprimir=!soloSinImprimir"),"se enciende y apaga");
 });
