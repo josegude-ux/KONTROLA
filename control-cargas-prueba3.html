@@ -349,6 +349,55 @@ main.wrap>.smallprint{grid-area:foot;margin:9px auto 0}
 }
 .batch-blank,.batch-reverso{display:none}
 .destino-banner{display:inline-block;color:#fff;font-weight:800;letter-spacing:1px;padding:7px 14px;border-radius:10px;margin:4px 0 10px;font-size:15px}.destino-banner.destino-coruna{background:#0B2647}.destino-banner.destino-ferrol{background:#D52835}
+
+/* 0.3.87 · Panel de cargas adaptado a cada pantalla: cada carga en una franja baja
+   (hoja · datos · estado · botones en fila) en ordenador y letra mínima legible. */
+@media(min-width:600px){
+ .c-hoja .nm{font-size:16px}
+ .c-hoja .sub,.c-datos .sub{font-size:12.5px}
+ .c-datos .qty{font-size:13px}
+ .c-estado .estado-chip,.c-estado .verif,.print-mark{font-size:13px}
+ .load-entry .card-actions button{font-size:13px;min-height:38px}
+ .section-kicker{font-size:11px}
+ .load-table-head{font-size:11px}
+}
+@media(min-width:1100px){
+ .load-table-head{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.25fr);padding-left:55px}
+ .load-table-head>:nth-child(3){grid-column:3/5}
+ .loads-panel #loadList .list-btn{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.25fr);align-items:center;padding:9px 12px;gap:4px 14px}
+ .loads-panel #loadList .list-btn>.c-estado{grid-column:3;grid-row:1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px 8px}
+ .loads-panel #loadList .list-btn>.c-estado .print-mark{margin-top:0}
+ .loads-panel #loadList .list-btn>.card-actions{grid-column:4;grid-row:1;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px}
+ .loads-panel #loadList .list-btn>.card-actions button,.loads-panel #loadList .list-btn>.card-actions select{width:auto;flex:1 1 auto;font-size:13px;min-height:38px;padding:7px 10px}
+}
+@media(min-width:1200px){
+ .c-hoja .nm{font-size:17px}
+ .c-hoja .sub,.c-datos .sub{font-size:13px}
+ .c-datos .qty{font-size:14px}
+}
+/* Tablet y portátil pequeño: estado y botones en una fila, sin apilar. */
+@media(min-width:600px) and (max-width:1099px){
+ .load-table-head{display:none}
+ .loads-panel #loadList .list-btn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 14px;align-items:start}
+ .loads-panel #loadList .list-btn>.c-hoja{grid-column:1;grid-row:1}
+ .loads-panel #loadList .list-btn>.c-datos{grid-column:2;grid-row:1}
+ .loads-panel #loadList .list-btn>.c-estado{grid-column:1/-1;grid-row:2;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px}
+ .loads-panel #loadList .list-btn>.c-estado .print-mark{margin-top:0}
+ .loads-panel #loadList .list-btn>.card-actions{grid-column:1/-1;grid-row:3;margin:0;flex-direction:row;flex-wrap:wrap;align-items:center}
+ .loads-panel #loadList .list-btn>.card-actions button{width:auto}
+ .c-hoja .nm{font-size:18px}
+ .c-hoja .sub,.c-datos .sub{font-size:14px}
+ .c-datos .qty{font-size:15px}
+ .c-estado .estado-chip,.c-estado .verif,.print-mark,.load-entry .card-actions button{font-size:15px}
+}
+/* Móvil: estado en una fila para no alargar cada tarjeta. */
+@media(max-width:599px){
+ .loads-panel #loadList .list-btn>.c-estado{flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px 8px;margin-top:6px}
+ .loads-panel #loadList .list-btn>.c-estado .print-mark{margin-top:0}
+ .loads-panel #loadList .list-btn>.c-estado>*{flex:0 0 auto;width:auto;display:inline-block}
+ .loads-panel #loadList .list-btn>.card-actions{flex-wrap:nowrap;gap:6px}
+ .loads-panel #loadList .list-btn>.card-actions button{flex:1 1 0;min-width:0;font-size:12px;padding:7px 6px;white-space:nowrap}
+}
 </style>
 </head>
 <body>
