@@ -1,4 +1,4 @@
 {
-  "version": "0.3.109",
-  "notes": "VISURA PREPARA 0.3.109: en Control de Cargas, dentro de cada estado, las cargas van ordenadas de más a menos bultos totales, igual que el listado de reparto."
+  "version": "0.3.110",
+  "notes": "VISURA PREPARA 0.3.110: el supervisor (responsable o administrador) vuelve a ver «Cambiar operario» al abrir una carga del panel, tanto desde Preparación como desde Operaciones. Solo se puede cambiar mientras la carga está en preparación; si no, la pantalla explica por qué."
 }

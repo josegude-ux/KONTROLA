@@ -101,7 +101,7 @@ test("La navegación conserva los accesos previos y los regresos al submenú",()
 
 test("La versión y el caché están preparados para instalar nuevas pantallas",()=>{
   const version=JSON.parse(read("version.json")).version;
-  assert.equal(version,"0.3.109");
+  assert.equal(version,"0.3.110");
   assert.equal(JSON.parse(read("package.json")).version,version);
   assert.equal(JSON.parse(read("package-lock.json")).version,version);
   assert.ok(read("src/config.mjs").includes(`APP_VERSION="${version}"`));
@@ -326,7 +326,7 @@ test("0.3.90: Preparación abre el panel para importar e imprimir; Operaciones, 
  assert.ok(panel.includes('body[data-modo="control"] .solo-prep,body[data-modo="preparacion"] .solo-control{display:none!important}'));
  for(const id of ['for="pdfs"','id="printSelected"','id="generateAll"','id="printPlates"','id="printDelivery"','id="detailReport"'])
   assert.match(panel,new RegExp('class="[^"]*solo-prep[^"]*"[^>]*'+id.replace(/"/g,'"')+'|'+id+'[^>]*class="[^"]*solo-prep'),id);
- for(const id of ['id="controlSelected"','id="openCierre"','id="p3Controlled"','id="p3Reassign"'])
+ for(const id of ['id="controlSelected"','id="openCierre"','id="p3Controlled"'])
   assert.match(panel,new RegExp('class="[^"]*solo-control[^"]*"[^>]*'+id+'|'+id+'[^>]*class="[^"]*solo-control'),id);
  assert.ok(app.includes('standalone.searchParams.set("modo",fromPrep?"preparacion":"control")'),"iPhone");
  assert.ok(app.includes('"&modo="+modo'),"ordenador y tablet");
@@ -358,4 +358,10 @@ test("0.3.93: un solo «Volver» arriba también dentro del panel de cargas",()=
  assert.ok(panel.includes("body.p3-solo .screen{top:var(--p3-head-h,0px)}"),"iPhone: la cabecera no queda tapada");
  assert.ok(panel.includes("atras.addEventListener('click',e=>{if(p3CerrarPantalla())e.preventDefault();});"));
  assert.ok(app.includes('history.pushState({visuraAtras:true},"",location.href)'),"flecha atrás del navegador");
+});
+
+test("0.3.110: «Cambiar operario» visible para el supervisor en Preparación y en Operaciones",()=>{
+ const panel=read("control-cargas-prueba3.html");
+ assert.ok(panel.includes('<button class="solo-resp btn light" type="button" id="p3Reassign"'),"solo responsable/administrador, en los dos modos");
+ assert.ok(panel.includes("$('p3ReassignHint').textContent="),"explica por qué está desactivado");
 });
