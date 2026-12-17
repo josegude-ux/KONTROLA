@@ -26,6 +26,11 @@ export function cargaDesdeServidor(row,ajuste=null){
   products,verified:true,origen:"servidor"};
 }
 
+// Repartidor, acompañante y observaciones compartidos por el panel (visura_p3_cabeceras).
+export function conCabecera(carga,c){
+ if(!carga||!c)return carga;
+ return {...carga,driver:String(c.repartidor||"")||carga.driver,companion:String(c.acompanante||""),observations:String(c.observaciones||""),cabeceraCompartida:true};
+}
 // Une las cargas del móvil con las del servidor:
 // - Carga solo en el móvil → la del móvil.
 // - Carga solo en el servidor → la del servidor.
@@ -41,8 +46,10 @@ export function combinarCargas(locales,servidor){
   let igual=false;
   try{igual=sourceSignature({...local,pdfHash:String(local.pdfHash||"").toLowerCase()})===sourceSignature(srv);}catch{}
   // La hoja del servidor no trae acompañante ni observaciones: se conservan las del panel de este móvil.
-  out.push(igual?local:{...srv,destination:srv.destination||local.destination,truck:local.truck,
-   driver:local.driver||srv.driver,companion:local.companion,observations:local.observations});
+  // Misma hoja: la del móvil; solo se completa con la cabecera compartida si al móvil le falta.
+  const completar=srv.cabeceraCompartida&&(!local.observations&&srv.observations||!local.companion&&srv.companion||!local.driver&&srv.driver);
+  out.push(igual?(completar?{...local,driver:local.driver||srv.driver,companion:local.companion||srv.companion,observations:local.observations||srv.observations,cabeceraCompartida:true}:local):{...srv,destination:srv.destination||local.destination,truck:local.truck,
+   driver:local.driver||srv.driver,companion:local.companion||srv.companion,observations:local.observations||srv.observations});
  }
  return out.concat([...porId.values()]);
 }
@@ -50,18 +57,21 @@ export function combinarCargas(locales,servidor){
 export function crearLectorServidor({client,almacen="COR_01_COR",ahora=()=>new Date()}){
  return async function leer(){
   const desde=desdeFecha(ahora());
-  const [cargas,ajustes,p3]=await Promise.all([
+  const [cargas,ajustes,p3,cabeceras]=await Promise.all([
    client.from("kontrola_cargas").select("codigo,fecha,ruta,matricula,repartidor,productos,documento_hash,estado,archivado")
     .eq("almacen",almacen).gte("fecha",desde).limit(1000),
    client.from("visura_p3_ajustes").select("codigo,destino,ruta").eq("almacen",almacen).limit(2000),
    // Desde 0.3.94 el panel guarda aquí el destino operativo (CORUÑA/FERROL) de lo que publica.
-   client.from("visura_p3_cargas").select("codigo,ruta").eq("almacen",almacen).in("ruta",["CORUÑA","FERROL"]).limit(2000)
+   client.from("visura_p3_cargas").select("codigo,ruta").eq("almacen",almacen).in("ruta",["CORUÑA","FERROL"]).limit(2000),
+   // Desde 0.3.103 el panel sube repartidor, acompañante y observaciones de cada hoja.
+   client.from("visura_p3_cabeceras").select("codigo,repartidor,acompanante,observaciones").eq("almacen",almacen).limit(3000)
   ]);
+  const cab=new Map((cabeceras.error?[]:cabeceras.data||[]).map(c=>[c.codigo,c]));
   if(cargas.error)throw cargas.error;
   const aj=new Map((p3.error?[]:p3.data||[]).map(f=>[f.codigo,{destino:f.ruta}]));
   // El ajuste manual del panel manda sobre lo guardado al publicar.
   for(const a of ajustes.error?[]:ajustes.data||[])aj.set(a.codigo,{...aj.get(a.codigo),...a,destino:a.destino||aj.get(a.codigo)?.destino||""});
   return (cargas.data||[]).filter(r=>!r.archivado&&r.estado!=="descartada")
-   .map(r=>cargaDesdeServidor(r,aj.get(r.codigo))).filter(Boolean);
+   .map(r=>conCabecera(cargaDesdeServidor(r,aj.get(r.codigo)),cab.get(r.codigo))).filter(Boolean);
  };
 }

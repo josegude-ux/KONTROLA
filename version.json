@@ -1,4 +1,4 @@
 {
-  "version": "0.3.102",
-  "notes": "VISURA PREPARA 0.3.102: en la verificación física de Control de Cargas se ve el repartidor (con apodo) en cada carga y, dentro de la carga, el repartidor y las observaciones de la hoja. En la vista «uno a uno» la cantidad va en un recuadro de color (azul pendiente, verde correcto, rojo incidencia)."
+  "version": "0.3.103",
+  "notes": "VISURA PREPARA 0.3.103: el repartidor, el acompañante y las observaciones de cada hoja de carga se guardan en el servidor desde el panel, y la verificación física los muestra en todos los móviles."
 }

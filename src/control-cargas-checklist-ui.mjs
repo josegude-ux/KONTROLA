@@ -24,7 +24,7 @@ const aisleOf=product=>{
 const pareceNombre=v=>/[A-ZÁÉÍÓÚÑ]{2,}\s+[A-ZÁÉÍÓÚÑ]{2,}/i.test(String(v||""));
 export function datosReparto(load){
  const conductor=String(load?.driver||"").trim();
- const equipo=[pareceNombre(conductor)||load?.origen!=="servidor"?conductor:"",String(load?.companion||"").trim()].filter(Boolean).join(" / ");
+ const equipo=[pareceNombre(conductor)||load?.origen!=="servidor"||load?.cabeceraCompartida?conductor:"",String(load?.companion||"").trim()].filter(Boolean).join(" / ");
  return {repartidor:equipo?apodosEquipo(equipo):"",observaciones:String(load?.observations||load?.observaciones||"").replace(/\s+/g," ").trim()};
 }
 const MODE_KEY="visura_prepara_verificacion_modo_v1";
