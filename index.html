@@ -52,7 +52,7 @@
     </form>
     <p class="auth-checking-note">Abriendo VISURA…</p>
     <p id="authMessage" class="status" role="status" aria-live="polite"></p>
-    <p class="hint">Las cuentas son habilitadas por administración. No existen usuarios de demostración.<br>Versión <span id="loginVersion">0.3.97</span></p>
+    <p class="hint">Las cuentas son habilitadas por administración. No existen usuarios de demostración.<br>Versión <span id="loginVersion">0.3.99</span></p>
   </div>
 </section>
 <div id="shell" hidden>
@@ -113,6 +113,11 @@
         <div class="prepara-search-line">
           <label class="search-wrap" for="articulosBuscar">Buscar (mínimo 2 caracteres)<input type="search" id="articulosBuscar" autocomplete="off" maxlength="120" placeholder="Referencia, descripción, ubicación o carga"></label>
           <button id="articulosActualizar" type="button" class="secondary">Actualizar</button>
+        </div>
+        <div class="prepara-search-line prepara-fecha-line">
+          <label class="search-wrap" for="articulosFecha">Fecha de las cargas<input type="date" id="articulosFecha"></label>
+          <button id="articulosFechaHoy" type="button" class="secondary">Día de trabajo</button>
+          <button id="articulosFechaTodas" type="button" class="secondary">Todas las fechas</button>
         </div>
         <p id="articulosEstado" role="status" aria-live="polite" class="status"></p>
         <div id="articulosResultados" class="prepara-resultado-lista" aria-live="polite"></div>
@@ -473,7 +478,7 @@
     <section id="settingsView" class="view" hidden>
       <div class="page-heading"><button type="button" data-back="home" class="back-button">← Volver</button><h1>Ajustes</h1></div>
       <section class="panel">
-        <p><b>Aplicación:</b> VISURA PREPARA</p><p><b>Versión:</b> <span id="appVersion">0.3.97</span></p>
+        <p><b>Aplicación:</b> VISURA PREPARA</p><p><b>Versión:</b> <span id="appVersion">0.3.99</span></p>
         <p><b>Usuario:</b> <span id="profileName"></span></p><p><b>Perfil:</b> <span id="profileRole"></span></p>
         <div class="actions"><button type="button" id="checkUpdates" class="secondary">Buscar actualización</button><button id="logout" type="button" class="ghost-danger">Cerrar sesión</button></div>
         <div class="status" id="settingsStatus" role="status" aria-live="polite"></div>

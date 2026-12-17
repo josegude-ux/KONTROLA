@@ -70,3 +70,16 @@ test("la interfaz conserva las tres acciones, controles accesibles, mensajes y l
   assert.match(sw,/kontrola-integral-visura-v083-control-dos-flujos-r1l3-lab-0345/);
   assert.match(sw,/\.\/src\/prepara-consulta\.mjs/);
 });
+
+test("filtro por fecha de carga y más recientes primero",async()=>{
+  const {articulosDeCargas,buscarArticulosDeCargas}=await import("../src/prepara-consulta.mjs");
+  const cargas=[
+    {codigo:"LP26-1",fecha:"2026-12-16",almacen:"COR_01_COR",productos:[{sku:"PRD1",description:"CAFE",location:"A01",qty:1,unit:"CAJA"}]},
+    {codigo:"LP26-2",fecha:"2026-12-18",almacen:"COR_01_COR",productos:[{sku:"PRD1",description:"CAFE",location:"A01",qty:2,unit:"CAJA"}]},
+    {codigo:"LP26-3",fecha:null,almacen:"COR_01_COR",productos:[{sku:"PRD1",description:"CAFE",location:"A01",qty:3,unit:"CAJA"}]}];
+  const rows=articulosDeCargas(cargas,"COR_01_COR");
+  assert.equal(rows[0].fecha,"2026-12-16");
+  assert.deepEqual(buscarArticulosDeCargas(rows,"cafe",80,{fecha:"2026-12-18"}).map(r=>r.carga),["LP26-2"]);
+  assert.deepEqual(buscarArticulosDeCargas(rows,"cafe").map(r=>r.carga),["LP26-2","LP26-1","LP26-3"]);
+  assert.equal(buscarArticulosDeCargas(rows,"cafe",80,{fecha:"2026-12-01"}).length,0);
+});

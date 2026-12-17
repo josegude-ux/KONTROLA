@@ -1,4 +1,4 @@
 {
-  "version": "0.3.97",
-  "notes": "VISURA PREPARA 0.3.97: «Informe de preparadores» (solo cargas de Coruña) en el panel de cargas (responsable y administración): kilos, cajas, botellas, barriles, otros bultos y % del total de bultos de cada preparador en el día de trabajo, más el acumulado del mes y del año, con gráfica, Imprimir y Guardar PDF."
+  "version": "0.3.99",
+  "notes": "VISURA PREPARA 0.3.99: la Consulta de artículos de Preparación filtra por fecha de las cargas. Arranca en el día de trabajo (como «Hoy» del panel), se puede elegir otra fecha o «Todas las fechas», y cada resultado muestra la fecha de su carga."
 }

@@ -3,6 +3,7 @@ import {mountEtiquetasCarga} from "./etiquetas-carga-ui.mjs";
 import {fechaAlmacen} from "./business-date.mjs";
 import {fechaOperativa,fechaCargaAcreditada,fechaRecepcionAcreditada,verificablesHoy,sinFechaVerificables,pendientesRecepcion,resetJornada} from "./control-cargas-jornada.mjs";
 import {articulosDeCargas,buscarArticulosDeCargas,ubicacionesEnCargas,validarVistaPreviaMovimiento} from "./prepara-consulta.mjs";
+import {diaDeTrabajo} from "./control-cargas-preparacion.mjs";
 import {filtrarArchivoLogico} from "./archive-view.mjs";
 import {claveParaEntrar,necesitaClaveNueva,validarClaveNueva} from "./primer-acceso.mjs";
 import {SUPABASE_URL,SUPABASE_KEY,PDF_BUCKET,APP_VERSION} from "./config.mjs";
@@ -176,7 +177,7 @@ async function selectWarehouse(code,context="home"){
   selectedWarehouse=code;localStorage.setItem("kontrola-warehouse",code);
   articulosCargas=[];origenesMovimientos=[];articulosWarehouse=null;articulosSerial++;
   $("articulosResultados").replaceChildren();$("movimientosResultado").replaceChildren();$("movimientoOrigenArticulo").replaceChildren();
-  $("articulosBuscar").value="";$("movimientoDestino").value="";$("movimientoCantidad").value="";
+  $("articulosBuscar").value="";$("movimientoDestino").value="";$("movimientoCantidad").value="";$("articulosFecha").value=diaDeTrabajo();
   $("homeWarehouse").value=code;$("adminWarehouse").value=code;$("historyWarehouse").value=code;
   renderWarehouseTabs("prepWarehouseTabs");renderWarehouseTabs("reviewWarehouseTabs");
   updateWarehouseLabels();
@@ -663,16 +664,17 @@ function renderConsultaArticulos(){
   const query=$("articulosBuscar").value.trim();
   if(query.length<2)return;
   if(articulosWarehouse!==selectedWarehouse)return;
-  const records=buscarArticulosDeCargas(articulosCargas,query,80);
+  const fecha=$("articulosFecha").value;
+  const records=buscarArticulosDeCargas(articulosCargas,query,80,{fecha});
   const summary=document.createElement("p");summary.className="muted";
-  summary.textContent=records.length+" coincidencia(s)"+(records.length===80?" (máximo 80 por búsqueda)":"")+". Cantidades de carga, NO existencias.";
+  summary.textContent=records.length+" coincidencia(s)"+(fecha?" en cargas del "+formatoFechaCarga(fecha):" en todas las fechas")+(records.length===80?" (máximo 80 por búsqueda)":"")+". Cantidades de carga, NO existencias.";
   list.appendChild(summary);
   for(const r of records){
     const div=document.createElement("article");div.className="prepara-resultado";
     const title=document.createElement("strong");title.textContent=r.sku+" · "+(r.descripcion||"Sin descripción");
     const place=document.createElement("span");place.textContent="Ubicación en carga: "+(r.ubicacion||"No indicada");
     const meta=document.createElement("span");meta.className="muted";
-    meta.textContent="Carga "+(r.carga||"—")+" · Cantidad en carga: "+(r.cantidadCarga===null?"No disponible":fmt(r.cantidadCarga))+" "+r.unidad;
+    meta.textContent="Carga "+(r.carga||"—")+(r.fecha?" ("+formatoFechaCarga(r.fecha)+")":"")+" · Cantidad en carga: "+(r.cantidadCarga===null?"No disponible":fmt(r.cantidadCarga))+" "+r.unidad;
     div.append(title,place,meta);list.appendChild(div);
   }
 }
@@ -704,6 +706,11 @@ $("preparacionEtiquetas").addEventListener("click",()=>{if(switchView("preparaci
 $("backFromPreparacionEtiquetas").addEventListener("click",()=>switchView("preparacionMenuView"));
 $("articulosBuscar").addEventListener("input",renderConsultaArticulos);
 $("articulosActualizar").addEventListener("click",()=>refrescarArticulosCargas());
+// Filtro por fecha de carga: arranca en el día de trabajo (como «Hoy» del panel de cargas).
+$("articulosFecha").value=diaDeTrabajo();
+$("articulosFecha").addEventListener("change",renderConsultaArticulos);
+$("articulosFechaHoy").addEventListener("click",()=>{$("articulosFecha").value=diaDeTrabajo();renderConsultaArticulos();});
+$("articulosFechaTodas").addEventListener("click",()=>{$("articulosFecha").value="";renderConsultaArticulos();});
 $("movimientosConsultarOrigenes").addEventListener("click",()=>refrescarArticulosCargas());
 for(const id of ["movimientoOrigenArticulo","movimientoDestino","movimientoCantidad"]){
   $(id).addEventListener("input",()=>$("movimientosResultado").replaceChildren());

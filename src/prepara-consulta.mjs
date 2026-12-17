@@ -8,6 +8,7 @@ export function articulosDeCargas(cargas = [], almacen = "") {
   for (const carga of cargas) {
     if (!carga || !Array.isArray(carga.productos) || (almacen && carga.almacen && carga.almacen !== almacen)) continue;
     const codigoCarga = clean(carga.codigo);
+    const fechaCarga = /^\d{4}-\d{2}-\d{2}/.test(clean(carga.fecha)) ? clean(carga.fecha).slice(0, 10) : "";
     for (const p of carga.productos) {
       if (!p || !clean(p.sku)) continue;
       rows.push({
@@ -16,7 +17,8 @@ export function articulosDeCargas(cargas = [], almacen = "") {
         ubicacion: clean(p.location).slice(0, 90).toUpperCase(),
         cantidadCarga: Number.isFinite(Number(p.qty)) && Number(p.qty) >= 0 ? Number(p.qty) : null,
         unidad: clean(p.unit).slice(0, 40),
-        carga: codigoCarga.slice(0, 80)
+        carga: codigoCarga.slice(0, 80),
+        fecha: fechaCarga
       });
       if (rows.length >= 10000) return rows;
     }
@@ -24,11 +26,20 @@ export function articulosDeCargas(cargas = [], almacen = "") {
   return rows;
 }
 
-export function buscarArticulosDeCargas(rows, query, limit = 80) {
+// Filtro por fecha de carga (aaaa-mm-dd). Sin fecha: todas las cargas visibles.
+export function filasDeFecha(rows, fecha = "") {
+  const f = clean(fecha);
+  const list = Array.isArray(rows) ? rows : [];
+  return f ? list.filter(r => r.fecha === f) : list;
+}
+
+export function buscarArticulosDeCargas(rows, query, limit = 80, {fecha = ""} = {}) {
   const q = fold(query).slice(0, 120);
   if (q.length < 2) return [];
   const out = [];
-  for (const r of Array.isArray(rows) ? rows : []) {
+  // Más recientes primero: con «Todas las fechas» salen antes las cargas nuevas.
+  const ordenadas = [...filasDeFecha(rows, fecha)].sort((a, b) => clean(b.fecha).localeCompare(clean(a.fecha)));
+  for (const r of ordenadas) {
     if ([r.sku,r.descripcion,r.ubicacion,r.carga].some(value => fold(value).includes(q))) out.push(r);
     if (out.length >= Math.min(Math.max(1, Number(limit) || 80), 100)) break;
   }
