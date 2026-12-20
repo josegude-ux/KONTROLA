@@ -348,6 +348,8 @@ function revised(old,incoming,hash,now=new Date().toISOString()){
 
 return {dayOf,dailyRows,counts,fingerprint,revised};
 })();
+const VISURA_SCOPE_RAW=new URLSearchParams(location.search).get('visura_scope');
+const VISURA_SCOPE=/^[a-f0-9]{24}$/.test(VISURA_SCOPE_RAW||'')?VISURA_SCOPE_RAW:'desktop';
 const {guardarOriginal,prepararMercancia,limpiarVista,borrarTodosOriginales,leerOriginal}=(()=>{
 // Impresión del PDF original: únicamente MERCANCÍA, sin envases, palés ni firmas.
 // Los PDF se almacenan localmente en IndexedDB, separados de los registros de preparación.
@@ -393,7 +395,8 @@ const norm=s=>String(s||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u03
 async function recortarMercancia(original){
  const pdfjs=await import('../vendor/pdf.min.mjs');
  pdfjs.GlobalWorkerOptions.workerSrc=new URL('../vendor/pdf.worker.min.mjs',location.href).href;
- const doc=await pdfjs.getDocument({data:new Uint8Array(await original.arrayBuffer())}).promise;
+ const loadingTask=pdfjs.getDocument({data:new Uint8Array(await original.arrayBuffer())});
+ const doc=await loadingTask.promise;
  const images=[];let found=false;
  try {
   // Localizar PRIMERO los bloques de almacén en todas las páginas: COR_01 puede
@@ -452,7 +455,7 @@ async function recortarMercancia(original){
   }
   if(!found||!images.length)throw new Error('No se ha localizado el final de MERCANCÍA: impresión cancelada para no incluir envases');
   return images;
- } finally {await doc.destroy()}
+ } finally {await loadingTask.destroy()}
 }
 let imageURLs=[];
 function limpiarVista(contenedor){
@@ -559,8 +562,6 @@ return {printPrepared};
 })();
 
 const $=id=>document.getElementById(id);
-const VISURA_SCOPE_RAW=new URLSearchParams(location.search).get('visura_scope');
-const VISURA_SCOPE=/^[a-f0-9]{24}$/.test(VISURA_SCOPE_RAW||'')?VISURA_SCOPE_RAW:'desktop';
 $('installedVersion').textContent='PRUEBA INTEGRADA 3';
 const KEY='control_cargas_prueba_integrada_2_'+VISURA_SCOPE; // Compatibilidad con los datos de v0.4
 const OPKEY='control_cargas_operarios_prueba_2_'+VISURA_SCOPE;
@@ -1086,9 +1087,9 @@ $('printReport').addEventListener('click',async()=>{
 async function readPdf(file){
  const pdfjs=await import('../vendor/pdf.min.mjs');
  pdfjs.GlobalWorkerOptions.workerSrc=new URL('../vendor/pdf.worker.min.mjs',location.href).href;
- const pdf=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;const pages=[];
+ const loadingTask=pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())});const pdf=await loadingTask.promise;const pages=[];
  for(let n=1;n<=pdf.numPages;n++){const pg=await pdf.getPage(n);const cont=await pg.getTextContent();const h=pg.getViewport({scale:1}).height;const items=cont.items.filter(i=>typeof i.str==='string').map(i=>({text:i.str,x:i.transform?.[4]??0,y:h-(i.transform?.[5]??0)}));pages.push({number:n,width:pg.getViewport({scale:1}).width,items})}
- try{return coldLoad(pages,file.name)}finally{await pdf.destroy();}
+ try{return coldLoad(pages,file.name)}finally{await loadingTask.destroy();}
 }
 let importing=false,generating=false,lastImportErrors=[];
 $('pdfs').addEventListener('change',async e=>{
