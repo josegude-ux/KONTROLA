@@ -470,7 +470,7 @@ import {normalizeP3Remote,remoteP3Filtered,countRemoteUndated,operatingP3Route,m
 import {crearAdaptadorLocalDescarte} from "./src/control-cargas-descarte-adapter.mjs";
 import {leerObservacionesCabecera} from "./src/core.mjs";
 import {apodoRepartidor,apodosEquipo} from "./src/apodos-repartidores.mjs";
-import {bultosDe,ordenPorBultos} from "./src/orden-bultos.mjs";
+import {bultosDe,ordenPorBultos,ordenPorNumeroCarga} from "./src/orden-bultos.mjs";
 // Modo del panel según desde dónde se abre (sin modo: todo visible, como antes).
 const P3_MODO=(()=>{const m=new URLSearchParams(location.search).get("modo");return m==="preparacion"||m==="control"?m:"";})();
 if(P3_MODO){document.body.dataset.modo=P3_MODO;if(P3_MODO==="control"){for(const sel of ["#p3StandaloneHead h1",".toolbar h2"]){const n=document.querySelector(sel);if(n)n.textContent="Operaciones · cargas del turno";}const fb=document.getElementById("feedback");if(fb)fb.textContent="Marca las cargas controladas y consulta el cierre del día.";const hc=document.querySelector("#p3StandaloneHead .head-context");if(hc)hc.textContent="OPERACIONES · TURNO";}}
@@ -855,7 +855,7 @@ function coldLoad(pages, fileName){
 }
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function reportHTML(loads,destination,date){
- const selected=loads.filter(l=>l.destination===destination&&l.date===date).sort((a,b)=>a.id.localeCompare(b.id));
+ const selected=loads.filter(l=>l.destination===destination&&l.date===date).sort(ordenPorNumeroCarga);
  const rows=key=>selected.flatMap(l=>l[key].map(p=>({load:l,...p})));
  const table=(title,key,barrel=false)=>{
  const products=rows(key);
@@ -1059,7 +1059,7 @@ function syncSelectionUI(){
  $('coldDestinations').innerHTML=loads.map(r=>'<label class="formlabel">'+html(r.id)+' · '+html(r.truck||'Camión no identificado')+'<select data-destination-id="'+html(r.id)+'"><option value="">Elegir destino</option>'+['CORUÑA','FERROL'].map(d=>'<option '+(r.destination===d?'selected':'')+'>'+d+'</option>').join('')+'</select></label>').join('');
 }
 // Todas las cargas del día y la ruta (Coruña/Ferrol), sin mirar selección, estado, búsqueda, operario ni matrícula.
-function cargasFrioDelDia(){const ruta=$('dailyRoute').value;if(!ruta)return [];return dailyRows(loads,{day:$('dailyDate').value}).filter(r=>matchesOperatingP3Route(r,ruta)).sort(ordenPorBultos);}
+function cargasFrioDelDia(){const ruta=$('dailyRoute').value;if(!ruta)return [];return dailyRows(loads,{day:$('dailyDate').value}).filter(r=>matchesOperatingP3Route(r,ruta)).sort(ordenPorNumeroCarga);}
 function activeDailyFilters(){return {day:$('dailyDate').value,operator:$('dailyOperator').value,route:$('dailyRoute').value,plate:$('dailyPlate').value}}
 function dailyScope(){const f=activeDailyFilters();return dailyRows(loads,{...f,route:""}).filter(r=>matchesOperatingP3Route(r,f.route))}
 // Estado de control: lo envía KONTROLA (servidor) a esta pantalla. Aquí no se cierra ni se reabre nada.
