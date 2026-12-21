@@ -1,4 +1,4 @@
 {
-  "version": "0.3.120",
-  "notes": "VISURA PREPARA 0.3.120: botón «🎤 Asignar por voz» en el panel de cargas. Se dictan varios operarios con sus cargas usando el micrófono del teclado, se revisa la lista y se guardan todas a la vez. Vale para cargas ya hechas («la 859 la hizo Rivadas») y para las que empiezan ahora."
+  "version": "0.3.121",
+  "notes": "VISURA PREPARA 0.3.121: «Asignar por voz» entiende los números con puntos que escribe el iPhone («23.9.19») y no se queja si se repite una carga con el mismo operario."
 }

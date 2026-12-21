@@ -89,3 +89,11 @@ test("Ya hechas: no pisa otro operario, completa la que no tiene y señala la qu
  assert.equal(r.orden.length,2);
  assert.match(comprobar(leer("la 860 la hizo Gude",c),{operarios,cargas:c,hechas:true}).filas[0].errores[0],/por FRAN/);
 });
+
+test("Números como los escribe el dictado del iPhone («23.9.19») y repetidos",()=>{
+ const c=[23919,23922,23903,23888].map(n=>carga(n));
+ const f=leer("La 23.9.19 la hizo Javier Sánchez. La 23.9.22 la hizo Javier Sánchez. La 23.9.22 la hizo Javier Sánchez. La 23.903 la hizo Javier Sánchez. La 23.919 la hizo Javier Sánchez. Y la 23.888 la hizo Diego Budiño.",c);
+ assert.deepEqual(f.map(x=>[x.operario,x.carga.slice(-3)]),[["JAVIER SANCHEZ","919"],["JAVIER SANCHEZ","922"],["JAVIER SANCHEZ","903"],["BUDIÑO","888"]]);
+ assert.equal(comprobar(f,{operarios,cargas:c,hechas:true}).todoListo,true);
+ assert.deepEqual(leer("Rivadas 859.860").map(x=>x.oidoCarga),["859","860"]);
+});
