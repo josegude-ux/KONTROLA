@@ -49,11 +49,13 @@ export function seleccionarRepartoUnico(cargas,{almacenPermitido='COR_01_COR'}={
   // Orden independiente del orden de llegada, incluso en empates de peso.
   const ordenadas=[...g.candidatas].sort((a,b)=>b.weight-a.weight||ordenEstable(a,b));
   const elegida=ordenadas[0];
-  if(!Array.isArray(elegida.cold)){
-   incidencias.push({fecha:g.fecha,almacen:g.almacen,repartidor:g.repartidor,motivo:'Frío no acreditado en la carga de mayor peso'});
+  // El frío es del repartidor, no de la carga elegida: basta con que lo lleve cualquiera de las suyas.
+  const conFrio=g.candidatas.some(tieneFrio);
+  if(!conFrio&&g.candidatas.some(r=>!Array.isArray(r.cold))){
+   incidencias.push({fecha:g.fecha,almacen:g.almacen,repartidor:g.repartidor,motivo:'Frío no acreditado en alguna de sus cargas'});
    continue;
   }
-  filas.push({carga:elegida,fecha:g.fecha,almacen:g.almacen,repartidor:g.repartidor,conFrio:tieneFrio(elegida)});
+  filas.push({carga:elegida,fecha:g.fecha,almacen:g.almacen,repartidor:g.repartidor,conFrio});
  }
  filas.sort((a,b)=>a.fecha.split('/').reverse().join('').localeCompare(b.fecha.split('/').reverse().join(''))||a.almacen.localeCompare(b.almacen)||a.repartidor.localeCompare(b.repartidor,'es')||ordenEstable(a.carga,b.carga));
  incidencias.sort((a,b)=>[a.fecha,a.almacen,a.repartidor,a.motivo].join('|').localeCompare([b.fecha,b.almacen,b.repartidor,b.motivo].join('|')));

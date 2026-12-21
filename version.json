@@ -1,4 +1,4 @@
 {
-  "version": "0.3.117",
-  "notes": "VISURA PREPARA 0.3.117: el «Frío del día» se imprime ordenado por número de carga, de menor a mayor (fichas de repartidor y listado de frío)."
+  "version": "0.3.118",
+  "notes": "VISURA PREPARA 0.3.118: la hoja de reparto marca FRÍO si lo lleva cualquiera de las cargas del repartidor, no solo la de mayor peso."
 }
