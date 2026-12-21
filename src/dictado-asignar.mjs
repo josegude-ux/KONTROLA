@@ -78,6 +78,8 @@ function leerNombre(palabras,operarios){
 // ---------- Texto → sucesos (nombre / número / corte) ----------
 function sucesos(texto,operarios){
  const limpio=plano(texto).replace(/\blp\s*(?=\d)/g," lp ")
+  // El iPhone escribe «23.9.19» al oír 23919: cinco cifras (o siete con el año) son una sola carga.
+  .replace(/\d+(?:\.\d+)+/g,m=>{const n=m.replace(/\./g,"");return n.length===5||n.length===7?n:m;})
   // «23.859» y «23,859» son un número; «859,860» son dos.
   .replace(/\b(\d{1,2})[.,](\d{3})\b/g,"$1$2").replace(/(\d)\s*[-–—/]\s*(?=\d)/g,"$1 ").replace(/[.,;:\n!?¡¿]+/g," | ").replace(/[^a-z0-9|]+/g," ");
  const p=limpio.split(" ").filter(Boolean),lista=[];
@@ -125,11 +127,13 @@ export function buscarCargas(cifras,cargas){
  return cargas.filter(c=>String(c.codigo).replace(/\D/g,"").endsWith(cifras));
 }
 export function interpretar(texto,{operarios=[],cargas=[],nuevoId=()=>crypto.randomUUID()}={}){
+ const vistas=new Set();
  return frases(sucesos(texto,operarios)).flatMap(emparejar).filter(([o])=>!o?.nadie).map(([o,n])=>{
   const halladas=n?buscarCargas(n.cifras,cargas):[];
   return {id:nuevoId(),oidoNombre:o?.oido||"",oidoCarga:n?.oido||"",operario:o?.operario||"",nombreSeguro:!!o?.seguro,opciones:o?.opciones||[],
    carga:halladas.length===1?halladas[0].codigo:"",opcionesCarga:halladas.length>1?halladas.map(c=>c.codigo):[],confirmada:""};
- });
+ // Repetir la misma carga con el mismo operario no es un error: se deja una sola vez.
+ }).filter(f=>{const k=f.operario&&(f.carga||f.oidoCarga)?f.operario+"|"+(f.carga||f.oidoCarga):f.id;if(vistas.has(k))return false;vistas.add(k);return true;});
 }
 export const huella=f=>f.operario+"|"+f.carga;
 
