@@ -1,4 +1,4 @@
 {
-  "version": "0.3.119",
-  "notes": "VISURA PREPARA 0.3.119: «Frío del día» imprime siempre el listado de frío con todas las cargas, pero si el filtro «Sin imprimir» está encendido y hay cargas marcadas, las fichas de repartidor salen solo de esas (no se repiten las ya impresas)."
+  "version": "0.3.120",
+  "notes": "VISURA PREPARA 0.3.120: botón «🎤 Asignar por voz» en el panel de cargas. Se dictan varios operarios con sus cargas usando el micrófono del teclado, se revisa la lista y se guardan todas a la vez. Vale para cargas ya hechas («la 859 la hizo Rivadas») y para las que empiezan ahora."
 }
