@@ -1014,7 +1014,7 @@ function cargasImprimibles(){
  return loads.filter(r=>selectedIds.has(r.id)&&visibles.has(r.id)).sort(ordenPorBultos);
 }
 // Hojas enviadas a imprimir (este aparato + servidor). Solo consta que se abrió la impresión.
-let ultimasImpresas=[],syncImpresiones=null;
+let ultimasImpresas=[],syncImpresiones=null,fichasMarcadasImpresas=[];
 const IMPKEY='visura_p3_impresiones_pendientes'+VISURA_SCOPE;
 function colaImpresionLocal(){try{const v=JSON.parse(localStorage.getItem(IMPKEY)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch{return {};}}
 function impresionDe(codigo){
@@ -1051,7 +1051,7 @@ function syncSelectionUI(){
  btn.disabled=n===0;btn.textContent='Preparación ('+n+')';
  // 0.3.101: el frío se imprime aparte, con todas las cargas del día y la ruta (no depende de la selección).
  const nFrio=cargasFrioDelDia().length;
- $('printCold').disabled=nFrio===0||importing||generating;$('printCold').textContent='❄ Frío del día · '+($('dailyRoute').selectedOptions[0]?.textContent||'')+' ('+nFrio+')';
+ $('printCold').disabled=nFrio===0||importing||generating;const frioTodas=cargasFrioDelDia(),nFichas=fichasFrioDe(frioTodas).length;$('printCold').textContent='❄ Frío del día · '+($('dailyRoute').selectedOptions[0]?.textContent||'')+' ('+nFrio+')'+(nFichas<nFrio?' · fichas solo de '+nFichas+' marcadas':'');
  // «Carga controlada» en bloque: solo las seleccionadas y visibles que aún no están finalizadas.
  const nControl=cargasParaControlar().length;
  $('controlSelected').disabled=nControl===0||!p3Controller;$('controlSelected').textContent='✓ Carga controlada ('+nControl+')';
@@ -1059,7 +1059,12 @@ function syncSelectionUI(){
  $('coldDestinations').innerHTML=loads.map(r=>'<label class="formlabel">'+html(r.id)+' · '+html(r.truck||'Camión no identificado')+'<select data-destination-id="'+html(r.id)+'"><option value="">Elegir destino</option>'+['CORUÑA','FERROL'].map(d=>'<option '+(r.destination===d?'selected':'')+'>'+d+'</option>').join('')+'</select></label>').join('');
 }
 // Todas las cargas del día y la ruta (Coruña/Ferrol), sin mirar selección, estado, búsqueda, operario ni matrícula.
+// 21/12/2026 (0.3.119): el listado FRÍO lleva siempre todas las cargas del día y la ruta. Las fichas de repartidor
+// (una hoja por carga) salen solo de las cargas marcadas si «Sin imprimir» está encendido y hay alguna marcada,
+// para no repetir las que ya se imprimieron. Sin ese filtro, o sin nada marcado, salen todas.
 function cargasFrioDelDia(){const ruta=$('dailyRoute').value;if(!ruta)return [];return dailyRows(loads,{day:$('dailyDate').value}).filter(r=>matchesOperatingP3Route(r,ruta)).sort(ordenPorNumeroCarga);}
+function frioSoloMarcadas(todas){return soloSinImprimir&&todas.some(r=>selectedIds.has(r.id));}
+function fichasFrioDe(todas){return frioSoloMarcadas(todas)?todas.filter(r=>selectedIds.has(r.id)):todas;}
 function activeDailyFilters(){return {day:$('dailyDate').value,operator:$('dailyOperator').value,route:$('dailyRoute').value,plate:$('dailyPlate').value}}
 function dailyScope(){const f=activeDailyFilters();return dailyRows(loads,{...f,route:""}).filter(r=>matchesOperatingP3Route(r,f.route))}
 // Estado de control: lo envía KONTROLA (servidor) a esta pantalla. Aquí no se cierra ni se reabre nada.
@@ -1639,14 +1644,16 @@ async function generarConjunto(modo){
    if(caras%2)block.insertAdjacentHTML('beforeend','<div class="batch-blank"></div>');
   }
   // Hoja individual de frío de cada carga con frío, justo después de las cargas.
-  for(const report of plan.reports)for(const l of report.loads){const ficha=fichaFrioIndividual(l);if(ficha)ultimasFichas.push(ficha);}
+  const soloMarcadas=soloFrio&&frioSoloMarcadas(cargasFrioDelDia());const conFicha=new Set((soloFrio?fichasFrioDe(cargasFrioDelDia()):plan.reports.flatMap(x=>x.loads)).map(l=>l.id));
+  for(const report of plan.reports)for(const l of report.loads){if(!conFicha.has(l.id))continue;const ficha=fichaFrioIndividual(l);if(ficha)ultimasFichas.push(ficha);}
+  fichasMarcadasImpresas=soloMarcadas?[...conFicha]:[];
   if(ultimasFichas.length){const sec=document.createElement('section');sec.className='batch-fichas';sec.innerHTML=ultimasFichas.join('');target.appendChild(sec);}
   for(const report of plan.reports){const block=document.createElement('section');block.innerHTML=coldFragment(report);target.appendChild(block);}
   if(soloFrio&&!target.children.length)throw new Error('Las cargas de este día no llevan frío.');
   $('printContents').textContent=(soloFrio?'Frío del día · ':plan.preparation.length+' cargas de preparación · ')+plan.reports.map(r=>'FRÍO '+r.destination+': '+r.loads.reduce((n,l)=>n+l.cold.length,0)+' líneas'+(r.destination==='FERROL'?' + '+r.loads.reduce((n,l)=>n+l.barrels.length,0)+' líneas de barriles':'')+' ('+r.date+')').join(' · ');
   $('printReport').textContent='Imprimir / Guardar TODO en PDF';$('printReport').disabled=false;
   notify(soloFrio?'Frío preparado: '+ultimasFichas.length+' fichas de repartidor y '+plan.reports.length+' listados de frío.':'Conjunto preparado: '+plan.preparation.length+' cargas con mercancía COR_01_COR. El frío se imprime aparte con «Frío del día».'+(plan.withoutCor.length?' Sin mercancía de Coruña: '+plan.withoutCor.map(r=>r.id).join(', ')+'.':''),'ok');
- }catch(e){ultimasImpresas=[];limpiarVista(target);$('reportPaper').replaceChildren();$('reportScreen').classList.remove('show','batch-mode');reportMode='single';alert('No se ha generado el conjunto: '+e.message);}
+ }catch(e){ultimasImpresas=[];fichasMarcadasImpresas=[];limpiarVista(target);$('reportPaper').replaceChildren();$('reportScreen').classList.remove('show','batch-mode');reportMode='single';alert('No se ha generado el conjunto: '+e.message);}
  finally{generating=false;syncSelectionUI();$('printReport').disabled=false;}
 }
 
@@ -1709,7 +1716,7 @@ function openExtraList(build){
  if(importing||generating)return;
  let out;try{out=build();}catch(error){alert(error.message);return;}
  const target=$('originalPages');limpiarVista(target);$('reportPaper').replaceChildren();
- reportMode='batch';reportId=null;ultimasImpresas=[];target.innerHTML=out.html;
+ reportMode='batch';reportId=null;ultimasImpresas=[];fichasMarcadasImpresas=[];target.innerHTML=out.html;
  $('reportScreen').classList.add('show','batch-mode');$('reportScreen').scrollTop=0;
  $('printContents').textContent=out.summary;
  $('printReport').textContent='Imprimir / Guardar PDF';$('printReport').disabled=false;
@@ -1732,11 +1739,13 @@ $('printDelivery').addEventListener('click',()=>openExtraList(deliverySheetHTML)
 $('printSelected').addEventListener('click',()=>$('generateAll').click());
 $('controlSelected').addEventListener('click',async()=>{const btn=$('controlSelected');if(btn.disabled||!p3Controller)return;btn.disabled=true;try{const res=await p3Controller.controlledMany(cargasParaControlar());if(res&&res.total)notify(res.ok+' de '+res.total+' cargas dadas por controladas'+(res.ok<res.total?'. Revisa las que quedan pendientes.':'.'),res.ok===res.total?'ok':'warn');}catch(error){notify('No se han podido controlar las cargas: '+String(error?.message||error),'warn');}finally{list();}});
 $('detailReport').addEventListener('click',()=>{if(chosen)openReport(chosen)});
-$('closeReport').addEventListener('click',()=>{ultimasImpresas=[];$('reportScreen').classList.remove('show','batch-mode');reportId=null;reportMode='single';limpiarVista($('originalPages'));$('reportPaper').replaceChildren()});
+$('closeReport').addEventListener('click',()=>{ultimasImpresas=[];fichasMarcadasImpresas=[];$('reportScreen').classList.remove('show','batch-mode');reportId=null;reportMode='single';limpiarVista($('originalPages'));$('reportPaper').replaceChildren()});
 $('printReport').addEventListener('click',async()=>{
  if(reportMode==='batch'){
  const button=$('printReport');button.disabled=true;
- try{await printPrepared($('originalPages').innerHTML);anotarImpresas(ultimasImpresas);}catch(e){alert('No se ha enviado el documento a imprimir: '+e.message);}finally{button.disabled=false;}
+ try{await printPrepared($('originalPages').innerHTML);anotarImpresas(ultimasImpresas);
+   // 0.3.119: tras imprimir el frío de las marcadas se desmarcan, para que la próxima vez salgan solo las nuevas.
+   if(fichasMarcadasImpresas.length){for(const id of fichasMarcadasImpresas)selectedIds.delete(id);fichasMarcadasImpresas=[];list();}}catch(e){alert('No se ha enviado el documento a imprimir: '+e.message);}finally{button.disabled=false;}
  return;
  }
  if(!reportId)return;

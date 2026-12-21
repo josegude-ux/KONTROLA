@@ -101,7 +101,7 @@ test("La navegación conserva los accesos previos y los regresos al submenú",()
 
 test("La versión y el caché están preparados para instalar nuevas pantallas",()=>{
   const version=JSON.parse(read("version.json")).version;
-  assert.equal(version,"0.3.118");
+  assert.equal(version,"0.3.119");
   assert.equal(JSON.parse(read("package.json")).version,version);
   assert.equal(JSON.parse(read("package-lock.json")).version,version);
   assert.ok(read("src/config.mjs").includes(`APP_VERSION="${version}"`));
@@ -376,4 +376,17 @@ test("0.3.117: «Frío del día» ordenado por número de carga",()=>{
  const panel=read("control-cargas-prueba3.html");
  assert.ok(panel.includes("matchesOperatingP3Route(r,ruta)).sort(ordenPorNumeroCarga)"),"fichas de repartidor por número de carga");
  assert.ok(panel.includes("l.date===date).sort(ordenPorNumeroCarga)"),"listado FRÍO por número de carga");
+});
+
+test("0.3.119: listado FRÍO con todo el día; fichas solo de las marcadas con «Sin imprimir»",()=>{
+ const panel=read("control-cargas-prueba3.html");
+ assert.ok(panel.includes("function frioSoloMarcadas(todas){return soloSinImprimir&&todas.some(r=>selectedIds.has(r.id));}"),"solo con el filtro encendido y algo marcado");
+ assert.ok(panel.includes("function fichasFrioDe(todas){return frioSoloMarcadas(todas)?todas.filter(r=>selectedIds.has(r.id)):todas;}"),"fichas: marcadas o todas");
+ assert.ok(panel.includes("if(!conFicha.has(l.id))continue;const ficha=fichaFrioIndividual(l)"),"el listado sigue con todas, las fichas se filtran");
+});
+
+test("0.3.119: tras imprimir el frío de las marcadas, se desmarcan",()=>{
+ const panel=read("control-cargas-prueba3.html");
+ assert.ok(panel.includes("fichasMarcadasImpresas=soloMarcadas?[...conFicha]:[];"));
+ assert.ok(panel.includes("if(fichasMarcadasImpresas.length){for(const id of fichasMarcadasImpresas)selectedIds.delete(id);"));
 });
