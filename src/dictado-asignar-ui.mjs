@@ -1,5 +1,5 @@
 // VISURA PREPARA · Pantalla «Asignar por voz» del panel de cargas (0.3.120).
-import {interpretar,comprobar,huella,vista} from "./dictado-asignar.mjs";
+import {interpretar,hablaDeHechas,comprobar,huella,vista} from "./dictado-asignar.mjs";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const CSS=`#vozPanel{scroll-margin-top:calc(var(--p3-head-h,110px) + 16px);margin:12px 0;padding:14px;border:2px solid #9cc3e0;border-radius:13px;background:#f6fafd}#vozPanel textarea{width:100%;box-sizing:border-box;min-height:130px;font:inherit;font-size:18px;padding:12px;border:2px solid #9cc3e0;border-radius:12px}
 #vozPanel select{width:100%;font-size:16px;min-height:46px;margin-top:4px}#vozPanel .voz-fila{border:1px solid #cadbe9;border-left:6px solid #2c8a57;border-radius:12px;padding:12px;margin:10px 0;background:#fff}
@@ -7,25 +7,28 @@ const CSS=`#vozPanel{scroll-margin-top:calc(var(--p3-head-h,110px) + 16px);margi
 #vozPanel .voz-msg{margin:8px 0 0;font-weight:650}#vozPanel .voz-msg.error{color:#a93226}#vozPanel .voz-msg.duda{color:#8a5600}#vozPanel .voz-msg.aviso{color:#33566f}
 #vozPanel .voz-dos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}#vozPanel .actions{flex-wrap:wrap}#vozPanel .btn{min-height:48px}@media(max-width:520px){#vozPanel .voz-dos{grid-template-columns:1fr}}`;
 
+// Cargas que empiezan ahora (arranca el reloj) o cargas ya hechas (se cierran con su operario, sin tiempo).
 // datos(): {operarios,cargas,activas,dia} con lo último recibido; actualizar(): vuelve a leer el servidor; asignar(fila): guarda una.
 export function crearDictadoAsignar({panel,contenido,boton,datos,actualizar,asignar,avisar,alTerminar=()=>{}}){
- let filas=null,texto="",guardando=false,aviso="",hecho="";
+ let filas=null,hechas=false,texto="",guardando=false,aviso="",hecho="";
  const abiertas=new Set();
  if(!document.getElementById("vozCss")){const st=document.createElement("style");st.id="vozCss";st.textContent=CSS;document.head.append(st);}
  const opcion=(v,t,sel)=>'<option value="'+esc(v)+'"'+(sel?" selected":"")+'>'+esc(t)+'</option>';
 
+ const leer=()=>({...datos(),hechas});
  function pintar(){contenido.innerHTML=(aviso?'<div class="notice warn" role="alert">'+esc(aviso)+'</div>':"")+(hecho?'<div class="notice ok" role="status">'+esc(hecho)+'</div>':"")+(filas?revision():dictado());}
  function dictado(){
   return '<label for="vozTexto" class="formlabel">Toca el cuadro y pulsa el micrófono 🎤 del teclado (abajo a la derecha)</label>'+
-   '<textarea id="vozTexto" autocomplete="off" spellcheck="false" placeholder="Rivadas la 859, Budiño la 860…">'+esc(texto)+'</textarea>'+
-   '<p class="thin">Di el operario y las tres últimas cifras de la carga. Al asignarla empieza a contar su tiempo, así que dicta solo las que empiezan ahora: una por operario.</p>'+
+   '<textarea id="vozTexto" autocomplete="off" spellcheck="false" placeholder="La 859 la hizo Rivadas, la 860 la hizo Budiño…">'+esc(texto)+'</textarea>'+
+   '<p class="thin">Di las tres últimas cifras de la carga y el operario.<br><b>Ya hechas:</b> «la 859 la hizo Rivadas». Puedes decir varias por operario.<br><b>Empiezan ahora:</b> «Rivadas la 859». Arranca su tiempo; una por operario.</p>'+
    '<div class="actions"><button type="button" class="btn" data-voz="revisar">Revisar</button><button type="button" class="btn ghost" data-voz="borrar">Borrar texto</button></div>';
  }
  function revision(){
-  const d=datos(),r=comprobar(filas,d),nuevas=r.filas.filter(x=>!x.hecha).length;
-  return '<p class="muted">Comprueba la lista. No se guarda nada hasta que pulses «Asignar».</p>'+r.filas.map((x,i)=>filaHTML(x,i,d)).join("")+
+  const d=leer(),r=comprobar(filas,d),nuevas=r.filas.filter(x=>!x.hecha).length,faltan=r.filas.filter(x=>x.noEsta).length;
+  return '<label class="formlabel">¿Qué son estas cargas?<select data-voz-modo>'+opcion("hechas","Ya están hechas: cerrar",hechas)+opcion("ahora","Empiezan ahora: iniciar",!hechas)+'</select></label><p class="muted">Comprueba la lista. No se guarda nada hasta que pulses el botón del final.</p>'+
+   (faltan?'<div class="notice warn">'+(faltan===1?"Hay 1 carga que no está":"Hay "+faltan+" cargas que no están")+' en VISURA en el día elegido. Importa el PDF o quita lo que falta para guardar el resto.<div class="actions"><button type="button" class="btn light" data-voz="quitar-faltan">'+(faltan===1?"Quitarla":"Quitar las "+faltan)+'</button></div></div>':"")+r.filas.map((x,i)=>filaHTML(x,i,d)).join("")+
    (r.pendientes?'<p class="voz-msg error">'+(r.pendientes===1?"Queda 1 por revisar.":"Quedan "+r.pendientes+" por revisar.")+'</p>':"")+
-   '<div class="actions"><button type="button" class="btn" data-voz="guardar"'+(r.todoListo&&nuevas&&!guardando?"":" disabled")+'>'+(guardando?"Asignando…":"✓ Asignar ("+nuevas+")")+'</button><button type="button" class="btn ghost" data-voz="volver"'+(guardando?" disabled":"")+'>Volver al texto</button></div>';
+   '<div class="actions"><button type="button" class="btn" data-voz="guardar"'+(r.todoListo&&nuevas&&!guardando?"":" disabled")+'>'+(guardando?"Guardando…":(hechas?"✓ Cerrar cargas (":"✓ Asignar (")+nuevas+")")+'</button><button type="button" class="btn ghost" data-voz="volver"'+(guardando?" disabled":"")+'>Volver al texto</button></div>';
  }
  function filaHTML(x,i,d){
   const f=x.fila,op=d.operarios.find(o=>o.id===f.operario),c=d.cargas.find(k=>k.codigo===f.carga);
@@ -46,26 +49,27 @@ export function crearDictadoAsignar({panel,contenido,boton,datos,actualizar,asig
 
  async function guardar(){
   if(guardando)return;
-  const visto=vista(comprobar(filas,datos()));
+  const visto=vista(comprobar(filas,leer()));
   guardando=true;aviso="";pintar();
-  let hechas=0;
+  let guardadas=0;
   try{
-   if(!await actualizar()){aviso="Sin conexión con el servidor: no se ha asignado nada. Inténtalo otra vez.";return;}
-   const r=comprobar(filas,datos());
-   if(!r.todoListo||vista(r)!==visto){aviso="Ha habido cambios desde otro aparato. Revisa la lista y vuelve a pulsar «Asignar».";return;}
+   if(!await actualizar()){aviso="Sin conexión con el servidor: no se ha guardado nada. Inténtalo otra vez.";return;}
+   const r=comprobar(filas,leer());
+   if(!r.todoListo||vista(r)!==visto){aviso="Ha habido cambios desde otro aparato. Revisa la lista y vuelve a pulsar el botón del final.";return;}
    for(const x of r.orden){
-    const res=await asignar({codigo:x.fila.carga,operario:x.fila.operario,confirmar:x.cierra.length>0||!!x.cambia});
-    if(!res.ok){aviso=(hechas?"Asignadas "+hechas+". ":"")+x.fila.carga+": "+res.motivo+" Las que faltan siguen en la lista.";break;}
-    hechas++;
+    const res=await asignar({codigo:x.fila.carga,operario:x.fila.operario,hecha:hechas,confirmar:x.cierra?.length>0||!!x.cambia});
+    if(!res.ok){aviso=(guardadas?"Guardadas "+guardadas+". ":"")+x.fila.carga+": "+res.motivo+" Las que faltan siguen en la lista.";break;}
+    guardadas++;
    }
    await actualizar();
-   if(aviso){const c=comprobar(filas,datos());filas=c.filas.filter(x=>!x.hecha).map(x=>x.fila);if(!filas.length){aviso="";}}
-   if(!aviso){filas=null;texto="";abiertas.clear();hecho=hechas===1?"✓ 1 carga asignada.":"✓ "+hechas+" cargas asignadas.";avisar(hecho,"ok");}
+   if(aviso){const c=comprobar(filas,leer());filas=c.filas.filter(x=>!x.hecha).map(x=>x.fila);if(!filas.length){aviso="";}}
+   if(!aviso){filas=null;texto="";abiertas.clear();hecho=guardadas===1?"✓ 1 carga "+(hechas?"cerrada":"asignada")+".":"✓ "+guardadas+" cargas "+(hechas?"cerradas":"asignadas")+".";avisar(hecho,"ok");}
   }catch(e){aviso="No se ha podido terminar: "+String(e?.message||e)+". Revisa la lista antes de repetir.";}
   finally{guardando=false;pintar();alTerminar();panel.scrollIntoView({block:"start"});}
  }
  contenido.addEventListener("input",e=>{if(e.target.id==="vozTexto")texto=e.target.value;});
  contenido.addEventListener("change",e=>{
+  if(e.target.matches("[data-voz-modo]")&&!guardando){hechas=e.target.value==="hechas";for(const f of filas)f.confirmada="";pintar();return;}
   const campo=e.target.dataset?.vozCampo;if(!campo||guardando)return;
   const f=filas?.find(x=>x.id===e.target.dataset.id);if(!f)return;
   f[campo]=e.target.value;abiertas.add(f.id);if(campo==="operario")f.nombreSeguro=true;f.confirmada="";pintar();
@@ -79,10 +83,11 @@ export function crearDictadoAsignar({panel,contenido,boton,datos,actualizar,asig
   if(que==="revisar"){
    texto=contenido.querySelector("#vozTexto").value;
    if(!texto.trim())aviso="Dicta primero, por ejemplo: «Rivadas la 859».";
-   else{const l=interpretar(texto,datos());abiertas.clear();if(l.length)filas=l;else aviso="No he entendido ninguna asignación. Di el operario y las tres últimas cifras de la carga.";}
+   else{b.disabled=true;b.textContent="Comprobando…";await actualizar();const l=interpretar(texto,datos());hechas=hablaDeHechas(texto);abiertas.clear();if(l.length)filas=l;else aviso="No he entendido ninguna asignación. Di el operario y las tres últimas cifras de la carga.";}
    pintar();panel.scrollIntoView({block:"start"});return;
   }
   if(que==="volver")filas=null;
+  if(que==="quitar-faltan"){const fuera=new Set(comprobar(filas,leer()).filas.filter(x=>x.noEsta).map(x=>x.fila));filas=filas.filter(x=>!fuera.has(x));if(!filas.length)filas=null;}
   if(que==="quitar"){filas=filas.filter(x=>x!==f);if(!filas.length)filas=null;}
   if(que==="cambiar")abiertas.add(f.id);
   if(que==="confirmar"){f.confirmada=huella(f);abiertas.delete(f.id);}

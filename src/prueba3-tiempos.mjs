@@ -241,6 +241,20 @@ export async function iniciarTiemposPrueba3({scope,getLoads,render,openLocal,rea
    return {ok:false,motivo:/CONFIRMAR_/.test(m)?"Otro aparato acaba de cambiar esta asignación.":/CARGA_(FINALIZADA|CERRADA)/.test(m)?"La carga ya está cerrada.":"El servidor no lo ha aceptado ("+m+")."};
   }catch(e){return {ok:false,motivo:"No se ha podido confirmar ("+String(e?.message||e)+")."};}
  }
+ // Carga ya hecha: se cierra (si no lo estaba) y se le pone su operario. Sin hora de inicio: no se inventa el tiempo.
+ async function cerrarHecha(r,operario){
+  if(!navigator.onLine)return {ok:false,motivo:"Sin conexión."};
+  try{
+   if(!await isAuthenticated())return {ok:false,motivo:"La sesión ha caducado: vuelve a entrar."};
+   await register(r);
+   const id={p_almacen:W,p_codigo:r.id||r.codigo,p_pdf_hash:r.pdfHash||r.pdf_hash};
+   const {error}=await client.rpc("visura_p3_comando",{...id,p_operacion:crypto.randomUUID(),p_tipo:"controlada",p_operario:null,p_datos:metadata(r),p_confirmar:false});
+   if(error)return {ok:false,motivo:"El servidor no la ha cerrado ("+error.message+")."};
+   const {error:e2}=await client.rpc("visura_p3_asignar_preparador",{...id,p_operario:operario});
+   if(!e2)return {ok:true};
+   return {ok:false,motivo:/YA_TIENE_PREPARADOR/.test(e2.message)?"Otro aparato acaba de ponerle otro operario.":"Ha quedado cerrada pero sin operario ("+e2.message+")."};
+  }catch(e){return {ok:false,motivo:"No se ha podido confirmar ("+String(e?.message||e)+")."};}
+ }
  async function actualizarAhora(){
   const antes=lastSync;try{await refresh();}catch{return false;}
   return lastSync>antes;
@@ -266,5 +280,5 @@ export async function iniciarTiemposPrueba3({scope,getLoads,render,openLocal,rea
  try{await refresh();}catch(e){notice("Modo sin conexión: "+String(e.message||e),"warn");}
  await syncCopies().catch(e=>notice(String(e.message||e),"warn"));
  await flush().catch(e=>notice(String(e.message||e),"warn"));
- return {status,badge,remoteRows,remoteCard,remoteByKey:k=>remoteRows().find(r=>key(r)===k),beforeOpen,remoteOpen,controlled,controlledMany,reassign,syncCopies,refresh,asignar,actualizarAhora,filaDe,operarios:()=>operators,activas:()=>[...state.values()].filter(r=>r.almacen===W&&r.estado==="en_preparacion")};
+ return {status,badge,remoteRows,remoteCard,remoteByKey:k=>remoteRows().find(r=>key(r)===k),beforeOpen,remoteOpen,controlled,controlledMany,reassign,syncCopies,refresh,asignar,cerrarHecha,actualizarAhora,filaDe,operarios:()=>operators,activas:()=>[...state.values()].filter(r=>r.almacen===W&&r.estado==="en_preparacion")};
 }

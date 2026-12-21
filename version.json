@@ -1,4 +1,4 @@
 {
   "version": "0.3.120",
-  "notes": "VISURA PREPARA 0.3.120: botón «🎤 Asignar por voz» en el panel de cargas. Se dictan varios operarios con sus cargas usando el micrófono del teclado, se revisa la lista y se asignan todas a la vez."
+  "notes": "VISURA PREPARA 0.3.120: botón «🎤 Asignar por voz» en el panel de cargas. Se dictan varios operarios con sus cargas usando el micrófono del teclado, se revisa la lista y se guardan todas a la vez. Vale para cargas ya hechas («la 859 la hizo Rivadas») y para las que empiezan ahora."
 }

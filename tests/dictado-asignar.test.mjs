@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {interpretar,comprobar,buscarCargas,vista} from "../src/dictado-asignar.mjs";
+import {interpretar,hablaDeHechas,comprobar,buscarCargas,vista} from "../src/dictado-asignar.mjs";
 const operarios=["RIVADAS","BUDIÑO","JAVIER SANCHEZ","DIEGO PARDO","RODOLFO","FRAN","GUDE","EIROA"].map(nombre=>({id:nombre,nombre}));
 const carga=(n,extra={})=>({codigo:"LP26-"+n,estado:"Sin iniciar",operario_id:null,operario_nombre:"",...extra});
 const cargas=[23859,23860,23905,23842].map(n=>carga(n));
@@ -71,4 +71,21 @@ test("Panel: botón solo para supervisor y módulos disponibles sin conexión",(
  const html=readFileSync(new URL("../control-cargas-prueba3.html",import.meta.url),"utf8"),sw=readFileSync(new URL("../sw.js",import.meta.url),"utf8");
  assert.match(html,/<button class="solo-resp btn light" id="openVoz"/);
  for(const m of ["dictado-asignar","dictado-asignar-ui"])assert.ok(sw.includes('"./src/'+m+'.mjs"'));
+});
+
+test("Dictado de cargas ya hechas: frase larga, nombre y apellido, «nadie» y varias por operario",()=>{
+ const t="Te voy a dar una serie de cargas para ver cómo podemos. LP26-23923 la hizo Javier Sánchez. LP26-23918 la hizo Javier Sánchez. LP26-23914 no la hizo nadie. LP26-23897 la hizo Diego Budiño. LP26-23882 la hizo José Gude. LP26-23881 la hizo Javier Eiroa. LP26-23861 la hizo Manolo Rivadas. LP26-23853 la hizo Diego Pardo. No hay más. De momento el resto están sin hacer.";
+ const c=[23923,23918,23914,23897,23882,23881,23861,23853].map(n=>carga(n)),f=leer(t,c);
+ assert.equal(hablaDeHechas(t),true);assert.equal(hablaDeHechas("Rivadas la 859, el resto sin hacer"),false);
+ assert.deepEqual(f.map(x=>[x.operario,x.carga.slice(-3),x.nombreSeguro]),[["JAVIER SANCHEZ","923",true],["JAVIER SANCHEZ","918",true],["BUDIÑO","897",true],["GUDE","882",true],["EIROA","881",true],["RIVADAS","861",true],["DIEGO PARDO","853",true]]);
+ assert.equal(comprobar(f,{operarios,cargas:c,hechas:true}).todoListo,true);
+ assert.equal(comprobar(f,{operarios,cargas:c}).todoListo,false);
+ const sinPuntos=leer(t.slice(t.indexOf("LP26")).replace(/[.]/g,""),c);assert.deepEqual(sinPuntos.map(x=>[x.operario,x.carga]),f.map(x=>[x.operario,x.carga]));
+});
+test("Ya hechas: no pisa otro operario, completa la que no tiene y señala la que no está en VISURA",()=>{
+ const c=[carga(23859,{estado:"Finalizada"}),carga(23860,{estado:"Finalizada",operario_id:"FRAN",operario_nombre:"FRAN"}),carga(23842,{estado:"En preparación",operario_id:"RIVADAS",operario_nombre:"RIVADAS"})];
+ const r=comprobar(leer("la 859 la hizo Fran, la 860 la hizo Fran, la 842 la hizo Rivadas, la 777 la hizo Gude",c),{operarios,cargas:c,hechas:true});
+ assert.deepEqual(r.filas.map(x=>[x.lista,x.hecha,!!x.noEsta]),[[true,false,false],[true,true,false],[true,false,false],[false,false,true]]);
+ assert.equal(r.orden.length,2);
+ assert.match(comprobar(leer("la 860 la hizo Gude",c),{operarios,cargas:c,hechas:true}).filas[0].errores[0],/por FRAN/);
 });
