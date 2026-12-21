@@ -1,4 +1,4 @@
 {
-  "version": "0.3.116",
-  "notes": "VISURA PREPARA 0.3.116: en Preparación de cargas vuelve a estar el botón «✓ Carga controlada», dentro de cada carga y en bloque para las cargas marcadas (supervisor), igual que en Operaciones."
+  "version": "0.3.117",
+  "notes": "VISURA PREPARA 0.3.117: el «Frío del día» se imprime ordenado por número de carga, de menor a mayor (fichas de repartidor y listado de frío)."
 }

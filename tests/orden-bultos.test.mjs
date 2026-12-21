@@ -21,3 +21,9 @@ test("impresión de cargas y matrículas usan el orden por bultos y apodos",()=>
  assert.ok(s.includes("html(apodoRepartidor(driverOf(r)))"));
  assert.ok(s.includes('<th class="n">Bultos</th>'));
 });
+
+test("0.3.117: frío del día ordenado por número de carga (numérico)",async()=>{
+ const {ordenPorNumeroCarga}=await import("../src/orden-bultos.mjs");
+ const ids=["LP26-23642","LP26-9999","LP26-23466","LP26-10000"].map(id=>({id}));
+ assert.deepEqual(ids.sort(ordenPorNumeroCarga).map(r=>r.id),["LP26-9999","LP26-10000","LP26-23466","LP26-23642"]);
+});

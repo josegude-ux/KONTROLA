@@ -8,3 +8,8 @@ export function ordenPorBultos(a,b){
  const ba=bultosDe(a),bb=bultosDe(b);
  return (bb??-Infinity)-(ba??-Infinity)||String(a?.id??'').localeCompare(String(b?.id??''));
 }
+// Hojas de frío del día: ordenadas por número de carga de menor a mayor (pedido por Jose el 21/12/2026).
+// Comparación numérica: LP26-9999 va antes que LP26-10000.
+export function ordenPorNumeroCarga(a,b){
+ return String(a?.id??'').localeCompare(String(b?.id??''),'es',{numeric:true});
+}

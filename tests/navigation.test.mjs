@@ -101,7 +101,7 @@ test("La navegación conserva los accesos previos y los regresos al submenú",()
 
 test("La versión y el caché están preparados para instalar nuevas pantallas",()=>{
   const version=JSON.parse(read("version.json")).version;
-  assert.equal(version,"0.3.116");
+  assert.equal(version,"0.3.117");
   assert.equal(JSON.parse(read("package.json")).version,version);
   assert.equal(JSON.parse(read("package-lock.json")).version,version);
   assert.ok(read("src/config.mjs").includes(`APP_VERSION="${version}"`));
@@ -370,4 +370,10 @@ test("0.3.116: «Carga controlada» también en Preparación de cargas",()=>{
  const panel=read("control-cargas-prueba3.html");
  assert.ok(panel.includes('<button class="btn" type="button" id="p3Controlled"'),"botón de la carga, en los dos modos");
  assert.ok(panel.includes('<button class="solo-resp btn light" id="controlSelected"'),"en bloque, supervisor, en los dos modos");
+});
+
+test("0.3.117: «Frío del día» ordenado por número de carga",()=>{
+ const panel=read("control-cargas-prueba3.html");
+ assert.ok(panel.includes("matchesOperatingP3Route(r,ruta)).sort(ordenPorNumeroCarga)"),"fichas de repartidor por número de carga");
+ assert.ok(panel.includes("l.date===date).sort(ordenPorNumeroCarga)"),"listado FRÍO por número de carga");
 });
