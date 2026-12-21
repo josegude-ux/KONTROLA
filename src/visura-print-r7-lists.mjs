@@ -72,8 +72,10 @@ export function hojaRepartoR7(rows){
    const matching=loads.filter(r=>conductorDe(r).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase()===name&&!excluido(r));
    if(matching.some(r=>pesoDe(r)===null)){incidencias.push(name+": pesos no comparables");continue}
    const largest=[...list].sort((a,b)=>pesoDe(b)-pesoDe(a)||texto(a.codigo).localeCompare(texto(b.codigo),"es"))[0];
-   if(!Array.isArray(largest.productos)){incidencias.push(name+": productos de frío no acreditados");continue}
-   filas.push({codigo:texto(largest.codigo),matricula:placaDe(largest)||"—",repartidor:apodoRepartidor(conductorDe(largest)),frio:conFrio(largest),peso:pesoDe(largest)});
+   // El frío es del repartidor: basta con que lo lleve cualquiera de sus cargas.
+   const frio=list.some(conFrio);
+   if(!frio&&list.some(r=>!Array.isArray(r.productos))){incidencias.push(name+": productos de frío no acreditados");continue}
+   filas.push({codigo:texto(largest.codigo),matricula:placaDe(largest)||"—",repartidor:apodoRepartidor(conductorDe(largest)),frio,peso:pesoDe(largest)});
   }
   filas.sort((a,b)=>Number(b.frio)-Number(a.frio)||a.repartidor.localeCompare(b.repartidor,"es"));
   return {tipo:"reparto",titulo:"HOJA DE REPARTO · CORUÑA",fecha:fechaES(fecha),filas,incidencias,

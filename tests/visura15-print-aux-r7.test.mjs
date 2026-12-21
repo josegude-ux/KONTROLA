@@ -55,6 +55,11 @@ test("reparto: elige un camión por repartidor con mayor peso y frío acreditado
  assert.equal(pdfPages(generarPdfHojas(pages)),1);
 });
 
+test("reparto: marca frío aunque lo lleve una carga de menos peso del mismo repartidor",()=>{
+ const {pages}=hojaRepartoR7([row("LP26-00001","CORUÑA",1200,{productos:[]}),row("LP26-00002","CORUÑA",600)]);
+ assert.deepEqual(pages[0].filas.map(x=>[x.codigo,x.frio]),[["LP26-00001",true]]);
+});
+
 test("auxiliares no escriben en estados de impresión ni incluyen HTML sin escapar",()=>{
  const script=read("src/admin-print-batch.mjs");
  const list=read("src/visura-print-r7-lists.mjs");

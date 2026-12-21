@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {seleccionarRepartoUnico} from '../src/prueba3-reparto-unico.mjs';
 const row=(id,driver,weight,cold=[],patch={})=>({id,driver,weight,cold,warehouse:'COR_01_COR',date:'17/11/2026',hasCor:true,verified:true,mixedWarehouse:false,truck:'CR9981',pdfHash:'sha'+id,...patch});
 const frio=[{location:'ZFRIO',qty:3}];
-test('deduplicación y ganador de mayor peso frente al frío de perdedora',()=>{
+test('una fila por repartidor (la de mayor peso) y marca frío aunque lo lleve otra de sus cargas',()=>{
  const r=seleccionarRepartoUnico([row('LP26-1','José Pérez',200),row('LP26-2',' jose  perez ',100,frio)]);
- assert.equal(r.total,1);assert.equal(r.conFrio,0);assert.equal(r.sinFrio,1);assert.equal(r.filas[0].carga.id,'LP26-1');
+ assert.equal(r.total,1);assert.equal(r.conFrio,1);assert.equal(r.sinFrio,0);assert.equal(r.filas[0].carga.id,'LP26-1');
 });
 test('un único con frío cuando gana la de mayor peso',()=>{
  const r=seleccionarRepartoUnico([row('LP26-2','JOSÉ PÉREZ',200,frio),row('LP26-1','Jose Perez',100)]);
@@ -37,8 +37,13 @@ test('desempate por LP y hash determinista con orden invertido',()=>{
 test('no muta cargas, frío ni pesos',()=>{
  const a=row('1','Ana',10,frio);const before=structuredClone(a);seleccionarRepartoUnico([a]);assert.deepEqual(a,before);
 });
-test('frío no documentado en ganadora genera incidencia sin moverla a sin frío',()=>{
- const r=seleccionarRepartoUnico([row('1','Ana',100,null),row('2','Ana',90,frio)]);assert.equal(r.total,0);assert.match(r.incidencias[0].motivo,/Frío no acreditado/);
+test('frío no documentado en alguna carga genera incidencia salvo que otra ya lo acredite',()=>{
+ const r=seleccionarRepartoUnico([row('1','Ana',100),row('2','Ana',90,null)]);assert.equal(r.total,0);assert.match(r.incidencias[0].motivo,/Frío no acreditado/);
+ const s=seleccionarRepartoUnico([row('1','Ana',100,null),row('2','Ana',90,frio)]);assert.equal(s.conFrio,1);assert.equal(s.incidencias.length,0);
+});
+test('caso real 21/12: carga nueva con frío y menos peso que las otras dos del repartidor',()=>{
+ const r=seleccionarRepartoUnico([row('LP26-23847','Fabián',1043.73),row('LP26-23846','Fabián',613.33),row('LP26-23859','Fabián',605.19,[{location:'ZFRIO',qty:1}])]);
+ assert.equal(r.total,1);assert.equal(r.filas[0].conFrio,true);assert.equal(r.sinFrio,0);
 });
 test('sin reparto identificado no fusiona anónimos',()=>{
  const r=seleccionarRepartoUnico([row('1','',100),row('2','',200)]);assert.equal(r.total,0);assert.equal(r.incidencias.length,2);
