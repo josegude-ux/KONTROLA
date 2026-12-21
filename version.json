@@ -1,4 +1,4 @@
 {
-  "version": "0.3.118",
-  "notes": "VISURA PREPARA 0.3.118: la hoja de reparto marca FRÍO si lo lleva cualquiera de las cargas del repartidor, no solo la de mayor peso."
+  "version": "0.3.119",
+  "notes": "VISURA PREPARA 0.3.119: «Frío del día» imprime siempre el listado de frío con todas las cargas, pero si el filtro «Sin imprimir» está encendido y hay cargas marcadas, las fichas de repartidor salen solo de esas (no se repiten las ya impresas)."
 }
