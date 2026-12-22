@@ -144,7 +144,7 @@ export function mezclarImpresiones(servidor,cola){
 }
 
 export function crearSincronizacionPanel({getLoads,importar,notice=()=>{},render=()=>{},normalizar,client=null,intervaloMs=120000,almacen=ALMACEN_P3,ahora=()=>new Date(),
- envio=null,ajustes=null,impresiones=null,esperaDescarteMs=6000}){
+ envio=null,ajustes=null,impresiones=null,observaciones=false,esperaDescarteMs=6000}){
  // impresiones: {storage, clave}
  // ajustes: {storage, clave, aplicar(codigo,cambios)->bool}
  // envio: {leerOriginal(id)->Blob|null, huella(blob)->hex, dia(r)->"AAAA-MM-DD", esActiva(r)->bool}
@@ -230,6 +230,19 @@ export function crearSincronizacionPanel({getLoads,importar,notice=()=>{},render
    try{almacenLocal?.setItem(CLAVE_CAB,JSON.stringify(enviadas));}catch{}
    res.cabecerasEnviadas=(res.cabecerasEnviadas||0)+lote.length;
   }
+ }
+ // Observaciones de las cargas que aún no están en este aparato, para poder buscarlas y verlas.
+ let observacionesServidor=new Map();
+ async function recibirObservaciones(){
+  if(!observaciones||detenido)return false;
+  const desde=new Date(ahora().getTime()-14*86400000).toISOString();
+  const {data,error}=await db.from("visura_p3_cabeceras").select("codigo,observaciones")
+   .eq("almacen",almacen).gte("actualizado_en",desde).order("actualizado_en",{ascending:false}).limit(1000);
+  if(error)throw error;
+  const nuevas=new Map((data||[]).filter(f=>f.observaciones).map(f=>[f.codigo,f.observaciones]));
+  const cambio=nuevas.size!==observacionesServidor.size||[...nuevas].some(([c,o])=>observacionesServidor.get(c)!==o);
+  observacionesServidor=nuevas;
+  return cambio;
  }
  // ---- Hojas impresas ----
  let impresasServidor=new Map();
@@ -377,8 +390,9 @@ export function crearSincronizacionPanel({getLoads,importar,notice=()=>{},render
    try{await enviarPendientes(res,desde);}catch(err){res.errores.push("envío: "+String(err?.message||err));}
    try{await enviarAjustes(res);await recibirAjustes(res);}catch(err){res.errores.push("ajustes: "+String(err?.message||err));}
    try{await enviarCabeceras(res);}catch(err){res.errores.push("cabeceras: "+String(err?.message||err));}
+   try{res.observacionesLeidas=await recibirObservaciones();}catch(err){res.errores.push("observaciones: "+String(err?.message||err));}
    if(impresiones){try{await enviarImpresiones(res);res.impresionesLeidas=await recibirImpresiones();}catch(err){res.errores.push("impresiones: "+String(err?.message||err));}}
-   if(res.importadas||res.ajustesRecibidos||res.impresionesLeidas)render();
+   if(res.importadas||res.ajustesRecibidos||res.impresionesLeidas||res.observacionesLeidas)render();
    const texto=resumenRonda(res);
    if(texto)notice(texto,"ok");
    // Si aún faltan cargas, la siguiente tanda va seguida: no se espera a la próxima ronda.
@@ -393,5 +407,5 @@ export function crearSincronizacionPanel({getLoads,importar,notice=()=>{},render
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")lanzar();});
   timer=setInterval(()=>{if(document.visibilityState==="visible")lanzar();},intervaloMs);
  }
- return {sincronizar,publicar,guardarAjuste,marcarImpresas,impresas,consultarCodigos,estadoDescarte,detener(){detenido=true;if(timer)clearInterval(timer);}};
+ return {sincronizar,publicar,guardarAjuste,marcarImpresas,impresas,observaciones:()=>observacionesServidor,consultarCodigos,estadoDescarte,detener(){detenido=true;if(timer)clearInterval(timer);}};
 }

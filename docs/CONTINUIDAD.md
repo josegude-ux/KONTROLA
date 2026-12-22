@@ -1007,3 +1007,6 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 - Sincronización: marcas de impresa antes que los PDF, tandas de 25 seguidas hasta terminar y límite de consulta 1000.
 - Pantalla: tarjeta a todo el ancho sin casilla de marcar; filtros sin `z-index` sobre la cabecera; «Todas», «Hoy» y «Todo el historial» apagan «Sin imprimir»; la lista de operarios se coloca en la zona visible del marco.
 - Sin cambios en el servidor. Reversión: antes de revertir hay que devolver el archivo a `localStorage` (las cargas antiguas no se verían con el código anterior).
+
+### 2026-12-22 — 0.3.128: buscar cargas por observaciones
+- «Buscar carga» del panel busca también en las observaciones, sin distinguir mayúsculas ni tildes (`coincideBusquedaCarga`). Para las cargas compartidas que aún no están en el aparato se leen de `visura_p3_cabeceras` (solo lectura, últimos 14 días) y se muestran en su tarjeta. Respeta los filtros de fecha y ruta. Sin cambios en el servidor.

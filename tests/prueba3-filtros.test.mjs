@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {normalizedP3Date,remoteP3Filtered,countRemoteUndated,operatingP3Route,matchesOperatingP3Route} from '../src/prueba3-filtros.mjs';
+import {normalizedP3Date,remoteP3Filtered,countRemoteUndated,operatingP3Route,matchesOperatingP3Route,coincideBusquedaCarga} from '../src/prueba3-filtros.mjs';
 const a={codigo:'LP-A',destino:'CORUÑA',ruta:'NORTE',matricula:'1111AAA',operario_nombre:'ANA',fecha_carga:'03/12/2026'};
 const b={codigo:'LP-B',destino:'FERROL',ruta:'SUR',matricula:'2222BBB',operario_nombre:'LUIS'};
 const c={codigo:'LP-C',destino:'FERROL',ruta:'SUR',matricula:'2222BBB',operario_nombre:'LUIS',fecha_carga:'04/12/2026'};
@@ -63,4 +63,20 @@ test('remotas sin destino acreditado van a CORUÑA, nunca por ruta textual o mat
  assert.deepEqual(remoteP3Filtered(remote,{route:'SIN_ASIGNAR'}).map(x=>x.codigo),[]);
  const before=JSON.stringify(remote);remoteP3Filtered(remote,{route:'FERROL'});
  assert.equal(JSON.stringify(remote),before);
+});
+test('«Buscar carga» encuentra también por las observaciones, sin distinguir mayúsculas ni tildes',()=>{
+ const cargas=[
+  {id:'LP26-90001',destination:'CORUÑA',route:'NORTE',plate:'1111AAA',observations:'CENTRO 5+PUERTO+MALA VIDA'},
+  {codigo:'LP26-90002',destino:'CORUÑA',ruta:'SUR',matricula:'2222BBB',observaciones:'ÁTICA*'},
+  {id:'LP26-90003',destination:'FERROL',route:'NORTE',plate:'3333CCC'}
+ ];
+ const buscar=t=>cargas.filter(r=>coincideBusquedaCarga(r,t)).map(r=>r.id||r.codigo);
+ assert.deepEqual(buscar('puerto'),['LP26-90001']);
+ assert.deepEqual(buscar(' atica '),['LP26-90002']);
+ assert.deepEqual(buscar('90003'),['LP26-90003']);
+ assert.deepEqual(buscar('coruna'),['LP26-90001','LP26-90002']);
+ assert.deepEqual(buscar('norte'),['LP26-90001','LP26-90003']);
+ assert.deepEqual(buscar('2222b'),['LP26-90002']);
+ assert.deepEqual(buscar('no existe'),[]);
+ assert.equal(buscar('').length,3);
 });

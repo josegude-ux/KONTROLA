@@ -1,4 +1,4 @@
 {
-  "version": "0.3.127",
-  "notes": "VISURA PREPARA 0.3.127: el panel de cargas admite también las hojas de carga agrupadas por cliente."
+  "version": "0.3.128",
+  "notes": "VISURA PREPARA 0.3.128: «Buscar carga» del panel también busca en las observaciones de la hoja."
 }
