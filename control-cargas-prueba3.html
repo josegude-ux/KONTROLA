@@ -473,6 +473,7 @@ import {normalizarLP} from "./src/control-cargas-lp.mjs";
 import {normalizeP3Remote,remoteP3Filtered,countRemoteUndated,operatingP3Route,matchesOperatingP3Route,coincideBusquedaCarga} from "./src/prueba3-filtros.mjs";
 import {crearAdaptadorLocalDescarte,resolverConServidor} from "./src/control-cargas-descarte-adapter.mjs";
 import {leerObservacionesCabecera} from "./src/core.mjs";
+import {esHojaPorCliente,leerHojaPorCliente,mismaMercancia,recortesPorCliente} from "./src/hoja-por-cliente.mjs";
 import {apodoRepartidor,apodosEquipo} from "./src/apodos-repartidores.mjs";
 import {crearAlmacenCargas} from "./src/almacen-cargas.mjs";
 import {bultosDe,ordenPorBultos,ordenPorNumeroCarga} from "./src/orden-bultos.mjs";
@@ -773,6 +774,22 @@ async function recortarMercancia(original){
    if(warehouse){hasWarehouse=true;if(warehouse==='COR_01_COR')hasCoruna=true;}
    sourcePages.push({page,content,warehouse});
   }
+  // Hoja por cliente: salen todas las páginas con mercancía de cada cliente, sin las firmas.
+  const paginas=sourcePages.map(({page,content},i)=>{const vp=page.getViewport({scale:1});return {number:i+1,width:vp.width,items:content.items.filter(it=>typeof it.str==='string'&&it.transform).map(it=>({text:it.str,x:it.transform[4],y:vp.height-it.transform[5]}))};});
+  if(esHojaPorCliente(paginas)){
+   for(const corte of recortesPorCliente(paginas)){
+    const page=sourcePages[corte.number-1].page,scale=1.5,view=page.getViewport({scale});
+    const canvas=document.createElement('canvas');canvas.width=Math.ceil(view.width);canvas.height=Math.ceil(view.height);
+    await page.render({canvasContext:canvas.getContext('2d',{alpha:false}),viewport:view}).promise;
+    const crop=document.createElement('canvas');crop.width=canvas.width;crop.height=Math.min(canvas.height,Math.ceil((corte.bottom??view.height/scale)*scale));
+    const ctx=crop.getContext('2d',{alpha:false});ctx.fillStyle='#fff';ctx.fillRect(0,0,crop.width,crop.height);ctx.drawImage(canvas,0,0);
+    // La continuación no trae el nombre del cliente: se escribe en el hueco de la cabecera.
+    if(corte.continua){ctx.fillStyle='#111';ctx.font='bold '+13*scale+'px Arial,sans-serif';ctx.fillText(corte.cliente+' (sigue)',290*scale,45*scale,440*scale);}
+    images.push(await new Promise((resolve,reject)=>crop.toBlob(b=>b?resolve(b):reject(new Error('No se pudo crear imagen de la mercancía')),'image/png')));
+    canvas.width=canvas.height=0;crop.width=crop.height=0;
+   }
+   return images;
+  }
   if(hasWarehouse&&!hasCoruna)throw new Error('El PDF contiene almacenes, pero no se ha encontrado COR_01_COR');
   let currentWarehouse=null;
   for(const {page,content,warehouse} of sourcePages){
@@ -845,13 +862,15 @@ return {guardarOriginal,prepararMercancia,limpiarVista,borrarTodosOriginales,lee
 const {coldLoad,reportHTML}=(()=>{
 function coldLoad(pages, fileName){
  const text=pages.flatMap(p=>p.items.map(i=>i.text)).join(' ').replace(/\s+/g,' ');
+ const porCliente=esHojaPorCliente(pages);
  const truck=text.match(/Cami[oó]n\s*:\s*([A-Z0-9]+)/i)?.[1]?.toUpperCase()||'';
  const destination=truck.startsWith('FR')?'FERROL':truck.startsWith('CR')?'CORUÑA':'';
  const warehouses=[...text.matchAll(/Almac[eé]n\s*:\s*(COR_\d+_[A-Z]+)/gi)].map(m=>m[1].toUpperCase());
- if(!warehouses.length)throw new Error(fileName+': no se reconoce el almacén; revisar el PDF.');
- const hasCor=warehouses.includes('COR_01_COR');
+ // La hoja por cliente no lleva el renglón «Almacén»: es siempre mercancía de Coruña (las de Ferrol se rechazan al leerlas).
+ if(!warehouses.length&&!porCliente)throw new Error(fileName+': no se reconoce el almacén; revisar el PDF.');
+ const hasCor=porCliente||warehouses.includes('COR_01_COR');
  let data;
- if(hasCor){data=parseDocumentPages(pages,fileName);if(!data.verified)throw new Error(fileName+': lectura no verificada. '+data.warnings.join('; '));}
+ if(hasCor){data=porCliente?leerHojaPorCliente(pages,fileName):parseDocumentPages(pages,fileName);if(!data.verified)throw new Error(fileName+': lectura no verificada. '+data.warnings.join('; '));}
  else data={id:text.match(/LP\d{2}-\d+/)?.[0]||fileName,date:text.match(/Fecha\s*carga:\s*(\d{2}\/\d{2}\/\d{2,4})/i)?.[1]||'',driver:text.match(/Repartidor\s*:\s*(.{1,130}?)(?=N[º°o.]?\s*copias|N[º°o.]?\s*visitas|Peso\s*carga|Almac[eé]n|$)/i)?.[1]?.trim()||'',products:[],refs:0,weight:(value=>value==null?null:Number(value.replace(/\./g,'').replace(',','.')))(text.match(/Peso\s*carga\s*:?\s*([\d.]+,\d+|\d+(?:\.\d+)?)/i)?.[1]),actualTotal:0,verified:true,warnings:[]};
  const date=data.date?.replace(/\/(\d{2})$/,'/20$1')||'';
  if(!date)throw new Error(fileName+': no se reconoce la fecha de carga.');
@@ -1826,6 +1845,11 @@ $('pdfs').addEventListener('change',async e=>{
    if(identical&&await leerOriginal(identical.id)){selectedIds.add(identical.id);void enviarImportacionServidor(file,incoming);duplicates++;continue;}
    const original=old?await leerOriginal(canon):null;
    if(original&&await fingerprint(original)===hash){void enviarImportacionServidor(file,incoming);duplicates++;continue;}
+   // La misma carga en el otro formato (hoja normal / por cliente) y con la misma mercancía: no se
+   // duplica ni se sustituye, para no perder operario, tiempos ni verificación.
+   if(old&&!!old.porCliente!==!!incoming.porCliente&&mismaMercancia(old,incoming)){
+    selectedIds.add(old.id);duplicates++;avisos.push(canon+': ya estaba en el panel con la '+(old.porCliente?'hoja por cliente':'hoja normal')+' y la misma mercancía; se conserva como estaba.');continue;
+   }
    if(old&&old.pdfHash!==hash&&!confirm('Ya existe la carga '+incoming.id+'. Este PDF es diferente.\nPeso: '+(old.weight??'—')+' → '+(incoming.weight??'—')+' kg\nReferencias: '+(old.refs??'—')+' → '+(incoming.refs??'—')+'\nFecha: '+(old.date||'—')+' → '+(incoming.date||'—')+'\n¿Actualizar el documento conservando operario, horarios y estado?')){cancelled++;continue;}
    const next=revised(old,incoming,hash),previous=loads;
    // Guardar cada versión bajo una clave propia antes de actualizar la activa.

@@ -1,3 +1,4 @@
+import {esHojaPorCliente,leerHojaPorCliente} from "./hoja-por-cliente.mjs";
 // Lector por coordenadas para hojas de carga VolDistribución.
 // Los formatos pueden incluir cantidades decimales (por ejemplo KG).
 const numeric = raw => raw==null ? null : Number(String(raw).trim().replace(/\./g,'').replace(',','.'));
@@ -79,6 +80,11 @@ export function leerObservacionesCabecera(pages=[]){
 }
 
 export function parseDocumentPages(pages, fileName='Documento.pdf', options={}) {
+ if(esHojaPorCliente(pages)){
+  const pedido=normalizeWarehouseCode(options.warehouse);
+  if(pedido&&pedido!=='COR_01_COR')throw Error('La hoja por cliente no acredita el almacén '+pedido+'.');
+  return leerHojaPorCliente(pages,fileName);
+ }
  // Business Central puede incluir varios almacenes dentro del MISMO LP.
  const warehouseOf=page=>{
   const line=page.items.map(it=>it.text||'').join(' ');

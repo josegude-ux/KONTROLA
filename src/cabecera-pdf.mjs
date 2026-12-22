@@ -2,6 +2,7 @@
 // camión (y con él el destino Coruña/Ferrol), repartidor, acompañante y observaciones.
 // Así Control de Cargas la obtiene en cualquier móvil sin depender del panel.
 import {leerObservacionesCabecera} from "./core.mjs";
+import {cabeceraPorCliente,esHojaPorCliente} from "./hoja-por-cliente.mjs";
 import {operatingP3Route} from "./prueba3-filtros.mjs";
 import {PDF_BUCKET as BUCKET} from "./config.mjs";
 
@@ -12,7 +13,7 @@ export function cabeceraDesdePaginas(pages,codigo){
  // Seguridad: el PDF tiene que ser de esa carga.
  if(!LP.test(String(codigo||""))||!text.includes(codigo))return null;
  const truck=text.match(/Cami[oó]n\s*:\s*([A-Z0-9]+)/i)?.[1]?.toUpperCase()||"";
- const driverRaw=text.match(/Repartidor\s*:\s*(.{1,130}?)(?=N[º°o.]?\s*copias|N[º°o.]?\s*visitas|Peso\s*carga|Almac[eé]n|$)/i)?.[1]?.trim()||"";
+ const driverRaw=esHojaPorCliente(pages)?cabeceraPorCliente(pages).repartidor:text.match(/Repartidor\s*:\s*(.{1,130}?)(?=N[º°o.]?\s*copias|N[º°o.]?\s*visitas|Peso\s*carga|Almac[eé]n|$)/i)?.[1]?.trim()||"";
  const crew=driverRaw.split(/[;,]/).map(v=>v.replace(/^\s*[A-Z]{1,3}\d{2,4}\s+/,"").trim()).filter(Boolean);
  return {codigo,camion:truck,destino:operatingP3Route({truck}),repartidor:(crew[0]||"").slice(0,200),
   acompanante:crew.slice(1).join(" / ").slice(0,200),observaciones:String(leerObservacionesCabecera(pages)||"").slice(0,1000)};
