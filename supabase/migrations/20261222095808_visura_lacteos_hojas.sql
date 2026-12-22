@@ -1,3 +1,6 @@
+-- Aplicada en Supabase control-cargas-movil el 22/12/2026 con el OK de Jose
+-- (supabase_migrations.schema_migrations, versión 20261222095808, nombre visura_lacteos_hojas).
+-- NO volver a aplicar en producción.
 -- VISURA PREPARA 0.3.122 · Informes de yogures y leche (Jose, 22/12/2026: «de momento el 1 y el 6»).
 -- Guarda, una vez por carga, las líneas de las hojas subidas en «Etiquetas de carga» para que el
 -- resumen del día y la evolución se vean igual en todos los dispositivos.
