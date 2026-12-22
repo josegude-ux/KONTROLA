@@ -137,3 +137,13 @@ export function crearAdaptadorLocalDescarte({scope,storage,now=()=>new Date().to
 }
 // F3: SupabaseAdapter debe implementar los métodos anteriores y RPC server-auth;
 // las operaciones de descarte/restauración serán exclusivas de RPC, no del cliente.
+
+// El descarte se comprueba en el servidor (visura_f3a_estados). servidor: "libre", "descartada"
+// o "desconocido" (sin red, sin permiso o sin respuesta). Solo se pregunta si está descartada.
+// Lo descartado en el propio aparato y los registros locales dañados mantienen su decisión.
+export function resolverConServidor(decision,servidor){
+ if(decision.accion!=="importar"&&!(decision.accion==="bloquear"&&decision.confirmable))return decision;
+ if(servidor==="descartada")return {...decision,accion:"confirmar_descartada",aviso:null};
+ if(servidor==="libre")return {...decision,accion:"importar",aviso:null};
+ return {...decision,accion:"importar",aviso:"No se ha podido comprobar en el servidor si la carga está descartada"};
+}

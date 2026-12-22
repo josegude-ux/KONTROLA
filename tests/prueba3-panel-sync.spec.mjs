@@ -18,17 +18,17 @@ async function pdfCarga(codigo){
  line('Total referencias prod. 1',20,560);line('TOTAL:',500,560);line('2',700,560);
  return Buffer.from(await pdf.save());
 }
-function servidorFalso(filas,pdfs,{rol='administrador',ajustes=[]}={}){
+function servidorFalso(filas,pdfs,{rol='administrador',ajustes=[],descartadas=[]}={}){
  // Sustituye el SDK de Supabase. Lecturas: filas y PDF dados. Escrituras: solo las del flujo
  // normal de publicación (reserva, subida, publicación), que quedan registradas para comprobarlas.
  return `
- const filas=${JSON.stringify(filas)};const pdfs=${JSON.stringify(pdfs)};const rol=${JSON.stringify(rol)};const ajustes=${JSON.stringify(ajustes)};
+ const filas=${JSON.stringify(filas)};const pdfs=${JSON.stringify(pdfs)};const rol=${JSON.stringify(rol)};const ajustes=${JSON.stringify(ajustes)};const descartadas=${JSON.stringify(descartadas)};
  window.__srv={consultas:0,descargas:[],escrituras:0,rpc:[],subidas:[],publicadas:[],ajustes:[]};
  const w=()=>{window.__srv.escrituras++;return Promise.resolve({data:null,error:null});};
  export function createClient(){return {
   auth:{getUser:async()=>({data:{user:{id:'u-b'}},error:null})},
   from(t){const q={select(){return q},eq(){return q},gte(){return q},order(){return q},
-   in(k,v){return Promise.resolve({data:filas.filter(f=>v.includes(f.codigo)).map(f=>({codigo:f.codigo})),error:null})},
+   in(k,v){if(t==='visura_f3a_estados')return descartadas==='caido'?Promise.resolve({data:null,error:{message:'caido'}}):Promise.resolve({data:descartadas.filter(c=>v.includes(c)).map(lp=>({lp,estado:'descartada'})),error:null});return Promise.resolve({data:filas.filter(f=>v.includes(f.codigo)).map(f=>({codigo:f.codigo})),error:null})},
    limit(){window.__srv.consultas++;return Promise.resolve({data:t==='kontrola_cargas'?filas:t==='visura_p3_ajustes'?ajustes:[],error:null})},
    insert:w,update:w,upsert:w,delete:w};return q;},
   rpc:async(n,a)=>{window.__srv.rpc.push(n);
@@ -175,4 +175,26 @@ test('Destino cambiado en otro aparato: se aplica en este',async({page})=>{
  expect(r.destination).toBe('FERROL');
  expect(r.route).toBe('NORTE');
  expect((await page.evaluate(()=>window.__srv)).ajustes).toEqual([]);
+});
+
+// 0.3.125: al volver a subir una hoja que ya está en el aparato solo se pregunta si consta descartada.
+for(const [nombre,descartadas,preguntas] of [
+ ['no descartada: no pregunta',[],0],
+ ['descartada en el servidor: pregunta',['LP26-91004'],1],
+ ['servidor sin respuesta: no pregunta','caido',0],
+])test('Subir PDF · '+nombre,async({page})=>{
+ const errores=[],dialogos=[];page.on('pageerror',e=>errores.push(e.message));
+ page.on('dialog',d=>{dialogos.push(d.message());void d.dismiss();});
+ const bytes=await pdfCarga('LP26-91004'),hash=createHash('sha256').update(bytes).digest('hex');
+ const ruta='documentos/LP26-91004/'+hash+'.pdf',hoy=new Date().toISOString().slice(0,10);
+ await abrir(page,[{codigo:'LP26-91004',fecha:hoy,documento_ruta:ruta,documento_hash:hash,archivado:false,almacen:'COR_01_COR'}],{[ruta]:bytes.toString('base64')},{descartadas});
+ await expect.poll(()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'[]').length,keyB),{timeout:15000}).toBe(1);
+ const nueva=await pdfCarga('LP26-91005');
+ await page.locator('#pdfs').setInputFiles([{name:'a.pdf',mimeType:'application/pdf',buffer:bytes},{name:'b.pdf',mimeType:'application/pdf',buffer:nueva}]);
+ await expect.poll(()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)).length,keyB),{timeout:15000}).toBe(2);
+ await expect(page.locator('#pdfs')).toBeEnabled();
+ expect(dialogos.length).toBe(preguntas);
+ if(preguntas)expect(dialogos[0]).toContain('LP26-91004 está descartada en el servidor');
+ expect(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).map(r=>r.id).sort(),keyB)).toEqual(['LP26-91004','LP26-91005']);
+ expect(errores).toEqual([]);
 });

@@ -144,7 +144,7 @@ export function mezclarImpresiones(servidor,cola){
 }
 
 export function crearSincronizacionPanel({getLoads,importar,notice=()=>{},render=()=>{},normalizar,client=null,intervaloMs=120000,almacen=ALMACEN_P3,ahora=()=>new Date(),
- envio=null,ajustes=null,impresiones=null}){
+ envio=null,ajustes=null,impresiones=null,esperaDescarteMs=6000}){
  // impresiones: {storage, clave}
  // ajustes: {storage, clave, aplicar(codigo,cambios)->bool}
  // envio: {leerOriginal(id)->Blob|null, huella(blob)->hex, dia(r)->"AAAA-MM-DD", esActiva(r)->bool}
@@ -308,6 +308,18 @@ export function crearSincronizacionPanel({getLoads,importar,notice=()=>{},render
   try{await enviarImpresiones();}catch{}
   return {publicadas,impresas:impresas()};
  }
+ // Al subir un PDF: ¿consta esa carga como descartada en el servidor? Solo lectura; si no se puede
+ // saber (sin red, sin sesión o sin respuesta a tiempo) devuelve "desconocido".
+ async function estadoDescarte(codigo){
+  if(typeof navigator!=="undefined"&&navigator.onLine===false)return "desconocido";
+  let reloj;
+  const demora=new Promise(ok=>{reloj=setTimeout(()=>ok({error:"demora"}),esperaDescarteMs);});
+  try{
+   const {data,error}=await Promise.race([db.from("visura_f3a_estados").select("lp,estado").eq("almacen",almacen).in("lp",[codigo]),demora]);
+   if(error||!Array.isArray(data))return "desconocido";
+   return data.some(f=>f.lp===codigo&&f.estado==="descartada")?"descartada":"libre";
+  }catch{return "desconocido";}finally{clearTimeout(reloj);}
+ }
  async function enviarPendientes(res,desde){
   if(!envio||detenido||!(await puedePublicar()))return;
   const candidatas=candidatasParaEnviar(getLoads(),{desde,dia:envio.dia,esActiva:envio.esActiva,omitir:omitirEnvio,normalizar,ahora:ahora()});
@@ -374,5 +386,5 @@ export function crearSincronizacionPanel({getLoads,importar,notice=()=>{},render
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")lanzar();});
   timer=setInterval(()=>{if(document.visibilityState==="visible")lanzar();},intervaloMs);
  }
- return {sincronizar,publicar,guardarAjuste,marcarImpresas,impresas,consultarCodigos,detener(){detenido=true;if(timer)clearInterval(timer);}};
+ return {sincronizar,publicar,guardarAjuste,marcarImpresas,impresas,consultarCodigos,estadoDescarte,detener(){detenido=true;if(timer)clearInterval(timer);}};
 }
