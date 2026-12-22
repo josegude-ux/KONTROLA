@@ -1024,3 +1024,8 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 ### 2026-12-22 — 0.3.131: elegir operario en «Carga controlada» en bloque
 - Si alguna de las cargas marcadas no tiene operario, se abre una ventana para elegirlo (o seguir sin él, o cancelar). Se aplica solo a las que no lo tienen; las demás conservan el suyo.
 - Con operario se usa `cerrarHecha` (exige conexión, sin hora de inicio inventada). Los fallos se avisan por carga. Sin cambios en el servidor.
+
+### 2026-12-22 — 0.3.132: lácteos aparte en los informes
+- Informe de preparadores (día, acumulado y errores), Cierre del día y Estadísticas locales: las cargas de lácteos salen en su propio apartado y no entran en los totales ni en los % del resto.
+- `leerCodigosLacteos` decide con datos del servidor (igual en todos los aparatos): regla `esCargaDeLacteos` sobre `kontrola_cargas.productos`, más las hojas de `visura_lacteos_hojas`. Lácteos del acumulado = todas menos el resto, con el `p_excluir` que ya tenían las funciones.
+- Lee la mercancía de las cargas del año en páginas de 500: si con los años se nota lento, conviene pasarlo a una función del servidor (necesita el OK de Jose). Sin cambios en el servidor.
