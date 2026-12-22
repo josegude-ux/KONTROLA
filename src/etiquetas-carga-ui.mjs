@@ -89,9 +89,9 @@ export function mountEtiquetasCarga({$,alLeer=null,alTerminar=null}){
           const paginas=await leerPaginasPdf(file);
           const nuevas=extraerCabeceras(paginas,file.name);
           lineasKg.push(...extraerLineasKg(paginas,file.name));
-          alLeer?.(paginas,file.name);
           if(!nuevas.length)sinCabecera.push(file.name);
           cabeceras.push(...nuevas);
+          await alLeer?.(paginas,file.name);
         }catch{fallidos.push(file.name);}
       }
     }finally{busy=false;input.value="";}

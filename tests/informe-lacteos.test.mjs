@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import * as pdfLib from "pdf-lib";
 import {extraerHojas,elegirHojas,soloPreparacion,esLactea,familiaDe,resumenDia,hojaDia,resumenEvolucion,hojaEvolucion,rangoEvolucion,cuerpoHtml,pdfInforme} from "../src/informe-lacteos.mjs";
-import {guardarHojas,textoGuardado} from "../src/informe-lacteos-ui.mjs";
+import {guardarHojas,textoGuardado,mountInformeLacteos} from "../src/informe-lacteos-ui.mjs";
 
 // Disposición real de la «Hoja de carga agrupado por cliente», con datos ficticios.
 const cols=y=>[{text:"Descripción",x:156,y},{text:"Nº lote",x:407,y},{text:"Total",x:591,y:y-10},{text:"Prevista",x:619,y:y-1},{text:"Cód. ud.1",x:745,y}];
@@ -93,4 +93,25 @@ test("las devoluciones no se guardan: ni líneas, ni clientes que solo devuelven
   assert.equal(esLactea(soloPreparacion(extraerHojas([dev])[0])),false);
   const r=resumenDia([{...h,peso_kg:1}],"2026-12-16");assert.equal(r.clientes,1);assert.equal(r.cargas[0].clientes,1);
   assert.match(readFileSync(new URL("../src/informe-lacteos-ui.mjs",import.meta.url),"utf8"),/soloPreparacion\(h\)/);
+});
+
+test("guarda cada 20 cargas mientras lee y conserva lo que falla para reintentar",async()=>{
+  const els=new Map(),el=()=>({textContent:"",className:"",value:"",hidden:false,disabled:false,innerHTML:"",on:{},addEventListener(t,f){this.on[t]=f;},setAttribute(){},replaceChildren(){},appendChild(){}});
+  const $=id=>{if(!els.has(id))els.set(id,el());return els.get(id);};
+  const antes=globalThis.document;globalThis.document={createElement:el,head:el()};
+  try{
+    const bd=new Set();let falla=false;
+    const q={select:()=>q,eq:()=>q,order:()=>q,limit:async()=>({data:[]})};
+    const client={from:()=>q,rpc:async(n,a)=>{if(falla)return {error:Error("sin red")};a.p_hojas.forEach(h=>bd.add(h.codigo));return {data:a.p_hojas.map(h=>({out_resultado:"nueva"}))};}};
+    const inf=mountInformeLacteos({$,getClient:()=>client,imprimirHtml(){},esIosInstalada:()=>false});
+    const pdf=i=>[A({carga:"LP26-9"+String(1000+i)})];
+    for(let i=0;i<25;i++)await inf.leer(pdf(i),i+".pdf");
+    assert.equal(bd.size,20);await inf.guardar();assert.equal(bd.size,25);
+    assert.match($("lacteosGuardado").textContent,/^25 cargas nuevas guardadas$/);assert.equal($("lacteosFecha").value,"2026-12-16");
+    falla=true;await inf.leer(pdf(50),"x.pdf");await inf.guardar();
+    assert.match($("lacteosGuardado").textContent,/Reintentar guardado/);assert.equal($("lacteosReintentar").hidden,false);
+    falla=false;$("lacteosReintentar").on.click();await new Promise(r=>setTimeout(r,20));
+    assert.equal(bd.size,26);assert.equal($("lacteosReintentar").hidden,true);
+    await inf.guardar();assert.match($("lacteosGuardado").textContent,/no se ha guardado nada/);
+  }finally{globalThis.document=antes;}
 });
