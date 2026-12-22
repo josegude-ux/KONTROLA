@@ -990,3 +990,7 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 
 ### 2026-12-22 — 0.3.124: PDF mezclados
 - `clasificarHoja`: para los informes de lácteos solo valen las hojas de los repartidores FC121, FC126, FC141 y FC146 (por cliente o conjuntas; llevan números de carga distintos). Las cargas normales se cuentan como descartadas y las dudosas se avisan. En las conjuntas, las entregas salen de «Nº visitas». Sin cambios en el servidor.
+
+### 2026-12-22 — 0.3.125: descartes comprobados en el servidor
+- Al subir hojas en el panel ya no se pregunta «Este dispositivo no tiene registro de descartes»: se consulta `visura_f3a_estados` (solo lectura) y se pide confirmación solo si la carga consta como `descartada`. Sin respuesta del servidor se importa y queda anotado en incidencias. Sin cambios en el servidor.
+- Hoy nadie puede descartar cargas desde la app: las RPC `visura_f3a_descartar_lote` y `visura_f3a_restaurar` no están habilitadas para usuarios y no hay botón.
