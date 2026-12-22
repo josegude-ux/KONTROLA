@@ -475,6 +475,7 @@ import {crearAdaptadorLocalDescarte,resolverConServidor} from "./src/control-car
 import {leerObservacionesCabecera} from "./src/core.mjs";
 import {esHojaPorCliente,leerHojaPorCliente,mismaMercancia,recortesPorCliente} from "./src/hoja-por-cliente.mjs";
 import {esCargaDeLacteos} from "./src/informe-lacteos.mjs";
+import {cabeceraImpresion} from "./src/cabecera-impresion.mjs";
 import {apodoRepartidor,apodosEquipo} from "./src/apodos-repartidores.mjs";
 import {crearAlmacenCargas} from "./src/almacen-cargas.mjs";
 import {bultosDe,ordenPorBultos,ordenPorNumeroCarga} from "./src/orden-bultos.mjs";
@@ -1667,14 +1668,12 @@ async function generarConjunto(modo){
    const summary=document.createElement('article');summary.className='report-paper batch-summary';
    block.append(original,summary);target.appendChild(block);
    await prepararMercancia(r.id,original,{append:true});buildReport(r,summary);
-   // El destino aparece en todas las hojas de la carga.
-   const etiquetaDestino='<div class="destino-banner destino-'+(r.destination==='FERROL'?'ferrol':'coruna')+'" style="position:absolute;top:0;right:4mm;margin:0;z-index:2;font-size:20px;line-height:1.2;padding:4px 14px">DESTINO: '+html(r.destination||'SIN DESTINO')+'</div>';
-   // Nombre corto del repartidor y matrícula a la misma altura, en el margen izquierdo (pedido por Jose el 16/12/2026).
-   // 17/12/2026: con top negativo la impresora cortaba el renglón. Ahora la hoja original baja 10 mm
-   // (y se reduce un poco) y el renglón va en ese hueco: no se corta ni tapa la casilla del transportista.
-   const textoRepartidor=(apodoRepartidor(driverOf(r))||'SIN REPARTIDOR')+': '+(plateOf(r)||'Sin matrícula');
-   const etiquetaMatricula='<div class="etiqueta-repartidor" style="position:absolute;top:0;left:4mm;max-width:56%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;z-index:2;font-weight:800;line-height:1.3;font-size:'+(textoRepartidor.length>24?18:22)+'px;letter-spacing:1px;color:#0B2647">'+html(textoRepartidor)+'</div>';
-   original.querySelectorAll('.original-print-page').forEach(pg=>{pg.style.position='relative';pg.style.paddingTop='10mm';pg.querySelectorAll('img').forEach(img=>{img.style.maxHeight='259mm';});pg.insertAdjacentHTML('beforeend',etiquetaDestino+etiquetaMatricula);});
+   // Repartidor, matrícula, destino y observaciones en todas las hojas de la carga. La hoja original baja para
+   // dejarles hueco (con top negativo la impresora cortaba el renglón) y se reduce lo justo para no pasar de folio.
+   // Las hojas por cliente no traen observaciones: si están en el servidor, se usan esas.
+   const rotulos=cabeceraImpresion({repartidor:apodoRepartidor(driverOf(r)),matricula:plateOf(r),destino:r.destination,
+    observaciones:r.observations||panelSync?.observaciones?.().get(normalizarLP(r.id))});
+   original.querySelectorAll('.original-print-page').forEach(pg=>{pg.style.position='relative';pg.style.paddingTop=rotulos.huecoMm+'mm';pg.querySelectorAll('img').forEach(img=>{img.style.maxHeight=rotulos.altoHojaMm+'mm';});pg.insertAdjacentHTML('beforeend',rotulos.html);});
    // Cada carga ocupa un número par de caras (impresión a doble cara).
    const caras=original.querySelectorAll('.original-print-page').length+1;
    if(caras%2)block.insertAdjacentHTML('beforeend','<div class="batch-blank"></div>');
