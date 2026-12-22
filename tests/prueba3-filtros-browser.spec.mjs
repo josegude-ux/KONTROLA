@@ -101,9 +101,8 @@ test('«Buscar carga» encuentra por observaciones en cargas del aparato y compa
  const tarjeta="'<div class=\"list-btn p3-remote\">'+r.codigo+(r.observaciones?' Observaciones: '+r.observaciones.replaceAll('<','&lt;'):'')+'</div>'";
  await page.route('**/src/prueba3-tiempos.mjs',r=>r.fulfill({status:200,contentType:'text/javascript',body:
  "export async function iniciarTiemposPrueba3(){return {remoteRows(){return "+JSON.stringify(compartidas)+".map(x=>({...x,_p3remote:true,id:x.codigo,route:x.ruta,plate:x.matricula}))},status(){return 'Sin iniciar'},badge(){return ''},remoteCard(r){return "+tarjeta+"}}}"}));
+ await page.addInitScript(({key,v})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(v))},{key,v:locales});
  await page.goto(url);
- await page.evaluate(({key,v})=>localStorage.setItem(key,JSON.stringify(v)),{key,v:locales});
- await page.reload();
  await page.locator('#dailyDate').fill('2026-12-03');
  const cards=page.locator('#loadList .load-entry, #loadList .p3-remote');
  await expect(cards).toHaveCount(4);
