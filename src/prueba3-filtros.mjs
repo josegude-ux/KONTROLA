@@ -33,3 +33,9 @@ export function remoteP3Filtered(rows,f){
 export function countRemoteUndated(rows){
  return rows.filter(r=>!normalizedP3Date(normalizeP3Remote(r).date)).length;
 }
+// «Buscar carga»: LP, destino, ruta, matrícula u observaciones; sin distinguir mayúsculas ni tildes.
+export function coincideBusquedaCarga(row,texto){
+ const term=canonical(texto);
+ return !term||[row?.id||row?.codigo,operatingP3Route(row),row?.route||row?.ruta,row?.plate||row?.matricula,row?.observations||row?.observaciones]
+  .some(v=>canonical(v).includes(term));
+}

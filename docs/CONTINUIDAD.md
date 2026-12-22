@@ -994,3 +994,6 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 ### 2026-12-22 — 0.3.125: descartes comprobados en el servidor
 - Al subir hojas en el panel ya no se pregunta «Este dispositivo no tiene registro de descartes»: se consulta `visura_f3a_estados` (solo lectura) y se pide confirmación solo si la carga consta como `descartada`. Sin respuesta del servidor se importa y queda anotado en incidencias. Sin cambios en el servidor.
 - Hoy nadie puede descartar cargas desde la app: las RPC `visura_f3a_descartar_lote` y `visura_f3a_restaurar` no están habilitadas para usuarios y no hay botón.
+
+### 2026-12-22 — 0.3.128: buscar cargas por observaciones
+- «Buscar carga» del panel busca también en las observaciones, sin distinguir mayúsculas ni tildes (`coincideBusquedaCarga`). Para las cargas compartidas que aún no están en el aparato se leen de `visura_p3_cabeceras` (solo lectura, últimos 14 días) y se muestran en su tarjeta. Respeta los filtros de fecha y ruta. Sin cambios en el servidor.

@@ -238,3 +238,24 @@ test("Ajustes: sin red se conservan en la cola; un rechazo del servidor no se re
  assert.equal(storage.getItem("k"),"{}");
  s2.detener();
 });
+
+test("Panel sync: trae las observaciones del servidor para las cargas que no están en el aparato",async()=>{
+ const consultas=[];let renders=0,fallo=null;
+ const from=t=>{const c={t,filtros:[]};consultas.push(c);const q={select(){return q},eq(k,v){c.filtros.push([k,v]);return q},gte(){return q},order(){return q},
+  limit:async()=>t!=="visura_p3_cabeceras"?{data:[],error:null}:fallo?{data:null,error:fallo}:{data:[{codigo:"LP26-24044",observaciones:"CENTRO 5+PUERTO"},{codigo:"LP26-24045",observaciones:""}],error:null}};return q;};
+ const client={auth:{getUser:async()=>({data:{user:{id:"u1"}}})},from,rpc:async()=>({data:[{activo:true,rol:"operario"}],error:null}),storage:{from(){return {}}}};
+ const sync=crearSincronizacionPanel({client,getLoads:()=>[],importar:async()=>"existe",render:()=>renders++,observaciones:true});
+ assert.equal(sync.observaciones().size,0);
+ await sync.sincronizar();
+ assert.equal(sync.observaciones().get("LP26-24044"),"CENTRO 5+PUERTO");
+ assert.equal(sync.observaciones().has("LP26-24045"),false);
+ assert.deepEqual(consultas.find(c=>c.t==="visura_p3_cabeceras").filtros,[["almacen","COR_01_COR"]]);
+ assert.equal(renders,1);
+ await sync.sincronizar();
+ assert.equal(renders,1,"Sin cambios no se repinta la lista");
+ fallo=Error("caído");
+ const r=await sync.sincronizar();
+ assert.match(r.errores.join(),/observaciones: caído/);
+ assert.equal(sync.observaciones().size,1,"Si el servidor falla se conserva lo ya leído");
+ sync.detener();
+});

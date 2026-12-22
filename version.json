@@ -1,4 +1,4 @@
 {
-  "version": "0.3.125",
-  "notes": "VISURA PREPARA 0.3.125: al subir hojas de carga ya no pregunta por las descartadas; lo comprueba en el servidor y solo avisa si lo está."
+  "version": "0.3.128",
+  "notes": "VISURA PREPARA 0.3.128: «Buscar carga» del panel también busca en las observaciones de la hoja."
 }

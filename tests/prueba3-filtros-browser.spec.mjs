@@ -87,3 +87,33 @@ test('hoja de reparto y matrículas por peso respetan los filtros activos ademá
  await expect(page.locator('#originalPages')).not.toContainText('CR002');
  await expect(page.locator('#originalPages')).not.toContainText('FR003');
 });
+
+test('«Buscar carga» encuentra por observaciones en cargas del aparato y compartidas, y las muestra',async({page})=>{
+ const locales=[
+  {...local[0],observations:'CENTRO 5+PUERTO+MALA VIDA'},
+  {...local[0],id:'LP26-90006',plate:'6666FFF',observations:'ÁTICA*'}
+ ];
+ const compartidas=[{...remote[0],codigo:'LP26-90007'},{...remote[0],codigo:'LP26-90008'}];
+ await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
+ // Las observaciones de las compartidas llegan aparte, desde el servidor.
+ await page.route('**/src/prueba3-panel-sync.mjs',r=>r.fulfill({status:200,contentType:'text/javascript',body:
+ "export function crearSincronizacionPanel(o){let m=new Map();return {impresas:()=>new Map(),observaciones:()=>m,async sincronizar(){m=new Map([['LP26-90007','PUERTO*'],['LP26-90008','<b>SADA</b>']]);o.render();return {errores:[]}}}}"}));
+ const tarjeta="'<div class=\"list-btn p3-remote\">'+r.codigo+(r.observaciones?' Observaciones: '+r.observaciones.replaceAll('<','&lt;'):'')+'</div>'";
+ await page.route('**/src/prueba3-tiempos.mjs',r=>r.fulfill({status:200,contentType:'text/javascript',body:
+ "export async function iniciarTiemposPrueba3(){return {remoteRows(){return "+JSON.stringify(compartidas)+".map(x=>({...x,_p3remote:true,id:x.codigo,route:x.ruta,plate:x.matricula}))},status(){return 'Sin iniciar'},badge(){return ''},remoteCard(r){return "+tarjeta+"}}}"}));
+ await page.goto(url);
+ await page.evaluate(({key,v})=>localStorage.setItem(key,JSON.stringify(v)),{key,v:locales});
+ await page.reload();
+ await page.locator('#dailyDate').fill('2026-12-03');
+ const cards=page.locator('#loadList .load-entry, #loadList .p3-remote');
+ await expect(cards).toHaveCount(4);
+ await page.locator('#loadSearch').fill('puerto');
+ await expect(cards).toHaveCount(2);
+ await expect(page.locator('#loadList')).toContainText('LP26-90001');
+ await expect(page.locator('#loadList')).toContainText('Observaciones: PUERTO*');
+ await page.locator('#loadSearch').fill('atica');
+ await expect(cards).toHaveCount(1);
+ await expect(cards).toContainText('LP26-90006');
+ await page.locator('#loadSearch').fill('90008');
+ await expect(cards).toHaveCount(1);
+});
