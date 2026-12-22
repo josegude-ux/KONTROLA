@@ -984,3 +984,6 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 ### 2026-12-22 — 0.3.122: informes de yogures y leche
 - Etiquetas de carga guarda en `visura_lacteos_hojas` (una fila por carga; vale la impresa más tarde) las hojas con lácteos, y muestra «Resumen del día» y «Evolución del trabajo» (`src/informe-lacteos*.mjs`). Una hoja cuyas líneas no suman el TOTAL impreso no se guarda y se avisa.
 - Migración `visura_lacteos_hojas` aplicada en Supabase el 22/12/2026 (versión 20261222095808). Reversión: revertir la PR; la tabla es independiente.
+
+### 2026-12-22 — 0.3.123: lácteos sin devoluciones
+- Decisión de Jose: las devoluciones no son trabajo de preparación. Se usan solo para cuadrar el TOTAL al leer y no se guardan ni cuentan (`soloPreparacion`). Sin cambios en el servidor.

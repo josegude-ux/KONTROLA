@@ -1,7 +1,8 @@
 // Informes de yogures y leche (pedidos por Jose el 22/12/2026) a partir de las hojas de carga
 // que se suben en «Etiquetas de carga»: resumen del día y evolución del trabajo.
 // Aquí solo se leen páginas, se calculan totales y se pintan las hojas; el guardado está en
-// informe-lacteos-ui.mjs. Las cantidades son las PREVISTAS en la hoja, no lo preparado de verdad.
+// informe-lacteos-ui.mjs. Lo que pone la hoja es lo que se prepara (Jose, 22/12).
+// Las devoluciones no cuentan, como los envases en las otras cargas: son cosa del repartidor.
 import {extraerCabeceras} from "./etiquetas-carga.mjs";
 
 const limpiar=t=>String(t??"").replace(/\s+/g," ").trim();
@@ -46,7 +47,7 @@ function columnas(items){
  * Lee las páginas de un PDF y devuelve una hoja por carga:
  * {codigo,fecha,ruta,pesoKg,impresa,clientes:[{nombre,codigo}],lineas:[{c,s,d,q,u,l,f}],problemas:[]}
  * (c = posición del cliente, s = referencia, d = descripción, q = cantidad, u = unidad, l = ubicación, f = familia).
- * Las cantidades negativas son devoluciones previstas. Cada cliente se comprueba contra el «TOTAL:»
+ * Las cantidades negativas son devoluciones: solo sirven para cuadrar el total (ver soloPreparacion). Cada cliente se comprueba contra el «TOTAL:»
  * impreso en la hoja: si no cuadra, se anota en problemas y esa hoja no debe guardarse.
  */
 export function extraerHojas(pages,origen=""){
@@ -124,6 +125,12 @@ export function extraerHojas(pages,origen=""){
   });
 }
 
+// Quita las devoluciones y los clientes que solo devuelven: no son trabajo de preparación.
+export function soloPreparacion(hoja){
+  const sirven=(hoja.lineas||[]).filter(l=>num(l.q)>0),nuevo=new Map(),clientes=[];
+  for(const l of sirven)if(!nuevo.has(l.c))nuevo.set(l.c,clientes.push((hoja.clientes||[])[l.c]||{nombre:"",codigo:""})-1);
+  return {...hoja,clientes,lineas:sirven.map(l=>({...l,c:nuevo.get(l.c)}))};
+}
 export const esLactea=hoja=>(hoja?.lineas||[]).some(l=>l.f!=="otros");
 
 // De varias hojas de la misma carga vale siempre la impresa más tarde (Jose, 22/12). Si son de la
@@ -152,16 +159,16 @@ export const fmt=n=>num(n).toLocaleString("es-ES",{maximumFractionDigits:3,useGr
 
 // hojas: filas del servidor {codigo,fecha,ruta,peso_kg,clientes,lineas} de un mismo día de carga.
 export function resumenDia(hojas,dia=""){
-  const articulos=new Map(),devoluciones=new Map(),cargas=[],clientesDia=new Set();
-  for(const h of hojas||[]){
+  const articulos=new Map(),cargas=[],clientesDia=new Set();
+  for(const h of (hojas||[]).map(soloPreparacion).filter(esLactea)){
     const totales=new Map(),clientes=h.clientes||[];
     for(const [i,c] of clientes.entries())clientesDia.add(c.codigo||c.nombre||h.codigo+"#"+i);
     for(const l of h.lineas||[]){
       const q=num(l.q),cli=clientes[l.c],quien=cli?.codigo||cli?.nombre||h.codigo+"#"+l.c;
-      const destino=q<0?devoluciones:articulos,k=l.s+"|"+l.u;
-      if(!destino.has(k))destino.set(k,{sku:l.s,descripcion:l.d,unidad:l.u,ubicacion:l.l||"",familia:l.f,cantidad:0,quienes:new Set()});
-      const a=destino.get(k);a.cantidad=redondear(a.cantidad+Math.abs(q));a.quienes.add(quien);if(!a.ubicacion&&l.l)a.ubicacion=l.l;
-      if(q>0)sumarUnidad(totales,l.u,q);
+      const k=l.s+"|"+l.u;
+      if(!articulos.has(k))articulos.set(k,{sku:l.s,descripcion:l.d,unidad:l.u,ubicacion:l.l||"",familia:l.f,cantidad:0,quienes:new Set()});
+      const a=articulos.get(k);a.cantidad=redondear(a.cantidad+q);a.quienes.add(quien);if(!a.ubicacion&&l.l)a.ubicacion=l.l;
+      sumarUnidad(totales,l.u,q);
     }
     cargas.push({codigo:h.codigo,ruta:h.ruta,pesoKg:h.peso_kg===null||h.peso_kg===undefined?null:num(h.peso_kg),clientes:clientes.length,totales});
   }
@@ -173,8 +180,7 @@ export function resumenDia(hojas,dia=""){
     for(const a of suyos)sumarUnidad(totales,a.unidad,a.cantidad);
     return {clave,nombre,articulos:suyos,totales};
   }).filter(f=>f.articulos.length);
-  const dev=listar(devoluciones),totalDev=new Map();for(const a of dev)sumarUnidad(totalDev,a.unidad,a.cantidad);
-  return {dia,cargas:cargas.sort((a,b)=>a.codigo.localeCompare(b.codigo)),clientes:clientesDia.size,familias,devoluciones:dev,totalDevoluciones:totalDev};
+  return {dia,cargas:cargas.sort((a,b)=>a.codigo.localeCompare(b.codigo)),clientes:clientesDia.size,familias};
 }
 
 // ── Evolución ──
@@ -193,7 +199,7 @@ export function etiquetaPeriodo(agrupar,periodo){
   if(agrupar==="mes"){const m=MESES[+periodo.slice(5,7)-1];return m[0].toUpperCase()+m.slice(1);}
   return periodo.slice(0,4);
 }
-const CAMPOS=["cargas","entregas","lineas","yogur","leche","otros","kg","peso","devueltas"];
+const CAMPOS=["cargas","entregas","lineas","yogur","leche","otros","kg","peso"];
 export function resumenEvolucion(filas,agrupar,dia){
   const r=(filas||[]).map(f=>{const x={periodo:String(f.periodo).slice(0,10)};for(const c of CAMPOS)x[c]=num(f[c]);x.bultos=redondear(x.yogur+x.leche+x.otros);x.etiqueta=etiquetaPeriodo(agrupar,x.periodo);return x;}).sort((a,b)=>a.periodo.localeCompare(b.periodo));
   const total={};for(const c of [...CAMPOS,"bultos"])total[c]=redondear(r.reduce((t,f)=>t+f[c],0));
@@ -202,31 +208,27 @@ export function resumenEvolucion(filas,agrupar,dia){
 
 // ── Modelo común de hoja: lo usan la pantalla, la impresión y el PDF ──
 // Bloques: {tipo:"tabla",titulo,nota,cols:[{t,w,n}],filas:[[…]],total:[…]} o {tipo:"barras",titulo,filas:[{t,v,txt}]}
-const PREVISTO="Cantidades previstas en las hojas de carga, no lo preparado de verdad.";
 export function hojaDia(r){
   const cuantos=(n,uno,varios)=>fmt(n)+" "+(n===1?uno:varios);
   const bloques=[];
   for(const f of r.familias)bloques.push({tipo:"tabla",titulo:f.nombre,nota:cantidadesTxt(f.totales),
     cols:[{t:"Ubic.",w:12},{t:"Referencia",w:15,m:1},{t:"Artículo",w:45},{t:"Clientes",w:10,n:1},{t:"Cantidad",w:18,n:1,b:1}],
     filas:f.articulos.map(a=>[a.ubicacion||"—",a.sku,a.descripcion,fmt(a.clientes),fmt(a.cantidad)+" "+a.unidad])});
-  if(r.devoluciones.length)bloques.push({tipo:"tabla",titulo:"Devoluciones previstas",nota:cantidadesTxt(r.totalDevoluciones)+" · no se restan de lo que hay que preparar",
-    cols:[{t:"Referencia",w:17,m:1},{t:"Artículo",w:55},{t:"Clientes",w:10,n:1},{t:"Cantidad",w:18,n:1,b:1}],
-    filas:r.devoluciones.map(a=>[a.sku,a.descripcion,fmt(a.clientes),fmt(a.cantidad)+" "+a.unidad])});
   if(r.cargas.length)bloques.push({tipo:"tabla",titulo:"Cargas incluidas",nota:"",
     cols:[{t:"Carga",w:16},{t:"Ruta",w:12},{t:"Clientes",w:10,n:1},{t:"Peso kg",w:14,n:1},{t:"Cantidades",w:48,n:1}],
     filas:r.cargas.map(c=>[c.codigo,c.ruta,fmt(c.clientes),c.pesoKg===null?"—":fmt(c.pesoKg),cantidadesTxt(c.totales)||"—"])});
   return {titulo:"Yogures y leche · Resumen del día "+fechaES(r.dia),
-    sub:r.cargas.length?cuantos(r.cargas.length,"carga","cargas")+" · "+cuantos(r.clientes,"cliente","clientes")+" · "+PREVISTO:"",
+    sub:r.cargas.length?cuantos(r.cargas.length,"carga","cargas")+" · "+cuantos(r.clientes,"cliente","clientes"):"",
     vacio:r.cargas.length?"":"No hay hojas guardadas con fecha de carga "+fechaES(r.dia)+".",bloques,archivo:"Yogures_y_leche_dia_"+r.dia+".pdf"};
 }
 export function hojaEvolucion(e){
-  const cols=[{t:e.agrupar==="dia"?"Día":e.agrupar==="mes"?"Mes":"Año",w:14},{t:"Cargas",w:8,n:1},{t:"Entregas",w:10,n:1},{t:"Líneas",w:9,n:1},{t:"Yogur",w:10,n:1},{t:"Leche",w:10,n:1},{t:"Otros",w:9,n:1},{t:"Bultos",w:10,n:1,b:1},{t:"Kg granel",w:10,n:1},{t:"Devol.",w:10,n:1}];
-  const fila=(t,f)=>[t,fmt(f.cargas),fmt(f.entregas),fmt(f.lineas),fmt(f.yogur),fmt(f.leche),fmt(f.otros),fmt(f.bultos),fmt(Math.round(f.kg*10)/10),fmt(f.devueltas)];
+  const cols=[{t:e.agrupar==="dia"?"Día":e.agrupar==="mes"?"Mes":"Año",w:14},{t:"Cargas",w:8,n:1},{t:"Entregas",w:10,n:1},{t:"Líneas",w:9,n:1},{t:"Yogur",w:10,n:1},{t:"Leche",w:10,n:1},{t:"Otros",w:9,n:1},{t:"Bultos",w:10,n:1,b:1},{t:"Kg granel",w:10,n:1}];
+  const fila=(t,f)=>[t,fmt(f.cargas),fmt(f.entregas),fmt(f.lineas),fmt(f.yogur),fmt(f.leche),fmt(f.otros),fmt(f.bultos),fmt(Math.round(f.kg*10)/10)];
   const bloques=e.filas.length?[
     {tipo:"tabla",titulo:"",nota:"",cols,filas:e.filas.map(f=>fila(f.etiqueta,f)),total:fila("TOTAL",e.total)},
     {tipo:"barras",titulo:"Bultos",maximo:e.maximo,filas:e.filas.map(f=>({t:f.etiqueta,v:f.bultos,txt:fmt(f.bultos)}))}]:[];
   return {titulo:"Yogures y leche · Evolución · "+e.titulo,
-    sub:e.filas.length?"Entregas = clientes de cada carga. Bultos = packs, cajas y piezas sueltas, sin los kilos a granel. Otros = queso, nata, mantequilla y demás. Devol. = devoluciones previstas. "+PREVISTO:"",
+    sub:e.filas.length?"Entregas = clientes de cada carga. Bultos = packs, cajas y piezas sueltas, sin los kilos a granel. Otros = queso, nata, mantequilla y demás.":"",
     vacio:e.filas.length?"":"No hay hojas guardadas en este periodo.",bloques,
     archivo:"Yogures_y_leche_evolucion_"+e.titulo.replace(/[^a-z0-9ñ]+/gi,"_")+".pdf"};
 }

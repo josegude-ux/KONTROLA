@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import * as pdfLib from "pdf-lib";
-import {extraerHojas,elegirHojas,esLactea,familiaDe,resumenDia,hojaDia,resumenEvolucion,hojaEvolucion,rangoEvolucion,cuerpoHtml,pdfInforme} from "../src/informe-lacteos.mjs";
-import {guardarHojas,textoGuardado} from "../src/informe-lacteos-ui.mjs";
+import {extraerHojas,elegirHojas,soloPreparacion,esLactea,familiaDe,resumenDia,hojaDia,resumenEvolucion,hojaEvolucion,rangoEvolucion,cuerpoHtml,pdfInforme} from "../src/informe-lacteos.mjs";
+import {guardarHojas,textoGuardado,mountInformeLacteos} from "../src/informe-lacteos-ui.mjs";
 
 // Disposición real de la «Hoja de carga agrupado por cliente», con datos ficticios.
 const cols=y=>[{text:"Descripción",x:156,y},{text:"Nº lote",x:407,y},{text:"Total",x:591,y:y-10},{text:"Prevista",x:619,y:y-1},{text:"Cód. ud.1",x:745,y}];
@@ -50,11 +50,11 @@ test("familias y hojas sin lácteos",()=>{
   assert.equal(esLactea({lineas:[{f:"otros"}]}),false);assert.equal(esLactea({lineas:[{f:"otros"},{f:"leche"}]}),true);
 });
 
-test("resumen del día: suma cargas, separa devoluciones y no las resta",async()=>{
+test("resumen del día: suma cargas, sin devoluciones ni clientes que solo devuelven",async()=>{
   const otra=extraerHojas([A({carga:"LP26-90002"})])[0],filas=[extraerHojas([A(),B()])[0],otra].map(h=>({...h,peso_kg:h.pesoKg}));
   const r=resumenDia(filas,"2026-12-16"),yog=r.familias[0];
   assert.equal(yog.articulos.length,1);assert.equal(yog.articulos[0].cantidad,16);assert.equal(yog.articulos[0].clientes,2);
-  assert.equal(r.devoluciones[0].cantidad,24);assert.equal(r.clientes,2);assert.equal(r.cargas.length,2);
+  assert.doesNotMatch(JSON.stringify(hojaDia(r)),/DEV\.|evoluci/);assert.equal(r.clientes,2);assert.equal(r.cargas.length,2);
   const html=cuerpoHtml(hojaDia(r));assert.match(html,/Resumen del día 16\/12\/2026/);assert.match(html,/2\.020 CAJA/);
   assert.doesNotMatch(cuerpoHtml(hojaDia(resumenDia([{codigo:"X",clientes:[],lineas:[{c:0,s:"P",d:"<b>x",q:1,u:"UD",f:"otros"}]}],"2026-12-16"))),/<b>x/);
   const doc=await pdfLib.PDFDocument.load(await pdfInforme(hojaDia(r),{pdfLib}));assert.equal(doc.getPageCount(),1);
@@ -83,4 +83,35 @@ test("pantalla conectada y precargada",()=>{
   for(const [,id] of ui.matchAll(/\$\("(\w+)"\)/g))assert.ok(html.includes('id="'+id+'"'),id);
   for(const f of ["informe-lacteos","informe-lacteos-ui"])assert.ok(read("sw.js").includes("./src/"+f+".mjs"));
   assert.match(read("src/app.mjs"),/alLeer:informeLacteos\.leer,alTerminar:informeLacteos\.guardar/);
+});
+
+test("las devoluciones no se guardan: ni líneas, ni clientes que solo devuelven, ni cargas de solo devoluciones",()=>{
+  const dev=cliente(1,"SOLO DEVUELVE","CLI009",[...linea(210,"","PRD0014703","DEV. YOGUR FICTICIO 1U","-3","UD"),...total(300,"-3")]);
+  const [h]=extraerHojas([dev,B()]);assert.deepEqual(h.problemas,[]);assert.equal(h.clientes.length,2);
+  const l=soloPreparacion(h);
+  assert.deepEqual(l.clientes,[{nombre:"CLIENTE B",codigo:"CLI002"}]);assert.deepEqual(l.lineas.map(x=>[x.c,x.q]),[[0,2.5],[0,4]]);
+  assert.equal(esLactea(soloPreparacion(extraerHojas([dev])[0])),false);
+  const r=resumenDia([{...h,peso_kg:1}],"2026-12-16");assert.equal(r.clientes,1);assert.equal(r.cargas[0].clientes,1);
+  assert.match(readFileSync(new URL("../src/informe-lacteos-ui.mjs",import.meta.url),"utf8"),/soloPreparacion\(h\)/);
+});
+
+test("guarda cada 20 cargas mientras lee y conserva lo que falla para reintentar",async()=>{
+  const els=new Map(),el=()=>({textContent:"",className:"",value:"",hidden:false,disabled:false,innerHTML:"",on:{},addEventListener(t,f){this.on[t]=f;},setAttribute(){},replaceChildren(){},appendChild(){}});
+  const $=id=>{if(!els.has(id))els.set(id,el());return els.get(id);};
+  const antes=globalThis.document;globalThis.document={createElement:el,head:el()};
+  try{
+    const bd=new Set();let falla=false;
+    const q={select:()=>q,eq:()=>q,order:()=>q,limit:async()=>({data:[]})};
+    const client={from:()=>q,rpc:async(n,a)=>{if(falla)return {error:Error("sin red")};a.p_hojas.forEach(h=>bd.add(h.codigo));return {data:a.p_hojas.map(h=>({out_resultado:"nueva"}))};}};
+    const inf=mountInformeLacteos({$,getClient:()=>client,imprimirHtml(){},esIosInstalada:()=>false});
+    const pdf=i=>[A({carga:"LP26-9"+String(1000+i)})];
+    for(let i=0;i<25;i++)await inf.leer(pdf(i),i+".pdf");
+    assert.equal(bd.size,20);await inf.guardar();assert.equal(bd.size,25);
+    assert.match($("lacteosGuardado").textContent,/^25 cargas nuevas guardadas$/);assert.equal($("lacteosFecha").value,"2026-12-16");
+    falla=true;await inf.leer(pdf(50),"x.pdf");await inf.guardar();
+    assert.match($("lacteosGuardado").textContent,/Reintentar guardado/);assert.equal($("lacteosReintentar").hidden,false);
+    falla=false;$("lacteosReintentar").on.click();await new Promise(r=>setTimeout(r,20));
+    assert.equal(bd.size,26);assert.equal($("lacteosReintentar").hidden,true);
+    await inf.guardar();assert.match($("lacteosGuardado").textContent,/no se ha guardado nada/);
+  }finally{globalThis.document=antes;}
 });
