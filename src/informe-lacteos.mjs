@@ -75,8 +75,9 @@ export function extraerHojas(pages,origen=""){
       // La misma carga puede venir impresa dos veces en un PDF: son hojas distintas. Una sola
       // impresión puede cambiar de minuto entre páginas: hasta 2 minutos y cliente nuevo, es la misma.
       hoja=hojas.find(h=>h.codigo===cab.carga&&(h.impresa===impresa||(minutos(h.impresa,impresa)<=2&&!h.bloques.some(x=>x.clave===clave))));
-      if(!hoja){hoja={codigo:cab.carga,fecha:"",ruta:cab.ruta,pesoKg:null,impresa,origen,bloques:[],problemas:[]};hojas.push(hoja);}
+      if(!hoja){hoja={codigo:cab.carga,fecha:"",ruta:cab.ruta,pesoKg:null,impresa,agrupada:false,origen,bloques:[],problemas:[]};hojas.push(hoja);}
       if(impresa>hoja.impresa)hoja.impresa=impresa;
+      if(items.some(i=>/Hoja de carga agrupad[oa] por cliente/i.test(limpiar(i.text))))hoja.agrupada=true;
       if(f)hoja.fecha=fechaIso(f[1],f[2],f[3])||hoja.fecha;
       if(p&&numeroEs(p[1])!==null)hoja.pesoKg=numeroEs(p[1]);
       bloque={hoja,nombre,codigo:cab.codigoCliente||"",clave,lineas:[],total:null};
@@ -130,6 +131,18 @@ export function soloPreparacion(hoja){
   const sirven=(hoja.lineas||[]).filter(l=>num(l.q)>0),nuevo=new Map(),clientes=[];
   for(const l of sirven)if(!nuevo.has(l.c))nuevo.set(l.c,clientes.push((hoja.clientes||[])[l.c]||{nombre:"",codigo:""})-1);
   return {...hoja,clientes,lineas:sirven.map(l=>({...l,c:nuevo.get(l.c)}))};
+}
+// ¿Es una hoja de la preparación de yogures y leche? Jose sube los PDF mezclados (22/12) y muchas
+// cargas normales llevan algo de leche o queso: esas no deben contar.
+//  · "si": hoja «agrupado por cliente» y más de la mitad de sus líneas son lácteos.
+//  · "duda": mayoría de lácteos con yogur, pero en la hoja normal, que no separa los clientes.
+//  · "no": lo demás. En 578 cargas normales, solo una llevaba yogur (1 línea de 16).
+export function clasificarHoja(hoja){
+  const l=soloPreparacion(hoja).lineas,lacteas=l.filter(x=>x.f!=="otros").length;
+  if(!l.length)return hoja.agrupada&&hoja.problemas?.length?"duda":"no";
+  if(lacteas*2<=l.length)return "no";
+  if(hoja.agrupada)return "si";
+  return l.some(x=>x.f==="yogur")?"duda":"no";
 }
 export const esLactea=hoja=>(hoja?.lineas||[]).some(l=>l.f!=="otros");
 

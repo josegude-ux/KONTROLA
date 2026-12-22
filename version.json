@@ -1,4 +1,4 @@
 {
-  "version": "0.3.123",
-  "notes": "VISURA PREPARA 0.3.123: los informes de yogures y leche ya no cuentan las devoluciones."
+  "version": "0.3.124",
+  "notes": "VISURA PREPARA 0.3.124: al subir PDF mezclados, los informes de yogures y leche solo guardan las hojas de esa preparación."
 }

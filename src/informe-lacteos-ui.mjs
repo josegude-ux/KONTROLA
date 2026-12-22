@@ -1,7 +1,7 @@
 // Panel «Informes de yogures y leche» de la pantalla Etiquetas de carga.
 // Guarda en el servidor las hojas leídas (una por carga, vale la impresa más tarde) y muestra,
 // imprime o descarga el resumen del día y la evolución, iguales en todos los dispositivos.
-import {extraerHojas,soloPreparacion,elegirHojas,esLactea,resumenDia,resumenEvolucion,rangoEvolucion,hojaDia,hojaEvolucion,cuerpoHtml,htmlInforme,pdfInforme,INFORME_LACTEOS_CSS} from "./informe-lacteos.mjs";
+import {extraerHojas,soloPreparacion,clasificarHoja,elegirHojas,resumenDia,resumenEvolucion,rangoEvolucion,hojaDia,hojaEvolucion,cuerpoHtml,htmlInforme,pdfInforme,INFORME_LACTEOS_CSS} from "./informe-lacteos.mjs";
 import {diaDeTrabajo} from "./control-cargas-preparacion.mjs";
 
 // Los yogures y la leche se preparan solo en A Coruña.
@@ -31,7 +31,7 @@ export function mountInformeLacteos({$,getClient,imprimirHtml,esIosInstalada}){
   const salida=$("lacteosSalida"),estado=$("lacteosEstado"),guardado=$("lacteosGuardado"),reintentar=$("lacteosReintentar");
   const fecha=$("lacteosFecha"),agrupar=$("lacteosAgrupar"),imprimir=$("lacteosImprimir"),pdf=$("lacteosPdf");
   const btnDia=$("lacteosDia"),btnEvo=$("lacteosEvolucion");
-  let vista="dia",hoja=null,serie=0,leidas=[],vistas=[],pendientes=[],avisos=[],cuenta={},guardando=false,imprimiendo=false;
+  let vista="dia",hoja=null,serie=0,leidas=[],vistas=[],pendientes=[],avisos=[],ajenas=new Set(),cuenta={},guardando=false,imprimiendo=false;
   const estilo=document.createElement("style");estilo.textContent=INFORME_LACTEOS_CSS;document.head.appendChild(estilo);
   const poner=(el,t,nivel="")=>{el.textContent=t;el.className="status "+nivel;};
   const botones=()=>{const no=imprimiendo||!hoja||!hoja.bloques.length;imprimir.disabled=no;pdf.disabled=no;reintentar.hidden=guardando||!pendientes.length;};
@@ -64,8 +64,11 @@ export function mountInformeLacteos({$,getClient,imprimirHtml,esIosInstalada}){
     try{
       const hojas=extraerHojas(paginas,nombre);
       for(const h of hojas){
-        if(h.problemas.length){avisos.push(h.codigo+" ("+h.problemas[0]+")");continue;}
-        const limpia=soloPreparacion(h);if(esLactea(limpia))leidas.push(limpia);
+        const tipo=clasificarHoja(h);
+        if(tipo==="no")ajenas.add(h.codigo);
+        else if(h.problemas.length)avisos.push(h.codigo+" ("+h.problemas[0]+")");
+        else if(tipo==="duda")avisos.push(h.codigo+" (parece de lácteos, pero no es la hoja «agrupado por cliente»)");
+        else leidas.push(soloPreparacion(h));
       }
     }catch{avisos.push(nombre+" (no se pudo leer la mercancía)");}
     if(leidas.length>=POR_ENVIO)await enviar();
@@ -91,11 +94,12 @@ export function mountInformeLacteos({$,getClient,imprimirHtml,esIosInstalada}){
   async function guardar(){
     if(guardando)return;
     const error=await enviar(),malas=[...new Set(avisos)],hecho=textoGuardado(cuenta);avisos=[];
+    const otras=ajenas.size?plural(ajenas.size,"carga normal no se guarda aquí","cargas normales no se guardan aquí"):"";ajenas=new Set();
     const guardadas=Object.values(cuenta).some(Boolean);cuenta={};
     const sinLeer=malas.length?"Sin guardar, revísalas: "+malas.slice(0,8).join("; ")+(malas.length>8?" y "+(malas.length-8)+" más":""):"";
     const fallo=error?"No se guardaron todas las cargas para los informes. Las etiquetas sí se pueden imprimir. Pulsa «Reintentar guardado» antes de salir. ("+(error?.message||error)+")":"";
-    const texto=[fallo,hecho,sinLeer].filter(Boolean).join(" · ");
-    poner(guardado,texto||"No hay cargas con yogures, leche ni otros lácteos en estos PDF: no se ha guardado nada para los informes.",fallo||sinLeer?"error":texto?"ok":"");
+    const texto=[fallo,hecho,otras,sinLeer].filter(Boolean).join(" · ");
+    poner(guardado,fallo||hecho||sinLeer?texto:"No hay hojas de yogures y leche en estos PDF: no se ha guardado nada para los informes."+(otras?" ("+otras+")":""),fallo||sinLeer?"error":hecho?"ok":"");
     if(guardadas&&!fallo){fecha.value=vistas.map(h=>h.fecha).sort().at(-1);await cargar();}
   }
 

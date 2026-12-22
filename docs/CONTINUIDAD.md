@@ -987,3 +987,6 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 
 ### 2026-12-22 — 0.3.123: lácteos sin devoluciones
 - Decisión de Jose: las devoluciones no son trabajo de preparación. Se usan solo para cuadrar el TOTAL al leer y no se guardan ni cuentan (`soloPreparacion`). Sin cambios en el servidor.
+
+### 2026-12-22 — 0.3.124: PDF mezclados
+- `clasificarHoja`: para los informes de lácteos solo valen las hojas «agrupado por cliente» con más de la mitad de líneas lácteas; las cargas normales se cuentan como descartadas. Sin cambios en el servidor.
