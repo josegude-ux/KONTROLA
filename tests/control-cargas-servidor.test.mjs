@@ -48,7 +48,7 @@ test("Control de Cargas usa el lector del servidor y la app lo pasa",()=>{
  const ui=readFileSync(new URL("../src/control-cargas-checklist-ui.mjs",import.meta.url),"utf8");
  const app=readFileSync(new URL("../src/app.mjs",import.meta.url),"utf8");
  const sw=readFileSync(new URL("../sw.js",import.meta.url),"utf8");
- assert.match(ui,/combinarCargas\(readLoads\(storage,scope\),cargasSrv\)/);
+ assert.match(ui,/combinarCargas\(locales\(\),cargasSrv\)/);assert.match(ui,/const locales=\(\)=>\{const aMano=readLoads\(storage,scope\)/);
  assert.match(ui,/cargarServidor\(\)\.then\(\(\)=>sincronizar\(\)\)/);
  assert.match(app,/crearLectorServidor\(\{client,completador:crearCompletadorCabeceras\(/);
  assert.match(sw,/\.\/src\/cabecera-pdf\.mjs/);

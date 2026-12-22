@@ -101,7 +101,7 @@ test("La navegación conserva los accesos previos y los regresos al submenú",()
 
 test("La versión y el caché están preparados para instalar nuevas pantallas",()=>{
   const version=JSON.parse(read("version.json")).version;
-  assert.equal(version,"0.3.125");
+  assert.equal(version,"0.3.126");
   assert.equal(JSON.parse(read("package.json")).version,version);
   assert.equal(JSON.parse(read("package-lock.json")).version,version);
   assert.ok(read("src/config.mjs").includes(`APP_VERSION="${version}"`));
@@ -342,7 +342,7 @@ test("0.3.90: permisos del panel: operario sin importar, imprimir en bloque, cop
 });
 
 test("0.3.91: en móvil los filtros del panel de cargas no se quedan fijos",()=>{
- assert.ok(read("control-cargas-prueba3.html").includes("@media(max-width:900px){.prep-tools{position:static}}"));
+ assert.ok(read("control-cargas-prueba3.html").includes("@media(max-width:900px){.prep-tools{position:static;z-index:auto}}"));
 });
 
 test("0.3.92: el rol operario se muestra como controlador",()=>{

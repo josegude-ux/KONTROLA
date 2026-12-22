@@ -43,7 +43,7 @@ export function articuloCoincide(product,termino){
  const texto=normalizar([product?.description,product?.sku,product?.location].join(" "));
  return palabras.every(p=>texto.includes(p));
 }
-export function createChecklistUI(root,scope,storage=localStorage,{incidencias=null,preparacion=null,iniciarEnPanel=null,verificacion=null,fichaArticulo=null,servidor=null,errores=null,elegirPreparador=null}={}){
+export function createChecklistUI(root,scope,storage=localStorage,{incidencias=null,preparacion=null,iniciarEnPanel=null,verificacion=null,fichaArticulo=null,servidor=null,errores=null,elegirPreparador=null,archivadas=[]}={}){
  // Estado de preparación compartido (panel de hojas de carga): solo lectura.
  let filasPrep=[],prepCargada=false,verTodas=false,destino="CORUÑA",modo="preparacion";
  // Verificación compartida entre móviles: descarga lo marcado en otros aparatos.
@@ -177,7 +177,9 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
 
  // Cargas publicadas en el servidor (cualquier móvil las ve aunque no haya abierto el panel).
  let cargasSrv=[],cargandoSrv=false;
- const read=()=>servidor?combinarCargas(readLoads(storage,scope),cargasSrv):readLoads(storage,scope);
+ // Las cargas antiguas del aparato están en su archivo (src/almacen-cargas.mjs).
+ const locales=()=>{const aMano=readLoads(storage,scope),ids=new Set(aMano.map(r=>r.id));return [...aMano,...archivadas.filter(r=>r?.id&&Array.isArray(r.products)&&!ids.has(r.id))];};
+ const read=()=>servidor?combinarCargas(locales(),cargasSrv):locales();
  // Al terminar de leer cabeceras de los PDF del servidor se vuelve a pintar la lista.
  if(servidor)servidor.onCambio=()=>{if(!disposed)cargarServidor();};
  async function cargarServidor(){

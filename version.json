@@ -1,4 +1,4 @@
 {
-  "version": "0.3.125",
-  "notes": "VISURA PREPARA 0.3.125: al subir hojas de carga ya no pregunta por las descartadas; lo comprueba en el servidor y solo avisa si lo está."
+  "version": "0.3.126",
+  "notes": "VISURA PREPARA 0.3.126: el iPhone vuelve a recibir todas las cargas y marcas de impresa, las cargas se ven a todo el ancho y la lista de operarios sale a la vista."
 }
