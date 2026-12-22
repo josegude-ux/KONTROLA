@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {createHash} from 'node:crypto';
 const scope='a'.repeat(24),key='control_cargas_prueba_integrada_2_visura_'+scope;
 const url='/control-cargas-prueba3.html?visura_scope='+scope;
 const local=[
@@ -136,4 +137,44 @@ test('0.3.129: «Frío del día» sin las cargas de lácteos, en contador, ficha
  await expect(page.locator('#originalPages')).toContainText('LP26-90011');
  await expect(page.locator('#originalPages')).not.toContainText('LP26-90012');
  await expect(page.locator('body')).toContainText('Lácteos, fuera del frío: LP26-90012.');
+});
+
+test('«Carga controlada» en bloque: elegir el operario de las que no lo tienen, con el módulo real',async({page})=>{
+ const userId='u-bloque';
+ const scopeReal=createHash('sha256').update(userId).digest('hex').slice(0,24),clave='control_cargas_prueba_integrada_2_visura_'+scopeReal;
+ const cargas=['LP26-92001','LP26-92002','LP26-92003'].map((id,i)=>({...local[0],id,pdfHash:String(i+1).repeat(64)}));
+ const filas=cargas.map((c,i)=>({id:'c'+i,almacen:'COR_01_COR',codigo:c.id,pdf_hash:c.pdfHash,estado:i?'sin_iniciar':'en_preparacion',operario_id:i?null:'op1',operario_nombre:i?null:'ANA',inicio:i?null:new Date().toISOString(),revision:1}));
+ const operarios=['ANA','BEATRIZ','CARLOS','DAVID','ELENA','FELIPE','GLORIA','HUGO','IRENE','JAVIER','LAURA','MARIO'].map((nombre,i)=>({id:'op'+(i+1),almacen:'COR_01_COR',nombre,activo:true}));
+ const servidor=`const filas=${JSON.stringify(filas)},ops=${JSON.stringify(operarios)};window.__rpc=[];
+ export function createClient(){return {auth:{getUser:async()=>({data:{user:{id:'${userId}'}},error:null}),getSession:async()=>({data:{session:{user:{id:'${userId}'}}},error:null}),onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}}},
+  from(t){const q=new Proxy({},{get:(_,k)=>k==='then'?(ok=>ok({data:t==='visura_p3_cargas'?structuredClone(filas):t==='visura_p3_operarios'?ops:[],error:null})):()=>q});return q;},
+  rpc:async(n,a)=>{if(n==='kontrola_mi_perfil')return {data:[{id:'${userId}',activo:true,rol:'responsable'}],error:null};
+   const f=filas.find(x=>x.codigo===a?.p_codigo);
+   if(n==='visura_p3_comando'){window.__rpc.push([a.p_codigo,a.p_tipo,a.p_operario]);f.estado='finalizada';f.fin=new Date().toISOString();return {data:{},error:null};}
+   if(n==='visura_p3_asignar_preparador'){window.__rpc.push([a.p_codigo,'preparador',a.p_operario]);f.operario_id=a.p_operario;f.operario_nombre=ops.find(o=>o.id===a.p_operario).nombre;return {data:f.operario_nombre,error:null};}
+   return {data:[],error:null};},
+  storage:{from(){return {download:async()=>({data:null,error:{message:'no'}})}}}};}`;
+ await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
+ await page.route('**/vendor/supabase.mjs',r=>r.fulfill({status:200,contentType:'text/javascript',body:servidor}));
+ await page.addInitScript(({clave,cargas})=>{if(!localStorage.getItem(clave))localStorage.setItem(clave,JSON.stringify(cargas))},{clave,cargas});
+ await page.goto('/control-cargas-prueba3.html?visura_scope='+scopeReal);
+ await page.locator('#dailyDate').fill('2026-12-03');
+ await page.locator('#selectAll').click();
+ const boton=page.locator('#controlSelected');
+ await expect(boton).toHaveText('✓ Carga controlada (3)');
+ await boton.click();
+ const ventana=page.locator('dialog.p3-bloque');
+ await expect(ventana).toContainText('¿Quién ha preparado estas 2 cargas?');
+ await expect(ventana).toContainText('LP26-92001');
+ await expect(ventana.locator('.p3-ok')).toBeDisabled();
+ await ventana.locator('.p3-cancel').click();
+ expect(await page.evaluate(()=>window.__rpc)).toEqual([]);
+ await boton.click();
+ await ventana.getByRole('button',{name:'CARLOS'}).click();
+ await expect(ventana.locator('.p3-ok')).toHaveText('✓ Dar por controladas (3) · CARLOS');
+ for(const b of ['.p3-ok','.p3-sin','.p3-cancel'])await expect(ventana.locator(b)).toBeInViewport({ratio:1});
+ if(process.env.CAPTURA)await page.screenshot({path:process.env.CAPTURA});
+ await ventana.locator('.p3-ok').click();
+ await expect(page.locator('#feedback')).toContainText('3 de 3 cargas dadas por controladas.');
+ expect(await page.evaluate(()=>window.__rpc)).toEqual([['LP26-92001','controlada',null],['LP26-92002','controlada',null],['LP26-92002','preparador','op3'],['LP26-92003','controlada',null],['LP26-92003','preparador','op3']]);
 });

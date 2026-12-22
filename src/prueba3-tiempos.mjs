@@ -227,22 +227,67 @@ export async function iniciarTiemposPrueba3({scope,getLoads,render,openLocal,rea
   if(!confirm("¿Confirmas que la carga está controlada? Se cerrará su tiempo de preparación con la hora del servidor."))return;
   await command(r,"controlada");
  }
- // «Carga controlada» para varias cargas con una sola confirmación. Cada carga usa el mismo
- // comando del servidor que el botón individual (sin cambios en Supabase).
+ // «Carga controlada» en bloque: elegir el operario de las cargas que no lo tienen. Tocar un nombre solo lo marca;
+ // no se guarda nada hasta confirmar. Devuelve null (cancelar) o {operario} (null = seguir sin operario).
+ async function elegirOperarioBloque(sin,con){
+  return new Promise(resolve=>{
+   if(dialog){dialog.remove();dialog=null;}
+   const codigos=l=>l.slice(0,12).map(r=>r.id||r.codigo).join(", ")+(l.length>12?" y "+(l.length-12)+" más":"");
+   const total=sin.length+con.length;
+   const dlg=document.createElement("dialog");dlg.className="p3-pick p3-bloque";
+   dlg.innerHTML='<h3>¿Quién ha preparado '+(sin.length===1?'esta carga':'estas '+sin.length+' cargas')+'?</h3><p>'+esc(codigos(sin))+'</p>'+
+    (con.length?'<p>'+(con.length===1?'Otra ya tiene operario y lo mantiene: ':'Otras '+con.length+' ya tienen operario y lo mantienen: ')+esc(codigos(con))+'</p>':'')+
+    '<div class="p3-pick-list"></div><button type="button" class="p3-ok" disabled>Elige un operario</button><button type="button" class="p3-sin">Seguir sin operario</button><button type="button" class="p3-cancel">Cancelar</button>';
+   const list=dlg.querySelector(".p3-pick-list"),okBtn=dlg.querySelector(".p3-ok");
+   let elegido=null;
+   const fin=v=>{resolve(v);dlg.close();};
+   for(const o of operators){
+    const btn=document.createElement("button");btn.type="button";btn.textContent=o.nombre;btn.setAttribute("aria-pressed","false");
+    btn.addEventListener("click",()=>{
+     elegido=o.id;for(const b of list.children)b.setAttribute("aria-pressed",String(b===btn));
+     okBtn.disabled=false;okBtn.textContent="✓ Dar por "+(total===1?"controlada":"controladas ("+total+")")+" · "+o.nombre;
+    });
+    list.append(btn);
+   }
+   okBtn.addEventListener("click",()=>{if(elegido)fin({operario:elegido});});
+   dlg.querySelector(".p3-sin").addEventListener("click",()=>fin({operario:null}));
+   dlg.querySelector(".p3-cancel").addEventListener("click",()=>fin(null));
+   dlg.addEventListener("close",()=>{dlg.remove();if(dialog===dlg)dialog=null;resolve(null);},{once:true});
+   document.body.append(dlg);dialog=dlg;abrirALaVista(dlg);
+  });
+ }
+ // «Carga controlada» para varias cargas con una sola confirmación. Sin operario elegido, cada carga usa el
+ // mismo comando que el botón individual; con operario, se cierra y se le pone (sin cambiar nunca uno ya puesto).
  async function controlledMany(list){
   const todo=(list||[]).filter(r=>r&&status(r)!=="Finalizada");
-  if(!todo.length){alert("No hay cargas seleccionadas pendientes de controlar.");return {ok:0,total:0};}
-  const sinOperario=todo.filter(r=>status(r)==="Sin iniciar").length;
-  const codigos=todo.map(r=>r.id||r.codigo);
-  const texto="Se darán por controladas "+todo.length+(todo.length===1?" carga":" cargas")+":\n"+codigos.slice(0,12).join(", ")+(codigos.length>12?" y "+(codigos.length-12)+" más":"")+
-   (sinOperario?"\n\nAtención: "+sinOperario+(sinOperario===1?" no tiene":" no tienen")+" la preparación iniciada y "+(sinOperario===1?"quedará":"quedarán")+" sin operario.":"")+
-   "\n\nSe cerrará su tiempo de preparación con la hora del servidor. ¿Confirmar?";
-  if(!confirm(texto))return {ok:0,total:0};
-  let ok=0;
-  for(const r of todo){
-   try{if(await command(r,"controlada"))ok++;}catch(error){notice(String(r.id||r.codigo)+": "+String(error?.message||error),"warn");}
+  if(!todo.length){alert("No hay cargas seleccionadas pendientes de controlar.");return {ok:0,total:0,avisos:[]};}
+  const tieneOperario=r=>!!rowOf(r)?.operario_nombre;
+  const sin=todo.filter(r=>!tieneOperario(r)),con=todo.filter(tieneOperario);
+  let operario=null;
+  if(sin.length){
+   const eleccion=await elegirOperarioBloque(sin,con);
+   if(!eleccion)return {ok:0,total:0,avisos:[]};
+   operario=eleccion.operario;
+   if(operario&&!navigator.onLine){alert("Sin conexión: no se puede guardar el operario. No se ha cambiado ninguna carga.");return {ok:0,total:0,avisos:[]};}
+  }else{
+   const codigos=todo.map(r=>r.id||r.codigo);
+   const texto="Se darán por controladas "+todo.length+(todo.length===1?" carga":" cargas")+":\n"+codigos.slice(0,12).join(", ")+(codigos.length>12?" y "+(codigos.length-12)+" más":"")+
+    "\n\nSe cerrará su tiempo de preparación con la hora del servidor. ¿Confirmar?";
+   if(!confirm(texto))return {ok:0,total:0,avisos:[]};
   }
-  return {ok,total:todo.length};
+  let ok=0;const avisos=[];
+  for(const r of todo){
+   const codigo=String(r.id||r.codigo);
+   try{
+    if(operario&&!tieneOperario(r)){
+     const res=await cerrarHecha(r,operario);
+     if(res.ok)ok++;else avisos.push(codigo+": "+res.motivo);
+    }else if(await command(r,"controlada"))ok++;
+    else avisos.push(codigo+": no se ha podido cerrar.");
+   }catch(error){avisos.push(codigo+": "+String(error?.message||error));}
+  }
+  if(operario)await actualizarAhora();
+  return {ok,total:todo.length,avisos};
  }
  // 0.3.120: asignación dictada. Exige servidor (no usa la cola sin conexión) y no pregunta: ya se ha revisado en pantalla.
  // Con confirmar=false el servidor rechaza cualquier cierre o cambio que el supervisor no haya visto.
@@ -281,7 +326,7 @@ export async function iniciarTiemposPrueba3({scope,getLoads,render,openLocal,rea
  }
  function initialize(){
   const style=document.createElement("style");
-  style.textContent=".p3-pick{border:0;border-radius:18px;padding:22px;max-width:min(94vw,440px);max-height:85vh;color:#173b57;box-shadow:0 18px 90px #101e3a66}.p3-pick::backdrop{background:#0b243b99}.p3-pick h3{font-size:22px;margin:0 0 8px}.p3-pick p{color:#647a8b}.p3-pick-list{display:grid;gap:9px;max-height:55vh;overflow:auto}.p3-pick button{min-height:56px;border:1px solid #cadbe9;border-radius:12px;background:#e5f1fa;color:#163f5d;font-size:17px;font-weight:750;padding:10px}.p3-pick .p3-cancel{margin-top:12px;width:100%;background:#f2f4f7}";
+  style.textContent=".p3-pick{border:0;border-radius:18px;padding:22px;max-width:min(94vw,440px);max-height:85vh;color:#173b57;box-shadow:0 18px 90px #101e3a66}.p3-pick::backdrop{background:#0b243b99}.p3-pick h3{font-size:22px;margin:0 0 8px}.p3-pick p{color:#647a8b}.p3-pick-list{display:grid;gap:9px;max-height:55vh;overflow:auto}.p3-pick button{min-height:56px;border:1px solid #cadbe9;border-radius:12px;background:#e5f1fa;color:#163f5d;font-size:17px;font-weight:750;padding:10px}.p3-pick .p3-cancel{margin-top:12px;width:100%;background:#f2f4f7}.p3-bloque[open]{display:flex;flex-direction:column}.p3-bloque>*{flex:none}.p3-bloque>p{margin:0 0 8px}.p3-bloque>.p3-pick-list{flex:0 1 auto;min-height:120px}.p3-bloque .p3-pick-list button[aria-pressed=true]{background:#174f78;border-color:#174f78;color:#fff}.p3-bloque .p3-ok,.p3-bloque .p3-sin{margin-top:12px;width:100%}.p3-bloque .p3-ok{background:#1d7a46;border-color:#1d7a46;color:#fff}.p3-bloque .p3-ok:disabled{background:#e3e8ec;border-color:#d3dbe1;color:#6b7c89}.p3-bloque .p3-sin{background:#fff}";
   document.head.append(style);
   setInterval(()=>{
    for(const el of document.querySelectorAll("[data-p3-elapsed]")){
