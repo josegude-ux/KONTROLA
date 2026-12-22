@@ -94,7 +94,7 @@ test("Panel: la importación desde el servidor reutiliza el lector y no reenvía
  assert.match(bloque,/readPdf\(file\)/);
  assert.match(bloque,/fingerprint\(file\)!==hash/);
  assert.match(bloque,/descarteAdapter\.decidirImportacion/);
- assert.match(bloque,/if\(!persist\(\)\)\{loads=previous;/);
+ assert.match(bloque,/if\(!await persistSeguro\(\)\)\{loads=previous;/);
  assert.ok(!bloque.includes("enviarImportacionServidor"),"No vuelve a publicar lo que ya está en el servidor");
  assert.ok(!/loads=loads\.filter/.test(bloque),"No sustituye cargas del dispositivo");
  assert.ok(readFileSync(new URL("../sw.js",import.meta.url),"utf8").includes('"./src/prueba3-panel-sync.mjs"'));

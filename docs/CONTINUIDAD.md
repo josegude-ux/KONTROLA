@@ -1000,3 +1000,10 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 - Si la carga ya está en el panel con el otro formato y la misma mercancía, se conserva la que estaba (operario, tiempos y verificación).
 - La hoja no indica almacén: las de camión FR (Ferrol) se rechazan con aviso, porque pueden mezclar COR_01 y COR_02.
 - No alimenta los informes de yogures y leche: esos siguen saliendo solo de «Etiquetas de carga».
+
+### 2026-12-22 — 0.3.126: almacenamiento lleno en iPhone y arreglos del panel
+- Causa: `localStorage` lleno (~5 MB de cargas). El SDK de Supabase, si no puede escribir, guarda la sesión solo en memoria: al pasar de la app al panel (otra página en iPhone) no había sesión, rol, descargas ni marcas de impresa, y las cargas nuevas no cabían.
+- `src/almacen-cargas.mjs`: las cargas de hace más de 3 días pasan a IndexedDB (`visura_cargas_archivo<ámbito>`); solo salen de `localStorage` cuando consta la escritura. `liberarEspacio()` se ejecuta en la app antes de crear el cliente. Control de Cargas lee también el archivo.
+- Sincronización: marcas de impresa antes que los PDF, tandas de 25 seguidas hasta terminar y límite de consulta 1000.
+- Pantalla: tarjeta a todo el ancho sin casilla de marcar; filtros sin `z-index` sobre la cabecera; «Todas», «Hoy» y «Todo el historial» apagan «Sin imprimir»; la lista de operarios se coloca en la zona visible del marco.
+- Sin cambios en el servidor. Reversión: antes de revertir hay que devolver el archivo a `localStorage` (las cargas antiguas no se verían con el código anterior).
