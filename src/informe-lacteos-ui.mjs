@@ -1,7 +1,7 @@
 // Panel «Informes de yogures y leche» de la pantalla Etiquetas de carga.
 // Guarda en el servidor las hojas leídas (una por carga, vale la impresa más tarde) y muestra,
 // imprime o descarga el resumen del día y la evolución, iguales en todos los dispositivos.
-import {extraerHojas,soloPreparacion,clasificarHoja,elegirHojas,resumenDia,resumenEvolucion,rangoEvolucion,hojaDia,hojaEvolucion,cuerpoHtml,htmlInforme,pdfInforme,INFORME_LACTEOS_CSS} from "./informe-lacteos.mjs";
+import {extraerHojas,soloPreparacion,conVisitas,clasificarHoja,elegirHojas,resumenDia,resumenEvolucion,rangoEvolucion,hojaDia,hojaEvolucion,cuerpoHtml,htmlInforme,pdfInforme,INFORME_LACTEOS_CSS} from "./informe-lacteos.mjs";
 import {diaDeTrabajo} from "./control-cargas-preparacion.mjs";
 
 // Los yogures y la leche se preparan solo en A Coruña.
@@ -67,8 +67,8 @@ export function mountInformeLacteos({$,getClient,imprimirHtml,esIosInstalada}){
         const tipo=clasificarHoja(h);
         if(tipo==="no")ajenas.add(h.codigo);
         else if(h.problemas.length)avisos.push(h.codigo+" ("+h.problemas[0]+")");
-        else if(tipo==="duda")avisos.push(h.codigo+" (parece de lácteos, pero no es la hoja «agrupado por cliente»)");
-        else leidas.push(soloPreparacion(h));
+        else if(tipo==="duda")avisos.push(h.codigo+" ("+(h.ruta||"sin repartidor")+": no es una carga de lácteos conocida)");
+        else leidas.push(conVisitas(soloPreparacion(h)));
       }
     }catch{avisos.push(nombre+" (no se pudo leer la mercancía)");}
     if(leidas.length>=POR_ENVIO)await enviar();

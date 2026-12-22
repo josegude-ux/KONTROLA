@@ -2,15 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import * as pdfLib from "pdf-lib";
-import {extraerHojas,elegirHojas,soloPreparacion,clasificarHoja,esLactea,familiaDe,resumenDia,hojaDia,resumenEvolucion,hojaEvolucion,rangoEvolucion,cuerpoHtml,pdfInforme} from "../src/informe-lacteos.mjs";
+import {extraerHojas,elegirHojas,soloPreparacion,conVisitas,clasificarHoja,esLactea,familiaDe,resumenDia,hojaDia,resumenEvolucion,hojaEvolucion,rangoEvolucion,cuerpoHtml,pdfInforme} from "../src/informe-lacteos.mjs";
 import {guardarHojas,textoGuardado,mountInformeLacteos} from "../src/informe-lacteos-ui.mjs";
 
 // Disposición real de la «Hoja de carga agrupado por cliente», con datos ficticios.
 const cols=y=>[{text:"Descripción",x:156,y},{text:"Nº lote",x:407,y},{text:"Total",x:591,y:y-10},{text:"Prevista",x:619,y:y-1},{text:"Cód. ud.1",x:745,y}];
 const linea=(y,loc,sku,desc,q,ud)=>[{text:(loc?loc+" ":"")+sku,x:loc?36:68,y},...(Array.isArray(desc)?desc.map((d,i)=>({text:d,x:156,y:y-5+i*9})):[{text:desc,x:156,y}]),{text:q,x:607,y},{text:ud,x:725,y}];
 const total=(y,v)=>[{text:"TOTAL:",x:466,y},{text:v,x:605,y},{text:"0",x:660,y}];
-const cliente=(n,nombre,cli,filas,{carga="LP26-90001",imp="15/12/2026 17:56",titulo="Hoja de carga agrupado por cliente"}={})=>({number:n,items:[{text:titulo,x:23,y:32},
-  {text:"Repartidor: FC126 NOMBRE FICTICIO",x:522,y:70},{text:nombre,x:522,y:82},{text:cli,x:522,y:106},{text:"Peso carga: 1.475,99",x:289,y:93},
+const cliente=(n,nombre,cli,filas,{carga="LP26-90001",imp="15/12/2026 17:56",rep="FC126"}={})=>({number:n,items:[
+  {text:"Repartidor: "+rep+" NOMBRE FICTICIO",x:522,y:70},{text:nombre,x:522,y:82},{text:cli,x:522,y:106},{text:"Peso carga: 1.475,99",x:289,y:93},
   {text:"Cab carga: Preventa, "+carga,x:23,y:130},{text:"Fecha carga: 16/12/26",x:289,y:130},{text:imp,x:753,y:32},...cols(179),...filas]});
 const A=o=>cliente(1,"CLIENTE A","CLI001",[...linea(210,"","PRD0014703","DEV. YOGUR FICTICIO 1U","-12","UD"),...linea(227,"ZFRIO","PRD0014859","YOGUR FICTICIO PACK 10U","6","PACK"),
   ...linea(244,"L05-P01","PRD0017617",["LECHE FICTICIA BRIK 1L CAJA","6U"],"1.010","CAJA"),...total(300,"1.004")],o);
@@ -92,7 +92,7 @@ test("las devoluciones no se guardan: ni líneas, ni clientes que solo devuelven
   assert.deepEqual(l.clientes,[{nombre:"CLIENTE B",codigo:"CLI002"}]);assert.deepEqual(l.lineas.map(x=>[x.c,x.q]),[[0,2.5],[0,4]]);
   assert.equal(esLactea(soloPreparacion(extraerHojas([dev])[0])),false);
   const r=resumenDia([{...h,peso_kg:1}],"2026-12-16");assert.equal(r.clientes,1);assert.equal(r.cargas[0].clientes,1);
-  assert.match(readFileSync(new URL("../src/informe-lacteos-ui.mjs",import.meta.url),"utf8"),/soloPreparacion\(h\)/);
+  assert.match(readFileSync(new URL("../src/informe-lacteos-ui.mjs",import.meta.url),"utf8"),/conVisitas\(soloPreparacion\(h\)\)/);
 });
 
 test("guarda cada 20 cargas mientras lee y conserva lo que falla para reintentar",async()=>{
@@ -118,13 +118,23 @@ test("guarda cada 20 cargas mientras lee y conserva lo que falla para reintentar
 });
 
 // Carga normal: mucha bebida y algo de leche.
-const normal=cliente(1,"BAR","CLI050",[...linea(210,"L05-P01","PRD0017617","LECHE FICTICIA","2","CAJA"),...linea(227,"A01","PRD0000011","CERVEZA FICTICIA","5","CAJA"),...linea(244,"A02","PRD0000012","AGUA FICTICIA","1","CAJA"),...total(300,"8")],{carga:"LP26-95000",titulo:"Hoja de carga"});
-test("PDF mezclados: solo valen las hojas de yogures y leche",()=>{
+const normal=cliente(1,"BAR","CLI050",[...linea(210,"L05-P01","PRD0017617","LECHE FICTICIA","2","CAJA"),...linea(227,"A01","PRD0000011","CERVEZA FICTICIA","5","CAJA"),...linea(244,"A02","PRD0000012","AGUA FICTICIA","1","CAJA"),...total(300,"8")],{carga:"LP26-95000",rep:"CF102"});
+// Hoja conjunta de clientes pequeños: sin nombre de cliente, con «Observaciones:» y «Nº visitas».
+const conjunta=(rep,visitas,filas=[...linea(210,"L03-P01","PRD0017600","LECHE FICTICIA","20","CAJA"),...total(300,"20")])=>({number:1,items:[
+  {text:"Repartidor: "+rep+" NOMBRE FICTICIO",x:23,y:118},{text:"Nº visitas:",x:23,y:130},{text:String(visitas),x:90,y:130},{text:"Huecos plts. camión: 0",x:190,y:130},{text:"Observaciones: REPARTO FICTICIO",x:190,y:142},
+  {text:"Carga: Preventa, LP26-96000",x:23,y:94},{text:"Fecha carga: 16/12/26",x:200,y:94},{text:"15/12/2026 20:32",x:753,y:32},...cols(179),...filas]});
+test("PDF mezclados: la decide el repartidor, en hojas por cliente y conjuntas",()=>{
   const t=(...p)=>clasificarHoja(extraerHojas(p)[0]);
-  assert.equal(t(A(),B()),"si");assert.equal(t(normal),"no");
-  assert.equal(t({...normal,items:normal.items.map(i=>i.text==="Hoja de carga"?{...i,text:"Hoja de carga agrupado por cliente"}:i)}),"no");
-  // Una carga normal con solo leche no es de esta preparación; con yogur en la hoja normal, se avisa.
-  const v={titulo:"Hoja de carga"};
-  assert.equal(t(cliente(1,"X","CLI1",[...linea(210,"L03","PRD0017600","LECHE FICTICIA","20","CAJA"),...total(300,"20")],v)),"no");
-  assert.equal(t(A(v)),"duda");
+  for(const rep of ["FC121","FC126","FC141","FC146"]){assert.equal(t(A({rep})),"si");assert.equal(t(conjunta(rep,3)),"si");}
+  assert.equal(t(normal),"no");assert.equal(t(conjunta("CC100",3)),"no");
+  // Nada raro se descarta en silencio: otro FC, un repartidor normal con yogures, o uno de los cuatro sin lácteos.
+  assert.equal(t(conjunta("FC150",3)),"duda");assert.equal(t(A({rep:"CF102"})),"duda");
+  assert.equal(t(conjunta("FC126",1,[...linea(210,"A01","PRD0000011","CERVEZA FICTICIA","5","CAJA"),...total(300,"5")])),"duda");
+});
+test("hoja conjunta: cuenta sus visitas como entregas y no se mezcla con la hoja por cliente",()=>{
+  const [h]=extraerHojas([conjunta("FC146",3)]),g=conVisitas(soloPreparacion(h));
+  assert.deepEqual(h.problemas,[]);assert.equal(g.clientes.length,3);
+  const r=resumenDia([{...g,peso_kg:192}],"2026-12-16");assert.equal(r.clientes,3);assert.equal(r.cargas[0].clientes,3);
+  const misma=o=>elegirHojas(extraerHojas(o)).map(x=>x.lineas.reduce((n,l)=>n+l.q,0));
+  assert.deepEqual(misma([A({carga:"LP26-96000",imp:"15/12/2026 20:32"}),conjunta("FC126",1)]),[1004]);
 });
