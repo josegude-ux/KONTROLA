@@ -443,6 +443,7 @@ body:not([data-rol="responsable"]):not([data-rol="administrador"]) .solo-resp{di
    <div class="stats-toolbar stats-controls">
     <div class="stats-filter"><label for="statsPeriod">Periodo</label><select id="statsPeriod"><option value="month">Mes actual</option><option value="week">Últimos 7 días</option><option value="all">Todo el historial</option><option value="custom">Personalizado</option></select></div>
     <div class="stats-filter"><label for="statsOperator">Preparador</label><select id="statsOperator"><option value="">Todos los operarios</option></select></div>
+    <div class="stats-filter"><label for="statsTipo">Cargas</label><select id="statsTipo"><option value="resto">Sin lácteos</option><option value="lacteos">Solo lácteos</option></select></div>
     <div class="stats-filter" id="statsFromWrap" hidden><label for="statsFrom">Desde</label><input type="date" id="statsFrom"></div>
     <div class="stats-filter" id="statsToWrap" hidden><label for="statsTo">Hasta</label><input type="date" id="statsTo"></div>
    </div>
@@ -474,7 +475,7 @@ import {normalizeP3Remote,remoteP3Filtered,countRemoteUndated,operatingP3Route,m
 import {crearAdaptadorLocalDescarte,resolverConServidor} from "./src/control-cargas-descarte-adapter.mjs";
 import {leerObservacionesCabecera} from "./src/core.mjs";
 import {esHojaPorCliente,leerHojaPorCliente,mismaMercancia,recortesPorCliente} from "./src/hoja-por-cliente.mjs";
-import {esCargaDeLacteos} from "./src/informe-lacteos.mjs";
+import {esCargaDeLacteos,leerCodigosLacteos} from "./src/informe-lacteos.mjs";
 import {cabeceraImpresion} from "./src/cabecera-impresion.mjs";
 import {apodoRepartidor,apodosEquipo} from "./src/apodos-repartidores.mjs";
 import {crearAlmacenCargas} from "./src/almacen-cargas.mjs";
@@ -1316,10 +1317,10 @@ function statsPeriodBounds(){
  return {from:$('statsFrom').value,to:$('statsTo').value};
 }
 function collectStatsRows(){
- const {from,to}=statsPeriodBounds(),op=$('statsOperator').value;
+ const {from,to}=statsPeriodBounds(),op=$('statsOperator').value,soloLacteos=$('statsTipo').value==='lacteos';
  const rows=[];
  for(const r of loads){
-  if(!r.operator||!r.started||!r.finished)continue;
+  if(!r.operator||!r.started||!r.finished||esCargaDeLacteos(r)!==soloLacteos)continue;
   const start=new Date(r.started),end=new Date(r.finished);
   if(!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||end<=start)continue;
   const finishedDay=toLocalDate(end);
@@ -1367,7 +1368,7 @@ function renderStats(){
  currentStatsRows=rows;
  const {from,to}=statsPeriodBounds();
  const periodName=$('statsPeriod').selectedOptions[0]?.textContent||'Periodo';
- $('statsPeriodCaption').textContent='Periodo: '+periodName+(from||to?' ('+(from||'sin inicio')+' a '+(to||'sin fin')+')':'')+' · Preparador: '+($('statsOperator').value||'Todos')+' · Emitido: '+new Date().toLocaleString('es-ES');
+ $('statsPeriodCaption').textContent='Periodo: '+periodName+(from||to?' ('+(from||'sin inicio')+' a '+(to||'sin fin')+')':'')+' · Preparador: '+($('statsOperator').value||'Todos')+' · Cargas: '+$('statsTipo').selectedOptions[0].textContent.toLowerCase()+' · Emitido: '+new Date().toLocaleString('es-ES');
  const blocks=[
   [rows.length,'Cargas finalizadas'],[hoursText(totalHours*60),'Horas registradas'],
   [statsNumber(refs),'Referencias detectadas'],[kgRows.length?statsNumber(kg):'—','Kg atribuibles'],
@@ -1390,7 +1391,7 @@ function renderStats(){
 }
 $('openStats').addEventListener('click',()=>{renderStats();$('statsScreen').classList.add('show');$('statsScreen').scrollTop=0});
 $('closeStats').addEventListener('click',()=>{$('statsScreen').classList.remove('show');document.body.classList.remove('stats-print')});
-for(const name of ['statsPeriod','statsOperator','statsFrom','statsTo'])$(name).addEventListener('change',renderStats);
+for(const name of ['statsPeriod','statsOperator','statsTipo','statsFrom','statsTo'])$(name).addEventListener('change',renderStats);
 let pdfEnginePromise;
 function loadPdfEngine(){
  if(window.jspdf?.jsPDF)return Promise.resolve(window.jspdf.jsPDF);
@@ -1979,7 +1980,7 @@ async function clienteCierre(){
 }
 (async()=>{try{const db=await clienteCierre();const {data,error}=await db.rpc('kontrola_mi_perfil');$('sinServidor').hidden=!error||navigator.onLine===false;if(error)return;const perfil=(Array.isArray(data)?data[0]:data)||{};if(perfil.activo===true&&['operario','responsable','administrador'].includes(perfil.rol))document.body.dataset.rol=perfil.rol;if(perfil.activo===true&&['responsable','administrador'].includes(perfil.rol)){$('openCierre').classList.remove('hidden');$('openPreparadores').classList.remove('hidden');}}catch{}})();
 function cargasDelCierre(dia,ruta){
- const locales=loads.filter(r=>dayOf(r)===dia&&matchesOperatingP3Route(r,ruta)).map(r=>({codigo:r.id,repartidor:apodosEquipo(r.driver)||r.driver||'',matricula:r.plate||'',peso:r.weight,preparacionLocal:r.finished?'Preparada':''}));
+ const locales=loads.filter(r=>dayOf(r)===dia&&matchesOperatingP3Route(r,ruta)).map(r=>({codigo:r.id,repartidor:apodosEquipo(r.driver)||r.driver||'',matricula:r.plate||'',peso:r.weight,preparacionLocal:r.finished?'Preparada':'',lacteos:esCargaDeLacteos(r)}));
  const remotas=[...(p3Controller?.remoteRows()||[]),...publishedRows];
  const remotasDia=remoteP3Filtered(remotas,{day:dia,route:ruta}).map(r=>({codigo:r.codigo||r.id,repartidor:apodosEquipo(r.driver)||r.driver||'',matricula:r.matricula||r.plate||'',peso:r.peso_kg??r.weight}));
  return [...locales,...remotasDia];
@@ -2010,16 +2011,18 @@ async function abrirInformePreparadores(){
  if(!document.getElementById('prepCss')){const st=document.createElement('style');st.id='prepCss';st.textContent=mod.INFORME_CSS+'#prepContent .ip-titulo{display:none}';document.head.append(st);}
  const dia=$('dailyDate').value||diaDeTrabajo();
  $('prepContent').innerHTML='<p class="muted">Preparando el informe…</p>';$('prepPanel').classList.remove('hidden');
- let datos={cargas:[],preparacion:[]},sinServidor='';
- try{datos=await mod.leerDatosInforme(await clienteCierre(),{almacen:'COR_01_COR',dia});}
+ let datos={cargas:[],preparacion:[]},sinServidor='',lacteas=new Set();
+ // 0.3.132: los lácteos van aparte. Se leen las del año porque también se separan en el acumulado.
+ try{const db=await clienteCierre();[datos,lacteas]=await Promise.all([mod.leerDatosInforme(db,{almacen:'COR_01_COR',dia}),leerCodigosLacteos(db,{almacen:'COR_01_COR',desde:dia.slice(0,4)+'-01-01',hasta:dia})]);}
  catch(error){sinServidor='Sin conexión con el servidor ('+String(error?.message||error).replace(/[.\s]+$/,'')+'): no se puede hacer el informe.';}
  const mixtas=new Set(loads.filter(r=>r.mixedWarehouse).map(r=>r.id));
  // Solo Coruña: Ferrol se reconoce en el aparato (camión FR o destino puesto a mano); sin destino = Coruña.
  const ferrol=new Set([...loads,...(p3Controller?.remoteRows()||[]).map(normalizeP3Remote)].filter(r=>operatingP3Route(r)==='FERROL').map(r=>r.id||r.codigo));
- prepActual=mod.resumenPreparadores({dia,...datos,mixtas,ferrol,sinServidor});
- if(!sinServidor){try{prepActual.acumulado=mod.resumenAcumulado(await mod.leerAcumulado(await clienteCierre(),{almacen:'COR_01_COR',dia,excluir:ferrol}));}catch(error){prepActual.acumulado={error:'No se ha podido leer el acumulado ('+String(error?.message||error).replace(/[.\s]+$/,'')+').'};}}
+ prepActual=mod.resumenConLacteos({dia,...datos,lacteas,mixtas,ferrol,sinServidor});
+ const ponerSeparado=(campo,s)=>{prepActual[campo]=s.resto;prepActual.lacteos[campo]=s.lacteos;};
+ if(!sinServidor){try{ponerSeparado('acumulado',await mod.leerAcumulado(await clienteCierre(),{almacen:'COR_01_COR',dia,excluir:ferrol,lacteas}));}catch(error){prepActual.acumulado={error:'No se ha podido leer el acumulado ('+String(error?.message||error).replace(/[.\s]+$/,'')+').'};}}
  // 0.3.107: errores de preparación detectados al verificar (día, mes y año), % sobre líneas controladas.
- if(!sinServidor){try{prepActual.errores=await mod.leerErrores(await clienteCierre(),{almacen:'COR_01_COR',dia,excluir:ferrol});}catch(error){prepActual.errores={error:'No se han podido leer los errores ('+String(error?.message||error).replace(/[.\s]+$/,'')+').'};}}
+ if(!sinServidor){try{ponerSeparado('errores',await mod.leerErrores(await clienteCierre(),{almacen:'COR_01_COR',dia,excluir:ferrol,lacteas}));}catch(error){prepActual.errores={error:'No se han podido leer los errores ('+String(error?.message||error).replace(/[.\s]+$/,'')+').'};}}
  $('prepContent').innerHTML=mod.informeHTML(prepActual);$('prepTitulo').textContent=mod.tituloInforme(prepActual);
  $('prepPanel').scrollIntoView({behavior:'smooth',block:'start'});
 }

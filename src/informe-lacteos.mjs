@@ -167,6 +167,28 @@ export function esCargaDeLacteos(carga){
   const l=(carga?.products||[]).filter(p=>num(p.qty)>0),lacteas=l.filter(p=>familiaDe(p.description)!=="otros").length;
   return lacteas>0&&(RUTAS_LACTEOS.has(formatearRuta(carga.repartidorCodigo))||lacteas*2>l.length);
 }
+// Números de las cargas de lácteos según el servidor, para que los informes salgan igual en todos los
+// aparatos: las que cumplen la regla anterior y las hojas de lácteos subidas en «Etiquetas de carga»
+// (el panel no guarda en el servidor el código del repartidor). Por fechas o por números de carga. Solo lee.
+export async function leerCodigosLacteos(client,{almacen,desde,hasta,codigos=null}){
+  const salida=new Set(),TAM=500;
+  if(codigos&&!codigos.length)return salida;
+  const leer=async(tabla,campos,vale)=>{
+    for(let i=0;;i+=TAM){
+      let q=client.from(tabla).select(campos).eq("almacen",almacen);
+      q=codigos?q.in("codigo",codigos):q.gte("fecha",desde).lte("fecha",hasta);
+      const {data,error}=await q.order("codigo").range(i,i+TAM-1);
+      if(error)throw error;
+      for(const f of data||[])if(vale(f))salida.add(limpiar(f.codigo));
+      if((data||[]).length<TAM)return;
+    }
+  };
+  await Promise.all([
+    leer("kontrola_cargas","codigo,productos",f=>esCargaDeLacteos({products:Array.isArray(f.productos)?f.productos:[]})),
+    leer("visura_lacteos_hojas","codigo",()=>true),
+  ]);
+  return salida;
+}
 export const esLactea=hoja=>(hoja?.lineas||[]).some(l=>l.f!=="otros");
 
 // De varias hojas de la misma carga vale siempre la impresa más tarde (Jose, 22/12). Si son de la

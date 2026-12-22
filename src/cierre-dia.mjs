@@ -1,6 +1,7 @@
 // Cierre del día · resumen del turno para el panel de cargas de VISURA PREPARA.
 // Solo LEE datos: no cambia cargas, verificaciones, incidencias ni impresiones.
 // Lo calculado aquí son funciones puras (fáciles de probar); la lectura del servidor va aparte.
+import {leerCodigosLacteos} from "./informe-lacteos.mjs";
 const CODE=/^LP[0-9]{2}-[0-9]{4,6}$/;
 
 export const TIPOS_INCIDENCIA={falta:"Falta",cambiado:"Cambiado",sobrante:"Sobra",rotura:"Rotura"};
@@ -37,6 +38,7 @@ export const esControlada=s=>s==="Controlada"||s==="Controlada con diferencias";
 /**
  * cargas: [{codigo, repartidor, matricula, peso, preparacionLocal}] del día y la ruta elegidos.
  * servidor: {cargas:[visura_p3_cargas], cierres:[visura_p3_verif_cierres], lineas:[visura_p3_verif_lineas con estado incident o todas],
+ *            lacteas:Set de códigos de cargas de lácteos (si falta, vale lo que diga el aparato en cargas[].lacteos),
  *            incidencias:[visura_inc_incidencias], impresas:Map(codigo→{veces,ultima_en})}
  * estadosPanel: {codigo: 'cerrada'|'verificacion_en_curso'|...}
  * cotejo: resultado de cotejarConVisura (Excel del ERP) o null.
@@ -64,12 +66,19 @@ export function resumenCierre({dia="",ruta="",cargas=[],servidor={},estadosPanel
    preparador:texto(s?.operario_nombre),preparacion,control,
    controlador:texto(cierre?.actor_nombre),diferencias:difs.get(codigo)||0,
    impresa:impresas.has(codigo),
+   lacteos:servidor.lacteas instanceof Set?servidor.lacteas.has(codigo):!!c.lacteos,
   });
  }
  const orden={"Sin controlar":0,"Control a medias":1,"Controlada con diferencias":2,"Controlada":3};
  filas.sort((a,b)=>(orden[a.control]??0)-(orden[b.control]??0)||b.peso-a.peso||a.codigo.localeCompare(b.codigo));
- const controladas=filas.filter(f=>esControlada(f.control)).length;
- const sinEmpezar=filas.filter(f=>f.preparacion==="Sin empezar"&&f.control==="Sin controlar").length;
+ // Los lácteos se cuentan aparte (Jose, 22/12). En «Lo que falta» salen todas, para que ninguna pase desapercibida.
+ const contar=fs=>{
+  const controladas=fs.filter(f=>esControlada(f.control)).length;
+  const sinEmpezar=fs.filter(f=>f.preparacion==="Sin empezar"&&f.control==="Sin controlar").length;
+  return {cargas:fs.length,controladas,aMedias:fs.length-controladas-sinEmpezar,sinEmpezar,
+   sinImprimir:fs.filter(f=>!f.impresa).length,conDiferencias:fs.filter(f=>f.diferencias>0).length};
+ };
+ const normales=filas.filter(f=>!f.lacteos),lacteas=filas.filter(f=>f.lacteos);
  const incid=(servidor.incidencias||[]).map(i=>({
   codigo:texto(i.codigo),tipo:TIPOS_INCIDENCIA[i.tipo]||texto(i.tipo),
   producto:texto(i.producto_descripcion)||texto(i.producto_sku),sku:texto(i.producto_sku),
@@ -84,11 +93,10 @@ export function resumenCierre({dia="",ruta="",cargas=[],servidor={},estadosPanel
  }
  return {
   dia,ruta,generado:ahora.toISOString(),desde:inicioTurno(ahora).toISOString(),sinServidor,
-  totales:{cargas:filas.length,controladas,aMedias:filas.length-controladas-sinEmpezar,sinEmpezar,
-   sinImprimir:filas.filter(f=>!f.impresa).length,
-   incidencias:incid.length,incidenciasPendientes:incid.filter(i=>!i.revisada).length,
-   conDiferencias:filas.filter(f=>f.diferencias>0).length},
-  cargas:filas,
+  totales:{...contar(normales),incidencias:incid.length,incidenciasPendientes:incid.filter(i=>!i.revisada).length},
+  totalesLacteos:contar(lacteas),
+  cargas:normales,
+  cargasLacteos:lacteas,
   incidencias:incid,
   pendientes:{
    sinControlar:filas.filter(f=>!esControlada(f.control)),
@@ -114,23 +122,27 @@ export function tituloCierre(r){
  return "Cierre del día · "+(fechaES(r.dia)||"sin fecha")+" · "+(r.ruta==="FERROL"?"Ferrol":"Coruña");
 }
 
+const resumenLacteosTxt=t=>"Lácteos, aparte: "+t.cargas+(t.cargas===1?" carga":" cargas")+" · Controladas: "+t.controladas+" · A medias: "+t.aMedias+" · Sin empezar: "+t.sinEmpezar+" · Sin imprimir: "+t.sinImprimir;
 export function cierreHTML(r){
  const t=r.totales;
  const caja=(etq,n,cls="")=>'<div class="cd-caja '+cls+'"><small>'+esc(etq)+'</small><strong>'+n+'</strong></div>';
- const filasCargas=r.cargas.map(f=>'<tr><td><b>'+esc(f.codigo)+'</b><div class="cd-sub">'+esc(f.repartidor||"Sin repartidor")+(f.matricula?" · "+esc(f.matricula):"")+'</div></td>'+
+ const tl=r.totalesLacteos;
+ const tablaCargas=cs=>'<table class="cd-tabla"><thead><tr><th>Carga</th><th>Preparó</th><th>Control</th><th>Impresa</th></tr></thead><tbody>'+cs.map(f=>'<tr><td><b>'+esc(f.codigo)+'</b><div class="cd-sub">'+esc(f.repartidor||"Sin repartidor")+(f.matricula?" · "+esc(f.matricula):"")+'</div></td>'+
   '<td>'+esc(f.preparador||"—")+'<div class="cd-sub">'+esc(f.preparacion)+'</div></td>'+
   '<td><span class="cd-chip '+claseControl[f.control]+'">'+esc(f.control)+'</span>'+(f.diferencias?'<div class="cd-sub">'+f.diferencias+' artículo'+(f.diferencias===1?"":"s")+' con diferencia</div>':"")+(f.controlador?'<div class="cd-sub">'+esc(f.controlador)+'</div>':"")+'</td>'+
-  '<td>'+(f.impresa?'<span class="cd-si">Sí</span>':'<span class="cd-noimp">No</span>')+'</td></tr>').join("");
+  '<td>'+(f.impresa?'<span class="cd-si">Sí</span>':'<span class="cd-noimp">No</span>')+'</td></tr>').join("")+'</tbody></table>';
  const filasInc=r.incidencias.map(i=>'<tr><td><b>'+esc(i.codigo)+'</b></td><td>'+esc(i.tipo)+'</td><td>'+esc(i.producto)+'<div class="cd-sub">'+esc(i.sku)+'</div></td><td>'+esc(String(i.cantidad).replace(".",","))+" "+esc(i.unidad)+'</td><td>'+(i.revisada?'<span class="cd-si">Revisada</span>':'<span class="cd-noimp">Pendiente</span>')+'<div class="cd-sub">'+esc(i.anotadoPor)+" · "+esc(horaES(i.en))+'</div></td></tr>').join("");
- const lista=(filas,vacio,detalle=f=>f.aviso?' <span class="cd-aviso">('+esc(f.aviso)+')</span>':"")=>filas.length?'<ul class="cd-lista">'+filas.map(f=>'<li><b>'+esc(f.codigo)+'</b> · '+esc(f.repartidor||"Sin repartidor")+detalle(f)+'</li>').join("")+'</ul>':'<p class="cd-ok">✓ '+esc(vacio)+'</p>';
+ const lista=(filas,vacio,detalle=f=>f.aviso?' <span class="cd-aviso">('+esc(f.aviso)+')</span>':"")=>filas.length?'<ul class="cd-lista">'+filas.map(f=>'<li><b>'+esc(f.codigo)+'</b> · '+esc(f.repartidor||"Sin repartidor")+detalle(f)+(f.lacteos?" · lácteos":"")+'</li>').join("")+'</ul>':'<p class="cd-ok">✓ '+esc(vacio)+'</p>';
  const p=r.pendientes;
  return '<div class="cierre-dia">'+
   '<h2 class="cd-titulo">'+esc(tituloCierre(r))+'</h2>'+
   '<p class="cd-sub">Generado el '+esc(horaES(r.generado))+' · Incidencias anotadas desde las '+esc(horaES(r.desde))+'</p>'+
   (r.sinServidor?'<p class="cd-alerta">⚠ '+esc(r.sinServidor)+'</p>':"")+
   '<div class="cd-cajas">'+caja("Cargas",t.cargas)+caja("Controladas",t.controladas,"ok")+caja("A medias",t.aMedias,"medio")+caja("Sin empezar",t.sinEmpezar,"no")+caja("Sin imprimir",t.sinImprimir,t.sinImprimir?"no":"ok")+caja("Incidencias",t.incidencias,t.incidenciasPendientes?"dif":"")+'</div>'+
+  (tl.cargas?'<p class="cd-lacteos">'+esc(resumenLacteosTxt(tl))+'</p>':"")+
   '<h3>1 · Cargas del día ('+t.cargas+')</h3>'+
-  (r.cargas.length?'<table class="cd-tabla"><thead><tr><th>Carga</th><th>Preparó</th><th>Control</th><th>Impresa</th></tr></thead><tbody>'+filasCargas+'</tbody></table>':'<p class="cd-sub">No hay cargas para este día y destino.</p>')+
+  (r.cargas.length?tablaCargas(r.cargas):'<p class="cd-sub">No hay cargas para este día y destino.</p>')+
+  (tl.cargas?'<h3>Lácteos ('+tl.cargas+')</h3>'+tablaCargas(r.cargasLacteos):"")+
   '<h3>2 · Incidencias de recepción ('+t.incidencias+(t.incidenciasPendientes?' · '+t.incidenciasPendientes+' pendientes':"")+')</h3>'+
   (r.incidencias.length?'<table class="cd-tabla"><thead><tr><th>Carga</th><th>Tipo</th><th>Artículo</th><th>Cantidad</th><th>Estado</th></tr></thead><tbody>'+filasInc+'</tbody></table>':'<p class="cd-ok">✓ No se ha anotado ninguna incidencia en este turno.</p>')+
   '<h3>3 · Lo que falta</h3>'+
@@ -141,7 +153,7 @@ export function cierreHTML(r){
  '</div>';
 }
 
-export const CIERRE_CSS='.cierre-dia{font:14px/1.35 Arial,Helvetica,sans-serif;color:#14202c}.cierre-dia h3{margin:18px 0 6px;font-size:17px;border-bottom:2px solid #0B2647;padding-bottom:3px}.cierre-dia h4{margin:10px 0 4px;font-size:14px}.cd-titulo{margin:0 0 2px;font-size:20px}.cd-sub{color:#5a6875;font-size:12px}.cd-alerta{background:#fff4d6;border:1px solid #e0b44a;border-radius:8px;padding:6px 10px}.cd-cajas{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.cd-caja{flex:1;min-width:90px;border-radius:10px;padding:8px 10px;background:#f3f6fa;border:1px solid #dde5ee}.cd-caja strong{display:block;font-size:24px}.cd-caja.ok{background:#e3f4e8}.cd-caja.medio{background:#e8eefc}.cd-caja.no{background:#fdeceb}.cd-caja.dif{background:#fff4d6}.cd-tabla{width:100%;border-collapse:collapse;font-size:13px}.cd-tabla th,.cd-tabla td{border-bottom:1px solid #dde5ee;padding:5px 4px;text-align:left;vertical-align:top}.cd-tabla th{background:#f3f6fa}.cd-chip{display:inline-block;border-radius:999px;padding:2px 8px;font-weight:700;font-size:12px;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cd-chip.ok{background:#2e8b57}.cd-chip.dif{background:#c98a00}.cd-chip.medio{background:#2f7fd1}.cd-chip.no{background:#b3402f}.cd-si{color:#2e8b57;font-weight:700}.cd-noimp{color:#b3402f;font-weight:700}.cd-ok{color:#2e8b57}.cd-lista{margin:4px 0;padding-left:20px}.cd-aviso{color:#8a5a00}@media print{.cd-tabla tr{break-inside:avoid}.cierre-dia h3{break-after:avoid}}';
+export const CIERRE_CSS='.cierre-dia{font:14px/1.35 Arial,Helvetica,sans-serif;color:#14202c}.cierre-dia h3{margin:18px 0 6px;font-size:17px;border-bottom:2px solid #0B2647;padding-bottom:3px}.cierre-dia h4{margin:10px 0 4px;font-size:14px}.cd-titulo{margin:0 0 2px;font-size:20px}.cd-sub{color:#5a6875;font-size:12px}.cd-lacteos{background:#e8eefc;border-left:5px solid #0B2647;padding:6px 10px;font-weight:700}.cd-alerta{background:#fff4d6;border:1px solid #e0b44a;border-radius:8px;padding:6px 10px}.cd-cajas{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.cd-caja{flex:1;min-width:90px;border-radius:10px;padding:8px 10px;background:#f3f6fa;border:1px solid #dde5ee}.cd-caja strong{display:block;font-size:24px}.cd-caja.ok{background:#e3f4e8}.cd-caja.medio{background:#e8eefc}.cd-caja.no{background:#fdeceb}.cd-caja.dif{background:#fff4d6}.cd-tabla{width:100%;border-collapse:collapse;font-size:13px}.cd-tabla th,.cd-tabla td{border-bottom:1px solid #dde5ee;padding:5px 4px;text-align:left;vertical-align:top}.cd-tabla th{background:#f3f6fa}.cd-chip{display:inline-block;border-radius:999px;padding:2px 8px;font-weight:700;font-size:12px;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cd-chip.ok{background:#2e8b57}.cd-chip.dif{background:#c98a00}.cd-chip.medio{background:#2f7fd1}.cd-chip.no{background:#b3402f}.cd-si{color:#2e8b57;font-weight:700}.cd-noimp{color:#b3402f;font-weight:700}.cd-ok{color:#2e8b57}.cd-lista{margin:4px 0;padding-left:20px}.cd-aviso{color:#8a5a00}@media print{.cd-tabla tr{break-inside:avoid}.cierre-dia h3{break-after:avoid}}';
 
 // ---------- PDF (jsPDF) ----------
 export function cierrePDF(jsPDF,r){
@@ -159,6 +171,7 @@ export function cierrePDF(jsPDF,r){
  if(r.sinServidor)linea("Aviso: "+r.sinServidor,{size:9,color:[138,90,0]});
  y+=2;
  linea("Cargas: "+t.cargas+"   ·   Controladas: "+t.controladas+"   ·   A medias: "+t.aMedias+"   ·   Sin empezar: "+t.sinEmpezar+"   ·   Sin imprimir: "+t.sinImprimir+"   ·   Incidencias: "+t.incidencias,{bold:true});
+ if(r.totalesLacteos.cargas)linea(resumenLacteosTxt(r.totalesLacteos),{bold:true});
  const seccion=s=>{y+=3;salto(10);linea(s,{size:12,bold:true,color:[11,38,71]});doc.setDrawColor(11,38,71);doc.line(M,y-3,W-M,y-3);y+=1;};
  const tabla=(cols,filas)=>{
   const fila=(vals,bold)=>{
@@ -173,16 +186,18 @@ export function cierrePDF(jsPDF,r){
   for(const f of filas)fila(f,false);
  };
  seccion("1 · Cargas del día ("+t.cargas+")");
- if(r.cargas.length)tabla([{t:"Carga",w:30},{t:"Repartidor · matrícula",w:52},{t:"Preparó",w:40},{t:"Control",w:46},{t:"Impresa",w:18}],
-  r.cargas.map(f=>[f.codigo,(f.repartidor||"—")+(f.matricula?" · "+f.matricula:""),(f.preparador||"—")+" ("+f.preparacion+")",f.control+(f.diferencias?" · "+f.diferencias+" dif.":""),f.impresa?"Sí":"No"]));
+ const tablaCargas=cs=>tabla([{t:"Carga",w:30},{t:"Repartidor · matrícula",w:52},{t:"Preparó",w:40},{t:"Control",w:46},{t:"Impresa",w:18}],
+  cs.map(f=>[f.codigo,(f.repartidor||"—")+(f.matricula?" · "+f.matricula:""),(f.preparador||"—")+" ("+f.preparacion+")",f.control+(f.diferencias?" · "+f.diferencias+" dif.":""),f.impresa?"Sí":"No"]));
+ if(r.cargas.length)tablaCargas(r.cargas);
  else linea("No hay cargas para este día y destino.");
+ if(r.cargasLacteos.length){seccion("Lácteos ("+r.cargasLacteos.length+")");tablaCargas(r.cargasLacteos);}
  seccion("2 · Incidencias de recepción ("+t.incidencias+(t.incidenciasPendientes?" · "+t.incidenciasPendientes+" pendientes":"")+")");
  if(r.incidencias.length)tabla([{t:"Carga",w:28},{t:"Tipo",w:22},{t:"Artículo",w:70},{t:"Cantidad",w:22},{t:"Estado",w:44}],
   r.incidencias.map(i=>[i.codigo,i.tipo,i.producto,String(i.cantidad).replace(".",",")+" "+i.unidad,(i.revisada?"Revisada":"Pendiente")+" · "+i.anotadoPor]));
  else linea("No se ha anotado ninguna incidencia en este turno.");
  seccion("3 · Lo que falta");
  const p=r.pendientes;
- const lista=(titulo,filas,vacio)=>{linea(titulo+" ("+filas.length+")",{bold:true});if(!filas.length)linea(vacio,{color:[46,139,87]});for(const f of filas)linea("• "+f.codigo+" · "+(f.repartidor||"Sin repartidor")+(f.aviso?" ("+f.aviso+")":""),{x:M+3});y+=1;};
+ const lista=(titulo,filas,vacio)=>{linea(titulo+" ("+filas.length+")",{bold:true});if(!filas.length)linea(vacio,{color:[46,139,87]});for(const f of filas)linea("• "+f.codigo+" · "+(f.repartidor||"Sin repartidor")+(f.aviso?" ("+f.aviso+")":"")+(f.lacteos?" · lácteos":""),{x:M+3});y+=1;};
  lista("Sin controlar",p.sinControlar,"Todas las cargas están controladas.");
  lista("Sin imprimir",p.sinImprimir,"Todas las cargas están impresas.");
  if(p.faltanMeter)lista("Faltan por meter en VISURA (Excel "+p.excel+")",p.faltanMeter,"Están todas las del Excel.");
@@ -199,14 +214,15 @@ export async function leerDatosCierre(client,{almacen,codigos,desde}){
  const lista=[...new Set((codigos||[]).filter(c=>CODE.test(c)))];
  const vacio={data:[],error:null};
  const porCodigos=(tabla,campos)=>lista.length?client.from(tabla).select(campos).eq("almacen",almacen).in("codigo",lista).limit(5000):Promise.resolve(vacio);
- const [cargas,cierres,lineas,incidencias,impresiones]=await Promise.all([
+ const [cargas,cierres,lineas,incidencias,impresiones,lacteas]=await Promise.all([
   porCodigos("visura_p3_cargas","codigo,estado,operario_nombre,cierre_tipo,inicio,fin,actualizado_en"),
   porCodigos("visura_p3_verif_cierres","codigo,incidencias_aceptadas,actor_nombre,en"),
   porCodigos("visura_p3_verif_lineas","codigo,estado"),
   client.from("visura_inc_incidencias").select("codigo,tipo,producto_sku,producto_descripcion,cantidad,unidad,anotado_nombre,anotado_en,estado").eq("almacen",almacen).gte("anotado_en",desde).order("anotado_en",{ascending:false}).limit(500),
   porCodigos("visura_p3_impresiones","codigo,veces,ultima_en"),
+  leerCodigosLacteos(client,{almacen,codigos:lista}),
  ]);
  for(const r of [cargas,cierres,lineas,incidencias,impresiones])if(r.error)throw r.error;
- return {cargas:cargas.data||[],cierres:cierres.data||[],lineas:lineas.data||[],incidencias:incidencias.data||[],
+ return {cargas:cargas.data||[],cierres:cierres.data||[],lineas:lineas.data||[],lacteas,incidencias:incidencias.data||[],
   impresas:new Map((impresiones.data||[]).map(i=>[i.codigo,i]))};
 }
