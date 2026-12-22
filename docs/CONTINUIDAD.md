@@ -1020,3 +1020,7 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 - Las observaciones salen en una franja a todo el ancho, bajo repartidor/matrícula y destino, en todas las hojas de la carga (`src/cabecera-impresion.mjs`). Jose eligió esta colocación sobre una muestra. El ERP las limita a 30 caracteres: caben en una línea.
 - Con franja, la hoja original baja 23 mm y mide como mucho 246 mm; sin observaciones queda como antes (10 y 259 mm). Las hojas por cliente usan las del servidor si las hay.
 - La letra de repartidor y matrícula se ajusta al hueco: antes, con nombres largos sin apodo, se cortaba la matrícula. Sin cambios en el servidor.
+
+### 2026-12-22 — 0.3.131: elegir operario en «Carga controlada» en bloque
+- Si alguna de las cargas marcadas no tiene operario, se abre una ventana para elegirlo (o seguir sin él, o cancelar). Se aplica solo a las que no lo tienen; las demás conservan el suyo.
+- Con operario se usa `cerrarHecha` (exige conexión, sin hora de inicio inventada). Los fallos se avisan por carga. Sin cambios en el servidor.

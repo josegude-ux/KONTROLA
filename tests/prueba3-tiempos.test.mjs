@@ -67,20 +67,50 @@ test("PRUEBA_3: reintentos de cola conservan el mismo UUID de operación",async(
    "El reenvío debe usar los argumentos persistidos");
 });
 
-test("PRUEBA_3: «Carga controlada» en bloque, una sola confirmación y sin repetir finalizadas",async()=>{
- const calls=[],textos=[];
- const estados={"LP26-000001":"En preparación","LP26-000002":"Sin iniciar","LP26-000003":"Finalizada"};
- const fn=new Function("status","confirm","command","notice","alert",
-   section("async function controlledMany(list){","function remoteOpen(r){")+"return controlledMany;"
- )(r=>estados[r.id],t=>{textos.push(t);return true;},async(r,tipo)=>{calls.push([r.id,tipo]);return true;},()=>{},()=>{});
- const res=await fn([{id:"LP26-000001"},{id:"LP26-000002"},{id:"LP26-000003"}]);
- assert.equal(textos.length,1,"Una sola confirmación para todo el bloque");
- assert.match(textos[0],/2 cargas/);
- assert.match(textos[0],/1 no tiene la preparación iniciada/);
- assert.deepEqual(calls,[["LP26-000001","controlada"],["LP26-000002","controlada"]]);
- assert.deepEqual(res,{ok:2,total:2});
- const cancel=new Function("status","confirm","command","notice","alert",
-   section("async function controlledMany(list){","function remoteOpen(r){")+"return controlledMany;"
- )(r=>estados[r.id],()=>false,async()=>{throw Error("no debe llamar");},()=>{},()=>{});
- assert.deepEqual(await cancel([{id:"LP26-000001"}]),{ok:0,total:0},"Cancelar no cambia nada");
+function bloque({estados={},filas={},eleccion,confirma=true,online=true,cierre=async()=>({ok:true})}){
+ const log={textos:[],alertas:[],calls:[],preguntas:[],refrescos:0};
+ const fn=new Function("status","rowOf","confirm","command","alert","navigator","elegirOperarioBloque","cerrarHecha","actualizarAhora",
+   section("async function controlledMany(list){","// 0.3.120: asignación dictada.")+"return controlledMany;"
+ )(r=>estados[r.id]||"Sin iniciar",r=>filas[r.id],t=>{log.textos.push(t);return confirma;},
+   async(r,tipo)=>{log.calls.push([r.id,tipo]);return true;},t=>log.alertas.push(t),{onLine:online},
+   async(sin,con)=>{log.preguntas.push([sin.map(r=>r.id),con.map(r=>r.id)]);return eleccion;},
+   async(r,op)=>{log.calls.push([r.id,"hecha",op]);return cierre(r);},async()=>{log.refrescos++;return true;});
+ return {fn,log};
+}
+const A={id:"LP26-000001"},B={id:"LP26-000002"},C={id:"LP26-000003"};
+const estadosBloque={[A.id]:"En preparación",[B.id]:"Sin iniciar",[C.id]:"Finalizada"};
+const filasBloque={[A.id]:{operario_nombre:"ANA"}};
+
+test("PRUEBA_3: «Carga controlada» en bloque pone el operario elegido solo a las que no tienen",async()=>{
+ const {fn,log}=bloque({estados:estadosBloque,filas:filasBloque,eleccion:{operario:"op-b"}});
+ assert.deepEqual(await fn([A,B,C]),{ok:2,total:2,avisos:[]});
+ assert.deepEqual(log.preguntas,[[[B.id],[A.id]]],"Una sola pregunta, sin las finalizadas");
+ assert.equal(log.textos.length,0,"La ventana de operario ya es la confirmación");
+ assert.deepEqual(log.calls,[[A.id,"controlada"],[B.id,"hecha","op-b"]]);
+ assert.equal(log.refrescos,1);
+});
+
+test("PRUEBA_3: en bloque se puede seguir sin operario o cancelar sin cambiar nada",async()=>{
+ const sin=bloque({estados:estadosBloque,filas:filasBloque,eleccion:{operario:null}});
+ assert.deepEqual(await sin.fn([A,B]),{ok:2,total:2,avisos:[]});
+ assert.deepEqual(sin.log.calls,[[A.id,"controlada"],[B.id,"controlada"]]);
+ const cancelar=bloque({estados:estadosBloque,filas:filasBloque,eleccion:null});
+ assert.deepEqual(await cancelar.fn([A,B]),{ok:0,total:0,avisos:[]});
+ assert.deepEqual(cancelar.log.calls,[]);
+});
+
+test("PRUEBA_3: en bloque, si todas tienen operario basta una confirmación",async()=>{
+ const {fn,log}=bloque({estados:estadosBloque,filas:filasBloque});
+ assert.deepEqual(await fn([A]),{ok:1,total:1,avisos:[]});
+ assert.equal(log.preguntas.length,0);assert.match(log.textos[0],/1 carga/);
+ const no=bloque({estados:estadosBloque,filas:filasBloque,confirma:false});
+ assert.deepEqual(await no.fn([A]),{ok:0,total:0,avisos:[]});assert.deepEqual(no.log.calls,[]);
+});
+
+test("PRUEBA_3: en bloque con operario, sin conexión no cambia nada y un fallo se avisa con su carga",async()=>{
+ const off=bloque({eleccion:{operario:"op-b"},online:false});
+ assert.deepEqual(await off.fn([B]),{ok:0,total:0,avisos:[]});
+ assert.equal(off.log.alertas.length,1);assert.deepEqual(off.log.calls,[]);
+ const falla=bloque({eleccion:{operario:"op-b"},cierre:async r=>r.id===B.id?{ok:false,motivo:"Otro aparato acaba de ponerle otro operario."}:{ok:true}});
+ assert.deepEqual(await falla.fn([B,C]),{ok:1,total:2,avisos:[B.id+": Otro aparato acaba de ponerle otro operario."]});
 });
