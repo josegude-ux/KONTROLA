@@ -1440,3 +1440,6 @@ body.auth-checking #loginView h1,body.auth-checking #loginView .muted,body.auth-
 #controlChecklistView .cc-article-search{position:relative}
 #controlChecklistView .cc-article-search .cc-toast,#controlChecklistView .cc-mode-single .cc-article-search .cc-toast{position:absolute;inset:2px 0 4px;left:0;right:0;bottom:4px;top:2px;width:auto;max-width:none;margin:0;min-height:0;z-index:5;box-shadow:0 4px 12px #0b264733}
 #controlChecklistView .cc-article-search .cc-toast button{min-height:0;height:calc(100% - 6px)}
+.lacteos-vistas{margin:12px 0}.lacteos-vistas button[aria-pressed="true"]{background:#0B2647;color:#fff;border-color:#0B2647}
+#lacteosSalida{margin-top:12px;background:#fff;border-radius:10px;padding:10px}#lacteosSalida:empty{display:none}
+#lacteosAgrupar{min-height:48px;width:100%;padding:0 12px;border:1px solid #c9d5e2;border-radius:12px;background:#fff;font:inherit}

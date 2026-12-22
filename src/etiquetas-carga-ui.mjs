@@ -1,6 +1,6 @@
 // Pantalla «Etiquetas de carga»: se eligen una o varias hojas de carga en PDF
 // y se descarga un PDF con las etiquetas (2 por folio, sin repetir clientes).
-// No escribe en el servidor ni guarda nada en el aparato.
+// Las etiquetas no se guardan; las hojas leídas se pasan a los informes de yogures y leche (alLeer/alTerminar).
 import {extraerCabeceras,quitarDuplicados,generarPdfEtiquetas,nombreArchivoEtiquetas,htmlEtiquetas,extraerLineasKg,resumenKilos,htmlListadoKilos,generarPdfListadoKilos} from "./etiquetas-carga.mjs";
 
 let pdfjsPromise;
@@ -31,10 +31,10 @@ export async function leerPaginasPdf(file){
 
 // iPhone/iPad con la app instalada puede ignorar window.print(): allí se comparte el PDF
 // y en el menú de compartir se elige «Imprimir».
-const esIosInstalada=()=>/iPhone|iPad|iPod/i.test(navigator.userAgent||"")&&
+export const esIosInstalada=()=>/iPhone|iPad|iPod/i.test(navigator.userAgent||"")&&
   (navigator.standalone===true||window.matchMedia?.("(display-mode: standalone)")?.matches===true);
 
-async function imprimirEnMarco(html,{ajustar=true}={}){
+export async function imprimirEnMarco(html,{ajustar=true}={}){
   document.getElementById("etiquetasPrintFrame")?.remove();
   const frame=document.createElement("iframe");
   frame.id="etiquetasPrintFrame";frame.title="Etiquetas para imprimir";frame.setAttribute("aria-hidden","true");
@@ -51,7 +51,7 @@ async function imprimirEnMarco(html,{ajustar=true}={}){
   win.focus();win.print();
 }
 
-export function mountEtiquetasCarga({$}){
+export function mountEtiquetasCarga({$,alLeer=null,alTerminar=null}){
   const input=$("etiquetasArchivos"),estado=$("etiquetasEstado"),lista=$("etiquetasLista");
   const generar=$("etiquetasGenerar"),imprimir=$("etiquetasImprimir"),limpiarBtn=$("etiquetasLimpiar");
   const kilosBtn=$("etiquetasKilos"),kilosPdfBtn=$("etiquetasKilosPdf");
@@ -89,6 +89,7 @@ export function mountEtiquetasCarga({$}){
           const paginas=await leerPaginasPdf(file);
           const nuevas=extraerCabeceras(paginas,file.name);
           lineasKg.push(...extraerLineasKg(paginas,file.name));
+          alLeer?.(paginas,file.name);
           if(!nuevas.length)sinCabecera.push(file.name);
           cabeceras.push(...nuevas);
         }catch{fallidos.push(file.name);}
@@ -101,6 +102,7 @@ export function mountEtiquetasCarga({$}){
     if(sinCabecera.length)partes.push("sin clientes en: "+sinCabecera.join(", "));
     if(fallidos.length)partes.push("no se pudo leer: "+fallidos.join(", "));
     setEstado(partes.join(" · "),fallidos.length||sinCabecera.length?"error":"ok");
+    void alTerminar?.();
   });
 
   generar.addEventListener("click",async()=>{

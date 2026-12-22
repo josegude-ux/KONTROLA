@@ -1,6 +1,7 @@
 import {activarBorrarBusquedas} from "./borrar-busqueda.mjs";
 import {mountControlHorario} from "./control-horario/control-horario.mjs";
-import {mountEtiquetasCarga} from "./etiquetas-carga-ui.mjs";
+import {mountEtiquetasCarga,imprimirEnMarco,esIosInstalada} from "./etiquetas-carga-ui.mjs";
+import {mountInformeLacteos} from "./informe-lacteos-ui.mjs";
 import {fechaAlmacen} from "./business-date.mjs";
 import {fechaOperativa,fechaCargaAcreditada,fechaRecepcionAcreditada,verificablesHoy,sinFechaVerificables,pendientesRecepcion,resetJornada} from "./control-cargas-jornada.mjs";
 import {articulosDeCargas,buscarArticulosDeCargas,ubicacionesEnCargas,validarVistaPreviaMovimiento} from "./prepara-consulta.mjs";
@@ -713,8 +714,9 @@ $("preparacionMovimientos").addEventListener("click",()=>{
     if(articulosWarehouse!==selectedWarehouse)refrescarArticulosCargas();
   }
 });
-const etiquetasCarga=mountEtiquetasCarga({$});
-$("preparacionEtiquetas").addEventListener("click",()=>{if(switchView("preparacionEtiquetasView"))etiquetasCarga.reiniciar();});
+const informeLacteos=mountInformeLacteos({$,getClient:()=>client,imprimirHtml:imprimirEnMarco,esIosInstalada});
+const etiquetasCarga=mountEtiquetasCarga({$,alLeer:informeLacteos.leer,alTerminar:informeLacteos.guardar});
+$("preparacionEtiquetas").addEventListener("click",()=>{if(switchView("preparacionEtiquetasView")){etiquetasCarga.reiniciar();void informeLacteos.abrir();}});
 $("backFromPreparacionEtiquetas").addEventListener("click",()=>switchView("preparacionMenuView"));
 $("articulosBuscar").addEventListener("input",renderConsultaArticulos);
 $("articulosActualizar").addEventListener("click",()=>refrescarArticulosCargas());

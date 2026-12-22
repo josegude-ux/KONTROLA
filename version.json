@@ -1,4 +1,4 @@
 {
-  "version": "0.3.121",
-  "notes": "VISURA PREPARA 0.3.121: «Asignar por voz» entiende los números con puntos que escribe el iPhone («23.9.19») y no se queja si se repite una carga con el mismo operario."
+  "version": "0.3.122",
+  "notes": "VISURA PREPARA 0.3.122: informes de yogures y leche en Etiquetas de carga: resumen del día y evolución del trabajo."
 }
