@@ -29,10 +29,10 @@ test("PRUEBA_3 mantiene frío y separa persistencia por usuario",()=>{
  for(const k of ["control_cargas_originales_prueba_integrada_2","control_cargas_prueba_integrada_2","control_cargas_operarios_prueba_2"])
    assert.ok(source.includes(k+"'"+ "+VISURA_SCOPE"),k);
 });
-test("Versión 0.3.128 y módulo incluidos en GitHub Pages",()=>{
- assert.equal(JSON.parse(read("version.json")).version,"0.3.128");
- assert.equal(JSON.parse(read("package.json")).version,"0.3.128");
- assert.ok(read("src/config.mjs").includes('APP_VERSION="0.3.128"'));
+test("Versión 0.3.129 y módulo incluidos en GitHub Pages",()=>{
+ assert.equal(JSON.parse(read("version.json")).version,"0.3.129");
+ assert.equal(JSON.parse(read("package.json")).version,"0.3.129");
+ assert.ok(read("src/config.mjs").includes('APP_VERSION="0.3.129"'));
  assert.ok(read("sw.js").includes('"./control-cargas-prueba3.html"'));
  assert.ok(read(".github/workflows/pages.yml").includes("cp index.html styles.css manifest.webmanifest sw.js version.json control-cargas-prueba3.html dist/"));
 });
@@ -55,7 +55,7 @@ test("Frío del día se imprime aparte de la preparación (0.3.101)",()=>{
  assert.ok(source.includes('id="printCold"'),"botón Frío del día");
  assert.ok(source.includes("$('printCold').addEventListener('click',()=>generarConjunto('frio'));"));
  assert.ok(source.includes("if(soloFrio)plan={...plan,preparation:[]};else plan={...plan,reports:[]};"),"preparación sin frío y frío sin preparación");
- assert.ok(source.includes("function cargasFrioDelDia(){const ruta=$('dailyRoute').value;if(!ruta)return [];return dailyRows(loads,{day:$('dailyDate').value})"),"frío de todo el día y ruta, sin depender de la selección");
+ assert.ok(source.includes("function cargasDelDiaYRuta(){const ruta=$('dailyRoute').value;if(!ruta)return [];return dailyRows(loads,{day:$('dailyDate').value})"),"frío de todo el día y ruta, sin depender de la selección");
  assert.ok(source.includes("ultimasImpresas=plan.preparation.map(r=>r.id)"),"el frío no marca cargas como impresas");
 });
 test("Frío del día se actualiza con el servidor antes de imprimir (0.3.104)",()=>{

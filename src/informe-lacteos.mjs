@@ -3,7 +3,7 @@
 // Aquí solo se leen páginas, se calculan totales y se pintan las hojas; el guardado está en
 // informe-lacteos-ui.mjs. Lo que pone la hoja es lo que se prepara (Jose, 22/12).
 // Las devoluciones no cuentan, como los envases en las otras cargas: son cosa del repartidor.
-import {extraerCabeceras} from "./etiquetas-carga.mjs";
+import {extraerCabeceras,formatearRuta} from "./etiquetas-carga.mjs";
 
 const limpiar=t=>String(t??"").replace(/\s+/g," ").trim();
 const num=v=>{const n=Number(v);return Number.isFinite(n)?n:0;};
@@ -146,18 +146,26 @@ export function soloPreparacion(hoja){
 }
 // ¿Es una hoja de la preparación de yogures y leche? Jose sube los PDF mezclados (22/12) y muchas
 // cargas normales llevan algo de leche. La decide el repartidor: los lácteos los llevan solo estos
-// cuatro (Jose, 22/12), tanto en hojas por cliente como en hojas conjuntas de clientes pequeños.
+// cinco (Jose, 22/12), tanto en hojas por cliente como en hojas conjuntas de clientes pequeños.
 // Ojo: «CF102» y parecidos son repartidores de cargas normales.
 //  · "si": repartidor de lácteos y algún lácteo que preparar.
 //  · "duda": repartidor de lácteos sin lácteos, otro repartidor FC con lácteos, o cualquier otro
 //    con mayoría de lácteos y yogur. Se avisa en pantalla, nunca se descarta en silencio.
 //  · "no": lo demás.
-const RUTAS_LACTEOS=new Set(["FC 121","FC 126","FC 141","FC 146"]);
+const RUTAS_LACTEOS=new Set(["FC 121","FC 126","FC 127","FC 141","FC 146"]);
 export function clasificarHoja(hoja){
   const l=soloPreparacion(hoja).lineas,lacteas=l.filter(x=>x.f!=="otros").length;
   if(RUTAS_LACTEOS.has(hoja.ruta))return lacteas?"si":l.length||hoja.problemas?.length?"duda":"no";
   if(lacteas&&/^FC\b/.test(hoja.ruta))return "duda";
   return lacteas*2>l.length&&l.some(x=>x.f==="yogur")?"duda":"no";
+}
+// ¿Es una carga de lácteos del panel? No entran en «Frío del día» (Jose, 22/12). Lo es si la lleva un
+// repartidor de lácteos con algún lácteo, o si más de la mitad de sus referencias lo son: las cargas
+// guardadas antes de la 0.3.129 no tienen el código del repartidor. Una carga normal con algo de queso
+// o mantequilla sigue contando.
+export function esCargaDeLacteos(carga){
+  const l=(carga?.products||[]).filter(p=>num(p.qty)>0),lacteas=l.filter(p=>familiaDe(p.description)!=="otros").length;
+  return lacteas>0&&(RUTAS_LACTEOS.has(formatearRuta(carga.repartidorCodigo))||lacteas*2>l.length);
 }
 export const esLactea=hoja=>(hoja?.lineas||[]).some(l=>l.f!=="otros");
 

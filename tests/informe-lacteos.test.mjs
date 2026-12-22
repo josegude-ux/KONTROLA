@@ -125,9 +125,9 @@ const conjunta=(rep,visitas,filas=[...linea(210,"L03-P01","PRD0017600","LECHE FI
   {text:"Carga: Preventa, LP26-96000",x:23,y:94},{text:"Fecha carga: 16/12/26",x:200,y:94},{text:"15/12/2026 20:32",x:753,y:32},...cols(179),...filas]});
 test("PDF mezclados: la decide el repartidor, en hojas por cliente y conjuntas",()=>{
   const t=(...p)=>clasificarHoja(extraerHojas(p)[0]);
-  for(const rep of ["FC121","FC126","FC141","FC146"]){assert.equal(t(A({rep})),"si");assert.equal(t(conjunta(rep,3)),"si");}
+  for(const rep of ["FC121","FC126","FC127","FC141","FC146"]){assert.equal(t(A({rep})),"si");assert.equal(t(conjunta(rep,3)),"si");}
   assert.equal(t(normal),"no");assert.equal(t(conjunta("CC100",3)),"no");
-  // Nada raro se descarta en silencio: otro FC, un repartidor normal con yogures, o uno de los cuatro sin lácteos.
+  // Nada raro se descarta en silencio: otro FC, un repartidor normal con yogures, o uno de los cinco sin lácteos.
   assert.equal(t(conjunta("FC150",3)),"duda");assert.equal(t(A({rep:"CF102"})),"duda");
   assert.equal(t(conjunta("FC126",1,[...linea(210,"A01","PRD0000011","CERVEZA FICTICIA","5","CAJA"),...total(300,"5")])),"duda");
 });

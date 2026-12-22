@@ -1010,3 +1010,8 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 
 ### 2026-12-22 — 0.3.128: buscar cargas por observaciones
 - «Buscar carga» del panel busca también en las observaciones, sin distinguir mayúsculas ni tildes (`coincideBusquedaCarga`). Para las cargas compartidas que aún no están en el aparato se leen de `visura_p3_cabeceras` (solo lectura, últimos 14 días) y se muestran en su tarjeta. Respeta los filtros de fecha y ruta. Sin cambios en el servidor.
+
+### 2026-12-22 — 0.3.129: lácteos fuera de «Frío del día»
+- Las cargas de lácteos no entran en «Frío del día» (contador, fichas y listado FRÍO); el aviso dice cuáles quedan fuera. `esCargaDeLacteos`: repartidor de lácteos con algún lácteo, o más de la mitad de las referencias. Una carga normal con algo de queso o mantequilla sigue contando.
+- Al leer el PDF se guarda `repartidorCodigo` (antes se perdía). FC127 se añade a los repartidores de lácteos, también para los informes.
+- La marca FRÍO de la hoja de reparto no cambia. Sin cambios en el servidor.

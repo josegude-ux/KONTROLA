@@ -474,6 +474,7 @@ import {normalizeP3Remote,remoteP3Filtered,countRemoteUndated,operatingP3Route,m
 import {crearAdaptadorLocalDescarte,resolverConServidor} from "./src/control-cargas-descarte-adapter.mjs";
 import {leerObservacionesCabecera} from "./src/core.mjs";
 import {esHojaPorCliente,leerHojaPorCliente,mismaMercancia,recortesPorCliente} from "./src/hoja-por-cliente.mjs";
+import {esCargaDeLacteos} from "./src/informe-lacteos.mjs";
 import {apodoRepartidor,apodosEquipo} from "./src/apodos-repartidores.mjs";
 import {crearAlmacenCargas} from "./src/almacen-cargas.mjs";
 import {bultosDe,ordenPorBultos,ordenPorNumeroCarga} from "./src/orden-bultos.mjs";
@@ -875,7 +876,7 @@ function coldLoad(pages, fileName){
  const date=data.date?.replace(/\/(\d{2})$/,'/20$1')||'';
  if(!date)throw new Error(fileName+': no se reconoce la fecha de carga.');
  const crew=String(data.driver||'').split(/[;,]/).map(value=>value.replace(/^\s*[A-Z]{1,3}\d{2,4}\s+/,'').trim()).filter(Boolean);
- return {...data,driver:crew[0]||'',companion:crew.slice(1).join(' / '),date,truck,destination,observations:leerObservacionesCabecera(pages),hasCor,source:fileName,cold:data.products.filter(p=>p.location==='ZFRIO'&&p.qty>0),barrels:data.products.filter(p=>p.unit==='BARRIL'&&p.qty>0&&p.location!=='ZFRIO')};
+ return {...data,repartidorCodigo:String(data.driver||'').match(/^\s*([A-Z]{1,3}\d{1,4})\b/)?.[1]||'',driver:crew[0]||'',companion:crew.slice(1).join(' / '),date,truck,destination,observations:leerObservacionesCabecera(pages),hasCor,source:fileName,cold:data.products.filter(p=>p.location==='ZFRIO'&&p.qty>0),barrels:data.products.filter(p=>p.unit==='BARRIL'&&p.qty>0&&p.location!=='ZFRIO')};
 }
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function reportHTML(loads,destination,date){
@@ -1094,7 +1095,10 @@ function syncSelectionUI(){
 // 21/12/2026 (0.3.119): el listado FRÍO lleva siempre todas las cargas del día y la ruta. Las fichas de repartidor
 // (una hoja por carga) salen solo de las cargas marcadas si «Sin imprimir» está encendido y hay alguna marcada,
 // para no repetir las que ya se imprimieron. Sin ese filtro, o sin nada marcado, salen todas.
-function cargasFrioDelDia(){const ruta=$('dailyRoute').value;if(!ruta)return [];return dailyRows(loads,{day:$('dailyDate').value}).filter(r=>matchesOperatingP3Route(r,ruta)).sort(ordenPorNumeroCarga);}
+// 22/12/2026 (0.3.129): las cargas de lácteos no cuentan en el frío del día (ni fichas ni listado FRÍO).
+function cargasFrioDelDia(){return cargasDelDiaYRuta().filter(r=>!esCargaDeLacteos(r));}
+function lacteosFueraDelFrio(){return cargasDelDiaYRuta().filter(r=>r.cold?.length&&esCargaDeLacteos(r));}
+function cargasDelDiaYRuta(){const ruta=$('dailyRoute').value;if(!ruta)return [];return dailyRows(loads,{day:$('dailyDate').value}).filter(r=>matchesOperatingP3Route(r,ruta)).sort(ordenPorNumeroCarga);}
 function frioSoloMarcadas(todas){return soloSinImprimir&&todas.some(r=>selectedIds.has(r.id));}
 function fichasFrioDe(todas){return frioSoloMarcadas(todas)?todas.filter(r=>selectedIds.has(r.id)):todas;}
 function activeDailyFilters(){return {day:$('dailyDate').value,operator:$('dailyOperator').value,route:$('dailyRoute').value,plate:$('dailyPlate').value}}
@@ -1635,7 +1639,7 @@ async function generarConjunto(modo){
  const avisosImportacion=soloFrio?[]:lastImportErrors.slice(); // Se imprime igualmente y se deja constancia en el listado.
  // 0.3.104: antes del frío se actualiza con el servidor, para que entren las cargas metidas desde otros aparatos.
  if(soloFrio&&!await actualizarAntesDelFrio())return;
- let plan;
+ let plan;const fueraLacteos=soloFrio?lacteosFueraDelFrio():[];
  // Preparación: solo las cargas marcadas y visibles. Frío: todas las del día y la ruta.
  try{plan=planCombined(soloFrio?cargasFrioDelDia():cargasImprimibles(),{soloFrio})}catch(e){alert(e.message);return;}
  if(soloFrio)plan={...plan,preparation:[]};else plan={...plan,reports:[]};
@@ -1684,7 +1688,7 @@ async function generarConjunto(modo){
   if(soloFrio&&!target.children.length)throw new Error('Las cargas de este día no llevan frío.');
   $('printContents').textContent=(soloFrio?'Frío del día · ':plan.preparation.length+' cargas de preparación · ')+plan.reports.map(r=>'FRÍO '+r.destination+': '+r.loads.reduce((n,l)=>n+l.cold.length,0)+' líneas'+(r.destination==='FERROL'?' + '+r.loads.reduce((n,l)=>n+l.barrels.length,0)+' líneas de barriles':'')+' ('+r.date+')').join(' · ');
   $('printReport').textContent='Imprimir / Guardar TODO en PDF';$('printReport').disabled=false;
-  notify(soloFrio?'Frío preparado: '+ultimasFichas.length+' fichas de repartidor y '+plan.reports.length+' listados de frío.':'Conjunto preparado: '+plan.preparation.length+' cargas con mercancía COR_01_COR. El frío se imprime aparte con «Frío del día».'+(plan.withoutCor.length?' Sin mercancía de Coruña: '+plan.withoutCor.map(r=>r.id).join(', ')+'.':''),'ok');
+  notify(soloFrio?'Frío preparado: '+ultimasFichas.length+' fichas de repartidor y '+plan.reports.length+' listados de frío.'+(fueraLacteos.length?' Lácteos, fuera del frío: '+fueraLacteos.map(r=>r.id).join(', ')+'.':''):'Conjunto preparado: '+plan.preparation.length+' cargas con mercancía COR_01_COR. El frío se imprime aparte con «Frío del día».'+(plan.withoutCor.length?' Sin mercancía de Coruña: '+plan.withoutCor.map(r=>r.id).join(', ')+'.':''),'ok');
  }catch(e){ultimasImpresas=[];fichasMarcadasImpresas=[];limpiarVista(target);$('reportPaper').replaceChildren();$('reportScreen').classList.remove('show','batch-mode');reportMode='single';alert('No se ha generado el conjunto: '+e.message);}
  finally{generating=false;syncSelectionUI();$('printReport').disabled=false;}
 }
