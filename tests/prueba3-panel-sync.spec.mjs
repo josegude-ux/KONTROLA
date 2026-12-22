@@ -7,6 +7,10 @@ const scopeB='d'.repeat(24),keyB='control_cargas_prueba_integrada_2_visura_'+sco
 const urlB='/control-cargas-prueba3.html?visura_scope='+scopeB;
 const tiempos="export async function iniciarTiemposPrueba3(){return {remoteRows(){return []},status(r){return r.status==='Finalizada'?'Finalizada':r.status==='En preparación'?'En preparación':'Sin iniciar'},badge(r){return '<span>'+r.status+'</span>'},remoteCard(r){return '<div>'+r.codigo+'</div>'},syncCopies(){return Promise.resolve()},beforeOpen(r,open){open()}}}";
 
+// Las cargas de hace más de 3 días pasan al archivo del aparato (src/almacen-cargas.mjs).
+const archivadas=page=>page.evaluate(s=>import('/src/almacen-cargas.mjs').then(m=>m.cargasArchivadas(s)),'_visura_'+scopeB);
+// Todas las del aparato: a mano + archivo.
+const guardadas=async page=>(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'[]'),keyB)).concat(await archivadas(page));
 async function pdfCarga(codigo){
  const pdf=await PDFDocument.create();
  const font=await pdf.embedFont(StandardFonts.Helvetica);
@@ -55,8 +59,8 @@ test('Dispositivo B recibe la carga publicada con su PDF, sin duplicar ni escrib
  const hoy=new Date().toISOString().slice(0,10);
  const filas=[{codigo:'LP26-91004',fecha:hoy,documento_ruta:ruta,documento_hash:hash,archivado:false,almacen:'COR_01_COR'}];
  await abrir(page,filas,{[ruta]:bytes.toString('base64')});
- await expect.poll(()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'[]').length,keyB),{timeout:15000}).toBe(1);
- const loads=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),keyB);
+ await expect.poll(()=>guardadas(page).then(l=>l.length),{timeout:15000}).toBe(1);
+ const loads=await guardadas(page);
  expect(loads[0].id).toBe('LP26-91004');
  expect(loads[0].pdfHash).toBe(hash);
  expect(loads[0].origen).toBe('servidor');
@@ -68,7 +72,7 @@ test('Dispositivo B recibe la carga publicada con su PDF, sin duplicar ni escrib
  // Segunda ronda al volver a la app: no duplica ni vuelve a descargar.
  await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
  await page.waitForTimeout(1500);
- expect(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).length,keyB)).toBe(1);
+ expect((await guardadas(page)).length).toBe(1);
  const srv=await page.evaluate(()=>window.__srv);
  expect(srv.descargas).toEqual([ruta]);
  expect(srv.escrituras).toBe(0);
@@ -84,7 +88,7 @@ test('Una carga que ya existe en el dispositivo no se sustituye',async({page})=>
  await page.addInitScript(({k,v})=>{if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify([v]))},{k:keyB,v:propia});
  await abrir(page,[{codigo:'LP26-91005',fecha:hoy,documento_ruta:ruta,documento_hash:hash,archivado:false,almacen:'COR_01_COR'}],{[ruta]:bytes.toString('base64')});
  await page.waitForTimeout(3000);
- const loads=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),keyB);
+ const loads=await guardadas(page);
  expect(loads).toEqual([propia]);
  expect((await page.evaluate(()=>window.__srv)).descargas).toEqual([]);
 });
@@ -188,13 +192,13 @@ for(const [nombre,descartadas,preguntas] of [
  const bytes=await pdfCarga('LP26-91004'),hash=createHash('sha256').update(bytes).digest('hex');
  const ruta='documentos/LP26-91004/'+hash+'.pdf',hoy=new Date().toISOString().slice(0,10);
  await abrir(page,[{codigo:'LP26-91004',fecha:hoy,documento_ruta:ruta,documento_hash:hash,archivado:false,almacen:'COR_01_COR'}],{[ruta]:bytes.toString('base64')},{descartadas});
- await expect.poll(()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'[]').length,keyB),{timeout:15000}).toBe(1);
+ await expect.poll(()=>guardadas(page).then(l=>l.length),{timeout:15000}).toBe(1);
  const nueva=await pdfCarga('LP26-91005');
  await page.locator('#pdfs').setInputFiles([{name:'a.pdf',mimeType:'application/pdf',buffer:bytes},{name:'b.pdf',mimeType:'application/pdf',buffer:nueva}]);
- await expect.poll(()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)).length,keyB),{timeout:15000}).toBe(2);
+ await expect.poll(()=>guardadas(page).then(l=>l.length),{timeout:15000}).toBe(2);
  await expect(page.locator('#pdfs')).toBeEnabled();
  expect(dialogos.length).toBe(preguntas);
  if(preguntas)expect(dialogos[0]).toContain('LP26-91004 está descartada en el servidor');
- expect(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).map(r=>r.id).sort(),keyB)).toEqual(['LP26-91004','LP26-91005']);
+ expect((await guardadas(page)).map(r=>r.id).sort()).toEqual(['LP26-91004','LP26-91005']);
  expect(errores).toEqual([]);
 });

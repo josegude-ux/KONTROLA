@@ -367,9 +367,13 @@ export function crearSincronizacionPanel({getLoads,importar,notice=()=>{},render
    const {data,error}=await db.from("kontrola_cargas")
     .select("codigo,fecha,documento_ruta,documento_hash,archivado,almacen")
     .eq("almacen",almacen).eq("archivado",false).gte("fecha",desde)
-    .order("fecha",{ascending:false}).limit(200);
+    .order("fecha",{ascending:false}).limit(1000);
    if(error)throw error;
-   const pendientes=seleccionarCargasParaDescargar((data||[]).filter(r=>r.almacen===almacen),getLoads(),{normalizar,omitir});
+   const delAlmacen=(data||[]).filter(r=>r.almacen===almacen);
+   const pendientes=seleccionarCargasParaDescargar(delAlmacen,getLoads(),{normalizar,omitir});
+   // Las marcas de impresa van primero: si no, las cargas recién bajadas salen un rato como «Sin imprimir».
+   if(impresiones&&pendientes.length){try{if(await recibirImpresiones())render();}catch{/* se reintenta al final de la ronda */}}
+   let recibidas=0;
    for(const row of pendientes){
     if(detenido)break;
     const marca=row.codigo+"|"+row.documento_hash;
@@ -378,7 +382,7 @@ export function crearSincronizacionPanel({getLoads,importar,notice=()=>{},render
      if(e)throw e;
      const file=new File([blob],row.codigo+".pdf",{type:"application/pdf"});
      const r=await importar({file,codigo:row.codigo,hash:row.documento_hash});
-     if(r==="importada")res.importadas++;
+     if(r==="importada"){res.importadas++;if(++recibidas%5===0)notice("Recibiendo cargas del servidor… "+recibidas+" de "+pendientes.length+".");}
      else if(r==="ocupado")break;
      else {res.omitidas++;if(r!=="existe")omitir.add(marca);}
     }catch(err){res.errores.push(row.codigo+": "+String(err?.message||err));omitir.add(marca);}
@@ -391,6 +395,9 @@ export function crearSincronizacionPanel({getLoads,importar,notice=()=>{},render
    if(res.importadas||res.ajustesRecibidos||res.impresionesLeidas||res.observacionesLeidas)render();
    const texto=resumenRonda(res);
    if(texto)notice(texto,"ok");
+   // Si aún faltan cargas, la siguiente tanda va seguida: no se espera a la próxima ronda.
+   res.quedan=seleccionarCargasParaDescargar(delAlmacen,getLoads(),{normalizar,omitir}).length;
+   if(res.importadas&&res.quedan&&!detenido&&typeof window!=="undefined")setTimeout(lanzar,500);
    return res;
   }finally{ocupado=false;}
  }

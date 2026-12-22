@@ -342,7 +342,7 @@ test("0.3.90: permisos del panel: operario sin importar, imprimir en bloque, cop
 });
 
 test("0.3.91: en móvil los filtros del panel de cargas no se quedan fijos",()=>{
- assert.ok(read("control-cargas-prueba3.html").includes("@media(max-width:900px){.prep-tools{position:static}}"));
+ assert.ok(read("control-cargas-prueba3.html").includes("@media(max-width:900px){.prep-tools{position:static;z-index:auto}}"));
 });
 
 test("0.3.92: el rol operario se muestra como controlador",()=>{

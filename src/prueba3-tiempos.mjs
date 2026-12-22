@@ -32,6 +32,22 @@ async function dbAction(db,store,method,value){
   let result;request.onsuccess=()=>{result=request.result;};request.onerror=()=>reject(request.error);tx.oncomplete=()=>resolve(result);tx.onabort=()=>reject(tx.error);
  });
 }
+// En ordenador el panel va en un marco tan alto como toda la lista: un diálogo normal se centra en ese
+// marco, muy por debajo de lo que se ve. Se coloca en la parte del marco que está a la vista.
+export function zonaVisible(marco,altoVentana,altoMarco){
+ const arriba=Math.max(0,-marco.top),abajo=Math.min(altoMarco,altoVentana-marco.top);
+ return {arriba,alto:Math.max(0,abajo-arriba)};
+}
+function abrirALaVista(dlg){
+ let zona=null;
+ try{if(window.frameElement)zona=zonaVisible(window.frameElement.getBoundingClientRect(),window.parent.innerHeight,window.innerHeight);}catch{}
+ if(!zona||zona.alto<200){dlg.showModal();return;}
+ dlg.style.margin="0 auto";dlg.style.top=zona.arriba+12+"px";dlg.style.bottom="auto";
+ dlg.style.maxHeight=zona.alto-24+"px";dlg.style.overflow="auto";
+ const lista=dlg.querySelector(".p3-pick-list");if(lista)lista.style.maxHeight=Math.max(120,zona.alto-230)+"px";
+ dlg.showModal();
+ dlg.style.top=zona.arriba+Math.max(12,(zona.alto-dlg.offsetHeight)/2)+"px";
+}
 export async function iniciarTiemposPrueba3({scope,getLoads,render,openLocal,readOriginal,notice,enDiaEnCurso=null}){
  const client=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  const identity=await client.auth.getUser();
@@ -185,7 +201,7 @@ export async function iniciarTiemposPrueba3({scope,getLoads,render,openLocal,rea
    });list.append(add);
    dlg.querySelector(".p3-cancel").addEventListener("click",()=>{dlg.close();resolve(null);});
    dlg.addEventListener("close",()=>{dlg.remove();if(dialog===dlg)dialog=null;resolve(null);},{once:true});
-   document.body.append(dlg);dialog=dlg;dlg.showModal();
+   document.body.append(dlg);dialog=dlg;abrirALaVista(dlg);
   });
  }
  async function beforeOpen(r,open){

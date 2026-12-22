@@ -265,6 +265,8 @@ async function initialize(){
   }
   status("authMessage","Conectando con el servidor…");
   try{
+    // Antes de conectar: con el almacenamiento del aparato lleno, la sesión no se guarda.
+    await (await import("./almacen-cargas.mjs")).liberarEspacio().catch(()=>{});
     const {createClient}=await import("../vendor/supabase.mjs");
     client=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
     adminController=createAdminController({
@@ -917,7 +919,9 @@ async function openChecklist(){
   let fichaArticulo=null;
   if(client){const {crearFichaArticulo}=await import("./ficha-articulo.mjs");fichaArticulo=crearFichaArticulo({client});}
   if(user?.id!==accountId||$("controlChecklistView").hidden)return;
-  checklistUi=createChecklistUI($("controlChecklistRoot"),scope,localStorage,{incidencias,preparacion,iniciarEnPanel,verificacion,fichaArticulo,servidor,errores,elegirPreparador});
+  const archivadas=await (await import("./almacen-cargas.mjs")).cargasArchivadas(scope);
+  if(user?.id!==accountId||$("controlChecklistView").hidden)return;
+  checklistUi=createChecklistUI($("controlChecklistRoot"),scope,localStorage,{incidencias,preparacion,iniciarEnPanel,verificacion,fichaArticulo,servidor,errores,elegirPreparador,archivadas});
  }catch(error){global("No se pudo abrir la verificación: "+String(error?.message||error),"error");}
 }
 $("openReview").addEventListener("click",()=>{void openChecklist();});

@@ -995,5 +995,12 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 - Al subir hojas en el panel ya no se pregunta «Este dispositivo no tiene registro de descartes»: se consulta `visura_f3a_estados` (solo lectura) y se pide confirmación solo si la carga consta como `descartada`. Sin respuesta del servidor se importa y queda anotado en incidencias. Sin cambios en el servidor.
 - Hoy nadie puede descartar cargas desde la app: las RPC `visura_f3a_descartar_lote` y `visura_f3a_restaurar` no están habilitadas para usuarios y no hay botón.
 
+### 2026-12-22 — 0.3.126: almacenamiento lleno en iPhone y arreglos del panel
+- Causa: `localStorage` lleno (~5 MB de cargas). El SDK de Supabase, si no puede escribir, guarda la sesión solo en memoria: al pasar de la app al panel (otra página en iPhone) no había sesión, rol, descargas ni marcas de impresa, y las cargas nuevas no cabían.
+- `src/almacen-cargas.mjs`: las cargas de hace más de 3 días pasan a IndexedDB (`visura_cargas_archivo<ámbito>`); solo salen de `localStorage` cuando consta la escritura. `liberarEspacio()` se ejecuta en la app antes de crear el cliente. Control de Cargas lee también el archivo.
+- Sincronización: marcas de impresa antes que los PDF, tandas de 25 seguidas hasta terminar y límite de consulta 1000.
+- Pantalla: tarjeta a todo el ancho sin casilla de marcar; filtros sin `z-index` sobre la cabecera; «Todas», «Hoy» y «Todo el historial» apagan «Sin imprimir»; la lista de operarios se coloca en la zona visible del marco.
+- Sin cambios en el servidor. Reversión: antes de revertir hay que devolver el archivo a `localStorage` (las cargas antiguas no se verían con el código anterior).
+
 ### 2026-12-22 — 0.3.128: buscar cargas por observaciones
 - «Buscar carga» del panel busca también en las observaciones, sin distinguir mayúsculas ni tildes (`coincideBusquedaCarga`). Para las cargas compartidas que aún no están en el aparato se leen de `visura_p3_cabeceras` (solo lectura, últimos 14 días) y se muestran en su tarjeta. Respeta los filtros de fecha y ruta. Sin cambios en el servidor.
