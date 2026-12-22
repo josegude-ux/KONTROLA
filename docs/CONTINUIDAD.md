@@ -994,3 +994,9 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 ### 2026-12-22 — 0.3.125: descartes comprobados en el servidor
 - Al subir hojas en el panel ya no se pregunta «Este dispositivo no tiene registro de descartes»: se consulta `visura_f3a_estados` (solo lectura) y se pide confirmación solo si la carga consta como `descartada`. Sin respuesta del servidor se importa y queda anotado en incidencias. Sin cambios en el servidor.
 - Hoy nadie puede descartar cargas desde la app: las RPC `visura_f3a_descartar_lote` y `visura_f3a_restaurar` no están habilitadas para usuarios y no hay botón.
+
+### 2026-12-22 — 0.3.127: hojas de carga por cliente en el panel
+- El panel admite la «Hoja de carga agrupado por cliente» (`src/hoja-por-cliente.mjs`): se guarda como UNA carga, sumando cada referencia de todos los clientes; cada cliente se comprueba contra su «TOTAL:» y las devoluciones no cuentan. Al imprimir salen las hojas de cada cliente sin las firmas. Sin cambios en el servidor.
+- Si la carga ya está en el panel con el otro formato y la misma mercancía, se conserva la que estaba (operario, tiempos y verificación).
+- La hoja no indica almacén: las de camión FR (Ferrol) se rechazan con aviso, porque pueden mezclar COR_01 y COR_02.
+- No alimenta los informes de yogures y leche: esos siguen saliendo solo de «Etiquetas de carga».
