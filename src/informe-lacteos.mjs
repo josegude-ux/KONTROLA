@@ -74,9 +74,14 @@ export function extraerHojas(pages,origen=""){
       const nombre=limpiar(cab.cliente)||"Sin nombre",clave=cab.codigoCliente||nombre.toUpperCase();
       // La misma carga puede venir impresa dos veces en un PDF: son hojas distintas. Una sola
       // impresión puede cambiar de minuto entre páginas: hasta 2 minutos y cliente nuevo, es la misma.
-      hoja=hojas.find(h=>h.codigo===cab.carga&&(h.impresa===impresa||(minutos(h.impresa,impresa)<=2&&!h.bloques.some(x=>x.clave===clave))));
-      if(!hoja){hoja={codigo:cab.carga,fecha:"",ruta:cab.ruta,pesoKg:null,impresa,origen,bloques:[],problemas:[]};hojas.push(hoja);}
+      // Hoja por cliente o conjunta: son listados distintos y sus líneas no se mezclan.
+      const agrupada=cab.tipo==="cliente",vis=items.find(i=>/^N[ºo°]\s*visitas:/i.test(limpiar(i.text)));
+      // La cifra viene aparte, a la derecha de «Nº visitas:».
+      const visitas=vis&&limpiar([vis,...items.filter(i=>i!==vis&&Math.abs(i.y-vis.y)<=2&&i.x>vis.x).sort((x,y)=>x.x-y.x)].map(i=>i.text).join(" ")).match(/visitas:\s*(\d{1,3})\b/i);
+      hoja=hojas.find(h=>h.codigo===cab.carga&&h.agrupada===agrupada&&(h.impresa===impresa||(minutos(h.impresa,impresa)<=2&&!h.bloques.some(x=>x.clave===clave))));
+      if(!hoja){hoja={codigo:cab.carga,fecha:"",ruta:cab.ruta,pesoKg:null,impresa,agrupada,visitas:0,origen,bloques:[],problemas:[]};hojas.push(hoja);}
       if(impresa>hoja.impresa)hoja.impresa=impresa;
+      if(!agrupada&&visitas)hoja.visitas=Math.min(+visitas[1],300);
       if(f)hoja.fecha=fechaIso(f[1],f[2],f[3])||hoja.fecha;
       if(p&&numeroEs(p[1])!==null)hoja.pesoKg=numeroEs(p[1]);
       bloque={hoja,nombre,codigo:cab.codigoCliente||"",clave,lineas:[],total:null};
@@ -125,11 +130,34 @@ export function extraerHojas(pages,origen=""){
   });
 }
 
+// La hoja conjunta no dice los clientes, solo «Nº visitas»: se apuntan como clientes sin nombre
+// ({v:1}) para que las entregas salgan bien en los dos informes.
+export function conVisitas(hoja){
+  const clientes=[...hoja.clientes];
+  while(clientes.length<(hoja.visitas||0))clientes.push({nombre:(clientes[0]?.nombre||"")+" · visita "+(clientes.length+1),codigo:"",v:1});
+  return {...hoja,clientes};
+}
 // Quita las devoluciones y los clientes que solo devuelven: no son trabajo de preparación.
 export function soloPreparacion(hoja){
   const sirven=(hoja.lineas||[]).filter(l=>num(l.q)>0),nuevo=new Map(),clientes=[];
   for(const l of sirven)if(!nuevo.has(l.c))nuevo.set(l.c,clientes.push((hoja.clientes||[])[l.c]||{nombre:"",codigo:""})-1);
+  if(sirven.length)clientes.push(...(hoja.clientes||[]).filter(c=>c.v));
   return {...hoja,clientes,lineas:sirven.map(l=>({...l,c:nuevo.get(l.c)}))};
+}
+// ¿Es una hoja de la preparación de yogures y leche? Jose sube los PDF mezclados (22/12) y muchas
+// cargas normales llevan algo de leche. La decide el repartidor: los lácteos los llevan solo estos
+// cuatro (Jose, 22/12), tanto en hojas por cliente como en hojas conjuntas de clientes pequeños.
+// Ojo: «CF102» y parecidos son repartidores de cargas normales.
+//  · "si": repartidor de lácteos y algún lácteo que preparar.
+//  · "duda": repartidor de lácteos sin lácteos, otro repartidor FC con lácteos, o cualquier otro
+//    con mayoría de lácteos y yogur. Se avisa en pantalla, nunca se descarta en silencio.
+//  · "no": lo demás.
+const RUTAS_LACTEOS=new Set(["FC 121","FC 126","FC 141","FC 146"]);
+export function clasificarHoja(hoja){
+  const l=soloPreparacion(hoja).lineas,lacteas=l.filter(x=>x.f!=="otros").length;
+  if(RUTAS_LACTEOS.has(hoja.ruta))return lacteas?"si":l.length||hoja.problemas?.length?"duda":"no";
+  if(lacteas&&/^FC\b/.test(hoja.ruta))return "duda";
+  return lacteas*2>l.length&&l.some(x=>x.f==="yogur")?"duda":"no";
 }
 export const esLactea=hoja=>(hoja?.lineas||[]).some(l=>l.f!=="otros");
 
@@ -140,7 +168,7 @@ export function elegirHojas(hojas){
   for(const h of hojas||[]){
     const v=mejor.get(h.codigo);
     if(!v||h.impresa>v.impresa){mejor.set(h.codigo,h);continue;}
-    if(h.impresa!==v.impresa)continue;
+    if(h.impresa!==v.impresa||h.agrupada!==v.agrupada)continue;
     const clave=c=>c.codigo||c.nombre.toUpperCase(),clientes=[...v.clientes],lineas=[...v.lineas];
     h.clientes.forEach((c,i)=>{
       if(clientes.some(x=>clave(x)===clave(c)))return;
