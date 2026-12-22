@@ -116,3 +116,24 @@ test('«Buscar carga» encuentra por observaciones en cargas del aparato y compa
  await page.locator('#loadSearch').fill('90008');
  await expect(cards).toHaveCount(1);
 });
+test('0.3.129: «Frío del día» sin las cargas de lácteos, en contador, fichas y listado',async({page})=>{
+ await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
+ await page.route('**/src/prueba3-tiempos.mjs',r=>r.fulfill({status:200,contentType:'text/javascript',body:"export async function iniciarTiemposPrueba3(){return {remoteRows(){return []},status(){return 'Sin iniciar'},badge(){return ''},remoteCard(){return ''}}}"}));
+ page.on('dialog',d=>d.accept());
+ const p=(sku,description,location='ZFRIO')=>({sku,description,location,qty:2,unit:'PACK'});
+ const carga=(id,driver,products)=>({id,driver,products,date:'23/12/2026',truck:'CR0001AAA',destination:'CORUÑA',plate:'0001AAA',weight:100,refs:products.length,hasCor:true,verified:true,warnings:[],status:'Pendiente',cold:products.filter(x=>x.location==='ZFRIO'),barrels:[]});
+ const cargas=[
+  carga('LP26-90011','REPARTIDOR NORMAL',[p('A','JAMON FICTICIO'),p('B','QUESO FICTICIO'),p('C','CERVEZA FICTICIA','A00-P01'),p('D','AGUA FICTICIA','A00-P02')]),
+  carga('LP26-90012','REPARTIDOR LACTEOS',[p('E','YOGUR FICTICIO'),p('F','NATA FICTICIA')])
+ ];
+ await page.addInitScript(({key,v})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(v))},{key,v:cargas});
+ await page.goto(url);
+ await page.locator('#dailyDate').fill('2026-12-23');await page.locator('#dailyRoute').selectOption('CORUÑA');
+ await expect(page.locator('#printCold')).toContainText('(1)');
+ await page.locator('#printCold').evaluate(b=>b.click()); // el botón solo se ve con sesión de supervisor
+ await expect(page.locator('#originalPages .frio-individual')).toHaveCount(1,{timeout:30000});
+ await expect(page.locator('#originalPages')).toContainText('QUESO FICTICIO');
+ await expect(page.locator('#originalPages')).toContainText('LP26-90011');
+ await expect(page.locator('#originalPages')).not.toContainText('LP26-90012');
+ await expect(page.locator('body')).toContainText('Lácteos, fuera del frío: LP26-90012.');
+});
