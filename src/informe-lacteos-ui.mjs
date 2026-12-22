@@ -1,7 +1,7 @@
 // Panel «Informes de yogures y leche» de la pantalla Etiquetas de carga.
 // Guarda en el servidor las hojas leídas (una por carga, vale la impresa más tarde) y muestra,
 // imprime o descarga el resumen del día y la evolución, iguales en todos los dispositivos.
-import {extraerHojas,elegirHojas,esLactea,resumenDia,resumenEvolucion,rangoEvolucion,hojaDia,hojaEvolucion,cuerpoHtml,htmlInforme,pdfInforme,INFORME_LACTEOS_CSS} from "./informe-lacteos.mjs";
+import {extraerHojas,soloPreparacion,elegirHojas,esLactea,resumenDia,resumenEvolucion,rangoEvolucion,hojaDia,hojaEvolucion,cuerpoHtml,htmlInforme,pdfInforme,INFORME_LACTEOS_CSS} from "./informe-lacteos.mjs";
 import {diaDeTrabajo} from "./control-cargas-preparacion.mjs";
 
 // Los yogures y la leche se preparan solo en A Coruña.
@@ -63,9 +63,8 @@ export function mountInformeLacteos({$,getClient,imprimirHtml,esIosInstalada}){
     try{
       const hojas=extraerHojas(paginas,nombre);
       for(const h of hojas){
-        if(!esLactea(h)&&!h.problemas.length)continue;
-        if(h.problemas.length)avisos.push(h.codigo+" ("+h.problemas[0]+")");
-        else leidas.push(h);
+        if(h.problemas.length){avisos.push(h.codigo+" ("+h.problemas[0]+")");continue;}
+        const limpia=soloPreparacion(h);if(esLactea(limpia))leidas.push(limpia);
       }
     }catch{avisos.push(nombre+" (no se pudo leer la mercancía)");}
   }
