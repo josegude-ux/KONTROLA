@@ -180,8 +180,9 @@ body{background:#f2f5f8;color:#142d43}
 #p3StandaloneHead h1{font-size:clamp(21px,2.1vw,29px);letter-spacing:-.7px;margin-top:3px}
 main.wrap{max-width:none;padding:17px 32px 28px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"toolbar" "version" "feedback" "metrics" "validation" "daily" "prep" "loads" "foot";align-items:start;gap:0}
 .prep-tools{position:sticky;top:8px;z-index:20;box-shadow:0 4px 14px #163b5612}
-/* 0.3.91: en móvil los filtros ya no se quedan fijos (tapaban media pantalla). */
-@media(max-width:900px){.prep-tools{position:static}}
+/* 0.3.91: en móvil los filtros ya no se quedan fijos (tapaban media pantalla). Sin z-index: dentro de una rejilla se montaban sobre la cabecera. */
+@media(max-width:900px){.prep-tools{position:static;z-index:auto}}
+body.p3-solo .prep-tools{z-index:auto}
 main.wrap>.toolbar{grid-area:toolbar;align-items:center;margin-bottom:8px}
 main.wrap>.toolbar h2{font-size:19px;color:#163b56}
 main.wrap>.toolbar .muted{font-size:12px}
@@ -276,7 +277,10 @@ main.wrap>.smallprint{grid-area:foot;margin:9px auto 0}
 
 /* Listado operativo tabular en escritorio; conserva la interacción y pasa a tarjetas en móvil. */
 .load-table-head{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(170px,.8fr);gap:12px;padding:8px 13px;margin-top:12px;background:#eaf0f4;border-radius:8px;color:#4e687b;font-size:9px;font-weight:900;letter-spacing:.8px}
-.loads-panel #loadList .load-entry{display:grid;grid-template-columns:35px minmax(0,1fr);gap:7px;margin-top:6px}
+/* Flexible, no rejilla: si no hay casilla de marcar (operario o copia del servidor) la carga ocupa todo el ancho. */
+.loads-panel #loadList .load-entry{display:flex;align-items:stretch;gap:7px;margin-top:6px}
+.loads-panel #loadList .load-entry>.load-check{flex:0 0 35px}
+.loads-panel #loadList .load-entry>.list-btn{flex:1 1 0;min-width:0;width:auto}
 .loads-panel #loadList .list-btn{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(170px,.8fr);align-items:center;gap:4px 12px;padding:9px 12px;margin:0;border-radius:8px}
 .loads-panel #loadList .list-btn>.line{grid-column:1;grid-row:1;justify-content:flex-start;flex-wrap:wrap}
 .loads-panel #loadList .list-btn>.mini{grid-column:2;grid-row:1;margin:0;font-size:10px;line-height:1.4}
@@ -428,7 +432,7 @@ body:not([data-rol="responsable"]):not([data-rol="administrador"]) .solo-resp{di
 <div class="prep-tools" id="prepTools"><div class="section-kicker">PLANIFICACIÓN</div><div class="unified-filters"><div class="stats-filter"><label for="dailyDate">Fecha de carga</label><input type="date" id="dailyDate"></div><div class="stats-filter"><label for="dailyOperator">Operario</label><select id="dailyOperator"></select></div><div class="stats-filter"><label for="dailyRoute">Ruta operativa</label><select id="dailyRoute"><option value="" disabled>Elige Coruña o Ferrol</option><option value="CORUÑA" selected>Coruña</option><option value="FERROL">Ferrol</option></select></div><div class="stats-filter"><label for="dailyPlate">Matrícula</label><select id="dailyPlate"></select></div></div><div class="actions"><button class="btn light" id="dailyToday">Hoy</button><button class="btn ghost" id="dailyReset">Todo el historial</button></div><label for="loadSearch" class="formlabel">Buscar carga</label><div class="p3-search-wrap"><input class="p3-search" id="loadSearch" type="search" placeholder="LP, ruta o matrícula" autocomplete="off"><button type="button" class="p3-search-clear" id="loadSearchClear" aria-label="Borrar lo escrito" title="Borrar lo escrito" hidden>✕</button></div><div class="filters" id="filters"><button class="filter filter-print" id="filterUnprinted" type="button" aria-pressed="false" title="Ver solo las cargas que aún no se han mandado a imprimir">🖨 Sin imprimir</button><button class="filter active" data-filter="Todas">Todas</button><button class="filter" data-filter="Sin iniciar">Pendientes</button><button class="filter" data-filter="En preparación">En preparación</button><button class="filter" data-filter="Preparadas">Preparadas</button><button class="filter" data-filter="En control">En control</button><button class="filter" data-filter="Cerradas">Cerradas</button></div>
 <div class="solo-resp selection-row"><button class="btn light" id="selectAll" type="button">☑ Seleccionar todas</button><button class="btn light" id="selectVisible" type="button">Marcar visibles</button><button class="btn ghost" id="clearSelection" type="button">Desmarcar</button></div>
 <p id="p3FilteredCount" class="p3-filter-count" aria-live="polite"></p><p id="p3UndatedNotice" class="p3-filter-note" aria-live="polite"></p></div>
-<section class="panel loads-panel"><div class="line"><div><h3>Cargas importadas</h3><div class="muted">Pulsa una carga para registrar su preparación.</div></div></div><div class="batch-toolbar"><button class="solo-resp btn light" id="openVoz" type="button" title="Asigna varios operarios dictando con el micrófono del teclado">🎤 Asignar por voz</button><button class="solo-resp solo-prep btn" id="printSelected" type="button" disabled>▤ Imprimir seleccionadas (0)</button><button class="solo-resp btn light" id="controlSelected" type="button" disabled>✓ Carga controlada (0)</button></div><div class="solo-resp hidden" id="vozPanel" role="region" aria-label="Asignar operarios por voz"><div class="line"><h3>🎤 Asignar por voz</h3><button class="btn ghost" type="button" id="closeVoz">Cerrar</button></div><div id="vozContent"></div></div><div class="bottom"><button class="solo-resp solo-prep btn" id="generateAll" disabled>Generar todos los listados (0)</button><button class="solo-resp solo-prep btn light" id="printCold" type="button" disabled title="Hojas de frío de todas las cargas del día y la ruta elegidas, juntas">❄ Frío del día</button><button class="solo-resp solo-prep btn light" id="printPlates" type="button" disabled>Matrículas por peso · Coruña</button><button class="solo-resp solo-prep btn light" id="printDelivery" type="button" disabled>Hoja de reparto · Coruña</button></div><details><summary style="margin:12px 0;cursor:pointer">Revisar destinos Coruña / Ferrol</summary><div id="coldDestinations"></div></details><div class="load-table-head" aria-hidden="true"><span>HOJA / PESO</span><span>DATOS LOGÍSTICOS</span><span>ESTADO / ACCIONES</span></div><div id="loadList"></div><div class="bottom"><button class="solo-resp solo-prep btn light" id="backup">Guardar copia</button><label class="solo-resp solo-prep btn ghost" for="restoreInput">Restaurar copia</label><input id="restoreInput" type="file" accept="application/json,.json" class="hidden"><button class="solo-resp solo-prep btn ghost" id="clear">Eliminar cargas</button></div></section>
+<section class="panel loads-panel"><div class="line"><div><h3>Cargas importadas</h3><div class="muted">Pulsa una carga para registrar su preparación.</div></div></div><div class="batch-toolbar"><button class="solo-resp btn light" id="openVoz" type="button" title="Asigna varios operarios dictando con el micrófono del teclado">🎤 Asignar por voz</button><button class="solo-resp solo-prep btn" id="printSelected" type="button" disabled>▤ Imprimir seleccionadas (0)</button><button class="solo-resp btn light" id="controlSelected" type="button" disabled>✓ Carga controlada (0)</button></div><div class="solo-resp hidden" id="vozPanel" role="region" aria-label="Asignar operarios por voz"><div class="line"><h3>🎤 Asignar por voz</h3><button class="btn ghost" type="button" id="closeVoz">Cerrar</button></div><div id="vozContent"></div></div><div class="bottom"><button class="solo-resp solo-prep btn" id="generateAll" disabled>Generar todos los listados (0)</button><button class="solo-resp solo-prep btn light" id="printCold" type="button" disabled title="Hojas de frío de todas las cargas del día y la ruta elegidas, juntas">❄ Frío del día</button><button class="solo-resp solo-prep btn light" id="printPlates" type="button" disabled>Matrículas por peso · Coruña</button><button class="solo-resp solo-prep btn light" id="printDelivery" type="button" disabled>Hoja de reparto · Coruña</button></div><details><summary style="margin:12px 0;cursor:pointer">Revisar destinos Coruña / Ferrol</summary><div id="coldDestinations"></div></details><p id="sinServidor" class="notice warn" role="status" hidden>Este aparato no está conectado con el servidor: pueden faltar cargas y marcas de impresa. Pulsa «← Volver», entra con tu usuario y abre el panel otra vez.</p><div class="load-table-head" aria-hidden="true"><span>HOJA / PESO</span><span>DATOS LOGÍSTICOS</span><span>ESTADO / ACCIONES</span></div><div id="loadList"></div><div class="bottom"><button class="solo-resp solo-prep btn light" id="backup">Guardar copia</button><label class="solo-resp solo-prep btn ghost" for="restoreInput">Restaurar copia</label><input id="restoreInput" type="file" accept="application/json,.json" class="hidden"><button class="solo-resp solo-prep btn ghost" id="clear">Eliminar cargas</button></div></section>
 <p class="smallprint">Prueba local · Guarda el PDF generado · Las copias JSON no incluyen los PDF originales</p>
 </main>
 
@@ -470,6 +474,7 @@ import {normalizeP3Remote,remoteP3Filtered,countRemoteUndated,operatingP3Route,m
 import {crearAdaptadorLocalDescarte,resolverConServidor} from "./src/control-cargas-descarte-adapter.mjs";
 import {leerObservacionesCabecera} from "./src/core.mjs";
 import {apodoRepartidor,apodosEquipo} from "./src/apodos-repartidores.mjs";
+import {crearAlmacenCargas} from "./src/almacen-cargas.mjs";
 import {bultosDe,ordenPorBultos,ordenPorNumeroCarga} from "./src/orden-bultos.mjs";
 // Modo del panel según desde dónde se abre (sin modo: todo visible, como antes).
 const P3_MODO=(()=>{const m=new URLSearchParams(location.search).get("modo");return m==="preparacion"||m==="control"?m:"";})();
@@ -1038,7 +1043,15 @@ try{const raw=JSON.parse(localStorage.getItem(OPKEY)||'[]');operators=Array.isAr
 const fmt=n=>Number(n||0).toLocaleString('es-ES',{maximumFractionDigits:2});
 const fmtQty=n=>Number(n||0).toLocaleString('es-ES',{maximumFractionDigits:3});
 const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(loads));localStorage.setItem(OPKEY,JSON.stringify(operators));return true}catch(e){notify('No se ha podido guardar: '+e.message,'warn');return false}}
+// Las cargas de hace más de 3 días se guardan en el archivo del aparato (IndexedDB): localStorage se llenaba.
+const almacen=crearAlmacenCargas({scope:VISURA_SCOPE,clave:KEY,storage:localStorage});
+const almacenListo=(async()=>{
+ try{const antiguas=await almacen.recuperar(loads);if(antiguas.length)loads=loads.concat(antiguas);}
+ catch(e){console.warn('Archivo de cargas no disponible',e);}
+ await persistSeguro();list();
+})().catch(()=>{});
+async function persistSeguro(){try{await almacen.guardar(loads);localStorage.setItem(OPKEY,JSON.stringify(operators));return true}catch{return persist()}}
+function persist(){try{almacen.escribir(loads);localStorage.setItem(OPKEY,JSON.stringify(operators));return true}catch(e){notify('No se ha podido guardar: '+e.message,'warn');return false}}
 function notify(msg,t=''){const el=$('feedback');el.className='notice '+t;el.textContent=msg}
 function renderIncidentPanel(){const diaInc=$('dailyDate').value;const records=loads.filter(r=>!isVerified(r)&&(!diaInc||dayOf(r)===diaInc));const errors=lastImportErrors||[];const notices=lastImportNotices||[];const panel=$('incidentPanel');const link=$('incidentsLink');const has=records.length+errors.length>0;link.hidden=!has;const rows=records.map(r=>'<p><b>'+html(r.id)+'</b> · '+html(firstIncident(r))+'</p>').join('');const fileErrors=errors.map(x=>'<p>'+html(x)+'</p>').join('');const notes=notices.map(x=>'<p>'+html(x)+'</p>').join('');$('incidentPanelContent').innerHTML=(rows||fileErrors||notes)?rows+fileErrors+notes:'<p class="muted">No hay incidencias pendientes.</p>';if(!has)panel.classList.add('hidden')}
 $('incidentsLink').addEventListener('click',e=>{e.preventDefault();$('incidentPanel').classList.remove('hidden');$('incidentPanel').scrollIntoView({behavior:'smooth',block:'start'})});$('closeIncidentPanel').addEventListener('click',()=>$('incidentPanel').classList.add('hidden'));
@@ -1097,8 +1110,8 @@ function dailySummary(){
 for(const id of ['dailyDate','dailyOperator','dailyRoute','dailyPlate'])$(id).addEventListener('change',list);
 $('dailyDate').addEventListener('input',list);$('loadSearch').addEventListener('input',()=>{$('loadSearchClear').hidden=!$('loadSearch').value;list();});
 $('loadSearchClear').addEventListener('click',()=>{$('loadSearch').value='';$('loadSearchClear').hidden=true;$('loadSearch').focus();list();});
-$('dailyToday').addEventListener('click',()=>{$('dailyDate').value=diaDeTrabajo();filter='Todas';list()});
-$('dailyReset').addEventListener('click',()=>{for(const id of ['dailyDate','dailyOperator','dailyPlate','loadSearch'])$(id).value='';$('dailyRoute').value='CORUÑA';filter='Todas';list()});
+$('dailyToday').addEventListener('click',()=>{$('dailyDate').value=diaDeTrabajo();filter='Todas';soloSinImprimir=false;list()});
+$('dailyReset').addEventListener('click',()=>{for(const id of ['dailyDate','dailyOperator','dailyPlate','loadSearch'])$(id).value='';$('dailyRoute').value='CORUÑA';filter='Todas';soloSinImprimir=false;list()});
 // Día de trabajo: las cargas que se preparan hoy llevan la fecha de mañana (salen a reparto mañana).
 // Se salta sábado y domingo: el viernes prepara las cargas del lunes.
 // Turno de noche: el día de trabajo cambia a las 12:00, no a medianoche.
@@ -1161,7 +1174,7 @@ function list(){
    '<div class="card-actions">'+controlBtnHTML(r,visual)+'<button type="button" class="btn light" data-action="destination" data-id="'+html(r.id)+'">Destino: '+html(operatingP3Route(r)||'Sin asignar')+' ▾</button><select class="load-destination hidden" data-destination-id="'+html(r.id)+'" aria-label="Destino individual de '+html(r.id)+'"><option value="CORUÑA" '+(operatingP3Route(r)==='CORUÑA'?'selected':'')+'>CORUÑA</option><option value="FERROL" '+(operatingP3Route(r)==='FERROL'?'selected':'')+'>FERROL</option></select><button type="button" class="btn light" data-action="report" data-id="'+html(r.id)+'">▤ Generar listado'+(valid?'':' (provisional)')+'</button>'+ 
    ''+
    '</div></div></div>';
- }).join('')||'<p class="muted">No hay cargas para mostrar.</p>';
+ }).join('')||(soloSinImprimir?'<p class="muted">No queda ninguna carga sin imprimir con estos filtros. Pulsa «Todas» para ver las ya impresas.</p>':'<p class="muted">No hay cargas para mostrar.</p>');
  document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
  syncSelectionUI();
 }
@@ -1223,7 +1236,7 @@ function openDetail(id){chosen=loads.find(r=>r.id===id);if(!chosen)return;
 }
 $('saveRoute').addEventListener('click',()=>{if(!chosen)return;const previous=chosen.route;chosen.route=$('loadRoute').value.trim();if(!persist())chosen.route=previous;else panelSync?.guardarAjuste(chosen.id,'ruta',chosen.route);list();openDetail(chosen.id)});
 $('back').addEventListener('click',()=>{$('detail').classList.remove('show');list()});
-$('filters').addEventListener('click',e=>{if(e.target.closest('#filterUnprinted')){soloSinImprimir=!soloSinImprimir;list();return;}const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;list()});
+$('filters').addEventListener('click',e=>{if(e.target.closest('#filterUnprinted')){soloSinImprimir=!soloSinImprimir;list();return;}const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;/* «Todas» es todas: apaga también «Sin imprimir». */if(filter==='Todas')soloSinImprimir=false;list()});
 $('operator').addEventListener('change',()=>{if(chosen){chosen.operator=$('operator').value;persist()}});
 $('addOperator').addEventListener('click',()=>{if(!chosen)return;const name=$('newOperator').value.trim();if(!name)return alert('Indica un nombre');if(!operators.some(n=>n.toLowerCase()===name.toLowerCase()))operators.push(name);chosen.operator=name;persist();$('newOperator').value='';openDetail(chosen.id)});
 function finalizeLoad(r,stamp,{automatic=false,reason=''}={}){
@@ -1771,6 +1784,7 @@ let importing=false,generating=false,lastImportErrors=[],lastImportNotices=[];
 $('pdfs').addEventListener('change',async e=>{
  if(importing){notify('Espera: hay una importación en curso. Vuelve a seleccionar el PDF cuando termine.','warn');return;}const files=[...e.target.files];if(!files.length)return;importing=true;e.target.disabled=true;
  let added=0,updated=0,duplicates=0,cancelled=0,errors=[],avisos=[],servidorDescartes=true;
+ await almacenListo;
  try{for(let k=0;k<files.length;k++){
   const file=files[k];notify('Leyendo '+(k+1)+'/'+files.length+': '+file.name);
   try{
@@ -1819,7 +1833,7 @@ $('pdfs').addEventListener('change',async e=>{
    await guardarOriginal(incoming.id+'::'+hash,file);
    await guardarOriginal(incoming.id,file);
    loads=loads.filter(x=>x.id!==incoming.id).concat(next);
-   try{localStorage.setItem(KEY,JSON.stringify(loads))}catch(storageError){
+   if(!await persistSeguro()){
     loads=previous;
     if(original)await guardarOriginal(incoming.id,original);
     throw new Error('No se pudo guardar la carga. Se conserva el registro anterior.');
@@ -1838,18 +1852,19 @@ $('pdfs').addEventListener('change',async e=>{
 $('clear').addEventListener('click',async()=>{
  if(!confirm('Se eliminarán todas las cargas, sus PDF originales y los registros de tiempos de este dispositivo. ¿Continuar?'))return;
  try{
-  await borrarTodosOriginales();
-  loads=[];lastImportErrors=[];selectedIds.clear();persist();list();notify('Cargas, PDF originales y registros eliminados de este dispositivo.','warn');
+  await almacenListo;await borrarTodosOriginales();
+  loads=[];await almacen.podar(loads);lastImportErrors=[];selectedIds.clear();persist();list();notify('Cargas, PDF originales y registros eliminados de este dispositivo.','warn');
  }catch(e){notify('No se han eliminado las cargas: '+(e.message||e),'warn')}
 });
 $('backup').addEventListener('click',()=>{const content={format:'control-cargas-backup',version:'0.5.15',created:new Date().toISOString(),loads,operators};const blob=new Blob([JSON.stringify(content,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Control_Cargas_Copia_'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});
-$('restoreInput').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const parsed=JSON.parse(await file.text());if(parsed.format!=='control-cargas-backup'||!Array.isArray(parsed.loads)||!Array.isArray(parsed.operators))throw new Error('Archivo de copia no compatible');if(!confirm('¿Restaurar la copia? Reemplazará las cargas guardadas en este iPhone.'))return;loads=parsed.loads;operators=parsed.operators;selectedIds.clear();persist();list();notify('Copia restaurada correctamente.','ok');if(p3Controller)void p3Controller.syncCopies().catch(error=>notify(String(error.message||error),'warn'))}catch(err){notify('No se ha restaurado la copia: '+err.message,'warn')}finally{e.target.value=''}});
+$('restoreInput').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const parsed=JSON.parse(await file.text());if(parsed.format!=='control-cargas-backup'||!Array.isArray(parsed.loads)||!Array.isArray(parsed.operators))throw new Error('Archivo de copia no compatible');if(!confirm('¿Restaurar la copia? Reemplazará las cargas guardadas en este iPhone.'))return;await almacenListo;loads=parsed.loads;operators=parsed.operators;selectedIds.clear();if(await persistSeguro())await almacen.podar(loads);list();notify('Copia restaurada correctamente.','ok');if(p3Controller)void p3Controller.syncCopies().catch(error=>notify(String(error.message||error),'warn'))}catch(err){notify('No se ha restaurado la copia: '+err.message,'warn')}finally{e.target.value=''}});
 
 $('p3Controlled').addEventListener('click',async()=>{if(chosen&&p3Controller){await p3Controller.controlled(chosen);openDetail(chosen.id);}});
 $('p3Reassign').addEventListener('click',async()=>{if(chosen&&p3Controller){await p3Controller.reassign(chosen);openDetail(chosen.id);}});
 list();
 // Cargas publicadas en el servidor que faltan en este dispositivo: se descargan con su PDF
 // original y se importan con el mismo lector. Nunca sustituye ni borra cargas del dispositivo.
+let recibidasSinPintar=0;
 async function importarCargaServidor({file,codigo,hash}){
  if(importing)return 'ocupado';
  let canon;try{canon=normalizarLP(codigo)}catch{return 'distinta'}
@@ -1869,7 +1884,8 @@ async function importarCargaServidor({file,codigo,hash}){
   await guardarOriginal(canon+'::'+hash,file);
   await guardarOriginal(canon,file);
   const previous=loads;loads=loads.concat(next);
-  if(!persist()){loads=previous;return 'sin_espacio';}
+  if(!await persistSeguro()){loads=previous;return 'sin_espacio';}
+  if(++recibidasSinPintar>=5){recibidasSinPintar=0;list();}
   return 'importada';
  }finally{importing=false;}
 }
@@ -1930,10 +1946,11 @@ $('excelCheckContent').addEventListener('click',e=>{
 // Cierre del día: resumen del turno (solo responsable y administrador). Solo lee datos.
 let cierreActual=null,cierreClient=null;
 async function clienteCierre(){
+ await almacenListo; // con el almacenamiento lleno no se encuentra la sesión guardada
  if(!cierreClient){const [{createClient},{SUPABASE_URL,SUPABASE_KEY}]=await Promise.all([import('./vendor/supabase.mjs'),import('./src/config.mjs')]);cierreClient=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});}
  return cierreClient;
 }
-(async()=>{try{const db=await clienteCierre();const {data,error}=await db.rpc('kontrola_mi_perfil');if(error)return;const perfil=(Array.isArray(data)?data[0]:data)||{};if(perfil.activo===true&&['operario','responsable','administrador'].includes(perfil.rol))document.body.dataset.rol=perfil.rol;if(perfil.activo===true&&['responsable','administrador'].includes(perfil.rol)){$('openCierre').classList.remove('hidden');$('openPreparadores').classList.remove('hidden');}}catch{}})();
+(async()=>{try{const db=await clienteCierre();const {data,error}=await db.rpc('kontrola_mi_perfil');$('sinServidor').hidden=!error||navigator.onLine===false;if(error)return;const perfil=(Array.isArray(data)?data[0]:data)||{};if(perfil.activo===true&&['operario','responsable','administrador'].includes(perfil.rol))document.body.dataset.rol=perfil.rol;if(perfil.activo===true&&['responsable','administrador'].includes(perfil.rol)){$('openCierre').classList.remove('hidden');$('openPreparadores').classList.remove('hidden');}}catch{}})();
 function cargasDelCierre(dia,ruta){
  const locales=loads.filter(r=>dayOf(r)===dia&&matchesOperatingP3Route(r,ruta)).map(r=>({codigo:r.id,repartidor:apodosEquipo(r.driver)||r.driver||'',matricula:r.plate||'',peso:r.weight,preparacionLocal:r.finished?'Preparada':''}));
  const remotas=[...(p3Controller?.remoteRows()||[]),...publishedRows];
@@ -1998,7 +2015,7 @@ import('./src/dictado-asignar-ui.mjs').then(m=>m.crearDictadoAsignar({panel:$('v
  asignar:async({codigo,operario,confirmar,hecha})=>{const r=loads.find(x=>x.id===codigo);return !r?{ok:false,motivo:'La carga ya no está en este aparato.'}:hecha?p3Controller.cerrarHecha(r,operario):p3Controller.asignar(r,operario,confirmar);},
  avisar:notify,alTerminar:list})).catch(e=>notify('No se ha podido abrir «Asignar por voz»: '+String(e?.message||e),'warn'));
 $('closeVoz').addEventListener('click',()=>$('vozPanel').classList.add('hidden'));
-import('./src/prueba3-panel-sync.mjs').then(m=>{panelSync=m.crearSincronizacionPanel({getLoads:()=>loads,importar:importarCargaServidor,normalizar:normalizarLP,render:list,notice:notify,envio:{leerOriginal,huella:fingerprint,dia:dayOf,esActiva:r=>{if(r.estado_descarte==='descartada')return false;const e=descarteAdapter.consultarEstado(r.id,{cargaLocal:r});/* Sin registro de descartes en el aparato: aquí no se ha descartado nada. */return e.estado==='activa'||(e.estado==='indeterminado'&&e.ausente===true&&!e.afectado);}},impresiones:{storage:localStorage,clave:IMPKEY},ajustes:{storage:localStorage,clave:'visura_p3_ajustes_pendientes'+VISURA_SCOPE,aplicar:(codigo,cambios)=>{const r=loads.find(x=>x.id===codigo);if(!r)return false;const antes={...r};Object.assign(r,cambios);if(!persist()){Object.assign(r,antes);return false;}return true;}}});syncImpresiones=panelSync;list();return panelSync.sincronizar();}).catch(error=>{notify('No se han podido recibir cargas del servidor: '+String(error?.message||error).replace(/[.\s]+$/,'')+'. Los datos de este dispositivo siguen intactos.','warn');});
-import('./src/prueba3-tiempos.mjs').then(m=>m.iniciarTiemposPrueba3({scope:VISURA_SCOPE.slice(8),getLoads:()=>loads,render:list,openLocal:openDetail,readOriginal:leerOriginal,notice:notify,enDiaEnCurso:r=>dayOf(r)===diaDeTrabajo()})).then(c=>{p3Controller=c;list();}).catch(error=>{notify('Control de tiempos compartido no disponible: '+String(error?.message||error).replace(/[.\s]+$/,'')+'. Los datos locales siguen intactos.','warn');});
+almacenListo.then(()=>import('./src/prueba3-panel-sync.mjs')).then(m=>{panelSync=m.crearSincronizacionPanel({getLoads:()=>loads,importar:importarCargaServidor,normalizar:normalizarLP,render:list,notice:notify,envio:{leerOriginal,huella:fingerprint,dia:dayOf,esActiva:r=>{if(r.estado_descarte==='descartada')return false;const e=descarteAdapter.consultarEstado(r.id,{cargaLocal:r});/* Sin registro de descartes en el aparato: aquí no se ha descartado nada. */return e.estado==='activa'||(e.estado==='indeterminado'&&e.ausente===true&&!e.afectado);}},impresiones:{storage:localStorage,clave:IMPKEY},ajustes:{storage:localStorage,clave:'visura_p3_ajustes_pendientes'+VISURA_SCOPE,aplicar:(codigo,cambios)=>{const r=loads.find(x=>x.id===codigo);if(!r)return false;const antes={...r};Object.assign(r,cambios);if(!persist()){Object.assign(r,antes);return false;}return true;}}});syncImpresiones=panelSync;list();return panelSync.sincronizar();}).catch(error=>{notify('No se han podido recibir cargas del servidor: '+String(error?.message||error).replace(/[.\s]+$/,'')+'. Los datos de este dispositivo siguen intactos.','warn');});
+almacenListo.then(()=>import('./src/prueba3-tiempos.mjs')).then(m=>m.iniciarTiemposPrueba3({scope:VISURA_SCOPE.slice(8),getLoads:()=>loads,render:list,openLocal:openDetail,readOriginal:leerOriginal,notice:notify,enDiaEnCurso:r=>dayOf(r)===diaDeTrabajo()})).then(c=>{p3Controller=c;list();}).catch(error=>{notify('Control de tiempos compartido no disponible: '+String(error?.message||error).replace(/[.\s]+$/,'')+'. Los datos locales siguen intactos.','warn');});
 </script>
 </body></html>
