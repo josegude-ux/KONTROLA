@@ -477,6 +477,7 @@ import {leerObservacionesCabecera} from "./src/core.mjs";
 import {esHojaPorCliente,leerHojaPorCliente,mismaMercancia,recortesPorCliente} from "./src/hoja-por-cliente.mjs";
 import {esCargaDeLacteos,leerCodigosLacteos} from "./src/informe-lacteos.mjs";
 import {cabeceraImpresion} from "./src/cabecera-impresion.mjs";
+import {hojaPlanoPalets,normalizarMatricula} from "./src/plano-palets.mjs";
 import {apodoRepartidor,apodosEquipo} from "./src/apodos-repartidores.mjs";
 import {crearAlmacenCargas} from "./src/almacen-cargas.mjs";
 import {bultosDe,ordenPorBultos,ordenPorNumeroCarga,sumarPorArticulo} from "./src/orden-bultos.mjs";
@@ -1669,7 +1670,16 @@ async function generarConjunto(modo){
    cover.append(h,pAv,ul);target.appendChild(cover);
    const blankCover=document.createElement('div');blankCover.className='batch-blank';target.appendChild(blankCover);
   }
+  const camionesConPlano=new Set();
   for(const r of plan.preparation){
+   // Plano de los palés: una hoja por camión y día, delante de su primera carga, con todas las cargas que lleva.
+   const matricula=plateOf(r),camion=normalizarMatricula(matricula)+'|'+r.date;
+   if(!camionesConPlano.has(camion)){
+    camionesConPlano.add(camion);
+    const suyas=loads.filter(l=>normalizarMatricula(plateOf(l))+'|'+l.date===camion).sort(ordenPorNumeroCarga);
+    const plano=hojaPlanoPalets({matricula,repartidores:suyas.map(l=>apodoRepartidor(driverOf(l))),cargas:suyas.map(l=>l.id)});
+    if(plano){const hoja=document.createElement('section');hoja.className='batch-plano';hoja.innerHTML=plano;target.appendChild(hoja);}
+   }
    const block=document.createElement('section');block.className='batch-load';
    const original=document.createElement('div');original.className='batch-original';
    const summary=document.createElement('article');summary.className='report-paper batch-summary';
