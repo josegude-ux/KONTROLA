@@ -1037,5 +1037,10 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 ### 2026-12-23 — 0.3.134: listado por pasillos agrupado y sin datos repetidos
 - La hoja «Listado de preparación por pasillos» del panel ya no repite lo que está en la hoja del PDF: queda un renglón con repartidor, matrícula y número de carga (más el destino si se imprime una carga suelta) y los totales por unidad en una tira corta. Siguen los avisos de incidencias y de artículos sin ubicación.
 - Pasillos agrupados y renombrados por Jose (`src/grupos-pasillos.mjs`): A+B+C Retornable, E NR, F Agua no retornable, G+H Refresco no retornable, I+J Vino, K Destilados, T Barriles, L Leche. Cada formato en su columna. Lo que no nombró (frío, sin ubicación, otros pasillos) sale en su propia línea. Igual en Coruña y Ferrol: es el mismo almacén.
-- Debajo de la tabla, la imagen de Jose con la colocación de los palés en 4463MGT, 4528MGC y 0357MLS (`src/plano-palets.mjs`, lista `PLANOS` por matrícula). No añade páginas: `encajarPlanos` mide el hueco y, si no se leería (menos de 120 mm de ancho), la quita. Al imprimir una carga suelta desde su ficha no sale la imagen.
+- Debajo de la tabla, la imagen de Jose con la colocación de los palés en 4463MGT, 4528MGC y 0357MLS (`src/plano-palets.mjs`, lista `PLANOS` por matrícula). No añade páginas: `encajarPlanos` mide el hueco y, si no se leería (menos de 120 mm de ancho), la quita.
 - Sin cambios en el servidor. Pendiente de confirmar en papel y en iPhone real.
+
+### 2026-12-23 — 0.3.135: dibujo del camión también en la carga suelta
+- Jose reimprimió la LP26-24091 y no salió el dibujo: al imprimir desde la ficha de una carga no se incluía. Ahora sale, y esa impresión usa el mismo documento (`printPrepared`) que la del panel.
+- Si el dibujo no se puede cargar, no bloquea la impresión y se avisa. La letra del documento impreso no se agranda sola en el móvil (`text-size-adjust`), para que el hueco se mida bien.
+- Prueba de navegador de las dos vías en `tests/prueba3-filtros-browser.spec.mjs`. Pendiente de confirmar en iPhone real.

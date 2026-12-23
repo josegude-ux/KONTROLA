@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {createHash} from 'node:crypto';
+import {PDFDocument,StandardFonts} from 'pdf-lib';
 const scope='a'.repeat(24),key='control_cargas_prueba_integrada_2_visura_'+scope;
 const url='/control-cargas-prueba3.html?visura_scope='+scope;
 const local=[
@@ -211,4 +212,40 @@ test('«Carga controlada» en bloque: elegir el operario de las que no lo tienen
  await ventana.locator('.p3-ok').click();
  await expect(page.locator('#feedback')).toContainText('3 de 3 cargas dadas por controladas.');
  expect(await page.evaluate(()=>window.__rpc)).toEqual([['LP26-92001','controlada',null],['LP26-92002','controlada',null],['LP26-92002','preparador','op3'],['LP26-92003','controlada',null],['LP26-92003','preparador','op3']]);
+});
+
+test('0.3.135: el dibujo del camión sale al imprimir desde el panel y desde la ficha de la carga',async({page})=>{
+ await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
+ await page.route('**/src/prueba3-tiempos.mjs',r=>r.fulfill({status:200,contentType:'text/javascript',body:"export async function iniciarTiemposPrueba3(){return {remoteRows(){return []},status(){return 'Sin iniciar'},badge(){return ''},remoteCard(){return ''},async beforeOpen(r,abrir){abrir()}}}"}));
+ page.on('dialog',d=>d.accept());
+ const doc=await PDFDocument.create(),font=await doc.embedFont(StandardFonts.Helvetica),hoja=doc.addPage([595,842]);
+ for(const [t,x,y] of [['Almacén: COR_01_COR',20,800],['M E R C A N C I A',20,760],['Total referencias prod.: 1',20,600]])hoja.drawText(t,{x,y,size:11,font});
+ const bytes=[...await doc.save()];
+ const carga=(id,plate)=>({id,driver:'REPARTIDOR FICTICIO',plate,truck:'CR'+plate,products:[{sku:'A',description:'CERVEZA FICTICIA',location:'A00-P01',qty:4,unit:'CAJA'},{sku:'K',description:'LICOR FICTICIO',location:'K00-P01',qty:2,unit:'BOTELLA'}],date:'23/12/2026',destination:'CORUÑA',weight:100,refs:2,hasCor:true,verified:true,warnings:[],status:'Pendiente',cold:[],barrels:[]});
+ await page.addInitScript(({key,v})=>{window.print=()=>{};try{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(v));}catch{}},{key,v:[carga('LP26-90031','4528MGC'),carga('LP26-90032','0001AAA')]});
+ await page.goto(url);
+ await page.evaluate(({db,bytes,ids})=>new Promise((ok,no)=>{const r=indexedDB.open(db,1);
+  r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('originales'))r.result.createObjectStore('originales');};
+  r.onerror=()=>no(r.error);r.onsuccess=()=>{const t=r.result.transaction('originales','readwrite');for(const id of ids)t.objectStore('originales').put({bytes:new Uint8Array(bytes).buffer,type:'application/pdf'},id);t.oncomplete=()=>{r.result.close();ok();};t.onerror=()=>no(t.error);};}),
+  {db:'control_cargas_originales_prueba_integrada_2_visura_'+scope,bytes,ids:['LP26-90031','LP26-90032']});
+ const impreso=page.frameLocator('#dedicatedPrintFrame');
+ const dibujo=()=>impreso.locator('.plano-palets').evaluateAll(l=>l.map(i=>i.naturalWidth>0&&getComputedStyle(i).display==='block'&&i.style.width));
+ // Panel: solo la lleva el camión con dibujo.
+ await page.locator('#dailyDate').fill('2026-12-23');await page.locator('#dailyRoute').selectOption('CORUÑA');
+ await page.locator('#selectVisible').evaluate(b=>b.click());await page.locator('#generateAll').evaluate(b=>b.click());
+ await expect(page.locator('#printReport')).toHaveText(/TODO en PDF/,{timeout:30000});
+ await page.locator('#printReport').evaluate(b=>b.click());
+ await expect(impreso.locator('.batch-summary')).toHaveCount(2,{timeout:30000});
+ await expect.poll(dibujo).toEqual(['188mm']);
+ // Ficha: la carga suelta sale con la hoja del PDF, la tabla y el dibujo.
+ await page.locator('#closeReport').evaluate(b=>b.click());
+ await page.evaluate(()=>document.getElementById('dedicatedPrintFrame').remove());
+ await page.locator('.list-btn[data-load="LP26-90031"]').evaluate(b=>b.click());
+ await expect(page.locator('#detail')).toHaveClass(/show/);
+ await page.locator('#detailReport').evaluate(b=>b.click());
+ await expect(page.locator('#reportPaper .plano-palets')).toHaveCount(1);
+ await page.locator('#printReport').evaluate(b=>b.click());
+ await expect(impreso.locator('.original-print-page')).toHaveCount(1,{timeout:30000});
+ await expect(impreso.locator('.aisle-table')).toContainText('RETORNABLE');
+ await expect.poll(dibujo).toEqual(['188mm']);
 });
