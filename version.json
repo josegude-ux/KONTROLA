@@ -1,4 +1,4 @@
 {
-  "version": "0.3.133",
-  "notes": "VISURA PREPARA 0.3.133: barriles de Ferrol sumados en el listado de frío y hoja de barriles por repartidor."
+  "version": "0.3.134",
+  "notes": "VISURA PREPARA 0.3.134: listado por pasillos agrupado por tipo de mercancía, sin datos repetidos y con la colocación de los palés de 4463MGT, 4528MGC y 0357MLS."
 }

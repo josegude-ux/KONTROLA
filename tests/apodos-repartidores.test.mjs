@@ -45,5 +45,5 @@ test("PONTE con apellido Ponte delante, SANTI y equipos",()=>{
  assert.equal(apodosEquipo("ARIEL SEBASTIAN POSE PETRELLA; JAYRO MANSO CAMPILLO"),"ARIEL / JAYRO");
  assert.equal(apodosEquipo(""),"");
  const s=readFileSync(new URL("../control-cargas-prueba3.html",import.meta.url),"utf8");
- for(const t of ["html(apodosEquipo(r.driver)||'Repartidor pendiente')","$('detailDriver').textContent=apodosEquipo(chosen.driver)","['Repartidor',apodosEquipo(r.driver)||'Sin dato']"])assert.ok(s.includes(t),t);
+ for(const t of ["html(apodosEquipo(r.driver)||'Repartidor pendiente')","$('detailDriver').textContent=apodosEquipo(chosen.driver)","html(apodosEquipo(r.driver)||'Sin repartidor')"])assert.ok(s.includes(t),t);
 });
