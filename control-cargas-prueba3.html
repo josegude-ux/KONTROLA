@@ -470,7 +470,7 @@ import {esHojaPorCliente,leerHojaPorCliente,mismaMercancia,recortesPorCliente} f
 import {esCargaDeLacteos,leerCodigosLacteos} from "./src/informe-lacteos.mjs";
 import {cabeceraImpresion} from "./src/cabecera-impresion.mjs";
 import {agruparPasillos,ordenFormatos} from "./src/grupos-pasillos.mjs";
-import {planoHTML,encajarPlanos} from "./src/plano-palets.mjs";
+import {planoHTML,encajarPlanos,esperarPlanos} from "./src/plano-palets.mjs";
 import {apodoRepartidor,apodosEquipo} from "./src/apodos-repartidores.mjs";
 import {crearAlmacenCargas} from "./src/almacen-cargas.mjs";
 import {bultosDe,ordenPorBultos,ordenPorNumeroCarga,sumarPorArticulo} from "./src/orden-bultos.mjs";
@@ -923,7 +923,7 @@ function printDocument(content){
  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Control de cargas - Preparación y frío</title><style>
 @page{size:A4 portrait;margin:11mm}@page cold{size:A4 landscape;margin:10mm}
 *{box-sizing:border-box;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-html,body{margin:0;padding:0;background:white;color:#111;font:11px Arial,sans-serif}
+html,body{margin:0;padding:0;background:white;color:#111;font:11px Arial,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .original-print-page{break-after:page;break-inside:avoid}.original-print-page img{display:block;max-width:100%;max-height:269mm;width:auto;height:auto;margin:auto}
 .batch-summary{break-after:page;padding:0;margin:0}.report-paper h1{font-size:18px}.report-paper h2{font-size:13px;margin:14px 0 6px}
 .report-paper table{width:100%;border-collapse:collapse}.report-paper th,.report-paper td{border:1px solid #999;padding:5px;font-size:10px}.report-paper th{background:#d6e3ee}.report-paper tbody tr:nth-child(odd){background:#edf3f8}
@@ -976,7 +976,10 @@ async function printPrepared(content,doc=document){
  const loaded=new Promise((resolve,reject)=>{frame.onload=resolve;frame.onerror=()=>reject(new Error('No se ha podido abrir el documento de impresión.'));});
  frame.srcdoc=printDocument(content);doc.body.appendChild(frame);await loaded;
  const target=frame.contentDocument;
+ // Sin el dibujo de los palés se puede trabajar: si falla, no se bloquea la impresión, pero se avisa.
+ const planosSinCargar=await esperarPlanos(target);
  await Promise.all([...target.images].map(img=>img.complete?(img.naturalWidth?Promise.resolve():Promise.reject(new Error('Imagen de mercancía no disponible.'))):new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('No se ha podido cargar una hoja de mercancía.'));})));
+ if(planosSinCargar)notify('El dibujo de los palés no se ha podido cargar: el listado sale sin él. Comprueba la conexión y vuelve a imprimir.','warn');
  if(target.fonts?.ready)await target.fonts.ready;
  encajarPlanos(target);
  // Ajusta el nombre del repartidor para que quepa en su espacio.
@@ -1566,7 +1569,7 @@ let reportId=null,reportMode='single';
 function openReport(r){
  if(!r)return;
  if(!isVerified(r))notify('La carga '+r.id+' tiene incidencias. Su impresión incluirá el original y un resumen marcado PROVISIONAL.','warn');
- $('printContents').textContent='Preparación individual de '+r.id;reportId=r.id;reportMode='single';$('reportScreen').classList.remove('batch-mode');limpiarVista($('originalPages'));buildReport(r);$('reportScreen').classList.add('show');
+ $('printContents').textContent='Preparación individual de '+r.id;reportId=r.id;reportMode='single';$('reportScreen').classList.remove('batch-mode');limpiarVista($('originalPages'));buildReport(r);$('reportPaper').insertAdjacentHTML('beforeend',planoHTML(plateOf(r)));$('reportScreen').classList.add('show');
  $('reportScreen').scrollTop=0;
 }
 
@@ -1805,7 +1808,8 @@ $('printReport').addEventListener('click',async()=>{
  try{
   const count=await prepararMercancia(reportId,$('originalPages'));
   if(!count)throw new Error('No se han detectado páginas de mercancía');
-  window.print();
+  // 0.3.135: mismo documento de impresión que en el panel, para que la carga suelta salga igual y con el dibujo del camión.
+  await printPrepared($('originalPages').innerHTML+'<article class="report-paper batch-summary">'+$('reportPaper').innerHTML+'</article>');
   anotarImpresas([reportId]);
  }catch(err){
   limpiarVista($('originalPages'));

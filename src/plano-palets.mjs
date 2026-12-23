@@ -20,6 +20,15 @@ export function anchoQueCabe(altoListadoMm,proporcion){
  const ancho=Math.min(ANCHO_MM,Math.floor((ALTO_MM-SEPARACION_MM-altoListadoMm)*proporcion));
  return ancho>=MINIMO_MM?ancho:0;
 }
+// Espera a que se carguen las imágenes; quita las que fallan y devuelve cuántas han sido.
+export async function esperarPlanos(documento){
+ const cargadas=await Promise.all([...documento.querySelectorAll("img.plano-palets")].map(async img=>{
+  if(!img.complete)await new Promise(listo=>{img.onload=img.onerror=listo;});
+  if(img.naturalWidth)return true;
+  img.remove();return false;
+ }));
+ return cargadas.filter(ok=>!ok).length;
+}
 // Ajusta cada imagen al hueco de su hoja en el documento de impresión. Si no cabe, se quita: nunca añade una página.
 export function encajarPlanos(documento){
  for(const img of documento.querySelectorAll("img.plano-palets")){
