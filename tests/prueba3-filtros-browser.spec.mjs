@@ -139,6 +139,40 @@ test('0.3.129: «Frío del día» sin las cargas de lácteos, en contador, ficha
  await expect(page.locator('body')).toContainText('Lácteos, fuera del frío: LP26-90012.');
 });
 
+test('0.3.133: Ferrol, barriles sumados en el listado y una hoja de barriles por repartidor',async({page})=>{
+ await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
+ await page.route('**/src/prueba3-tiempos.mjs',r=>r.fulfill({status:200,contentType:'text/javascript',body:"export async function iniciarTiemposPrueba3(){return {remoteRows(){return []},status(){return 'Sin iniciar'},badge(){return ''},remoteCard(){return ''}}}"}));
+ page.on('dialog',d=>d.accept());
+ const barril=(sku,description,qty)=>({sku,description,location:'T01-P01',qty,unit:'BARRIL'});
+ const frio={sku:'F',description:'JAMON FICTICIO',location:'ZFRIO',qty:2,unit:'PACK'};
+ const carga=(id,driver,cold,barrels,destination='FERROL')=>({id,driver,products:[...cold,...barrels],date:'23/12/2026',truck:(destination==='FERROL'?'FR':'CR')+'0001AAA',destination,plate:'0001AAA',weight:100,refs:1,hasCor:true,verified:true,warnings:[],status:'Pendiente',cold,barrels});
+ const cargas=[
+  carga('LP26-90021','REPARTIDOR UNO',[frio],[barril('R','RUBIA FICTICIA',3),barril('T','TOSTADA FICTICIA',1)]),
+  carga('LP26-90022','REPARTIDOR DOS',[],[barril('R','RUBIA FICTICIA',2)]),
+  carga('LP26-90023','REPARTIDOR TRES',[frio],[]),
+  carga('LP26-90024','REPARTIDOR CORUNA',[frio],[barril('R','RUBIA FICTICIA',9)],'CORUÑA')
+ ];
+ await page.addInitScript(({key,v})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(v))},{key,v:cargas});
+ await page.goto(url);
+ await page.locator('#dailyDate').fill('2026-12-23');await page.locator('#dailyRoute').selectOption('FERROL');
+ await page.locator('#printCold').evaluate(b=>b.click());
+ const hojas=page.locator('#originalPages .frio-individual');
+ await expect(hojas).toHaveCount(4,{timeout:30000});
+ await expect(page.locator('#originalPages .fic-barriles')).toHaveCount(2);
+ await expect(hojas.nth(2)).toContainText('LP26-90021');await expect(hojas.nth(2)).toContainText('TOTAL: 4 BARRILES');
+ await expect(hojas.nth(3)).toContainText('LP26-90022');await expect(hojas.nth(3)).toContainText('TOTAL: 2 BARRILES');
+ const filas=page.locator('#originalPages table.barrels tbody tr');
+ await expect(filas).toHaveCount(3);
+ await expect(filas.nth(0).locator('td')).toHaveText(['R','RUBIA FICTICIA','5','']);
+ await expect(filas.nth(2)).toContainText('6');
+ // Coruña: ni sumatorio ni hojas de barriles.
+ await page.locator('#closeReport').evaluate(b=>b.click());
+ await page.locator('#dailyRoute').selectOption('CORUÑA');
+ await page.locator('#printCold').evaluate(b=>b.click());
+ await expect(hojas).toHaveCount(1,{timeout:30000});
+ await expect(page.locator('#originalPages table.barrels, #originalPages .fic-barriles')).toHaveCount(0);
+});
+
 test('«Carga controlada» en bloque: elegir el operario de las que no lo tienen, con el módulo real',async({page})=>{
  const userId='u-bloque';
  const scopeReal=createHash('sha256').update(userId).digest('hex').slice(0,24),clave='control_cargas_prueba_integrada_2_visura_'+scopeReal;

@@ -479,7 +479,7 @@ import {esCargaDeLacteos,leerCodigosLacteos} from "./src/informe-lacteos.mjs";
 import {cabeceraImpresion} from "./src/cabecera-impresion.mjs";
 import {apodoRepartidor,apodosEquipo} from "./src/apodos-repartidores.mjs";
 import {crearAlmacenCargas} from "./src/almacen-cargas.mjs";
-import {bultosDe,ordenPorBultos,ordenPorNumeroCarga} from "./src/orden-bultos.mjs";
+import {bultosDe,ordenPorBultos,ordenPorNumeroCarga,sumarPorArticulo} from "./src/orden-bultos.mjs";
 // Modo del panel según desde dónde se abre (sin modo: todo visible, como antes).
 const P3_MODO=(()=>{const m=new URLSearchParams(location.search).get("modo");return m==="preparacion"||m==="control"?m:"";})();
 if(P3_MODO){document.body.dataset.modo=P3_MODO;if(P3_MODO==="control"){for(const sel of ["#p3StandaloneHead h1",".toolbar h2"]){const n=document.querySelector(sel);if(n)n.textContent="Operaciones · cargas del turno";}const fb=document.getElementById("feedback");if(fb)fb.textContent="Marca las cargas controladas y consulta el cierre del día.";const hc=document.querySelector("#p3StandaloneHead .head-context");if(hc)hc.textContent="OPERACIONES · TURNO";}}
@@ -884,11 +884,17 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function reportHTML(loads,destination,date){
  const selected=loads.filter(l=>l.destination===destination&&l.date===date).sort(ordenPorNumeroCarga);
  const rows=key=>selected.flatMap(l=>l[key].map(p=>({load:l,...p})));
- const table=(title,key,barrel=false)=>{
- const products=rows(key);
- return `<table class="${barrel?'barrels':''}"><colgroup><col style="width:12%"><col style="width:24%"><col style="width:44%"><col style="width:9%"><col style="width:11%"></colgroup><thead><tr><th colspan="5" class="section">${title}</th></tr><tr><th>N.º carga</th><th>Repartidor</th><th>Descripción</th><th>Cantidad</th><th>Peso real</th></tr></thead><tbody>${products.length?products.map(p=>`<tr><td>${esc(p.load.id)}</td><td>${esc(apodoRepartidor(p.load.driver.replace(/\b(?:DF|CF|BF)\d+\s*/g,'')))}</td><td>${esc(p.description)}</td><td class="qty">${p.qty.toLocaleString('es-ES',{maximumFractionDigits:3})}</td><td></td></tr>`).join(''):'<tr><td colspan="5">Sin referencias para este apartado.</td></tr>'}</tbody></table>`;
+ const cantidad=n=>n.toLocaleString('es-ES',{maximumFractionDigits:3});
+ // 0.3.133 (pedido por Jose el 23/12): los barriles de Ferrol van sumados por artículo; lo de cada repartidor sale en su hoja.
+ const barriles=()=>{
+ const sumados=sumarPorArticulo(rows('barrels'));
+ return `<table class="barrels"><colgroup><col style="width:15%"><col style="width:62%"><col style="width:11%"><col style="width:12%"></colgroup><thead><tr><th colspan="4" class="section">BARRILES · TOTAL DE TODAS LAS CARGAS</th></tr><tr><th>Código</th><th>Descripción</th><th>Cantidad</th><th>Peso real</th></tr></thead><tbody>${sumados.length?sumados.map(p=>`<tr><td>${esc(p.sku)}</td><td>${esc(p.description)}</td><td class="qty">${cantidad(p.qty)}</td><td></td></tr>`).join('')+`<tr><td colspan="2"><b>TOTAL BARRILES</b></td><td class="qty"><b>${cantidad(sumados.reduce((n,p)=>n+p.qty,0))}</b></td><td></td></tr>`:'<tr><td colspan="4">Sin barriles.</td></tr>'}</tbody></table>`;
  };
- return `<!doctype html><html lang="es"><meta charset="utf-8"><title>FRIO_${destination}_${date.replaceAll('/','-')}</title><style>@page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{font:12px Arial;color:#111;margin:20px}h1{text-align:center;font-size:22px;margin:0 0 8px}.date{text-align:center;font-size:14px;font-weight:bold;margin-bottom:22px}table{border-collapse:collapse;width:100%;table-layout:fixed;margin-bottom:24px}th,td{border:1px solid #222;padding:10px 7px;overflow-wrap:anywhere}th{text-align:left;background:#aaa;color:#fff}th.section{text-align:center;background:#d9ebf6;color:#111}td{height:36px}tbody tr:nth-child(odd){background:#b9e2ed}.barrels th.section{background:#fff1ca}.barrels tbody tr:nth-child(odd){background:#fff8df}.qty{text-align:right}tr{break-inside:avoid}thead{display:table-header-group}.note{font-size:10px;color:#555}button{padding:10px 18px;margin-bottom:20px}@media print{body{margin:0}button{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style><button onclick="window.print()">Imprimir / Guardar PDF</button><h1>FRÍO ${esc(destination)}</h1><div class="date">Fecha: ${esc(date)}</div>${table('FRÍO REFRIGERADO','cold')}${destination==='FERROL'?table('BARRILES','barrels',true):''}<p class="note">Mercancía de COR_01_COR · ${selected.length} cargas revisadas · Peso real para cumplimentar.</p></html>`;
+ const table=(title,key)=>{
+ const products=rows(key);
+ return `<table><colgroup><col style="width:12%"><col style="width:24%"><col style="width:44%"><col style="width:9%"><col style="width:11%"></colgroup><thead><tr><th colspan="5" class="section">${title}</th></tr><tr><th>N.º carga</th><th>Repartidor</th><th>Descripción</th><th>Cantidad</th><th>Peso real</th></tr></thead><tbody>${products.length?products.map(p=>`<tr><td>${esc(p.load.id)}</td><td>${esc(apodoRepartidor(p.load.driver.replace(/\b(?:DF|CF|BF)\d+\s*/g,'')))}</td><td>${esc(p.description)}</td><td class="qty">${p.qty.toLocaleString('es-ES',{maximumFractionDigits:3})}</td><td></td></tr>`).join(''):'<tr><td colspan="5">Sin referencias para este apartado.</td></tr>'}</tbody></table>`;
+ };
+ return `<!doctype html><html lang="es"><meta charset="utf-8"><title>FRIO_${destination}_${date.replaceAll('/','-')}</title><style>@page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{font:12px Arial;color:#111;margin:20px}h1{text-align:center;font-size:22px;margin:0 0 8px}.date{text-align:center;font-size:14px;font-weight:bold;margin-bottom:22px}table{border-collapse:collapse;width:100%;table-layout:fixed;margin-bottom:24px}th,td{border:1px solid #222;padding:10px 7px;overflow-wrap:anywhere}th{text-align:left;background:#aaa;color:#fff}th.section{text-align:center;background:#d9ebf6;color:#111}td{height:36px}tbody tr:nth-child(odd){background:#b9e2ed}.barrels th.section{background:#fff1ca}.barrels tbody tr:nth-child(odd){background:#fff8df}.qty{text-align:right}tr{break-inside:avoid}thead{display:table-header-group}.note{font-size:10px;color:#555}button{padding:10px 18px;margin-bottom:20px}@media print{body{margin:0}button{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style><button onclick="window.print()">Imprimir / Guardar PDF</button><h1>FRÍO ${esc(destination)}</h1><div class="date">Fecha: ${esc(date)}</div>${table('FRÍO REFRIGERADO','cold')}${destination==='FERROL'?barriles():''}<p class="note">Mercancía de COR_01_COR · ${selected.length} cargas revisadas · Peso real para cumplimentar.</p></html>`;
 }
 
 return {coldLoad,reportHTML};
@@ -961,7 +967,7 @@ html,body{margin:0;padding:0;background:white;color:#111;font:11px Arial,sans-se
 .fic-identificacion{display:grid;grid-template-columns:1fr 1fr;gap:7mm;border-top:2px solid #1a334b;border-bottom:2px solid #1a334b;padding:3mm 2mm;margin:1mm 0 3mm}
 .fic-identificacion>div{min-width:0}.fic-identificacion small{display:block;color:#526477;font-size:10pt;font-weight:750;letter-spacing:1px}.fic-identificacion b{display:block;font-size:25pt;line-height:1.1;overflow-wrap:anywhere}
 .fic-cabecera{display:flex;align-items:baseline;justify-content:space-between;gap:10mm;background:#e6f3f9;border-left:7px solid #146188;padding:2.2mm 3mm;margin-bottom:2mm;font-size:18pt;font-weight:850}
-.fic-cabecera span{white-space:nowrap;font-size:11pt}
+.fic-cabecera span{white-space:nowrap;font-size:11pt}.fic-barriles .fic-cabecera{background:#fff1ca;border-left-color:#a86b00}.fic-barriles .fic-cabecera span{font-size:18pt}
 .fic-productos{display:grid;grid-template-columns:repeat(var(--fic-cols),minmax(0,1fr));align-content:start;gap:2mm 4mm;flex:1;min-height:0;overflow:visible}
 .fic-producto{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2mm;padding:1.8mm 1mm;border-bottom:1px solid #9eafbc;font-size:var(--fic-item);line-height:1.1;break-inside:avoid;min-width:0}
 .fic-orden{font-size:.72em;color:#566979}.fic-desc{font-weight:650;overflow-wrap:anywhere}.fic-cantidad{font-weight:900;white-space:nowrap;font-size:1em}.batch-aviso{display:block;height:262mm;overflow:hidden;box-sizing:border-box;break-after:page;border:2px solid #a85b10;background:#fff4df;padding:18px;color:#111;font:13px Arial,sans-serif}.batch-aviso h2{font-size:18px;margin:0 0 10px}.batch-aviso li{margin:4px 0}.destino-banner{display:inline-block;color:#fff;font-weight:800;letter-spacing:1px;padding:7px 14px;border-radius:10px;margin:4px 0 10px;font-size:15px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.destino-banner.destino-coruna{background:#0B2647}.destino-banner.destino-ferrol{background:#D52835}</style></head><body>${content}</body></html>`;
@@ -1682,13 +1688,17 @@ async function generarConjunto(modo){
   // Hoja individual de frío de cada carga con frío, justo después de las cargas.
   const soloMarcadas=soloFrio&&frioSoloMarcadas(cargasFrioDelDia());const conFicha=new Set((soloFrio?fichasFrioDe(cargasFrioDelDia()):plan.reports.flatMap(x=>x.loads)).map(l=>l.id));
   for(const report of plan.reports)for(const l of report.loads){if(!conFicha.has(l.id))continue;const ficha=fichaFrioIndividual(l);if(ficha)ultimasFichas.push(ficha);}
+  // Las hojas de barriles van juntas, detrás de las de frío.
+  const fichasFrio=ultimasFichas.length;
+  for(const report of plan.reports)for(const l of report.loads){if(!conFicha.has(l.id))continue;const ficha=fichaBarrilesIndividual(l);if(ficha)ultimasFichas.push(ficha);}
+  const fichasBarriles=ultimasFichas.length-fichasFrio;
   fichasMarcadasImpresas=soloMarcadas?[...conFicha]:[];
   if(ultimasFichas.length){const sec=document.createElement('section');sec.className='batch-fichas';sec.innerHTML=ultimasFichas.join('');target.appendChild(sec);}
   for(const report of plan.reports){const block=document.createElement('section');block.innerHTML=coldFragment(report);target.appendChild(block);}
   if(soloFrio&&!target.children.length)throw new Error('Las cargas de este día no llevan frío.');
-  $('printContents').textContent=(soloFrio?'Frío del día · ':plan.preparation.length+' cargas de preparación · ')+plan.reports.map(r=>'FRÍO '+r.destination+': '+r.loads.reduce((n,l)=>n+l.cold.length,0)+' líneas'+(r.destination==='FERROL'?' + '+r.loads.reduce((n,l)=>n+l.barrels.length,0)+' líneas de barriles':'')+' ('+r.date+')').join(' · ');
+  $('printContents').textContent=(soloFrio?'Frío del día · ':plan.preparation.length+' cargas de preparación · ')+plan.reports.map(r=>'FRÍO '+r.destination+': '+r.loads.reduce((n,l)=>n+l.cold.length,0)+' líneas'+(r.destination==='FERROL'?' + '+r.loads.flatMap(l=>l.barrels).reduce((n,p)=>n+p.qty,0).toLocaleString('es-ES',{maximumFractionDigits:3})+' barriles':'')+' ('+r.date+')').join(' · ');
   $('printReport').textContent='Imprimir / Guardar TODO en PDF';$('printReport').disabled=false;
-  notify(soloFrio?'Frío preparado: '+ultimasFichas.length+' fichas de repartidor y '+plan.reports.length+' listados de frío.'+(fueraLacteos.length?' Lácteos, fuera del frío: '+fueraLacteos.map(r=>r.id).join(', ')+'.':''):'Conjunto preparado: '+plan.preparation.length+' cargas con mercancía COR_01_COR. El frío se imprime aparte con «Frío del día».'+(plan.withoutCor.length?' Sin mercancía de Coruña: '+plan.withoutCor.map(r=>r.id).join(', ')+'.':''),'ok');
+  notify(soloFrio?'Frío preparado: '+fichasFrio+' fichas de repartidor'+(fichasBarriles?', '+fichasBarriles+' hojas de barriles':'')+' y '+plan.reports.length+' listados de frío.'+(fueraLacteos.length?' Lácteos, fuera del frío: '+fueraLacteos.map(r=>r.id).join(', ')+'.':''):'Conjunto preparado: '+plan.preparation.length+' cargas con mercancía COR_01_COR. El frío se imprime aparte con «Frío del día».'+(plan.withoutCor.length?' Sin mercancía de Coruña: '+plan.withoutCor.map(r=>r.id).join(', ')+'.':''),'ok');
  }catch(e){ultimasImpresas=[];fichasMarcadasImpresas=[];limpiarVista(target);$('reportPaper').replaceChildren();$('reportScreen').classList.remove('show','batch-mode');reportMode='single';alert('No se ha generado el conjunto: '+e.message);}
  finally{generating=false;syncSelectionUI();$('printReport').disabled=false;}
 }
@@ -1696,21 +1706,32 @@ async function generarConjunto(modo){
 
 // Hoja horizontal individual de frío: una por carga, siempre separada.
 function fichaFrioIndividual(r){
- const items=(Array.isArray(r.cold)?r.cold:[]).filter(p=>p&&p.location==='ZFRIO'&&typeof p.qty==='number'&&Number.isFinite(p.qty)&&p.qty>0);
+ return fichaIndividual(r,(Array.isArray(r.cold)?r.cold:[]).filter(p=>p&&p.location==='ZFRIO'),'frio');
+}
+// 0.3.133 (pedido por Jose el 23/12): en Ferrol, otra hoja igual con los barriles que le corresponden a cada repartidor.
+function fichaBarrilesIndividual(r){
+ if(r.destination!=='FERROL')return '';
+ return fichaIndividual(r,sumarPorArticulo(r.barrels),'barriles');
+}
+function fichaIndividual(r,lineasCarga,tipo){
+ const barriles=tipo==='barriles',items=lineasCarga.filter(p=>typeof p.qty==='number'&&Number.isFinite(p.qty)&&p.qty>0);
  if(!items.length)return '';
  const driver=apodoRepartidor(driverOf(r)),plate=plateOf(r),id=String(r.id||'').trim();
  if(!driver||!id)throw new Error('Falta repartidor o número de carga en '+(r.id||'?'));
  const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const products=items.map(p=>({name:String(p.description||p.sku||'PRODUCTO SIN DESCRIPCIÓN'),qty:p.qty,unit:String(p.unit||'').trim()}));
+ const products=items.map(p=>({name:String(p.description||p.sku||'PRODUCTO SIN DESCRIPCIÓN'),qty:p.qty,unit:barriles?(p.qty===1?'BARRIL':'BARRILES'):String(p.unit||'').trim()}));
  const n=products.length, hojas=[];
+ const total=products.reduce((t,p)=>t+p.qty,0);
+ const titulo=(barriles?'BARRILES ':'PRODUCTOS DE FRÍO ')+esc(r.destination);
+ const resumen=barriles?'TOTAL: '+total.toLocaleString('es-ES',{maximumFractionDigits:3})+' '+(total===1?'BARRIL':'BARRILES'):n+' '+(n===1?'REFERENCIA':'REFERENCIAS');
  for(let offset=0;offset<n;offset+=42){
   const chunk=products.slice(offset,offset+42), m=chunk.length;
   const cols=m>24?3:m>10?2:1, size=m>24?12:m>16?14:m>9?16:m>5?19:23;
   const lineas=chunk.map((p,i)=>'<div class="fic-producto"><span class="fic-orden">'+(offset+i+1)+'.</span><span class="fic-desc">'+esc(p.name)+'</span><strong class="fic-cantidad">'+p.qty.toLocaleString('es-ES',{maximumFractionDigits:3})+' '+esc(p.unit)+'</strong></div>').join('');
-  hojas.push('<article class="frio-individual" data-frio-id="'+esc(id)+'" style="--fic-cols:'+cols+';--fic-item:'+size+'pt">'+
-   '<div class="fic-sello">REPARTIDOR · FRÍO '+esc(r.destination)+'</div><div class="fic-nombre">'+esc(driver)+'</div>'+
+  hojas.push('<article class="frio-individual'+(barriles?' fic-barriles':'')+'" data-frio-id="'+esc(id)+'" style="--fic-cols:'+cols+';--fic-item:'+size+'pt">'+
+   '<div class="fic-sello">REPARTIDOR · '+(barriles?'BARRILES ':'FRÍO ')+esc(r.destination)+'</div><div class="fic-nombre">'+esc(driver)+'</div>'+
    '<div class="fic-identificacion"><div><small>MATRÍCULA</small><b>'+esc(plate||'— NO CONSTA —')+'</b></div><div><small>NÚMERO DE CARGA</small><b>'+esc(id)+'</b></div></div>'+
-   '<div class="fic-cabecera"><strong>PRODUCTOS DE FRÍO '+esc(r.destination)+'</strong><span>'+n+' '+(n===1?'REFERENCIA':'REFERENCIAS')+'</span></div>'+
+   '<div class="fic-cabecera"><strong>'+titulo+'</strong><span>'+resumen+'</span></div>'+
    '<div class="fic-productos">'+lineas+'</div></article><div class="batch-reverso"></div>');
  }
  return hojas.join('');
