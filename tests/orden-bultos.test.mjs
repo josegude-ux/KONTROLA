@@ -27,3 +27,11 @@ test("0.3.117: frío del día ordenado por número de carga (numérico)",async()
  const ids=["LP26-23642","LP26-9999","LP26-23466","LP26-10000"].map(id=>({id}));
  assert.deepEqual(ids.sort(ordenPorNumeroCarga).map(r=>r.id),["LP26-9999","LP26-10000","LP26-23466","LP26-23642"]);
 });
+
+test("0.3.133: barriles sumados por artículo entre cargas",async()=>{
+ const {sumarPorArticulo}=await import("../src/orden-bultos.mjs");
+ const b=(sku,description,qty)=>({sku,description,qty,unit:"BARRIL"});
+ assert.deepEqual(sumarPorArticulo([b("2","RUBIA 30L",3),b("1","AMBAR 20L",1),b("2","RUBIA 30L **?**",2),b("3","NADA",0),b("4","SIN CANTIDAD",null)]).map(p=>[p.sku,p.description,p.qty]),
+  [["1","AMBAR 20L",1],["2","RUBIA 30L",5]]);
+ assert.deepEqual(sumarPorArticulo(undefined),[]);
+});
