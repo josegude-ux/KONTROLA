@@ -46,7 +46,7 @@
 .report-paper .aisle-table tbody tr:nth-child(even) td{background:#fff}
 .report-paper .aisle-table tbody tr:nth-child(odd) td.aisle-code{background:#c9d9e5}
 .report-paper .aisle-table tbody tr:nth-child(even) td.aisle-code{background:#e3eaf0}
-.report-paper .aisle-table .aisle-code{font-size:14px;font-weight:900;border-left:5px solid #5f7c92;min-width:64px;text-align:center}
+.report-paper .aisle-table .aisle-code{font-size:13px;font-weight:900;border-left:5px solid #5f7c92;text-align:left}.report-paper .aisle-table small{font-size:10px;font-weight:400;margin-left:4px}
 .report-paper .aisle-table .aisle-total th{background:#cdd8e1;border-top:3px solid #536e82;font-weight:850}
 @media print{
  .report-paper .aisle-table,.report-paper .aisle-table th,.report-paper .aisle-table td{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
@@ -469,6 +469,7 @@ import {leerObservacionesCabecera} from "./src/core.mjs";
 import {esHojaPorCliente,leerHojaPorCliente,mismaMercancia,recortesPorCliente} from "./src/hoja-por-cliente.mjs";
 import {esCargaDeLacteos,leerCodigosLacteos} from "./src/informe-lacteos.mjs";
 import {cabeceraImpresion} from "./src/cabecera-impresion.mjs";
+import {agruparPasillos,ordenFormatos} from "./src/grupos-pasillos.mjs";
 import {planoHTML,encajarPlanos} from "./src/plano-palets.mjs";
 import {apodoRepartidor,apodosEquipo} from "./src/apodos-repartidores.mjs";
 import {crearAlmacenCargas} from "./src/almacen-cargas.mjs";
@@ -928,6 +929,7 @@ html,body{margin:0;padding:0;background:white;color:#111;font:11px Arial,sans-se
 .report-paper table{width:100%;border-collapse:collapse}.report-paper th,.report-paper td{border:1px solid #999;padding:5px;font-size:10px}.report-paper th{background:#d6e3ee}.report-paper tbody tr:nth-child(odd){background:#edf3f8}
 .report-id{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;border-bottom:2px solid #173c57;margin-bottom:5px;padding-bottom:3px;font-size:18px;color:#0B2647}
 .report-paper .report-units{width:auto;margin:2px 0 6px}.report-paper .report-units td,.report-paper .report-units th{padding:3px 9px;text-align:left;font-weight:400;white-space:nowrap}.report-paper .report-units b{font-size:14px;margin-left:4px}
+.report-paper .aisle-table th,.report-paper .aisle-table td{font-size:14px;padding:6px 8px;text-align:center}.report-paper .aisle-table td{font-weight:700}.report-paper .aisle-table .aisle-code,.report-paper .aisle-table tr>th:first-child{text-align:left}.report-paper .aisle-table small{font-size:10px;font-weight:400;color:#526477;margin-left:5px}
 .report-warning{border:1px solid #a85b10;background:#fff4df;padding:10px}
 .cold-report{page:cold;break-before:page;margin:0;padding:0;font:11px Arial,sans-serif}.cold-report h1{text-align:center;font-size:22px;margin:0 0 8px}.cold-report .date{text-align:center;font-weight:bold;margin-bottom:16px}
 .cold-report table{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:20px}.cold-report th,.cold-report td{border:1px solid #222;padding:7px 5px;overflow-wrap:anywhere}.cold-report th{background:#aaa;color:white;text-align:left}.cold-report th.section{text-align:center;color:#111;background:#d9ebf6}.cold-report tbody tr:nth-child(odd){background:#b9e2ed}.cold-report .barrels th.section{background:#fff1ca}.cold-report .barrels tbody tr:nth-child(odd){background:#fff8df}.cold-report .qty{text-align:right}.cold-report .note{font-size:10px}thead{display:table-header-group}tr{break-inside:avoid}
@@ -1542,16 +1544,12 @@ $('statsExport').addEventListener('click',()=>{
  const a=document.createElement('a');a.href=url;a.download='Rendimiento_preparadores_'+toLocalDate(new Date())+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 
-const reportOrder=(a,b)=>{
- const rank=k=>k==='SIN UBICACIÓN'?200:k==='FRÍO'?199:((k||'').charCodeAt(0)||100);
- return rank(a)-rank(b);
-};
 function buildReport(r,target=$('reportPaper')){
  const summary=summarize(r.products||[]);
- const formats=Object.keys(summary.units).filter(k=>summary.units[k]>0).sort();
- const aisles=Object.keys(summary.aisles).sort(reportOrder);
+ const formats=Object.keys(summary.units).filter(k=>summary.units[k]>0).sort(ordenFormatos);
+ const grupos=agruparPasillos(summary.aisles);
  const cols=formats.map(k=>'<th>'+html(k)+'</th>').join('');
- const rows=aisles.map(aisle=>'<tr class="aisle-row"><td class="aisle-code">'+html(aisle)+'</td>'+formats.map(k=>'<td>'+(summary.aisles[aisle][k]>0?fmtQty(summary.aisles[aisle][k]):'')+'</td>').join('')+'</tr>').join('');
+ const rows=grupos.map(g=>'<tr class="aisle-row"><td class="aisle-code">'+html(g.nombre)+(/^[A-Z]$/.test(g.pasillos[0])?' <small>'+html(g.pasillos.join(' + '))+'</small>':'')+'</td>'+formats.map(k=>'<td>'+(g.unidades[k]>0?fmtQty(g.unidades[k]):'')+'</td>').join('')+'</tr>').join('');
  const totals='<tr class="aisle-total"><th>TOTAL</th>'+formats.map(k=>'<th>'+fmtQty(summary.units[k])+'</th>').join('')+'</tr>';
  const miss=summary.unlocated.filter(p=>p.qty>0);
  const matricula=plateOf(r);
@@ -1561,7 +1559,7 @@ function buildReport(r,target=$('reportPaper')){
  target.innerHTML='<div class="report-id"><b>'+html(apodosEquipo(r.driver)||'Sin repartidor')+(matricula?': '+html(matricula):'')+'</b><b>'+html(r.id+destino)+'</b></div>'+
   (isVerified(r)?'':'<div class="report-warning"><b>⚠ CARGA CON INCIDENCIAS · RESUMEN NO VERIFICADO</b><p>La hoja original de MERCANCÍA es la referencia para preparar esta carga. El desglose por pasillos puede contener errores: comprobar las cantidades manualmente.</p><ul>'+((Array.isArray(r.warnings)&&r.warnings.length?r.warnings:['Recuento sin verificar: comprobar con la hoja original']).map(w=>'<li>'+html(w)+'</li>').join(''))+'</ul></div>')+
   '<table class="report-units"><tbody><tr><th>TOTAL</th>'+formats.map(k=>'<td>'+html(k)+' <b>'+fmtQty(summary.units[k])+'</b></td>').join('')+'</tr></tbody></table>'+
-  '<table class="aisle-table"><thead><tr><th>Pasillo</th>'+cols+'</tr></thead><tbody>'+rows+totals+'</tbody></table>'+
+  '<table class="aisle-table"><thead><tr><th>MERCANCÍA</th>'+cols+'</tr></thead><tbody>'+rows+totals+'</tbody></table>'+
   (miss.length?'<div class="report-warning"><b>SIN UBICACIÓN - localizar antes de preparar</b>'+miss.map(p=>'<p class="report-missing">'+html(p.sku)+' · '+html(p.description||'Sin descripción')+' · '+p.qty+' '+html(p.unit)+'</p>').join('')+'</div>':'');
 }
 let reportId=null,reportMode='single';

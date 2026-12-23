@@ -1034,8 +1034,8 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 - «Frío del día» de Ferrol: en el listado, los barriles van sumados por artículo (`sumarPorArticulo` en `src/orden-bultos.mjs`) con total, en lugar de una línea por carga. El frío sigue por carga y repartidor.
 - Además sale una hoja de barriles por carga (`fichaBarrilesIndividual`), con el mismo formato que la ficha de frío y detrás de ellas. Sigue la misma regla de «Sin imprimir» + marcadas. Coruña no cambia.
 
-### 2026-12-23 — 0.3.134: colocación de los palés por camión
-- La colocación sale al final del «Listado de preparación por pasillos» de cada carga, en el hueco libre: no añade páginas (norma de Jose). `encajarPlanos` mide el listado y ajusta la imagen; si no queda sitio para que se lea (120 mm de ancho), esa hoja sale sin ella.
-- `src/plano-palets.mjs`: lista `PLANOS` por matrícula. De momento 4463MGT, 4528MGC y 0357MLS, con la imagen del IVECO Eurocargo 2024 (opciones A y B). Los demás camiones se imprimen como antes.
-- La colocación es fija por camión y va dentro de la app. Sin cambios en el servidor. Pendiente de confirmar en papel y en iPhone real.
-- Listado por pasillos (pedido por Jose): sin nada de lo que ya está en la hoja del PDF; queda un renglón con repartidor, matrícula y número de carga (más el destino si se imprime una carga suelta) y totales por unidad en una tira corta. Medido con los pasillos de 56 cargas reales de esos camiones: la imagen cabe a todo el ancho en todas. Pendiente: cómo quiere Jose la tabla por pasillos.
+### 2026-12-23 — 0.3.134: listado por pasillos agrupado y sin datos repetidos
+- La hoja «Listado de preparación por pasillos» del panel ya no repite lo que está en la hoja del PDF: queda un renglón con repartidor, matrícula y número de carga (más el destino si se imprime una carga suelta) y los totales por unidad en una tira corta. Siguen los avisos de incidencias y de artículos sin ubicación.
+- Pasillos agrupados y renombrados por Jose (`src/grupos-pasillos.mjs`): A+B+C Retornable, E NR, F Agua no retornable, G+H Refresco no retornable, I+J Vino, K Destilados, T Barriles, L Leche. Cada formato en su columna. Lo que no nombró (frío, sin ubicación, otros pasillos) sale en su propia línea. Igual en Coruña y Ferrol: es el mismo almacén.
+- Debajo de la tabla, la imagen de Jose con la colocación de los palés en 4463MGT, 4528MGC y 0357MLS (`src/plano-palets.mjs`, lista `PLANOS` por matrícula). No añade páginas: `encajarPlanos` mide el hueco y, si no se leería (menos de 120 mm de ancho), la quita. Al imprimir una carga suelta desde su ficha no sale la imagen.
+- Sin cambios en el servidor. Pendiente de confirmar en papel y en iPhone real.
