@@ -31,9 +31,7 @@
 .report-paper h1{font-size:21px;margin:0 0 5px;color:#183d59}
 .report-paper h2{font-size:13px;margin:20px 0 6px;color:#1b3951}
 .report-paper .sub{font-size:11px;color:#566b7b;margin-bottom:14px}
-.report-paper .report-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.report-paper .report-top h1{margin:0}.report-paper .report-top .destino-banner{margin:0;padding:4px 12px}
-.report-paper .report-id{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;border-top:2px solid #173c57;margin-top:5px;padding-top:4px;font-size:17px;color:#0B2647}
-.report-paper .report-line{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:11px;color:#40566a;padding:2px 0 5px}.report-paper .report-line b{color:#111}
+.report-paper .report-id{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;border-bottom:2px solid #173c57;margin-bottom:6px;padding-bottom:3px;font-size:17px;color:#0B2647}
 .report-paper table{border-collapse:collapse;width:100%;font-size:11px}
 .report-paper th,.report-paper td{border:1px solid #aab3bc;padding:6px 5px;text-align:center}
 .report-paper th{background:#eaf0f5;font-weight:700}
@@ -55,7 +53,6 @@
  .report-paper .aisle-table tbody tr td{padding:7px 5px!important}
  .report-paper .aisle-table .aisle-code{font-size:11px!important}
 }
-.report-paper .report-foot{margin-top:12px;font-size:10px;color:#566b7b}
 .report-paper .report-warning{background:#fff4df;border:2px solid #a85b10;padding:12px;margin:12px 0;font-size:12px;line-height:1.45;color:#62350c;overflow-wrap:anywhere}.report-paper .report-warning b{font-size:13px}.report-paper .report-warning ul{margin:6px 0 0;padding-left:17px}
 .report-paper .report-missing{font-size:10px;margin:2px 0 3px;overflow-wrap:anywhere}
 @media(max-width:440px){.report-paper{padding:16px 11px}.report-paper table{font-size:9px}.report-paper td,.report-paper th{padding:5px 2px}}
@@ -929,11 +926,9 @@ html,body{margin:0;padding:0;background:white;color:#111;font:11px Arial,sans-se
 .original-print-page{break-after:page;break-inside:avoid}.original-print-page img{display:block;max-width:100%;max-height:269mm;width:auto;height:auto;margin:auto}
 .batch-summary{break-after:page;padding:0;margin:0}.report-paper h1{font-size:18px}.report-paper h2{font-size:13px;margin:14px 0 6px}
 .report-paper table{width:100%;border-collapse:collapse}.report-paper th,.report-paper td{border:1px solid #999;padding:5px;font-size:10px}.report-paper th{background:#d6e3ee}.report-paper tbody tr:nth-child(odd){background:#edf3f8}
-.report-top{display:flex;align-items:center;justify-content:space-between}.report-paper .report-top h1{margin:0}.report-paper .report-top .destino-banner{margin:0;padding:3px 12px}
-.report-id{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;border-top:2px solid #173c57;margin-top:4px;padding-top:3px;font-size:18px;color:#0B2647}
-.report-line{display:flex;flex-wrap:wrap;gap:1px 16px;font-size:11px;padding:2px 0 4px}
+.report-id{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;border-bottom:2px solid #173c57;margin-bottom:5px;padding-bottom:3px;font-size:18px;color:#0B2647}
 .report-paper .report-units{width:auto;margin:2px 0 6px}.report-paper .report-units td,.report-paper .report-units th{padding:3px 9px;text-align:left;font-weight:400;white-space:nowrap}.report-paper .report-units b{font-size:14px;margin-left:4px}
-.report-warning{border:1px solid #a85b10;background:#fff4df;padding:10px}.report-foot{font-size:9px;margin-top:12px}
+.report-warning{border:1px solid #a85b10;background:#fff4df;padding:10px}
 .cold-report{page:cold;break-before:page;margin:0;padding:0;font:11px Arial,sans-serif}.cold-report h1{text-align:center;font-size:22px;margin:0 0 8px}.cold-report .date{text-align:center;font-weight:bold;margin-bottom:16px}
 .cold-report table{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:20px}.cold-report th,.cold-report td{border:1px solid #222;padding:7px 5px;overflow-wrap:anywhere}.cold-report th{background:#aaa;color:white;text-align:left}.cold-report th.section{text-align:center;color:#111;background:#d9ebf6}.cold-report tbody tr:nth-child(odd){background:#b9e2ed}.cold-report .barrels th.section{background:#fff1ca}.cold-report .barrels tbody tr:nth-child(odd){background:#fff8df}.cold-report .qty{text-align:right}.cold-report .note{font-size:10px}thead{display:table-header-group}tr{break-inside:avoid}
 
@@ -1559,18 +1554,15 @@ function buildReport(r,target=$('reportPaper')){
  const rows=aisles.map(aisle=>'<tr class="aisle-row"><td class="aisle-code">'+html(aisle)+'</td>'+formats.map(k=>'<td>'+(summary.aisles[aisle][k]>0?fmtQty(summary.aisles[aisle][k]):'')+'</td>').join('')+'</tr>').join('');
  const totals='<tr class="aisle-total"><th>TOTAL</th>'+formats.map(k=>'<th>'+fmtQty(summary.units[k])+'</th>').join('')+'</tr>';
  const miss=summary.unlocated.filter(p=>p.qty>0);
- const pales=Number.isInteger(r.palletsLarge)?r.palletsLarge+' G'+(Number.isInteger(r.palletsSmall)?' · '+r.palletsSmall+' P':''):'';
- const matricula=plateOf(r),observaciones=r.observations||panelSync?.observaciones?.().get(normalizarLP(r.id))||'';
- // Cabecera compacta (pedida por Jose el 23/12/2026): lo que identifica la carga en un renglón y el resto en otro, pequeño.
- const facts=[['Fecha',r.date||'Sin dato'],['Peso',r.weight==null?'Pendiente':fmt(r.weight)+' kg'],['Referencias',r.refs],['Palés',pales],['Obs.',observaciones]].filter(([,v])=>v!==''&&v!=null);
- target.innerHTML='<div class="report-top"><h1>PREPARACIÓN POR PASILLOS'+(isVerified(r)?'':' · PROVISIONAL')+'</h1><div class="destino-banner destino-'+(r.destination==='FERROL'?'ferrol':'coruna')+'">'+html(r.destination||'SIN DESTINO')+'</div></div>'+
-  '<div class="report-id"><b>'+html(apodosEquipo(r.driver)||'Sin repartidor')+(matricula?': '+html(matricula):'')+'</b><b>'+html(r.id)+'</b></div>'+
-  '<div class="report-line">'+facts.map(([label,value])=>'<span>'+html(label)+' <b>'+html(value)+'</b></span>').join('')+'</div>'+
+ const matricula=plateOf(r);
+ // Jose, 23/12/2026: aquí no se repite lo que ya está en la hoja del PDF. Un solo renglón, por si las hojas se separan.
+ // El destino va en los rótulos de la hoja del PDF; al imprimir una carga suelta no hay rótulos y se pone aquí.
+ const destino=target===$('reportPaper')&&r.destination?' · '+r.destination:'';
+ target.innerHTML='<div class="report-id"><b>'+html(apodosEquipo(r.driver)||'Sin repartidor')+(matricula?': '+html(matricula):'')+'</b><b>'+html(r.id+destino)+'</b></div>'+
   (isVerified(r)?'':'<div class="report-warning"><b>⚠ CARGA CON INCIDENCIAS · RESUMEN NO VERIFICADO</b><p>La hoja original de MERCANCÍA es la referencia para preparar esta carga. El desglose por pasillos puede contener errores: comprobar las cantidades manualmente.</p><ul>'+((Array.isArray(r.warnings)&&r.warnings.length?r.warnings:['Recuento sin verificar: comprobar con la hoja original']).map(w=>'<li>'+html(w)+'</li>').join(''))+'</ul></div>')+
   '<table class="report-units"><tbody><tr><th>TOTAL</th>'+formats.map(k=>'<td>'+html(k)+' <b>'+fmtQty(summary.units[k])+'</b></td>').join('')+'</tr></tbody></table>'+
   '<table class="aisle-table"><thead><tr><th>Pasillo</th>'+cols+'</tr></thead><tbody>'+rows+totals+'</tbody></table>'+
-  (miss.length?'<div class="report-warning"><b>SIN UBICACIÓN - localizar antes de preparar</b>'+miss.map(p=>'<p class="report-missing">'+html(p.sku)+' · '+html(p.description||'Sin descripción')+' · '+p.qty+' '+html(p.unit)+'</p>').join('')+'</div>':'')+
-  '<div class="report-foot">'+r.products.length+' referencias'+(isVerified(r)?' verificadas':' detectadas (SIN VERIFICAR)')+' · '+fmtQty(r.actualTotal)+' (suma '+(isVerified(r)?'de formatos distintos':'PROVISIONAL, NO CONFIRMADA')+'). Documento generado '+new Date().toLocaleString('es-ES')+'.</div>';
+  (miss.length?'<div class="report-warning"><b>SIN UBICACIÓN - localizar antes de preparar</b>'+miss.map(p=>'<p class="report-missing">'+html(p.sku)+' · '+html(p.description||'Sin descripción')+' · '+p.qty+' '+html(p.unit)+'</p>').join('')+'</div>':'');
 }
 let reportId=null,reportMode='single';
 function openReport(r){
