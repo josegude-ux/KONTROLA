@@ -1035,6 +1035,7 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 - Además sale una hoja de barriles por carga (`fichaBarrilesIndividual`), con el mismo formato que la ficha de frío y detrás de ellas. Sigue la misma regla de «Sin imprimir» + marcadas. Coruña no cambia.
 
 ### 2026-12-23 — 0.3.134: colocación de los palés por camión
-- «Preparación»: delante de la primera carga de cada camión sale una hoja apaisada con la colocación de sus palés. Una por matrícula y día, con todas sus cargas. Los camiones sin plano se imprimen como antes.
-- `src/plano-palets.mjs`: lista `PLANOS` por matrícula. Con `imagen` se imprime la imagen de Jose; sin ella se dibuja a escala (americano 120 × 100, europeo 120 × 80). De momento 4463MGT, 4528MGC y 0357MLS, con la imagen del IVECO Eurocargo 2024 (opciones A y B).
+- La colocación sale al final del «Listado de preparación por pasillos» de cada carga, en el hueco libre: no añade páginas (norma de Jose). `encajarPlanos` mide el listado y ajusta la imagen; si no queda sitio para que se lea (120 mm de ancho), esa hoja sale sin ella.
+- `src/plano-palets.mjs`: lista `PLANOS` por matrícula. De momento 4463MGT, 4528MGC y 0357MLS, con la imagen del IVECO Eurocargo 2024 (opciones A y B). Los demás camiones se imprimen como antes.
 - La colocación es fija por camión y va dentro de la app. Sin cambios en el servidor. Pendiente de confirmar en papel y en iPhone real.
+- Listado por pasillos (pedido por Jose): cabecera compacta (repartidor y matrícula, carga, y un renglón con fecha, peso, referencias, palés y observaciones) y totales por unidad en una tira corta. Medido con los pasillos de 56 cargas reales de esos camiones: la imagen cabe a todo el ancho en todas. Pendiente: cómo quiere Jose la tabla por pasillos.
