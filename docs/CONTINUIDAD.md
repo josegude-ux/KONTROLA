@@ -1033,3 +1033,8 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 ### 2026-12-23 — 0.3.133: barriles de Ferrol sumados y con hoja por repartidor
 - «Frío del día» de Ferrol: en el listado, los barriles van sumados por artículo (`sumarPorArticulo` en `src/orden-bultos.mjs`) con total, en lugar de una línea por carga. El frío sigue por carga y repartidor.
 - Además sale una hoja de barriles por carga (`fichaBarrilesIndividual`), con el mismo formato que la ficha de frío y detrás de ellas. Sigue la misma regla de «Sin imprimir» + marcadas. Coruña no cambia.
+
+### 2026-12-23 — 0.3.134: colocación de los palés por camión
+- «Preparación»: delante de la primera carga de cada camión sale una hoja apaisada con la colocación de sus palés. Una por matrícula y día, con todas sus cargas. Los camiones sin plano se imprimen como antes.
+- `src/plano-palets.mjs`: lista `PLANOS` por matrícula. Con `imagen` se imprime la imagen de Jose; sin ella se dibuja a escala (americano 120 × 100, europeo 120 × 80). De momento 4463MGT, 4528MGC y 0357MLS, con la imagen del IVECO Eurocargo 2024 (opciones A y B).
+- La colocación es fija por camión y va dentro de la app. Sin cambios en el servidor. Pendiente de confirmar en papel y en iPhone real.
