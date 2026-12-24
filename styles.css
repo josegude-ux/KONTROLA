@@ -1443,3 +1443,21 @@ body.auth-checking #loginView h1,body.auth-checking #loginView .muted,body.auth-
 .lacteos-vistas{margin:12px 0}.lacteos-vistas button[aria-pressed="true"]{background:#0B2647;color:#fff;border-color:#0B2647}
 #lacteosSalida{margin-top:12px;background:#fff;border-radius:10px;padding:10px}#lacteosSalida:empty{display:none}
 #lacteosAgrupar{min-height:48px;width:100%;padding:0 12px;border:1px solid #c9d5e2;border-radius:12px;background:#fff;font:inherit}
+
+/* 0.3.136 · Fotos al revisar cargas (voluntarias). */
+#controlChecklistView .cc-fotos-boton{min-height:44px;width:100%;border:1px solid #cadbe9;border-radius:10px;background:#fff;color:#163f5d;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+#controlChecklistView .cc-foto-linea{min-height:44px;margin-left:6px;padding:4px 12px;border:1px solid #e0c3b5;border-radius:10px;background:#fff;color:#8c3b24;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.cc-error-dlg .cc-err-guardar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.cc-error-dlg .cc-err-foto{background:#fff;color:#b42318;border-color:#b42318}
+.cc-fotos-dlg{overflow:auto}
+.cc-fotos-dlg button+button,.cc-fotos-dlg .cc-foto-hacer{margin-top:8px}
+.cc-fotos-dlg .cc-foto-hacer{background:#0B2647;color:#fff;border-color:#0B2647}
+.cc-fotos-dlg .cc-fotos-lista{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.cc-fotos-dlg .cc-fotos-lista .cc-foto{margin:0;padding:6px;display:flex;flex-direction:column;gap:3px;min-width:0;background:#fff;text-align:left;font-size:13px}
+.cc-fotos-dlg .cc-foto b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cc-fotos-dlg .cc-foto small{font-weight:500;color:#536d85}
+.cc-fotos-dlg .cc-foto--error{border-color:#b42318}.cc-fotos-dlg .cc-foto--error small{color:#b42318;font-weight:700}
+.cc-fotos-dlg .cc-foto-mini,.cc-fotos-dlg .cc-foto-hueco{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:#e8eef4;display:grid;place-items:center;font-size:28px}
+.cc-fotos-dlg .cc-foto-grande{display:block;width:100%;max-height:60vh;object-fit:contain;border-radius:10px;background:#0b243b;margin-bottom:8px}
+.cc-fotos-dlg .cc-foto-borrar{background:#fff;color:#b42318;border-color:#b42318}
+.cc-fotos-dlg .cc-err-aviso{color:#b42318;font-weight:700}

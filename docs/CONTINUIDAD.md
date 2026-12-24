@@ -1044,3 +1044,9 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 - Jose reimprimió la LP26-24091 y no salió el dibujo: al imprimir desde la ficha de una carga no se incluía. Ahora sale, y esa impresión usa el mismo documento (`printPrepared`) que la del panel.
 - Si el dibujo no se puede cargar, no bloquea la impresión y se avisa. La letra del documento impreso no se agranda sola en el móvil (`text-size-adjust`), para que el hueco se mida bien.
 - Prueba de navegador de las dos vías en `tests/prueba3-filtros-browser.spec.mjs`. Pendiente de confirmar en iPhone real.
+
+### 2026-12-24 — 0.3.136: fotos voluntarias al revisar cargas
+- Jose eligió «Voluntarias, con aviso al cerrar»: fotos de los palés y de artículos con error (`src/fotos-carga.mjs`). Al cerrar la revisión se recuerda lo que falta, pero deja seguir.
+- Servidor: tabla `visura_p3_fotos`, carpeta privada `visura-fotos-carga` y funciones `visura_p3_foto_*`. Hora y autor los pone el servidor. Máximo 12 fotos por carga y 400 MB en total (el plan gratuito tiene 1 GB, común con los PDF).
+- Borrado a los 14 días: Supabase no deja borrar archivos por SQL, así que lo hace la app al abrir Control de Cargas (como mucho cada 6 h). Una foto caducada deja de verse aunque el archivo aún no se haya retirado.
+- Las fotos sin subir están solo en memoria mientras la app siga abierta (no en localStorage, por el problema del iPhone) y se reintentan solas.

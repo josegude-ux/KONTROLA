@@ -57,7 +57,7 @@ test("Control de Cargas: preparador obligatorio y errores conectados",()=>{
  assert.match(ui,/errores\.registrar\(load,index/);
  assert.match(ui,/status==="pending"&&before\?\.status==="incident"\)errores\.anular/);
  const app=readFileSync(new URL("../src/app.mjs",import.meta.url),"utf8");
- assert.match(app,/servidor,errores,elegirPreparador,archivadas\}\)/);
+ assert.match(app,/servidor,errores,elegirPreparador,fotos,archivadas\}\)/);
  const sql=readFileSync(new URL("../supabase/migrations/20261217190911_visura_p3_errores_preparacion.sql",import.meta.url),"utf8");
  assert.match(sql,/PREPARADOR_OBLIGATORIO/);assert.match(sql,/YA_TIENE_PREPARADOR/);
  assert.ok(readFileSync(new URL("../sw.js",import.meta.url),"utf8").includes('"./src/errores-preparacion.mjs"'));

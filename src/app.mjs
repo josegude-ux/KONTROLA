@@ -919,9 +919,13 @@ async function openChecklist(){
   let fichaArticulo=null;
   if(client){const {crearFichaArticulo}=await import("./ficha-articulo.mjs");fichaArticulo=crearFichaArticulo({client});}
   if(user?.id!==accountId||$("controlChecklistView").hidden)return;
+  // Fotos al revisar la carga (voluntarias): en el servidor, visibles en todos los aparatos.
+  let fotos=null;
+  if(client){const {crearFotos}=await import("./fotos-carga.mjs");fotos=crearFotos({client,userId:accountId,revisor:["responsable","administrador"].includes(profile?.rol),avisar:t=>global(t,"error")});}
+  if(user?.id!==accountId||$("controlChecklistView").hidden)return;
   const archivadas=await (await import("./almacen-cargas.mjs")).cargasArchivadas(scope);
   if(user?.id!==accountId||$("controlChecklistView").hidden)return;
-  checklistUi=createChecklistUI($("controlChecklistRoot"),scope,localStorage,{incidencias,preparacion,iniciarEnPanel,verificacion,fichaArticulo,servidor,errores,elegirPreparador,archivadas});
+  checklistUi=createChecklistUI($("controlChecklistRoot"),scope,localStorage,{incidencias,preparacion,iniciarEnPanel,verificacion,fichaArticulo,servidor,errores,elegirPreparador,fotos,archivadas});
  }catch(error){global("No se pudo abrir la verificación: "+String(error?.message||error),"error");}
 }
 $("openReview").addEventListener("click",()=>{void openChecklist();});

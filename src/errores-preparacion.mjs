@@ -89,7 +89,7 @@ export function crearErrores({client,storage,scope,almacen="COR_01_COR",avisar=(
 // Ventana para anotar la incidencia: cantidad encontrada, tipo de fallo y motivo (opcional).
 // Devuelve {cantidad,tipo,motivo,nota} o null si se cancela.
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-export function pedirIncidencia(product,previo=null){
+export function pedirIncidencia(product,previo=null,{alHacerFoto=null}={}){
  return new Promise(resolve=>{
   const dlg=document.createElement("dialog");dlg.className="p3-pick cc-pick cc-error-dlg";
   const pedida=Number(product?.qty);
@@ -99,7 +99,7 @@ export function pedirIncidencia(product,previo=null){
    '<fieldset class="cc-err-grupo"><legend>¿Por qué? (si lo sabes)</legend>'+MOTIVOS.map(([v,t])=>'<button type="button" data-motivo="'+v+'" aria-pressed="false">'+t+'</button>').join("")+'</fieldset>'+
    '<label>Observaciones (opcional)<input type="text" maxlength="1000" autocomplete="off" data-nota value="'+esc(previo?.nota||"")+'"></label>'+
    '<p class="cc-err-aviso" role="alert"></p>'+
-   '<button type="button" class="cc-err-ok">Guardar incidencia</button><button type="button" class="p3-cancel">Cancelar</button>';
+   '<div class="cc-err-guardar"><button type="button" class="cc-err-ok">Guardar incidencia</button>'+(alHacerFoto?'<button type="button" class="cc-err-foto">📷 Guardar y hacer foto</button>':"")+'</div><button type="button" class="p3-cancel">Cancelar</button>';
   let tipo=previo?.tipo||"",tipoManual=Boolean(previo?.tipo&&!["falta","sobra"].includes(previo.tipo)),motivo=previo?.motivo||"",valor=null;
   const $=s=>dlg.querySelector(s);
   const pintar=()=>{
@@ -110,14 +110,17 @@ export function pedirIncidencia(product,previo=null){
   $("[data-cant]").addEventListener("input",()=>{const c=cantidad();if(c!==null&&!tipoManual){tipo=tipoPorCantidad(pedida,c);pintar();}});
   dlg.querySelectorAll("[data-tipo]").forEach(b=>b.onclick=()=>{tipo=b.dataset.tipo;tipoManual=!["falta","sobra"].includes(tipo);pintar();});
   dlg.querySelectorAll("[data-motivo]").forEach(b=>b.onclick=()=>{motivo=b.dataset.motivo;pintar();});
-  $(".cc-err-ok").onclick=()=>{
+  const guardar=()=>{
    const c=cantidad(),aviso=$(".cc-err-aviso");
    if(c===null){aviso.textContent="Escribe la cantidad encontrada.";return;}
    if(c===pedida){aviso.textContent="La cantidad es la misma que pide la hoja: no es una incidencia.";return;}
    if(!tipo)tipo=tipoPorCantidad(pedida,c);
    if(tipo==="falta"&&c>pedida||tipo==="sobra"&&c<pedida){aviso.textContent="La cantidad no cuadra con «"+nombreTipo(tipo)+"».";return;}
-   valor={cantidad:c,tipo,motivo,nota:$("[data-nota]").value.trim()};dlg.close();
+   valor={cantidad:c,tipo,motivo,nota:$("[data-nota]").value.trim()};dlg.close();return true;
   };
+  $(".cc-err-ok").onclick=guardar;
+  // La cámara se abre en el mismo toque: el iPhone no deja abrirla después.
+  if(alHacerFoto)$(".cc-err-foto").onclick=()=>{if(guardar())alHacerFoto();};
   $(".p3-cancel").onclick=()=>{valor=null;dlg.close();};
   dlg.addEventListener("close",()=>{dlg.remove();resolve(valor);},{once:true});
   document.body.append(dlg);pintar();dlg.showModal();
