@@ -253,10 +253,10 @@ test('0.3.135: el dibujo del camión sale al imprimir desde el panel y desde la 
 test('0.3.138: «Eliminar marcadas» quita solo las marcadas y visibles, con sus PDF',async({page})=>{
  await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
  await page.route('**/src/prueba3-tiempos.mjs',r=>r.fulfill({status:200,contentType:'text/javascript',body:"export async function iniciarTiemposPrueba3(){return {remoteRows:()=>[],status:()=>'Sin iniciar',badge:()=>'',remoteCard:()=>''}}"}));
- await page.goto(url);
  const cargas=[1,2,3].map(n=>({...local[0],id:'LP26-9000'+n}));
- await page.evaluate(({key,cargas})=>localStorage.setItem(key,JSON.stringify(cargas)),{key,cargas});
- await page.reload();
+ // Antes de abrir la página: su propio guardado inicial podría pisar los datos de prueba.
+ await page.addInitScript(({key,cargas})=>{if(!sessionStorage.getItem('sembrado')){sessionStorage.setItem('sembrado','1');localStorage.setItem(key,JSON.stringify(cargas));}},{key,cargas});
+ await page.goto(url);
  await page.evaluate(()=>{document.body.dataset.rol='administrador';});
  await page.locator('#dailyReset').click();
  const cards=page.locator('#loadList .load-entry');
@@ -278,4 +278,22 @@ test('0.3.138: «Eliminar marcadas» quita solo las marcadas y visibles, con sus
  await page.reload();await page.locator('#dailyReset').click();
  await expect(cards).toHaveCount(2);
  await expect(page.locator('#loadList')).toContainText('LP26-90001');await expect(page.locator('#loadList')).toContainText('LP26-90003');
+});
+
+test('0.3.139: «Carga controlada» vuelve solo a la lista si se confirma y se queda si no',async({page})=>{
+ await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
+ await page.route('**/src/prueba3-tiempos.mjs',r=>r.fulfill({status:200,contentType:'text/javascript',body:"export async function iniciarTiemposPrueba3(){return {beforeOpen:async(r,abrir)=>abrir(),controlled:async()=>window.__hecha,filaDe:()=>null,operarios:()=>[],remoteRows:()=>[],status:()=>'Sin iniciar',badge:()=>'',remoteCard:()=>''}}"}));
+ // Antes de abrir la página: su propio guardado inicial podría pisar los datos de prueba.
+ await page.addInitScript(({key,cargas})=>{if(!sessionStorage.getItem('sembrado')){sessionStorage.setItem('sembrado','1');localStorage.setItem(key,JSON.stringify(cargas));}},{key,cargas:[local[0]]});
+ await page.goto(url);
+ await page.locator('#dailyReset').click();
+ await expect(page.locator('#loadList .load-entry')).toHaveCount(1);await page.waitForLoadState('networkidle');
+ await page.locator('#loadList .list-btn').first().click();
+ const detalle=page.locator('#detail');
+ await expect(detalle).toHaveClass(/show/);
+ await page.evaluate(()=>{window.__hecha=false;});await page.locator('#p3Controlled').click();
+ await page.waitForTimeout(200);await expect(detalle).toHaveClass(/show/);
+ await page.evaluate(()=>{window.__hecha=true;});await page.locator('#p3Controlled').click();
+ await expect(detalle).not.toHaveClass(/show/);
+ await expect(page.locator('#loadList .load-entry')).toHaveCount(1);
 });

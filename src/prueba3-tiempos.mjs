@@ -222,10 +222,11 @@ export async function iniciarTiemposPrueba3({scope,getLoads,render,openLocal,rea
   if(!confirm("Se cerrará el registro del operario anterior y se iniciará uno nuevo. ¿Confirmar?"))return;
   await command(r,"iniciar",op,true);
  }
+ // Devuelve true solo si queda controlada (o guardada en la cola sin conexión).
  async function controlled(r){
-  if(!r||status(r)==="Finalizada")return;
-  if(!confirm("¿Confirmas que la carga está controlada? Se cerrará su tiempo de preparación con la hora del servidor."))return;
-  await command(r,"controlada");
+  if(!r||status(r)==="Finalizada")return false;
+  if(!confirm("¿Confirmas que la carga está controlada? Se cerrará su tiempo de preparación con la hora del servidor."))return false;
+  return command(r,"controlada");
  }
  // «Carga controlada» en bloque: elegir el operario de las cargas que no lo tienen. Tocar un nombre solo lo marca;
  // no se guarda nada hasta confirmar. Devuelve null (cancelar) o {operario} (null = seguir sin operario).
