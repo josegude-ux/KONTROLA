@@ -1,4 +1,4 @@
 {
-  "version": "0.3.141",
-  "notes": "VISURA PREPARA 0.3.141: el correo se abre con las cargas del último día trabajado."
+  "version": "0.3.142",
+  "notes": "VISURA PREPARA 0.3.142: el día de trabajo salta también los festivos."
 }

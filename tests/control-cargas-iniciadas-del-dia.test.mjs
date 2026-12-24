@@ -9,7 +9,8 @@ const css=readFileSync(new URL("../styles.css",import.meta.url),"utf8");
 const sw=readFileSync(new URL("../sw.js",import.meta.url),"utf8");
 
 test("Día de trabajo: siguiente laborable; cambia a las 12:00 por el turno de noche",()=>{
- assert.match(readFileSync(new URL("../control-cargas-prueba3.html",import.meta.url),"utf8"),/function diaDeTrabajo\(\)\{const d=new Date\(Date\.now\(\)-12\*3600000\)/);
+ // El panel usa el mismo cálculo, con sus cargas; no tiene una copia propia.
+ assert.match(readFileSync(new URL("../control-cargas-prueba3.html",import.meta.url),"utf8"),/function diaDeTrabajo\(\)\{return calcularDiaDeTrabajo\(new Date\(\),loads\);\}/);
  assert.equal(diaDeTrabajo(new Date(2026,11,16,19,0)),"2026-12-17"); // miércoles tarde → jueves
  // Turno de noche: pasada la medianoche se siguen viendo las del jueves hasta las 12:00.
  assert.equal(diaDeTrabajo(new Date(2026,11,17,0,5)),"2026-12-17");
@@ -18,6 +19,25 @@ test("Día de trabajo: siguiente laborable; cambia a las 12:00 por el turno de n
  assert.equal(diaDeTrabajo(new Date(2026,11,18,13,0)),"2026-12-21"); // viernes tarde → lunes
  assert.equal(diaDeTrabajo(new Date(2026,11,19,10,0)),"2026-12-21"); // sábado → lunes
  assert.equal(diaDeTrabajo(new Date(2026,11,21,8,0)),"2026-12-21"); // lunes mañana → lunes
+});
+test("Día de trabajo: salta los festivos y se corrige con las cargas que hay",()=>{
+ const dia=(a,m,d,h,...fechas)=>diaDeTrabajo(new Date(a,m-1,d,h),fechas.map(date=>({date})));
+ assert.equal(dia(2026,12,24,17),"2026-12-28"); // Nochebuena → lunes 28 (25 festivo, 26 y 27 fin de semana)
+ assert.equal(dia(2026,12,24,17,"24/12/2026","28/12/2026"),"2026-12-28");
+ assert.equal(dia(2026,12,24,11),"2026-12-24");
+ assert.equal(dia(2026,12,25,9),"2026-12-28");
+ assert.equal(dia(2026,12,28,9),"2026-12-28");
+ assert.equal(dia(2026,12,28,13),"2026-12-29");
+ assert.equal(dia(2026,12,31,17),"2027-01-04");
+ assert.equal(dia(2027,1,5,17),"2027-01-07");
+ assert.equal(dia(2027,3,24,17),"2027-03-29"); // Jueves y Viernes Santo
+ assert.equal(dia(2027,3,18,17),"2027-03-22");
+ // Un festivo que se trabaja: hay cargas con esa fecha.
+ assert.equal(dia(2026,12,24,17,"25/12/2026","28/12/2026"),"2026-12-25");
+ // Festivo local (no está en el calendario): sin cargas ese día y sí al siguiente.
+ assert.equal(dia(2027,2,8,17,"10/02/2027"),"2027-02-10");
+ assert.equal(dia(2027,2,8,17,"09/02/2027","10/02/2027"),"2027-02-09");
+ assert.equal(dia(2027,2,8,17,"08/02/2027","20/02/2027"),"2027-02-09");
 });
 test("Fecha de la hoja en sus formatos habituales",()=>{
  assert.equal(diaDeCarga({date:"17/12/2026"}),"2026-12-17");
@@ -116,7 +136,7 @@ test("0.3.95: pestañas «Verificación de cargas» (día de trabajo) e «Incide
  assert.equal(fechaHoy(new Date("2026-12-17T23:30:00Z")),"2026-12-18"); // medianoche en Madrid
  assert.match(ui,/Verificación de cargas/);
  assert.match(ui,/Incidencias de cargas/);
- assert.match(ui,/reparto\?fechaHoy\(\):diaDeTrabajo\(\)/);
+ assert.match(ui,/diaPrep=diaDeTrabajo\(new Date\(\),loads\),dia=reparto\?fechaHoy\(\):diaPrep/);
  assert.match(sw,/0395-vuelta-reparto/);
 });
 

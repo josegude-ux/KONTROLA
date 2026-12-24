@@ -471,6 +471,7 @@ import {esCargaDeLacteos,leerCodigosLacteos} from "./src/informe-lacteos.mjs";
 import {cabeceraImpresion} from "./src/cabecera-impresion.mjs";
 import {agruparPasillos,ordenFormatos} from "./src/grupos-pasillos.mjs";
 import {planoHTML,encajarPlanos,esperarPlanos} from "./src/plano-palets.mjs";
+import {diaDeTrabajo as calcularDiaDeTrabajo} from "./src/control-cargas-preparacion.mjs";
 import {apodoRepartidor,apodosEquipo} from "./src/apodos-repartidores.mjs";
 import {crearAlmacenCargas} from "./src/almacen-cargas.mjs";
 import {bultosDe,ordenPorBultos,ordenPorNumeroCarga,sumarPorArticulo} from "./src/orden-bultos.mjs";
@@ -1153,14 +1154,23 @@ $('loadSearchClear').addEventListener('click',()=>{$('loadSearch').value='';$('l
 $('dailyToday').addEventListener('click',()=>{$('dailyDate').value=diaDeTrabajo();filter='Todas';soloSinImprimir=false;list()});
 $('dailyReset').addEventListener('click',()=>{for(const id of ['dailyDate','dailyOperator','dailyPlate','loadSearch'])$(id).value='';$('dailyRoute').value='CORUÑA';filter='Todas';soloSinImprimir=false;list()});
 // Día de trabajo: las cargas que se preparan hoy llevan la fecha de mañana (salen a reparto mañana).
-// Se salta sábado y domingo: el viernes prepara las cargas del lunes.
+// Se saltan fines de semana y festivos. Mismo cálculo que Control de Cargas.
 // Turno de noche: el día de trabajo cambia a las 12:00, no a medianoche.
-function diaDeTrabajo(){const d=new Date(Date.now()-12*3600000);do{d.setDate(d.getDate()+1);}while(d.getDay()===0||d.getDay()===6);return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
-$('dailyDate').value=diaDeTrabajo();
+function diaDeTrabajo(){return calcularDiaDeTrabajo(new Date(),loads);}
+// La fecha inicial se ajusta si las cargas del servidor llegan después de abrir, mientras nadie la cambie.
+const horaApertura=new Date();let fechaInicial=diaDeTrabajo();
+$('dailyDate').value=fechaInicial;
+for(const tipo of ['input','change'])$('dailyDate').addEventListener(tipo,()=>{fechaInicial='';},true);
+function ajustarFechaInicial(){
+ if(!fechaInicial)return;
+ if($('dailyDate').value!==fechaInicial){fechaInicial='';return;}
+ $('dailyDate').value=fechaInicial=calcularDiaDeTrabajo(horaApertura,loads);
+}
 function matchesLoadSearch(r){
  return coincideBusquedaCarga(r,$('loadSearch').value);
 }
 function list(){
+ ajustarFechaInicial();
  $('loadSearchClear').hidden=!$('loadSearch').value;
  for(const id of selectedIds)if(!loads.some(r=>r.id===id))selectedIds.delete(id);
  const prio={'En preparación':0,'Sin iniciar':1,'Finalizada':2};loads.sort((a,b)=>(prio[p3Controller?.status(a)||'Sin iniciar']??1)-(prio[p3Controller?.status(b)||'Sin iniciar']??1)||(Number(b.weight)||0)-(Number(a.weight)||0));

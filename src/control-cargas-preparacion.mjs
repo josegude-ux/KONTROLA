@@ -2,15 +2,36 @@ import {ordenPorBultos} from "./orden-bultos.mjs";
 // VISURA PREPARA · Control de Cargas: estado de preparación (panel de hojas de carga)
 // y filtro de las cargas del día. Funciones puras; la consulta a Supabase la hace app.mjs.
 
-// Mismo «día de trabajo» que el botón «Hoy» del panel de hojas de carga:
-// el siguiente día laborable (las cargas se preparan la víspera).
+// «Día de trabajo», el mismo en Control de Cargas y en el botón «Hoy» del panel de hojas de carga:
+// el siguiente día laborable (las cargas se preparan la víspera). Salta fines de semana y festivos.
 // El turno trabaja de noche: el día no cambia a medianoche sino a las 12:00 del mediodía
 // (hasta esa hora se siguen viendo las cargas que se estaban revisando).
 export const HORA_CAMBIO_DIA=12;
-export function diaDeTrabajo(ahora=new Date()){
+const iso=d=>new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+// Festivos de España y Galicia (mm-dd) que se repiten cada año; Jueves y Viernes Santo se calculan.
+const FESTIVOS_FIJOS=new Set(["01-01","01-06","05-01","05-17","08-15","10-12","11-01","12-06","12-08","12-25"]);
+// Festivos que la Xunta añade solo algún año (aaaa-mm-dd).
+const FESTIVOS_DEL_ANIO=new Set(["2027-03-19"]);
+function domingoDePascua(a){
+ const c=Math.floor(a/100),g=a%19,h=(c-Math.floor(c/4)-Math.floor((8*c+13)/25)+19*g+15)%30;
+ const i=h-Math.floor(h/28)*(1-Math.floor(29/(h+1))*Math.floor((21-g)/11));
+ const l=i-(a+Math.floor(a/4)+i+2-c+Math.floor(c/4))%7,mes=3+Math.floor((l+40)/44);
+ return new Date(a,mes-1,l+28-31*Math.floor(mes/4),12);
+}
+export function esFestivo(dia){
+ if(FESTIVOS_FIJOS.has(dia.slice(5))||FESTIVOS_DEL_ANIO.has(dia))return true;
+ return [2,3].some(n=>{const d=domingoDePascua(Number(dia.slice(0,4)));d.setDate(d.getDate()-n);return iso(d)===dia;});
+}
+// Con las cargas conocidas se corrige el calendario (Jose, 24/12): un festivo con cargas se trabaja, y si el
+// día calculado no tiene ninguna pero hay otro en los 4 siguientes (festivo local), se pasa a ese.
+export function diaDeTrabajo(ahora=new Date(),cargas=[]){
+ const conCargas=new Set(cargas.map(diaDeCarga));
  const d=new Date(new Date(ahora).getTime()-HORA_CAMBIO_DIA*3600000);
- do{d.setDate(d.getDate()+1);}while(d.getDay()===0||d.getDay()===6);
- return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+ do{d.setDate(d.getDate()+1);}while(d.getDay()===0||d.getDay()===6||(esFestivo(iso(d))&&!conCargas.has(iso(d))));
+ const dia=iso(d);
+ if(conCargas.has(dia))return dia;
+ for(let n=0;n<4;n++){d.setDate(d.getDate()+1);if(conCargas.has(iso(d)))return iso(d);}
+ return dia;
 }
 // Fecha de hoy en España (aaaa-mm-dd), sin el cambio de las 12:00: son las cargas que
 // salieron a repartir hoy y cuyos camiones vuelven hoy (Vuelta de reparto / incidencias).
