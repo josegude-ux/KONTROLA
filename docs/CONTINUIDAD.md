@@ -1058,3 +1058,6 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 ### 2026-12-24 — 0.3.138: «Eliminar cargas» borraba todo
 - El botón vaciaba todas las cargas del aparato sin mirar las casillas (Jose lo pulsó; el servidor no se tocó y las recientes volvieron solas). Ahora es «Eliminar marcadas (n)»: solo las marcadas que se ven, con la lista en la confirmación. Sin marcadas, está desactivado.
 - Sigue siendo un borrado del aparato: lo publicado de los últimos 7 días vuelve con la sincronización. Quitar una carga en todos los aparatos necesita un cambio en el servidor.
+
+### 2026-12-24 — 0.3.139: volver solo a la lista tras confirmar
+- Jose: tras «Carga controlada» y su confirmación había que pulsar «Volver». Ahora el panel vuelve solo a la lista; si se cancela o el servidor lo rechaza, se queda en la carga. Igual en Control de Cargas al cerrar la revisión.

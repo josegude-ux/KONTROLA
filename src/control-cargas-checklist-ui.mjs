@@ -532,6 +532,8 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
    '</section>';
  }
 
+ function volverALista(){selected=null;resetDisplay();render();void cargarPreparacion();}
+
  function render(){
   if(disposed||incSub)return;
   try{
@@ -880,7 +882,8 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
      const cerrada=closeReview(again.review,load,{acceptIncidents:total.incidents>0});
      saveReview(storage,scope,cerrada);
      verificacion?.cerrar(load,total.incidents>0,cerrada.closedAt);
-     clearUndo();render();
+     // 24/12 Jose: cerrada la revisión, se vuelve solo a la lista de cargas.
+     clearUndo();volverALista();
     }catch(error){message(error);}
    });
 
@@ -893,7 +896,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
  return {refresh:render,back:()=>{
   if(!disposed&&incSub){if(!incSub.back?.())cerrarIncidencias();return true;}
   if(disposed||!selected)return false;
-  selected=null;resetDisplay();render();void cargarPreparacion();return true;
+  volverALista();return true;
  },clear:()=>{
   disposed=true;if(timerSync)clearInterval(timerSync);globalThis.removeEventListener?.("resize",alRedimensionar);clearTimeout(ajusteTimer);incSub?.clear?.();incSub=null;resetDisplay();resizeObserver?.disconnect();pointerGestures.clear();
    root.removeEventListener("pointerdown",gestureDown);root.removeEventListener("pointermove",gestureMove);

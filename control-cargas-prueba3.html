@@ -1924,7 +1924,13 @@ $('clear').addEventListener('click',async()=>{
 $('backup').addEventListener('click',()=>{const content={format:'control-cargas-backup',version:'0.5.15',created:new Date().toISOString(),loads,operators};const blob=new Blob([JSON.stringify(content,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Control_Cargas_Copia_'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 $('restoreInput').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const parsed=JSON.parse(await file.text());if(parsed.format!=='control-cargas-backup'||!Array.isArray(parsed.loads)||!Array.isArray(parsed.operators))throw new Error('Archivo de copia no compatible');if(!confirm('¿Restaurar la copia? Reemplazará las cargas guardadas en este iPhone.'))return;await almacenListo;loads=parsed.loads;operators=parsed.operators;selectedIds.clear();if(await persistSeguro())await almacen.podar(loads);list();notify('Copia restaurada correctamente.','ok');if(p3Controller)void p3Controller.syncCopies().catch(error=>notify(String(error.message||error),'warn'))}catch(err){notify('No se ha restaurado la copia: '+err.message,'warn')}finally{e.target.value=''}});
 
-$('p3Controlled').addEventListener('click',async()=>{if(chosen&&p3Controller){await p3Controller.controlled(chosen);openDetail(chosen.id);}});
+$('p3Controlled').addEventListener('click',async()=>{
+ const r=chosen;if(!r||!p3Controller)return;
+ const hecha=await p3Controller.controlled(r);
+ if(chosen?.id!==r.id||!$('detail').classList.contains('show'))return;
+ // 24/12 Jose: al confirmar se vuelve solo a la lista; si se cancela o falla, se queda en la carga.
+ if(hecha)$('back').click();else openDetail(r.id);
+});
 $('p3Reassign').addEventListener('click',async()=>{if(chosen&&p3Controller){await p3Controller.reassign(chosen);openDetail(chosen.id);}});
 list();
 // Cargas publicadas en el servidor que faltan en este dispositivo: se descargan con su PDF

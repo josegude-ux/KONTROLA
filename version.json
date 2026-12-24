@@ -1,4 +1,4 @@
 {
-  "version": "0.3.138",
-  "notes": "VISURA PREPARA 0.3.138: «Eliminar marcadas» del panel elimina solo las cargas marcadas, no todas."
+  "version": "0.3.139",
+  "notes": "VISURA PREPARA 0.3.139: al confirmar una carga se vuelve solo a la lista de cargas."
 }
