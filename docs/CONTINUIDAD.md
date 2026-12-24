@@ -1068,3 +1068,7 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 
 ### 2026-12-24 — 0.3.141: el correo se abre con el último día trabajado
 - Jose lo envía pasada la medianoche o cuando la pantalla ya muestra un día sin cargas. Ahora se eligen todas las de la fecha de carga más reciente con alguna empezada, controlada o revisada (`diasDeCargas`), sin depender del reloj ni de festivos. Un desplegable permite elegir otro día.
+
+### 2026-12-24 — 0.3.142: el día de trabajo salta los festivos
+- El 24/12 por la tarde Control de Cargas y el panel mostraban el 25/12. Además, el panel no registraba en el estado compartido las cargas del 28, porque solo sube las del día de trabajo.
+- `diaDeTrabajo` (un único cálculo para ambos) salta festivos de España y Galicia. Si un festivo tiene cargas, se trabaja; si el día calculado no tiene y hay otro en los 4 siguientes (festivo local), pasa a ese. Festivos añadidos por la Xunta un año concreto: `FESTIVOS_DEL_ANIO`.

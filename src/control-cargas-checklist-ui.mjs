@@ -562,7 +562,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
    // Pestaña «Incidencias de cargas»: cargas con fecha de hoy (vuelven del reparto).
    // Pestaña «Verificación de cargas»: cargas del día de trabajo (cambia a las 12:00).
    const reparto=Boolean(incidencias)&&modo==="reparto";
-   const dia=reparto?fechaHoy():diaDeTrabajo();
+   const diaPrep=diaDeTrabajo(new Date(),loads),dia=reparto?fechaHoy():diaPrep;
    const delDia=loads.filter(load=>esDelDia(load,dia));
    const delDestino=load=>operatingP3Route(load)===destino;
    const visibles=(verTodas?loads:delDia).filter(delDestino);
@@ -571,7 +571,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
    root.closest("#controlChecklistView")?.classList.toggle("cc-detail-open",Boolean(selected));
    if(!selected){
     const fechaDia=dia.split("-").reverse().join("/");
-    const fechaPrep=diaDeTrabajo().split("-").reverse().join("/"),fechaRep=fechaHoy().split("-").reverse().join("/");
+    const fechaPrep=diaPrep.split("-").reverse().join("/"),fechaRep=fechaHoy().split("-").reverse().join("/");
     set((incidencias?'<div class="cc-destino cc-modo" role="tablist" aria-label="Control de cargas">'+
       '<button type="button" role="tab" data-modo="preparacion" aria-selected="'+(!reparto)+'" aria-pressed="'+(!reparto)+'">Verificación de cargas<small>'+esc(fechaPrep)+'</small></button>'+
       '<button type="button" role="tab" data-modo="reparto" aria-selected="'+reparto+'" aria-pressed="'+reparto+'">Incidencias de cargas<small>'+esc(fechaRep)+'</small></button></div>':"")+
