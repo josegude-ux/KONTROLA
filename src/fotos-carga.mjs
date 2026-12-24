@@ -139,6 +139,16 @@ export function crearFotos({client,userId,revisor=false,almacen="COR_01_COR",avi
    if(!e2)await client.rpc("visura_p3_fotos_limpiar",{p_almacen:almacen});
   }catch{/* se repetirá en la próxima apertura */}
  }
+ // Todas las fotos vigentes (para el correo) y el archivo de una de ellas.
+ async function listar(){
+  const {data,error}=await consulta().order("creada_en",{ascending:false}).limit(1000);
+  if(error)throw error;return data||[];
+ }
+ async function archivo(foto){
+  const {data,error}=await client.storage.from(BUCKET_FOTOS).download(foto.ruta);
+  if(error||!data)throw Error("Falta descargar una foto de "+foto.codigo+". ¿Hay conexión?");
+  return data;
+ }
  async function ponerEnlaces(fotos){
   const faltan=fotos.filter(f=>f.ruta&&!f.url);
   if(!faltan.length)return;
@@ -214,5 +224,5 @@ export function crearFotos({client,userId,revisor=false,almacen="COR_01_COR",avi
    document.body.append(dlg);dlg.showModal();
   });
  }
- return {descargar,local,deLinea,pendientes,hacerFoto,anadir,abrir,avisoCierre,reintentar,limpiar,borrar,set onCambio(f){onCambio=f;}};
+ return {descargar,listar,archivo,local,deLinea,pendientes,hacerFoto,anadir,abrir,avisoCierre,reintentar,limpiar,borrar,set onCambio(f){onCambio=f;}};
 }
