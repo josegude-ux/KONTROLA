@@ -1,4 +1,4 @@
 {
-  "version": "0.3.137",
-  "notes": "VISURA PREPARA 0.3.137: enviar por correo un PDF con las cargas elegidas y sus fotos."
+  "version": "0.3.138",
+  "notes": "VISURA PREPARA 0.3.138: «Eliminar marcadas» del panel elimina solo las cargas marcadas, no todas."
 }
