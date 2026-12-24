@@ -1050,3 +1050,7 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 - Servidor: tabla `visura_p3_fotos`, carpeta privada `visura-fotos-carga` y funciones `visura_p3_foto_*`. Hora y autor los pone el servidor. Máximo 12 fotos por carga y 400 MB en total (el plan gratuito tiene 1 GB, común con los PDF).
 - Borrado a los 14 días: Supabase no deja borrar archivos por SQL, así que lo hace la app al abrir Control de Cargas (como mucho cada 6 h). Una foto caducada deja de verse aunque el archivo aún no se haya retirado.
 - Las fotos sin subir están solo en memoria mientras la app siga abierta (no en localStorage, por el problema del iPhone) y se reintentan solas.
+
+### 2026-12-24 — 0.3.137: enviar por correo las cargas con sus fotos
+- Botón «Enviar fotos por correo» en Control de Cargas (`src/correo-fotos.mjs`): se eligen cargas, se prepara un PDF y se abre el menú de compartir del aparato. La app no envía nada sola. Sin cambios en el servidor.
+- Dos toques (preparar y enviar) porque el iPhone solo abre el menú de compartir justo después de un toque. Límite de 15 MB de fotos por correo. Uso interno: lleva el nombre del preparador.
