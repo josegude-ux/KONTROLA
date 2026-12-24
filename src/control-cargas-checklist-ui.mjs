@@ -4,6 +4,7 @@ import {apodosEquipo} from "./apodos-repartidores.mjs";
 import {combinarCargas} from "./control-cargas-servidor.mjs";
 import {sincronizable} from "./control-cargas-verificacion-sync.mjs";
 import {pedirIncidencia,textoError} from "./errores-preparacion.mjs";
+import {admiteFotos} from "./fotos-carga.mjs";
 import {diaDeTrabajo,fechaHoy,esDelDia,filaPreparacion,estadoTarjeta,ordenarPorEstado} from "./control-cargas-preparacion.mjs";
 
 // Solo presentación: no se altera el contrato local ni el formato de las revisiones.
@@ -43,7 +44,7 @@ export function articuloCoincide(product,termino){
  const texto=normalizar([product?.description,product?.sku,product?.location].join(" "));
  return palabras.every(p=>texto.includes(p));
 }
-export function createChecklistUI(root,scope,storage=localStorage,{incidencias=null,preparacion=null,iniciarEnPanel=null,verificacion=null,fichaArticulo=null,servidor=null,errores=null,elegirPreparador=null,archivadas=[]}={}){
+export function createChecklistUI(root,scope,storage=localStorage,{incidencias=null,preparacion=null,iniciarEnPanel=null,verificacion=null,fichaArticulo=null,servidor=null,errores=null,elegirPreparador=null,fotos=null,archivadas=[]}={}){
  // Estado de preparación compartido (panel de hojas de carga): solo lectura.
  let filasPrep=[],prepCargada=false,verTodas=false,destino="CORUÑA",modo="preparacion";
  // Verificación compartida entre móviles: descarga lo marcado en otros aparatos.
@@ -56,6 +57,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
   try{if(await verificacion.descargar(read())&&tranquilo())render();}catch{}
   finally{sincronizando=false;}
   if(selected){try{void cargarErrores(read().find(l=>l.id===selected));}catch{}}
+  if(fotos){fotos.reintentar();if(selected&&!document.querySelector("dialog[open]"))fotos.descargar(selected).catch(()=>{});}
  }
  if(verificacion)timerSync=setInterval(()=>{if(document.visibilityState==="visible"&&navigator.onLine!==false)void sincronizar();},15000);
  async function cargarPreparacion(){
@@ -90,6 +92,37 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
   });
  }
  let articulo="";
+ // Fotos de la carga: los contadores se actualizan en su sitio, sin repintar la pantalla.
+ const textoFotos=load=>{
+  const n=fotos.local(load).length,mal=fotos.pendientes(load).length;
+  return "📷 "+(n?n+(n===1?" foto":" fotos"):"Fotos")+(mal?" · ⚠ "+mal+" sin guardar":"");
+ };
+ const textoFotoLinea=(load,index)=>{const n=fotos.deLinea(load,index).length;return n?"📷 "+n:"📷 Foto";};
+ const botonFotos=load=>fotos&&admiteFotos(load)?'<button type="button" class="cc-fotos-boton" data-fotos>'+esc(textoFotos(load))+'</button>':"";
+ function pintarFotos(){
+  if(!fotos||disposed)return;
+  let loads;try{loads=read();}catch{return;}
+  const load=loads.find(l=>l.id===selected);
+  if(load){
+   root.querySelectorAll("[data-fotos]").forEach(b=>{b.textContent=textoFotos(load);});
+   root.querySelectorAll("[data-foto-linea]").forEach(b=>{b.textContent=textoFotoLinea(load,Number(b.dataset.fotoLinea));});
+  }
+  root.querySelectorAll("[data-fotos-slot]").forEach(slot=>{
+   const l=loads.find(x=>x.id===slot.dataset.fotosSlot),n=l?fotos.local(l).length:0;
+   slot.hidden=!n;if(!n)return;
+   slot.innerHTML='<button type="button" class="cc-inc-button">📷 <b>Fotos de la salida</b> <small>'+n+'</small><span aria-hidden="true">›</span></button>';
+   slot.querySelector("button").onclick=()=>fotos.abrir(l,{soloVer:true});
+  });
+ }
+ // Lista de incidencias: qué cargas tienen fotos. Como mucho una consulta cada 30 s por lista.
+ let fotosClave="",fotosEn=0;
+ function contarFotos(loads){
+  const codigos=loads.filter(admiteFotos).map(l=>l.id),clave=codigos.join();
+  if(!codigos.length||clave===fotosClave&&Date.now()-fotosEn<30000)return;
+  fotosClave=clave;fotosEn=Date.now();
+  fotos.descargar(codigos).catch(()=>{fotosClave="";});
+ }
+ if(fotos){fotos.onCambio=pintarFotos;void fotos.limpiar();}
  // Errores de preparación de la carga abierta (servidor + lo pendiente de enviar).
  const mapaErrores=load=>errores?errores.local(load):new Map();
  async function cargarErrores(load){
@@ -342,10 +375,11 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
   const quantity=String(product.qty??"—")+(product.unit?" "+String(product.unit):"");
   const attrs=enabled?"":" disabled";
   const err=mapaErrores(load).get(index);
+  const fotoLinea=fotos&&admiteFotos(load)&&(incident||(err&&!err.anulado))?' <button type="button" class="cc-foto-linea" data-foto-linea="'+index+'" aria-label="Foto de '+esc(product.sku||description)+'">'+esc(textoFotoLinea(load,index))+'</button>':"";
   const note=incident?'<div class="cc-incident-note">Comprobado: '+esc(review.lines[index]?.actualQty)+
    (err&&!err.anulado?" · "+esc(textoError(err)):"")+
-   (review.lines[index]?.note?" · "+esc(review.lines[index].note):"")+'</div>'
-   :(err&&!err.anulado?'<div class="cc-incident-note cc-error-corregido">Error corregido · '+esc(textoError(err))+'</div>':"");
+   (review.lines[index]?.note?" · "+esc(review.lines[index].note):"")+fotoLinea+'</div>'
+   :(err&&!err.anulado?'<div class="cc-incident-note cc-error-corregido">Error corregido · '+esc(textoError(err))+fotoLinea+'</div>':"");
   // En LISTA se destaca el producto que debe verificarse: sin ubicación ni código visual.
   // Los campos originales se conservan en la carga y en el modo UNO A UNO.
   // Tocar la descripción abre la ficha del artículo (ubicaciones y existencias), si está disponible.
@@ -418,7 +452,8 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
   if(errores){
    const actual=getReview(storage,scope,load).review.lines[index];
    const previo=errores.local(load).get(index);
-   void pedirIncidencia(product,actual?.status==="incident"?{cantidad:actual.actualQty,nota:actual.note,tipo:previo?.tipo,motivo:previo?.motivo}:null).then(r=>{
+   void pedirIncidencia(product,actual?.status==="incident"?{cantidad:actual.actualQty,nota:actual.note,tipo:previo?.tipo,motivo:previo?.motivo}:null,
+    fotos&&admiteFotos(load)?{alHacerFoto:()=>fotos.hacerFoto(load,index)}:{}).then(r=>{
     if(!r||disposed||selected!==load.id)return;
     if(advance){oneCursor=index+1;oneLockUntil=performance.now()+400;}
     apply(load,index,"incident",r.cantidad,r.nota,false,{tipo:r.tipo,motivo:r.motivo});
@@ -468,6 +503,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
     '<span><b>'+summary.pending+'</b> pendientes</span></div>'+notices+
    (incidents.length?'<h4>Incidencias registradas</h4>'+detail:
     '<p class="cc-final-no-incidents">Sin incidencias registradas.</p>')+listaErrores+
+   (fotos&&admiteFotos(load)?'<h4>Fotos de la carga</h4>'+botonFotos(load):"")+
    '<div class="cc-final-actions">'+
     '<button type="button" data-final-back>Volver a la comprobación</button>'+
     (summary.pending?'<button type="button" data-final-pending>Ir a pendientes</button>':"")+
@@ -531,12 +567,14 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
         '<span class="cc-load-progress">'+summary.checked+'/'+summary.total+'</span>'+
         (stale?'<span class="cc-load-warning">Hoja modificada · revisar</span>':"")+'</span>'+
        (reparto?'</div>':'<span class="cc-load-arrow" aria-hidden="true">›</span></button>')+
-       (incidencias?'<div class="cc-inc-slot" data-inc-slot="'+esc(load.id)+'" hidden></div>':"");
+       (incidencias?'<div class="cc-inc-slot" data-inc-slot="'+esc(load.id)+'" hidden></div>':"")+
+       (fotos&&reparto&&admiteFotos(load)?'<div class="cc-inc-slot" data-fotos-slot="'+esc(load.id)+'" hidden></div>':"");
      }).join("")+'</div>');
     if(incidencias){
      root.querySelector("#ccIncResumen")?.addEventListener("click",()=>abrirIncidencias("resumen"));
      void decorarIncidencias(loads,++incSerial);
     }
+    if(fotos&&reparto){pintarFotos();contarFotos(visibles);}
     root.querySelector("#ccRefresh").onclick=()=>{render();void cargarServidor();void cargarPreparacion();void sincronizar();};
     root.querySelector("#ccVerTodas").onclick=()=>{verTodas=!verTodas;render();};
     root.querySelectorAll("[data-modo]").forEach(b=>b.onclick=()=>{modo=b.dataset.modo;verTodas=false;render();});
@@ -549,7 +587,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
     root.querySelectorAll("[data-load]").forEach(button=>button.onclick=event=>{
      if(!isShortClick(event))return;
      const id=button.dataset.load;
-     const abrir=()=>{articulo="";selected=id;filter=FEATURES.pending?"pending":"all";resetDisplay();render();void sincronizar();void cargarErrores(loads.find(item=>item.id===id));};
+     const abrir=()=>{articulo="";selected=id;filter=FEATURES.pending?"pending":"all";resetDisplay();render();void sincronizar();void cargarErrores(loads.find(item=>item.id===id));fotos?.descargar(id).catch(()=>{});};
      const load=loads.find(item=>item.id===id);
      if(!iniciarEnPanel||!load||button.dataset.state!=="pendiente"){abrir();return;}
      button.disabled=true;
@@ -658,7 +696,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
     toolbar+
     (()=>{const d=datosReparto(load);return finalReviewOpen?"":'<div class="cc-reparto">'+
      '<div><span>Repartidor</span><strong>'+esc(d.repartidor||"Sin dato")+'</strong></div>'+
-     '<div class="cc-reparto-obs'+(d.observaciones?" cc-reparto-obs--con":"")+'"><span>Observaciones</span><strong>'+esc(d.observaciones||"Sin observaciones")+'</strong></div></div>';})()+
+     '<div class="cc-reparto-obs'+(d.observaciones?" cc-reparto-obs--con":"")+'"><span>Observaciones</span><strong>'+esc(d.observaciones||"Sin observaciones")+'</strong></div>'+botonFotos(load)+'</div>';})()+
     body+
     (!finalReviewOpen&&viewMode==="list"?'<button type="button" class="cc-final-entry" data-final-open>'+
      (review.closedAt?"Ver revisión final":"Revisión final antes de cerrar")+'</button>':"")+
@@ -715,6 +753,11 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
    root.querySelectorAll("[data-ficha]").forEach(button=>button.onclick=()=>{
     const product=load.products[Number(button.dataset.ficha)];
     if(product)void fichaArticulo?.(product);
+   });
+   root.querySelectorAll("[data-fotos]").forEach(button=>button.onclick=()=>fotos.abrir(load,{cerrada:Boolean(review.closedAt)}));
+   root.querySelectorAll("[data-foto-linea]").forEach(button=>button.onclick=()=>{
+    const index=Number(button.dataset.fotoLinea);
+    if(fotos.deLinea(load,index).length)fotos.abrir(load,{cerrada:Boolean(review.closedAt)});else fotos.hacerFoto(load,index);
    });
    root.querySelectorAll("[data-ok]").forEach(button=>button.onclick=()=>apply(load,Number(button.dataset.ok),"ok",null,"",true));
    root.querySelectorAll("[data-reset]").forEach(button=>button.onclick=()=>apply(load,Number(button.dataset.reset),"pending"));
@@ -787,9 +830,18 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
     }
     apply(load,index,"ok");
    });
-   root.querySelector("[data-final-close]")?.addEventListener("click",event=>{
+   root.querySelector("[data-final-close]")?.addEventListener("click",async event=>{
     if(!isShortClick(event))return;
+    const boton=event.currentTarget;
     try{
+     // Fotos voluntarias: solo se recuerda, nunca impide cerrar.
+     if(fotos&&admiteFotos(load)){
+      const conIncidencia=load.products.map((_,index)=>index).filter(index=>statusOf(getReview(storage,scope,load).review,index)==="incident");
+      boton.disabled=true;
+      const seguir=await fotos.avisoCierre(load,conIncidencia);
+      boton.disabled=false;
+      if(!seguir||disposed||selected!==load.id)return;
+     }
      const fresh=getReview(storage,scope,load);
      if(fresh.stale||fresh.review.closedAt||!verificationAllowed(load)){
       throw Error("Esta revisión no permite el cierre.");
