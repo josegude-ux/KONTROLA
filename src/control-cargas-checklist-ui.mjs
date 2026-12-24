@@ -6,7 +6,7 @@ import {sincronizable} from "./control-cargas-verificacion-sync.mjs";
 import {pedirIncidencia,textoError} from "./errores-preparacion.mjs";
 import {admiteFotos} from "./fotos-carga.mjs";
 import {abrirCorreoFotos} from "./correo-fotos.mjs";
-import {diaDeTrabajo,diaDeCarga,fechaHoy,esDelDia,filaPreparacion,estadoTarjeta,ordenarPorEstado} from "./control-cargas-preparacion.mjs";
+import {diasDeCargas,diaDeTrabajo,diaDeCarga,fechaHoy,esDelDia,filaPreparacion,estadoTarjeta,ordenarPorEstado} from "./control-cargas-preparacion.mjs";
 
 // Solo presentación: no se altera el contrato local ni el formato de las revisiones.
 const FEATURES=Object.freeze({compact:true,tap:true,pending:true,groups:true,sticky:true});
@@ -134,8 +134,19 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
    return {...base,incidencias,revision:{cerrada:Boolean(review.closedAt),hechas:s.checked,total:s.total}};
   })();
  }
- // Todas las cargas del día, de Coruña y de Ferrol, en un solo correo.
- const cargasCorreo=delDia=>[...delDia].sort((a,b)=>String(operatingP3Route(a)||"").localeCompare(String(operatingP3Route(b)||""))||String(a.id).localeCompare(String(b.id))).map(l=>l.id);
+ // Todas las cargas de cada día, de Coruña y de Ferrol, y el último día trabajado.
+ async function diasCorreo(){
+  // Recién abierta la pantalla puede no haber llegado aún la lista del servidor.
+  if(servidor&&!cargasSrv.length){const lista=await servidor();if(Array.isArray(lista))cargasSrv=lista;}
+  if(preparacion){const filas=await preparacion();if(Array.isArray(filas))filasPrep=filas;}
+  const loads=read().sort((a,b)=>String(operatingP3Route(a)||"").localeCompare(String(operatingP3Route(b)||""))||String(a.id).localeCompare(String(b.id)));
+  return diasDeCargas(loads,load=>{
+   const estado=filaPreparacion(filasPrep,load)?.estado;
+   if(estado&&estado!=="sin_iniciar")return true;
+   const {review}=getReview(storage,scope,load);
+   return Boolean(review.closedAt)||reviewSummary(review,load).checked>0;
+  });
+ }
  // Antes del correo: lo último marcado en otros aparatos, por tandas para no pasar del máximo del servidor.
  async function actualizarParaCorreo(codigos){
   if(preparacion){const filas=await preparacion();if(Array.isArray(filas))filasPrep=filas;}
@@ -607,7 +618,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
     }
     if(fotos&&reparto){pintarFotos();contarFotos(visibles);}
     root.querySelector("#ccRefresh").onclick=()=>{render();void cargarServidor();void cargarPreparacion();void sincronizar();};
-    root.querySelector("#ccCorreo")?.addEventListener("click",()=>abrirCorreoFotos({fotos,datosDe:datosCorreo,actualizar:actualizarParaCorreo,marcadas:cargasCorreo(delDia)}));
+    root.querySelector("#ccCorreo")?.addEventListener("click",()=>abrirCorreoFotos({fotos,datosDe:datosCorreo,actualizar:actualizarParaCorreo,diasDe:diasCorreo}));
     root.querySelector("#ccVerTodas").onclick=()=>{verTodas=!verTodas;render();};
     root.querySelectorAll("[data-modo]").forEach(b=>b.onclick=()=>{modo=b.dataset.modo;verTodas=false;render();});
     root.querySelectorAll("[data-destino]").forEach(b=>b.onclick=()=>{destino=b.dataset.destino;render();});

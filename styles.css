@@ -1463,7 +1463,9 @@ body.auth-checking #loginView h1,body.auth-checking #loginView .muted,body.auth-
 .cc-fotos-dlg .cc-err-aviso{color:#b42318;font-weight:700}
 /* 0.3.137 · Enviar fotos por correo. */
 .cc-correo-dlg .cc-correo-lista{max-height:40vh;overflow:auto;display:grid;gap:6px;margin:8px 0 12px}
-.cc-correo-dlg label{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 12px;border:1px solid #cadbe9;border-radius:12px;margin:0}
-.cc-correo-dlg label input{width:24px;height:24px;min-height:0;flex:0 0 auto;margin:0}
-.cc-correo-dlg label small{display:block;font-weight:500;color:#536d85}
+.cc-correo-lista label{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 12px;border:1px solid #cadbe9;border-radius:12px;margin:0}
+.cc-correo-lista label input{width:24px;height:24px;min-height:0;flex:0 0 auto;margin:0}
+.cc-correo-lista label small{display:block;font-weight:500;color:#536d85}
+.cc-correo-dlg .cc-correo-dia{display:block;margin:8px 0}
+.cc-correo-dlg .cc-correo-dia select{display:block;width:100%;min-height:48px;margin-top:4px;font-size:16px}
 .cc-correo-dlg button:disabled{opacity:.5}

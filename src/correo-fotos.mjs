@@ -10,6 +10,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 export const MAX_BYTES=15*1024*1024;
 const plural=(n,uno,varios)=>n+" "+(n===1?uno:varios);
 const fechaEs=f=>/^\d{4}-\d{2}-\d{2}/.test(String(f||""))?String(f).slice(0,10).split("-").reverse().join("/"):String(f||"");
+const nombreDia=f=>new Intl.DateTimeFormat("es-ES",{timeZone:"UTC",weekday:"long",day:"2-digit",month:"2-digit"}).format(new Date(f+"T00:00:00Z"));
 export const tituloFoto=f=>f.linea===null||f.linea===undefined?"Palés":(f.descripcion||f.sku||"Artículo");
 
 // La letra del PDF no tiene todos los signos: lo que no se puede escribir se simplifica o sale «?».
@@ -134,16 +135,25 @@ async function encoger(bytes){
 
 // Ventana: elegir cargas → preparar el PDF → enviarlo. Son dos toques a propósito: el iPhone solo deja
 // abrir el menú de compartir justo después de un toque, y las fotos tardan en descargarse.
-// datosDe(codigo) → {matricula,fecha,destino,preparador,revision,incidencias} · marcadas: las cargas del día,
-// elegidas de entrada aunque no tengan fotos · actualizar(códigos): trae del servidor lo último de esas cargas.
-export function abrirCorreoFotos({fotos,datosDe,marcadas=[],actualizar=null,nav=globalThis.navigator}){
+// datosDe(codigo) → {matricula,fecha,destino,preparador,revision,incidencias} · diasDe() → {dias:[{dia,codigos}],elegido}:
+// se abre con todas las cargas del último día trabajado, tengan fotos o no · actualizar(códigos): trae del servidor lo último de esas cargas.
+export function abrirCorreoFotos({fotos,datosDe,diasDe,actualizar=null,nav=globalThis.navigator}){
  const dlg=document.createElement("dialog");dlg.className="cc-pick cc-fotos-dlg cc-correo-dlg";
- let grupos=null,elegidas=new Set(),mensaje="Buscando las fotos…",error=false,ocupado=false,listo=null;
+ let grupos=null,conFotos=[],dias=[],dia="",elegidas=new Set(),mensaje="Buscando las cargas…",error=false,ocupado=false,listo=null;
+ function elegirDia(d){
+  dia=d;listo=null;error=false;mensaje="";
+  const codigos=dias.find(x=>x.dia===d)?.codigos||[],conocidas=new Set(dias.flatMap(x=>x.codigos));
+  elegidas=new Set(codigos);
+  // Primero las del día; después, sin marcar, las que tienen fotos y ya no están en ningún día de la lista.
+  grupos=[...codigos.map(codigo=>conFotos.find(g=>g.codigo===codigo)||{codigo,fotos:[]}),...conFotos.filter(g=>!conocidas.has(g.codigo))];
+  if(!grupos.length)mensaje="No hay cargas para enviar.";
+ }
  const elegidos=()=>(grupos||[]).filter(g=>elegidas.has(g.codigo));
  function pintar(){
   const sel=elegidos(),n=sel.reduce((t,g)=>t+g.fotos.length,0),sinGuardar=sel.reduce((t,g)=>t+fotos.pendientes({id:g.codigo}).length,0);
   const scroll=dlg.querySelector(".cc-correo-lista")?.scrollTop||0;
   dlg.innerHTML='<h3>Enviar cargas por correo</h3>'+
+   (dias.length?'<label class="cc-correo-dia">Cargas del día<select data-dia'+(ocupado?" disabled":"")+'>'+dias.map(d=>'<option value="'+esc(d.dia)+'"'+(d.dia===dia?" selected":"")+'>'+esc(nombreDia(d.dia)+" · "+plural(d.codigos.length,"carga","cargas"))+'</option>').join("")+'</select></label>':"")+
    (grupos?.length?'<div class="cc-correo-lista">'+grupos.map(g=>{const d=datosDe(g.codigo)||{};
     return '<label><input type="checkbox" data-carga="'+esc(g.codigo)+'"'+(elegidas.has(g.codigo)?" checked":"")+(ocupado?" disabled":"")+'><span><b>'+esc(g.codigo)+'</b><small>'+esc([d.matricula,g.fotos.length?plural(g.fotos.length,"foto","fotos"):"sin fotos"].filter(Boolean).join(" · "))+'</small></span></label>';}).join("")+'</div>':"")+
    (sinGuardar?'<p class="cc-err-aviso">⚠ '+plural(sinGuardar,"foto sin guardar no irá","fotos sin guardar no irán")+' en el correo.</p>':"")+
@@ -153,6 +163,7 @@ export function abrirCorreoFotos({fotos,datosDe,marcadas=[],actualizar=null,nav=
    '<button type="button" class="p3-cancel" data-cerrar>Cerrar</button>';
   const lista=dlg.querySelector(".cc-correo-lista");if(lista)lista.scrollTop=scroll;
   dlg.querySelectorAll("[data-carga]").forEach(i=>i.onchange=()=>{i.checked?elegidas.add(i.dataset.carga):elegidas.delete(i.dataset.carga);listo=null;mensaje="";error=false;pintar();});
+  dlg.querySelector("[data-dia]")?.addEventListener("change",e=>{elegirDia(e.target.value);pintar();dlg.querySelector(".cc-correo-lista")?.scrollTo(0,0);});
   dlg.querySelector("[data-preparar]")?.addEventListener("click",()=>void preparar());
   dlg.querySelector("[data-enviar]")?.addEventListener("click",()=>void enviar());
   dlg.querySelector("[data-bajar]")?.addEventListener("click",bajar);
@@ -200,12 +211,9 @@ export function abrirCorreoFotos({fotos,datosDe,marcadas=[],actualizar=null,nav=
  document.body.append(dlg);pintar();dlg.showModal();
  void (async()=>{
   try{
-   grupos=agruparPorCarga(await fotos.listar());
-   elegidas=new Set(marcadas);
-   // Primero las cargas del día, con o sin fotos; después las demás con fotos de los últimos 14 días.
-   grupos=[...marcadas.map(codigo=>grupos.find(g=>g.codigo===codigo)||{codigo,fotos:[]}),...grupos.filter(g=>!elegidas.has(g.codigo))];
-   mensaje=grupos.length?"":"No hay cargas para enviar.";
-  }catch(e){error=true;mensaje="No se han podido buscar las fotos. ¿Hay conexión?";}
+   const [lista,d]=await Promise.all([fotos.listar(),diasDe()]);
+   conFotos=agruparPorCarga(lista);dias=d.dias;elegirDia(d.elegido);
+  }catch(e){error=true;mensaje="No se han podido buscar las cargas y sus fotos. ¿Hay conexión?";}
   if(dlg.isConnected)pintar();
  })();
 }
