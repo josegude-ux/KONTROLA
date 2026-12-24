@@ -25,6 +25,20 @@ export function diaDeCarga(load){
  return /^\d{4}-\d{2}-\d{2}$/.test(s)?s:"";
 }
 export function esDelDia(load,dia){return diaDeCarga(load)===dia;}
+// Último día trabajado (Jose, 24/12): la fecha de carga más reciente con alguna carga empezada, controlada o
+// revisada. No mira el reloj ni el calendario: vale pasada la medianoche, después de las 12:00, en fin de
+// semana y en festivo. Si no se ha trabajado ninguna, la última fecha con cargas hasta el día de trabajo.
+// Devuelve {dias:[{dia,codigos}] (el más reciente primero), elegido}.
+export function diasDeCargas(loads,trabajada,hoy=diaDeTrabajo()){
+ const m=new Map(),hechos=new Set();
+ for(const l of loads){
+  const dia=diaDeCarga(l);if(!dia)continue;
+  if(!m.has(dia))m.set(dia,[]);m.get(dia).push(l.id);
+  if(trabajada(l))hechos.add(dia);
+ }
+ const dias=[...m].map(([dia,codigos])=>({dia,codigos})).sort((a,b)=>b.dia.localeCompare(a.dia));
+ return {dias,elegido:(dias.find(d=>hechos.has(d.dia))||dias.find(d=>d.dia<=hoy)||dias[0])?.dia||""};
+}
 
 const ORDEN={sin_iniciar:0,en_preparacion:1,finalizada:2};
 // Fila compartida de la carga: la de su misma huella de PDF; si no hay, la más avanzada.

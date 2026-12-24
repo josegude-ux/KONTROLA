@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import * as pdfLib from "pdf-lib";
+import {diasDeCargas} from "../src/control-cargas-preparacion.mjs";
 import {agruparPorCarga,asuntoCorreo,cuerpoCorreo,nombrePdf,generarPdfFotos,tituloFoto,textoRevision} from "../src/correo-fotos.mjs";
 
 const JPG=Uint8Array.from(Buffer.from("/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=","base64"));
@@ -33,6 +34,20 @@ test("PDF: cada carga en su hoja, todas las fotos y textos raros sin fallar",asy
  assert.ok(doc.getPageCount()>=4);
  const imagenes=doc.context.enumerateIndirectObjects().filter(([,o])=>String(o.dict?.get?.(pdfLib.PDFName.of("Subtype")))==="/Image").length;
  assert.equal(imagenes,13);
+});
+test("El correo se abre con el último día trabajado, sea la hora que sea",()=>{
+ const l=(id,date)=>({id,date}),hecha=new Set(["b1","c1"]);
+ const cargas=[l("a1","22/12/2026"),l("b1","23/12/2026"),l("b2","23/12/2026"),l("c1","24/12/2026"),l("c2","24/12/2026"),l("x","")];
+ const ver=(extra,hoy,h=hecha)=>diasDeCargas([...cargas,...extra],c=>h.has(c.id),hoy);
+ // 24/12 por la tarde: el día de trabajo ya es el 25 (festivo, sin cargas).
+ assert.equal(ver([],"2026-12-25").elegido,"2026-12-24");
+ assert.deepEqual(ver([],"2026-12-25").dias[0],{dia:"2026-12-24",codigos:["c1","c2"]});
+ // Las del lunes ya importadas pero sin empezar no cambian el día; al empezar la primera, sí.
+ assert.equal(ver([l("d1","28/12/2026")],"2026-12-25").elegido,"2026-12-24");
+ assert.equal(ver([l("d1","28/12/2026")],"2026-12-25",new Set(["c1","d1"])).elegido,"2026-12-28");
+ // Sin ninguna trabajada: la última fecha hasta el día de trabajo. Sin cargas: vacío.
+ assert.equal(ver([l("d1","28/12/2026")],"2026-12-25",new Set()).elegido,"2026-12-24");
+ assert.deepEqual(diasDeCargas([],()=>true),{dias:[],elegido:""});
 });
 test("Conectado y precargado",()=>{
  const read=f=>readFileSync(new URL("../"+f,import.meta.url),"utf8");

@@ -1065,3 +1065,6 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 ### 2026-12-24 — 0.3.140: un solo correo con todas las cargas del día
 - Jose no quiere un correo por carga. «Enviar cargas por correo» marca de entrada todas las del día (Coruña y Ferrol), con o sin fotos. El PDF empieza con la lista (matrícula, preparador, revisión, incidencias) y sigue con una hoja por carga con fotos.
 - Antes de prepararlo se trae lo último del servidor; sin conexión no se prepara. Si las fotos pasan de 15 MB, se hacen más pequeñas.
+
+### 2026-12-24 — 0.3.141: el correo se abre con el último día trabajado
+- Jose lo envía pasada la medianoche o cuando la pantalla ya muestra un día sin cargas. Ahora se eligen todas las de la fecha de carga más reciente con alguna empezada, controlada o revisada (`diasDeCargas`), sin depender del reloj ni de festivos. Un desplegable permite elegir otro día.
