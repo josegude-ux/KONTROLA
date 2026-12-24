@@ -1,5 +1,7 @@
 -- VISURA PREPARA 0.3.136 · Fotos al revisar cargas (OK de Jose 24/12/2026: voluntarias, con aviso al
 -- cerrar).
+-- Aplicada en Supabase control-cargas-movil el 24/12/2026 por Jose, pegándola en el editor SQL. Por eso
+-- NO figura en supabase_migrations.schema_migrations. NO volver a aplicar en producción.
 -- Tabla, funciones y carpeta privada NUEVAS: no cambia tablas, políticas ni funciones existentes.
 -- Cada foto se borra a los 14 días (Jose, 24/12/2026, 10:34).
 --  * Foto de los palés (linea null) o de un artículo con error (linea + código del artículo).
