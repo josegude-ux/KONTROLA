@@ -1061,3 +1061,7 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 
 ### 2026-12-24 — 0.3.139: volver solo a la lista tras confirmar
 - Jose: tras «Carga controlada» y su confirmación había que pulsar «Volver». Ahora el panel vuelve solo a la lista; si se cancela o el servidor lo rechaza, se queda en la carga. Igual en Control de Cargas al cerrar la revisión.
+
+### 2026-12-24 — 0.3.140: un solo correo con todas las cargas del día
+- Jose no quiere un correo por carga. «Enviar cargas por correo» marca de entrada todas las del día (Coruña y Ferrol), con o sin fotos. El PDF empieza con la lista (matrícula, preparador, revisión, incidencias) y sigue con una hoja por carga con fotos.
+- Antes de prepararlo se trae lo último del servidor; sin conexión no se prepara. Si las fotos pasan de 15 MB, se hacen más pequeñas.

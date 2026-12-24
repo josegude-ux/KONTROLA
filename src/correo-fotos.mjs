@@ -1,4 +1,6 @@
-// VISURA PREPARA · Enviar por correo las cargas con sus fotos (0.3.137, pedido por Jose el 24/12).
+// VISURA PREPARA · Enviar por correo las cargas del día con sus fotos (0.3.137, pedido por Jose el 24/12).
+// 0.3.140 (Jose, 24/12): UN solo correo con TODAS las cargas del día, tengan fotos o no. El PDF empieza con
+// la lista de todas (matrícula, preparador, revisión e incidencias) y sigue con las que tienen fotos.
 // Se prepara UN PDF y se abre el menú de compartir del aparato (Mail). La app no envía nada por su
 // cuenta: quien lo usa revisa el correo, pone el destinatario y lo manda. Sin cambios en el servidor.
 import {fechaHora} from "./incidencias-recepcion.mjs";
@@ -24,19 +26,34 @@ export function agruparPorCarga(fotos){
  for(const l of m.values())l.sort((a,b)=>String(a.creada_en).localeCompare(String(b.creada_en)));
  return [...m].map(([codigo,lista])=>({codigo,fotos:lista})).sort((a,b)=>b.codigo.localeCompare(a.codigo));
 }
-export function asuntoCorreo(cargas){
- return cargas.length===1?"Fotos de la carga "+cargas[0].codigo:"Fotos de "+cargas.length+" cargas";
+// Estado de la revisión física, como se lee en la lista.
+export function textoRevision(r){
+ if(!r)return "Sin datos";
+ return r.cerrada?"Revisada":r.hechas>0?"A medias ("+r.hechas+"/"+r.total+")":"Sin revisar";
 }
+const unaFecha=cargas=>{const f=[...new Set(cargas.map(c=>c.fecha).filter(Boolean))];return f.length===1?f[0]:"";};
+export function resumen(cargas){
+ return {cargas:cargas.length,revisadas:cargas.filter(c=>c.revision?.cerrada).length,
+  conIncidencias:cargas.filter(c=>c.incidencias?.length).length,conFotos:cargas.filter(c=>c.fotos.length).length};
+}
+const textoResumen=r=>[plural(r.cargas,"carga","cargas"),plural(r.revisadas,"revisada","revisadas"),r.conIncidencias+" con incidencias",r.conFotos+" con fotos"].join(" · ");
+export function asuntoCorreo(cargas){
+ const f=unaFecha(cargas);
+ return cargas.length===1?"Carga "+cargas[0].codigo:"Cargas"+(f?" del "+fechaEs(f):"")+" ("+cargas.length+")";
+}
+// Con todas las cargas del día, el texto solo nombra las que tienen incidencias: el resto está en el PDF.
 export function cuerpoCorreo(cargas){
- return "Se adjunta un PDF con las fotos de la revisión de "+(cargas.length===1?"esta carga":"estas cargas")+":\n\n"+
-  cargas.map(c=>"- "+c.codigo+(c.matricula?" · "+c.matricula:"")+" · "+plural(c.fotos.length,"foto","fotos")+(c.incidencias?.length?" · "+plural(c.incidencias.length,"incidencia","incidencias"):"")).join("\n");
+ const con=cargas.filter(c=>c.incidencias?.length);
+ return "Se adjunta un PDF con "+(cargas.length===1?"la carga "+cargas[0].codigo:"todas las cargas")+" y sus fotos.\n\n"+textoResumen(resumen(cargas))+
+  (con.length?"\n\nCon incidencias:\n"+con.map(c=>"- "+c.codigo+(c.matricula?" · "+c.matricula:"")+" · "+plural(c.incidencias.length,"incidencia","incidencias")).join("\n"):"");
 }
 export function nombrePdf(cargas,hoy=new Date()){
- const dia=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid"}).format(hoy);
- return cargas.length===1?"Fotos_"+cargas[0].codigo+".pdf":"Fotos_"+cargas.length+"_cargas_"+dia+".pdf";
+ const dia=unaFecha(cargas)||new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid"}).format(hoy);
+ return cargas.length===1?"Carga_"+cargas[0].codigo+".pdf":"Cargas_"+dia+".pdf";
 }
 
-// cargas: [{codigo,matricula,fecha,preparador,incidencias:[texto],fotos:[{...,bytes}]}]. Cada carga empieza hoja.
+// cargas: [{codigo,matricula,fecha,destino,preparador,revision:{cerrada,hechas,total},incidencias:[texto],fotos:[{...,bytes}]}].
+// Primero la lista de todas; después, cada carga con fotos empieza hoja.
 export async function generarPdfFotos(cargas,{pdfLib=null}={}){
  const {PDFDocument,StandardFonts,rgb}=pdfLib||await import("../vendor/pdf-lib.min.mjs");
  const doc=await PDFDocument.create();doc.setTitle(asuntoCorreo(cargas));doc.setCreator("VISURA PREPARA");
@@ -53,15 +70,42 @@ export async function generarPdfFotos(cargas,{pdfLib=null}={}){
   if(linea)out.push(linea);
   return max&&out.length>max?[...out.slice(0,max-1),out[max-1]+"..."]:out;
  };
- for(const c of cargas){
+ const rojo=rgb(.55,.23,.14);
+ // Lista de todas las cargas. Con una sola carga y fotos, su hoja ya lo dice todo.
+ if(cargas.length>1||!cargas[0]?.fotos.length){
+  const COL=[["Carga",M,78],["Matrícula",M+82,72],["Preparador",M+158,142],["Revisión",M+304,98],["Incidencias",M+406,64],["Fotos",M+474,46]];
+  let page,y;
+  const cabecera=()=>{y-=14;for(const [t,x] of COL)page.drawText(t,{x,y,size:9,font:negrita,color:gris});y-=5;page.drawLine({start:{x:M,y},end:{x:W-M,y},thickness:.8,color:gris});};
+  const hoja=()=>{page=doc.addPage([W,H]);y=H-M;};
+  hoja();y-=20;page.drawText(textoImprimible(asuntoCorreo(cargas),negrita),{x:M,y,size:20,font:negrita,color:azul});
+  y-=17;page.drawText(textoImprimible(textoResumen(resumen(cargas)),normal),{x:M,y,size:11,font:normal,color:gris});y-=4;
+  const grupos=new Map();for(const c of cargas){const k=c.destino||"";if(!grupos.has(k))grupos.set(k,[]);grupos.get(k).push(c);}
+  for(const [destino,lista] of grupos){
+   if(y-60<M)hoja();
+   if(destino){y-=20;page.drawText(textoImprimible(destino+" ("+lista.length+")",negrita),{x:M,y,size:13,font:negrita,color:azul});}
+   cabecera();
+   for(const c of lista){
+    const n=c.incidencias?.length||0;
+    // Las incidencias se escriben aquí si la carga no tiene hoja propia con fotos.
+    const detalle=n&&!c.fotos.length?c.incidencias.flatMap(i=>partir("- "+i,normal,9,W-2*M-14)):[];
+    if(y-16-Math.min(detalle.length,3)*11.5<M){hoja();cabecera();}
+    y-=14;
+    const celdas=[c.codigo,c.matricula||"-",c.preparador||"Sin preparador",textoRevision(c.revision),n?String(n):"-",c.fotos.length?String(c.fotos.length):"-"];
+    celdas.forEach((t,k)=>{const f=k===0||k===4&&n?negrita:normal;page.drawText(partir(t,f,9.5,COL[k][2],1)[0]||"-",{x:COL[k][1],y,size:9.5,font:f,color:k===4&&n?rojo:azul});});
+    for(const l of detalle){if(y-11.5<M){hoja();cabecera();}y-=11.5;page.drawText(l,{x:M+14,y,size:9,font:normal,color:rojo});}
+    y-=4;page.drawLine({start:{x:M,y},end:{x:W-M,y},thickness:.3,color:rgb(.8,.85,.9)});
+   }
+  }
+ }
+ for(const c of cargas.filter(c=>c.fotos.length)){
   let page=doc.addPage([W,H]),y=H-M;
   const nueva=()=>{page=doc.addPage([W,H]);y=H-M-14;page.drawText(c.codigo+" (sigue)",{x:M,y,size:11,font:negrita,color:gris});y-=14;};
   const texto=(t,font,size,color)=>{for(const l of partir(t,font,size,W-2*M)){if(y-size*1.35<M)nueva();y-=size*1.35;page.drawText(l,{x:M,y,size,font,color});}};
   texto(c.codigo+(c.matricula?"  -  "+c.matricula:""),negrita,20,azul);
-  const datos=[c.fecha&&"Fecha: "+fechaEs(c.fecha),c.preparador&&"Preparador: "+c.preparador].filter(Boolean).join("   ");
+  const datos=[c.fecha&&"Fecha: "+fechaEs(c.fecha),c.preparador&&"Preparador: "+c.preparador,c.revision&&textoRevision(c.revision)].filter(Boolean).join("   ");
   if(datos)texto(datos,normal,11,gris);
   y-=4;
-  if(c.incidencias?.length){texto("Incidencias",negrita,12,azul);for(const i of c.incidencias)texto("- "+i,normal,10.5,rgb(.55,.23,.14));}
+  if(c.incidencias?.length){texto("Incidencias",negrita,12,azul);for(const i of c.incidencias)texto("- "+i,normal,10.5,rojo);}
   else if(c.incidencias)texto("Sin incidencias anotadas",normal,10.5,gris);
   y-=10;
   for(let i=0;i<c.fotos.length;i+=2){
@@ -79,19 +123,29 @@ export async function generarPdfFotos(cargas,{pdfLib=null}={}){
  return doc.save();
 }
 
+// Muchas fotos en un solo correo: se hacen más pequeñas para que quepan todas.
+async function encoger(bytes){
+ const img=await createImageBitmap(new Blob([bytes],{type:"image/jpeg"})),k=Math.min(1,800/Math.max(img.width,img.height));
+ const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+ c.getContext("2d").drawImage(img,0,0,c.width,c.height);img.close?.();
+ const b=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.6));
+ return b&&b.size<bytes.length?new Uint8Array(await b.arrayBuffer()):bytes;
+}
+
 // Ventana: elegir cargas → preparar el PDF → enviarlo. Son dos toques a propósito: el iPhone solo deja
 // abrir el menú de compartir justo después de un toque, y las fotos tardan en descargarse.
-// datosDe(codigo) → {matricula,fecha,preparador,incidencias} · marcadas: códigos elegidos de entrada.
-export function abrirCorreoFotos({fotos,datosDe,marcadas=[],nav=globalThis.navigator}){
+// datosDe(codigo) → {matricula,fecha,destino,preparador,revision,incidencias} · marcadas: las cargas del día,
+// elegidas de entrada aunque no tengan fotos · actualizar(códigos): trae del servidor lo último de esas cargas.
+export function abrirCorreoFotos({fotos,datosDe,marcadas=[],actualizar=null,nav=globalThis.navigator}){
  const dlg=document.createElement("dialog");dlg.className="cc-pick cc-fotos-dlg cc-correo-dlg";
- let grupos=null,elegidas=new Set(),mensaje="Buscando cargas con fotos…",error=false,ocupado=false,listo=null;
+ let grupos=null,elegidas=new Set(),mensaje="Buscando las fotos…",error=false,ocupado=false,listo=null;
  const elegidos=()=>(grupos||[]).filter(g=>elegidas.has(g.codigo));
  function pintar(){
   const sel=elegidos(),n=sel.reduce((t,g)=>t+g.fotos.length,0),sinGuardar=sel.reduce((t,g)=>t+fotos.pendientes({id:g.codigo}).length,0);
   const scroll=dlg.querySelector(".cc-correo-lista")?.scrollTop||0;
-  dlg.innerHTML='<h3>Enviar fotos por correo</h3>'+
+  dlg.innerHTML='<h3>Enviar cargas por correo</h3>'+
    (grupos?.length?'<div class="cc-correo-lista">'+grupos.map(g=>{const d=datosDe(g.codigo)||{};
-    return '<label><input type="checkbox" data-carga="'+esc(g.codigo)+'"'+(elegidas.has(g.codigo)?" checked":"")+(ocupado?" disabled":"")+'><span><b>'+esc(g.codigo)+'</b><small>'+esc([d.matricula,plural(g.fotos.length,"foto","fotos")].filter(Boolean).join(" · "))+'</small></span></label>';}).join("")+'</div>':"")+
+    return '<label><input type="checkbox" data-carga="'+esc(g.codigo)+'"'+(elegidas.has(g.codigo)?" checked":"")+(ocupado?" disabled":"")+'><span><b>'+esc(g.codigo)+'</b><small>'+esc([d.matricula,g.fotos.length?plural(g.fotos.length,"foto","fotos"):"sin fotos"].filter(Boolean).join(" · "))+'</small></span></label>';}).join("")+'</div>':"")+
    (sinGuardar?'<p class="cc-err-aviso">⚠ '+plural(sinGuardar,"foto sin guardar no irá","fotos sin guardar no irán")+' en el correo.</p>':"")+
    '<p class="cc-fotos-msg'+(error?" cc-err-aviso":"")+'" role="status">'+esc(mensaje)+'</p>'+
    (listo?(listo.compartir?'<button type="button" class="cc-foto-hacer" data-enviar>✉ Abrir en el correo</button>':"")+'<button type="button" data-bajar>Descargar PDF</button>'
@@ -106,17 +160,26 @@ export function abrirCorreoFotos({fotos,datosDe,marcadas=[],nav=globalThis.navig
  }
  async function preparar(){
   if(ocupado)return;
-  ocupado=true;error=false;mensaje="Descargando las fotos…";pintar();
+  ocupado=true;error=false;mensaje="Reuniendo las cargas y sus fotos…";pintar();
   try{
-   const cargas=[];let bytes=0;
+   const cargas=[];let bytes=0,pequenas=false;
+   await actualizar?.(elegidos().map(g=>g.codigo));
+   // De ocho en ocho: con todas las cargas del día, de una en una tardaría demasiado.
+   const datos=new Map(),codigos=elegidos().map(g=>g.codigo);
+   for(let i=0;i<codigos.length;i+=8)await Promise.all(codigos.slice(i,i+8).map(async c=>datos.set(c,await datosDe(c,true)||{})));
    for(const g of elegidos()){
     const con=[];
     for(const f of g.fotos){
-     const b=new Uint8Array(await (await fotos.archivo(f)).arrayBuffer());bytes+=b.length;
-     if(bytes>MAX_BYTES)throw Error("Son demasiadas fotos para un solo correo. Elige menos cargas y envíalas en varios.");
-     con.push({...f,bytes:b});
+     let b=new Uint8Array(await (await fotos.archivo(f)).arrayBuffer());
+     if(pequenas)b=await encoger(b);
+     con.push({...f,bytes:b});bytes+=b.length;
+     if(bytes>MAX_BYTES&&!pequenas){
+      pequenas=true;bytes=0;
+      for(const x of [...cargas.flatMap(c=>c.fotos),...con]){x.bytes=await encoger(x.bytes);bytes+=x.bytes.length;}
+     }
+     if(bytes>MAX_BYTES)throw Error("Son demasiadas fotos para un solo correo. Quita alguna carga.");
     }
-    cargas.push({codigo:g.codigo,...(await datosDe(g.codigo,true)||{}),fotos:con});
+    cargas.push({codigo:g.codigo,...datos.get(g.codigo),fotos:con});
    }
    const file=new File([await generarPdfFotos(cargas)],nombrePdf(cargas),{type:"application/pdf"});
    const compartir=typeof nav?.share==="function"&&(typeof nav.canShare!=="function"||nav.canShare({files:[file]}));
@@ -138,10 +201,10 @@ export function abrirCorreoFotos({fotos,datosDe,marcadas=[],nav=globalThis.navig
  void (async()=>{
   try{
    grupos=agruparPorCarga(await fotos.listar());
-   elegidas=new Set(marcadas.filter(c=>grupos.some(g=>g.codigo===c)));
-   // Primero las cargas que se están viendo en la lista; después el resto de los últimos 14 días.
-   grupos=[...grupos.filter(g=>elegidas.has(g.codigo)),...grupos.filter(g=>!elegidas.has(g.codigo))];
-   mensaje=grupos.length?"":"Ninguna carga tiene fotos guardadas.";
+   elegidas=new Set(marcadas);
+   // Primero las cargas del día, con o sin fotos; después las demás con fotos de los últimos 14 días.
+   grupos=[...marcadas.map(codigo=>grupos.find(g=>g.codigo===codigo)||{codigo,fotos:[]}),...grupos.filter(g=>!elegidas.has(g.codigo))];
+   mensaje=grupos.length?"":"No hay cargas para enviar.";
   }catch(e){error=true;mensaje="No se han podido buscar las fotos. ¿Hay conexión?";}
   if(dlg.isConnected)pintar();
  })();

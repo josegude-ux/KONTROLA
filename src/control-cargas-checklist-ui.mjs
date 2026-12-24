@@ -115,22 +115,32 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
    slot.querySelector("button").onclick=()=>fotos.abrir(l,{soloVer:true});
   });
  }
- // Correo con las cargas y sus fotos. Con completo=true consulta también los errores ya corregidos.
+ // Correo con las cargas del día y sus fotos. Con completo=true consulta también la revisión y los errores ya
+ // corregidos; si no hay conexión falla, para no enviar «sin incidencias» sin saberlo.
  function datosCorreo(codigo,completo=false){
   const load=read().find(l=>l.id===codigo);
   if(!load)return {};
-  const base={matricula:matriculaDe(load),fecha:diaDeCarga(load),preparador:String(filaPreparacion(filasPrep,load)?.operario_nombre||"").trim()};
+  const base={matricula:matriculaDe(load),fecha:diaDeCarga(load),destino:operatingP3Route(load)||"",preparador:String(filaPreparacion(filasPrep,load)?.operario_nombre||"").trim()};
   if(!completo)return base;
   return (async()=>{
-   try{await errores?.descargar(load);}catch{}
+   await errores?.descargar(load);
    const {review}=getReview(storage,scope,load),registrados=mapaErrores(load);
    const incidencias=load.products.map((p,index)=>{
     const linea=review.lines[index],err=registrados.get(index),abierta=linea?.status==="incident";
     if(!abierta&&(!err||err.anulado))return "";
     return (p.description||p.sku||"Artículo")+": pedido "+p.qty+" "+(p.unit||"")+", encontrado "+(abierta?linea.actualQty:Number(err.cantidad_encontrada))+(abierta?"":" (corregido)")+(linea?.note?". "+linea.note:"");
    }).filter(Boolean);
-   return {...base,incidencias};
+   const s=reviewSummary(review,load);
+   return {...base,incidencias,revision:{cerrada:Boolean(review.closedAt),hechas:s.checked,total:s.total}};
   })();
+ }
+ // Todas las cargas del día, de Coruña y de Ferrol, en un solo correo.
+ const cargasCorreo=delDia=>[...delDia].sort((a,b)=>String(operatingP3Route(a)||"").localeCompare(String(operatingP3Route(b)||""))||String(a.id).localeCompare(String(b.id))).map(l=>l.id);
+ // Antes del correo: lo último marcado en otros aparatos, por tandas para no pasar del máximo del servidor.
+ async function actualizarParaCorreo(codigos){
+  if(preparacion){const filas=await preparacion();if(Array.isArray(filas))filasPrep=filas;}
+  const loads=read().filter(l=>codigos.includes(l.id));
+  if(verificacion)for(let i=0;i<loads.length;i+=10)await verificacion.descargar(loads.slice(i,i+10));
  }
  // Lista de incidencias: qué cargas tienen fotos. Como mucho una consulta cada 30 s por lista.
  let fotosClave="",fotosEn=0;
@@ -561,7 +571,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
      '<button type="button" id="ccVerTodas" class="secondary full">'+(verTodas?'Ver solo las cargas del '+esc(fechaDia):'Ver todas las cargas ('+loads.length+')')+'</button>'+
      (!visibles.length?'<p class="muted">No hay cargas de '+(destino==="CORUÑA"?"Coruña":"Ferrol")+(verTodas?'':' para el '+esc(fechaDia))+'.</p>':"")+
      (incidencias?'<p id="ccIncAviso" class="muted" role="status"></p>'+(incidencias.revisor?'<button type="button" id="ccIncResumen" class="secondary full">⚠ Resumen de incidencias</button>':""):"")+
-     (fotos?'<button type="button" id="ccCorreo" class="secondary full">✉ Enviar fotos por correo</button>':"")+
+     (fotos?'<button type="button" id="ccCorreo" class="secondary full">✉ Enviar cargas por correo</button>':"")+
      '<label>Buscar carga<input id="ccSearch" type="search" placeholder="LP, ruta o matrícula" value="'+esc(query)+'"></label>'+
      '<div class="cc-load-list">'+ordenarPorEstado(visibles.filter(load=>(load.id+" "+(load.route||"")+" "+(load.plate||load.matricula||"")).toLocaleLowerCase("es-ES").includes(query.toLocaleLowerCase("es-ES"))),load=>{
       const {review}=getReview(storage,scope,load);
@@ -597,7 +607,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
     }
     if(fotos&&reparto){pintarFotos();contarFotos(visibles);}
     root.querySelector("#ccRefresh").onclick=()=>{render();void cargarServidor();void cargarPreparacion();void sincronizar();};
-    root.querySelector("#ccCorreo")?.addEventListener("click",()=>abrirCorreoFotos({fotos,datosDe:datosCorreo,marcadas:visibles.map(l=>l.id)}));
+    root.querySelector("#ccCorreo")?.addEventListener("click",()=>abrirCorreoFotos({fotos,datosDe:datosCorreo,actualizar:actualizarParaCorreo,marcadas:cargasCorreo(delDia)}));
     root.querySelector("#ccVerTodas").onclick=()=>{verTodas=!verTodas;render();};
     root.querySelectorAll("[data-modo]").forEach(b=>b.onclick=()=>{modo=b.dataset.modo;verTodas=false;render();});
     root.querySelectorAll("[data-destino]").forEach(b=>b.onclick=()=>{destino=b.dataset.destino;render();});

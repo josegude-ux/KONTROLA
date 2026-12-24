@@ -1,4 +1,4 @@
 {
-  "version": "0.3.139",
-  "notes": "VISURA PREPARA 0.3.139: al confirmar una carga se vuelve solo a la lista de cargas."
+  "version": "0.3.140",
+  "notes": "VISURA PREPARA 0.3.140: un solo correo con todas las cargas del día, con o sin fotos."
 }
