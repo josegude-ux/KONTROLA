@@ -1054,3 +1054,7 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 ### 2026-12-24 — 0.3.137: enviar por correo las cargas con sus fotos
 - Botón «Enviar fotos por correo» en Control de Cargas (`src/correo-fotos.mjs`): se eligen cargas, se prepara un PDF y se abre el menú de compartir del aparato. La app no envía nada sola. Sin cambios en el servidor.
 - Dos toques (preparar y enviar) porque el iPhone solo abre el menú de compartir justo después de un toque. Límite de 15 MB de fotos por correo. Uso interno: lleva el nombre del preparador.
+
+### 2026-12-24 — 0.3.138: «Eliminar cargas» borraba todo
+- El botón vaciaba todas las cargas del aparato sin mirar las casillas (Jose lo pulsó; el servidor no se tocó y las recientes volvieron solas). Ahora es «Eliminar marcadas (n)»: solo las marcadas que se ven, con la lista en la confirmación. Sin marcadas, está desactivado.
+- Sigue siendo un borrado del aparato: lo publicado de los últimos 7 días vuelve con la sincronización. Quitar una carga en todos los aparatos necesita un cambio en el servidor.

@@ -249,3 +249,33 @@ test('0.3.135: el dibujo del camión sale al imprimir desde el panel y desde la 
  await expect(impreso.locator('.aisle-table')).toContainText('RETORNABLE');
  await expect.poll(dibujo).toEqual(['188mm']);
 });
+
+test('0.3.138: «Eliminar marcadas» quita solo las marcadas y visibles, con sus PDF',async({page})=>{
+ await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
+ await page.route('**/src/prueba3-tiempos.mjs',r=>r.fulfill({status:200,contentType:'text/javascript',body:"export async function iniciarTiemposPrueba3(){return {remoteRows:()=>[],status:()=>'Sin iniciar',badge:()=>'',remoteCard:()=>''}}"}));
+ await page.goto(url);
+ const cargas=[1,2,3].map(n=>({...local[0],id:'LP26-9000'+n}));
+ await page.evaluate(({key,cargas})=>localStorage.setItem(key,JSON.stringify(cargas)),{key,cargas});
+ await page.reload();
+ await page.evaluate(()=>{document.body.dataset.rol='administrador';});
+ await page.locator('#dailyReset').click();
+ const cards=page.locator('#loadList .load-entry');
+ await expect(cards).toHaveCount(3);
+ const boton=page.locator('#clear');
+ await expect(boton).toBeDisabled();await expect(boton).toHaveText('Eliminar marcadas (0)');
+ await page.locator('input[data-select-id="LP26-90001"]').check();
+ await page.locator('input[data-select-id="LP26-90002"]').check();
+ await expect(boton).toHaveText('Eliminar marcadas (2)');
+ // Lo marcado que no se ve no cuenta.
+ await page.locator('#loadSearch').fill('LP26-90002');await expect(boton).toHaveText('Eliminar marcadas (1)');
+ let mensaje='';
+ page.once('dialog',d=>{mensaje=d.message();void d.dismiss();});await boton.click();
+ expect(mensaje).toContain('1 carga');expect(mensaje).toContain('LP26-90002');expect(mensaje).not.toContain('LP26-90001');
+ await expect(cards).toHaveCount(1);
+ page.once('dialog',d=>void d.accept());await boton.click();
+ await expect(page.locator('#feedback')).toContainText('LP26-90002 eliminada');
+ await page.locator('#loadSearch').fill('');await expect(cards).toHaveCount(2);
+ await page.reload();await page.locator('#dailyReset').click();
+ await expect(cards).toHaveCount(2);
+ await expect(page.locator('#loadList')).toContainText('LP26-90001');await expect(page.locator('#loadList')).toContainText('LP26-90003');
+});
