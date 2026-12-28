@@ -1090,3 +1090,8 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 - 9228FKG (Camión): igual que 5346FNP (dicho por Jose).
 - 4863JPP (Camión): igual que 4463MGT (dicho por Jose).
 - C4161BN (Camión): igual que 4463MGT (dicho por Jose).
+
+### 2026-12-28 — 0.3.147: dibujo de los palés de 5597LHM, 4463MGT, 2554JRM
+- 5597LHM (VW Crafter 35 L4H3): palés pegados entre sí y el último hasta la puerta trasera (dicho por Jose). Se quitan las medidas: las de la ficha del modelo no cuadran con eso.
+- 4463MGT (Camión de 8 palés): se quita «IVECO Eurocargo 2024» del dibujo que comparte con 4528MGC, 0357MLS, 4863JPP y C4161BN; uno es Renault con la misma caja.
+- 2554JRM (Camión): el europeo, más centrado y pegado a los americanos; se mantiene «HUECO».

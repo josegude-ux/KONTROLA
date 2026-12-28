@@ -2,7 +2,7 @@
 // Decidido por Jose el 23/12/2026: imagen fija por matrícula y sin aumentar las páginas que ya se imprimen.
 // Va dentro de la app, así que es igual en todos los aparatos. El camión sin imagen se imprime como siempre.
 export const PLANOS=[
- {camion:"IVECO Eurocargo 2024",matriculas:["4463MGT","4528MGC","0357MLS","4863JPP","C4161BN"],imagen:"./assets/palets/iveco-eurocargo-2024.png",ancho:1774,alto:887},
+ {camion:"Camión de 8 palés",matriculas:["4463MGT","4528MGC","0357MLS","4863JPP","C4161BN"],imagen:"./assets/palets/iveco-eurocargo-2024.png",ancho:1774,alto:887},
  {camion:"VW Crafter 35 L4H3",matriculas:["5597LHM"],imagen:"./assets/palets/vw-crafter-5597lhm.png",ancho:1774,alto:892},
  {camion:"Mitsubishi Canter",matriculas:["6728FXK"],imagen:"./assets/palets/mitsubishi-canter-6728fxk.png",ancho:1774,alto:638},
  {camion:"Citroën Jumper L2H2",matriculas:["9548MHK"],imagen:"./assets/palets/citroen-jumper-l2h2-9548mhk.png",ancho:1774,alto:638},
