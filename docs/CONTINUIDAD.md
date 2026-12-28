@@ -1115,3 +1115,6 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 
 ### 2026-12-28 — 0.3.151: dibujo de los palés de 5597LHM
 - 5597LHM (VW Crafter 35 L4H3): pasos de rueda en la mitad del hueco entre los dos primeros palés y la puerta trasera (dicho por Jose). Las opciones se distinguen por el palé de la puerta.
+
+### 2026-12-28 — 0.3.152: dibujo de los palés de 4463MGT
+- 4463MGT (Camión de 8 palés): (también 4528MGC y 0357MLS) el europeo E1, del mismo tamaño que E2 y E3, se junta al P6 y el hueco queda atrás, junto a la puerta (dicho por Jose).
