@@ -1102,3 +1102,13 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 
 ### 2026-12-28 — 0.3.149: dibujo de los palés de 7678JSF
 - 7678JSF (Camión): según el croquis a mano de Jose: 4 americanos y 5 europeos, con una separación en escalón entre la parte delantera y la trasera. Caja aproximada.
+
+### 2026-12-28 — 0.3.150: dibujo de los palés de 5597LHM, 6728FXK, 9548MHK, 5346FNP, 4463MGT, 4863JPP, 2554JRM, 7678JSF
+- 5597LHM (VW Crafter 35 L4H3): palé americano en blanco y europeo en oscuro, con el nombre dentro (Jose: no se distinguían).
+- 6728FXK (Mitsubishi Canter): palé americano en blanco y europeo en oscuro, con el nombre dentro (Jose: no se distinguían).
+- 9548MHK (Citroën Jumper L2H2): palé americano en blanco y europeo en oscuro, con el nombre dentro (Jose: no se distinguían).
+- 5346FNP (Camión): palé americano en blanco y europeo en oscuro, con el nombre dentro (Jose: no se distinguían).
+- 4463MGT (Camión de 8 palés): palé americano en blanco y europeo en oscuro, con el nombre dentro (Jose: no se distinguían). La imagen de Jose se sustituye por el dibujo a escala con la misma colocación.
+- 4863JPP (Camión de 8 palés): palé americano en blanco y europeo en oscuro, con el nombre dentro (Jose: no se distinguían). La imagen de Jose se sustituye por el dibujo a escala con la misma colocación.
+- 2554JRM (Camión): palé americano en blanco y europeo en oscuro, con el nombre dentro (Jose: no se distinguían).
+- 7678JSF (Camión): palé americano en blanco y europeo en oscuro, con el nombre dentro (Jose: no se distinguían).
