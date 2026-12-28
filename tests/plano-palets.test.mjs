@@ -7,6 +7,7 @@ const leer=ruta=>readFileSync(new URL("../"+ruta,import.meta.url));
 test("solo los camiones con imagen la llevan",()=>{
  for(const m of ["","9999ZZZ",null])assert.equal(planoHTML(m),"");
  for(const m of ["4463 MGT","4528-mgc","0357MLS"])assert.match(planoHTML(m),/iveco-eurocargo-2024\.png/);
+ assert.match(planoHTML("7678JSF"),/camion-7678jsf\.png/);
  assert.equal(planoDe("C4161BN"),planoDe("4863JPP"));
  assert.match(planoHTML("4863JPP"),/camion-de-8-pales-4863jpp\.png/);
  assert.equal(planoDe("9228FKG"),planoDe("5346FNP"));
