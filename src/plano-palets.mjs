@@ -4,6 +4,7 @@
 export const PLANOS=[
  {camion:"IVECO Eurocargo 2024",matriculas:["4463MGT","4528MGC","0357MLS"],imagen:"./assets/palets/iveco-eurocargo-2024.png",ancho:1774,alto:887},
  {camion:"VW Crafter 35 L4H3",matriculas:["5597LHM"],imagen:"./assets/palets/vw-crafter-5597lhm.png",ancho:1774,alto:892},
+ {camion:"Mitsubishi Canter",matriculas:["6728FXK"],imagen:"./assets/palets/mitsubishi-canter-6728fxk.png",ancho:1774,alto:638},
 ];
 export const normalizarMatricula=v=>String(v??"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 export function planoDe(matricula){

@@ -1076,3 +1076,6 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 ### 2026-12-28 — 0.3.143: dibujo de los palés de la furgoneta 5597LHM
 - Jose pide dibujar los camiones y furgonetas de Coruña (Ferrol no). Primero: VW Crafter 35 L4H3, dos europeos juntos delante y detrás un americano y un europeo; opción A con el europeo entre ruedas, B con el americano.
 - Dibujo propio a escala con medidas de la ficha del modelo. La posición de los pasos de rueda a lo largo es aproximada.
+
+### 2026-12-28 — 0.3.144: dibujo de los palés del vehículo 6728FXK
+- Jose: 6 palés americanos a lo largo, 3 a cada lado. Medidas de la caja sin confirmar, no se escriben en el dibujo. La matrícula se deduce de la conversación; Jose no la dijo expresamente.
