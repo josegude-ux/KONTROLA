@@ -1083,3 +1083,10 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 ### 2026-12-28 — 0.3.145: dibujo de los palés de 9548MHK, 5346FNP
 - 9548MHK (Citroën Jumper L2H2): 4 europeos, dos delante juntos y dos detrás a lo ancho. Largo y ancho útiles de la ficha del modelo; pasos de rueda aproximados. Matrícula deducida de la conversación.
 - 5346FNP (Camión): 6 americanos y 4 europeos; en cada lado, 2 americanos a lo largo, 2 europeos de punta y 1 americano a lo largo. Caja aproximada, sin medidas escritas. Matrícula deducida de la conversación.
+
+### 2026-12-28 — 0.3.146: dibujo de los palés de 2554JRM, 4654FRW, 9228FKG, 4863JPP, C4161BN
+- 2554JRM (Camión): 6 americanos a lo largo, 3 a cada lado, y al final un europeo de punta con un hueco al lado. Caja aproximada; el lado del hueco no lo ha dicho Jose.
+- 4654FRW (Camión): igual que 5346FNP (dicho por Jose).
+- 9228FKG (Camión): igual que 5346FNP (dicho por Jose).
+- 4863JPP (Camión): igual que 4463MGT (dicho por Jose).
+- C4161BN (Camión): igual que 4463MGT (dicho por Jose).
