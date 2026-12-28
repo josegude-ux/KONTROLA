@@ -1095,3 +1095,7 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 - 5597LHM (VW Crafter 35 L4H3): palés pegados entre sí y el último hasta la puerta trasera (dicho por Jose). Se quitan las medidas: las de la ficha del modelo no cuadran con eso.
 - 4463MGT (Camión de 8 palés): se quita «IVECO Eurocargo 2024» del dibujo que comparte con 4528MGC, 0357MLS, 4863JPP y C4161BN; uno es Renault con la misma caja.
 - 2554JRM (Camión): el europeo, más centrado y pegado a los americanos; se mantiene «HUECO».
+
+### 2026-12-28 — 0.3.148: dibujo de los palés de 4863JPP, C4161BN
+- 4863JPP (Camión de 8 palés): solo la opción de 8 americanos; Jose corrige que la opción B no se puede poner en este camión.
+- C4161BN (Camión de 8 palés): igual que 4863JPP, solo 8 americanos (dicho por Jose).
