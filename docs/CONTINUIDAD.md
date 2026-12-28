@@ -1079,3 +1079,7 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 
 ### 2026-12-28 — 0.3.144: dibujo de los palés del vehículo 6728FXK
 - Jose: 6 palés americanos a lo largo, 3 a cada lado. Medidas de la caja sin confirmar, no se escriben en el dibujo. La matrícula se deduce de la conversación; Jose no la dijo expresamente.
+
+### 2026-12-28 — 0.3.145: dibujo de los palés de 9548MHK, 5346FNP
+- 9548MHK (Citroën Jumper L2H2): 4 europeos, dos delante juntos y dos detrás a lo ancho. Largo y ancho útiles de la ficha del modelo; pasos de rueda aproximados. Matrícula deducida de la conversación.
+- 5346FNP (Camión): 6 americanos y 4 europeos; en cada lado, 2 americanos a lo largo, 2 europeos de punta y 1 americano a lo largo. Caja aproximada, sin medidas escritas. Matrícula deducida de la conversación.
