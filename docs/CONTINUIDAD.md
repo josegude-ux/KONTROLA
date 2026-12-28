@@ -1099,3 +1099,6 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 ### 2026-12-28 — 0.3.148: dibujo de los palés de 4863JPP, C4161BN
 - 4863JPP (Camión de 8 palés): solo la opción de 8 americanos; Jose corrige que la opción B no se puede poner en este camión.
 - C4161BN (Camión de 8 palés): igual que 4863JPP, solo 8 americanos (dicho por Jose).
+
+### 2026-12-28 — 0.3.149: dibujo de los palés de 7678JSF
+- 7678JSF (Camión): según el croquis a mano de Jose: 4 americanos y 5 europeos, con una separación en escalón entre la parte delantera y la trasera. Caja aproximada.

@@ -9,6 +9,7 @@ export const PLANOS=[
  {camion:"Camión",matriculas:["5346FNP","4654FRW","9228FKG"],imagen:"./assets/palets/camion-5346fnp.png",ancho:1774,alto:638},
  {camion:"Camión",matriculas:["2554JRM"],imagen:"./assets/palets/camion-2554jrm.png",ancho:1774,alto:638},
  {camion:"Camión de 8 palés",matriculas:["4863JPP","C4161BN"],imagen:"./assets/palets/camion-de-8-pales-4863jpp.png",ancho:1774,alto:468},
+ {camion:"Camión",matriculas:["7678JSF"],imagen:"./assets/palets/camion-7678jsf.png",ancho:1774,alto:638},
 ];
 export const normalizarMatricula=v=>String(v??"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 export function planoDe(matricula){
