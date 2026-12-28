@@ -1072,3 +1072,7 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 ### 2026-12-24 — 0.3.142: el día de trabajo salta los festivos
 - El 24/12 por la tarde Control de Cargas y el panel mostraban el 25/12. Además, el panel no registraba en el estado compartido las cargas del 28, porque solo sube las del día de trabajo.
 - `diaDeTrabajo` (un único cálculo para ambos) salta festivos de España y Galicia. Si un festivo tiene cargas, se trabaja; si el día calculado no tiene y hay otro en los 4 siguientes (festivo local), pasa a ese. Festivos añadidos por la Xunta un año concreto: `FESTIVOS_DEL_ANIO`.
+
+### 2026-12-28 — 0.3.143: dibujo de los palés de la furgoneta 5597LHM
+- Jose pide dibujar los camiones y furgonetas de Coruña (Ferrol no). Primero: VW Crafter 35 L4H3, dos europeos juntos delante y detrás un americano y un europeo; opción A con el europeo entre ruedas, B con el americano.
+- Dibujo propio a escala con medidas de la ficha del modelo. La posición de los pasos de rueda a lo largo es aproximada.
