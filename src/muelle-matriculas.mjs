@@ -15,6 +15,18 @@ export function matriculaValida(v){
 export function destinoDe(ajuste,cabecera){
  return limpio(ajuste?.destino||cabecera?.destino).toUpperCase()==="FERROL"?"FERROL":"CORUÑA";
 }
+// Con varias cargas en un camión se enseña una sola observación (Jose, 30/12): si son la misma ruta
+// numerada («MALLOS 1», «MALLOS 2»), la de número más bajo; si no, la más larga.
+const rutaNumerada=o=>{
+ const m=o.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().match(/^([A-ZÑ][A-ZÑ .\-]*?)\s+(\d)(?!\d)/);
+ return m&&{nombre:m[1],numero:Number(m[2])};
+};
+export function observacionPrincipal(observaciones){
+ const rutas=observaciones.map(texto=>({texto,...rutaNumerada(texto)})).filter(r=>r.nombre);
+ const repetidas=rutas.filter(r=>rutas.some(x=>x.nombre===r.nombre&&x.numero!==r.numero));
+ if(repetidas.length)return repetidas.reduce((a,b)=>b.numero<a.numero?b:a).texto;
+ return observaciones.reduce((a,b)=>b.length>a.length?b:a,"");
+}
 // Un grupo por matrícula. Solo Coruña y solo cargas con matrícula (Jose, 30/12).
 export function agruparMatriculas(cargas,{dia,hechas=new Set()}){
  const grupos=new Map();
@@ -30,8 +42,7 @@ export function agruparMatriculas(cargas,{dia,hechas=new Set()}){
  for(const g of out){
   g.cargas.sort((a,b)=>a.codigo.localeCompare(b.codigo,"es",{numeric:true}));
   g.hecha=g.cargas.every(c=>c.hecha);
-  // Con varias cargas se muestra solo la observación más larga (Jose, 30/12).
-  g.observaciones=g.cargas.reduce((l,c)=>c.observaciones.length>l.length?c.observaciones:l,"");
+  g.observaciones=observacionPrincipal(g.cargas.map(c=>c.observaciones));
   g.repartidor=g.repartidores.join(" / ");
  }
  return out.sort((a,b)=>(a.repartidor||"~").localeCompare(b.repartidor||"~","es")||a.matricula.localeCompare(b.matricula));

@@ -1,16 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {agruparMatriculas,guardarCheck,leerMatriculas,matriculaValida} from "../src/muelle-matriculas.mjs";
+import {agruparMatriculas,observacionPrincipal,guardarCheck,leerMatriculas,matriculaValida} from "../src/muelle-matriculas.mjs";
 
 const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 const carga=(codigo,matricula,mas={})=>({codigo,fecha:"2026-12-31",matricula,destino:"CORUÑA",repartidor:"LEO",observaciones:"OBS "+codigo,...mas});
-const cargas=[carga("LP26-2","0000AAA",{observaciones:"LA MÁS LARGA DE LAS DOS"}),carga("LP26-1","0000AAA"),carga("LP26-3",""),carga("LP26-4",""),carga("LP26-5","1111BBB",{destino:"FERROL"}),carga("LP26-6","0000AAA",{fecha:"2026-12-30"})];
+const cargas=[carga("LP26-2","0000AAA",{observaciones:"SEGUNDA CARGA, MÁS LARGA"}),carga("LP26-1","0000AAA"),carga("LP26-3",""),carga("LP26-4",""),carga("LP26-5","1111BBB",{destino:"FERROL"}),carga("LP26-6","0000AAA",{fecha:"2026-12-30"})];
 
-test("un check por camión con su observación más larga; ni Ferrol ni las cargas sin matrícula salen",()=>{
+test("un check por camión con una sola observación; ni Ferrol ni las cargas sin matrícula salen",()=>{
   const g=agruparMatriculas(cargas,{dia:"2026-12-31",hechas:new Set(["LP26-1"])});
   assert.deepEqual(g.map(x=>[x.matricula,x.hecha,x.cargas.map(c=>c.codigo),x.observaciones]),
-    [["0000AAA",false,["LP26-1","LP26-2"],"LA MÁS LARGA DE LAS DOS"]]);
+    [["0000AAA",false,["LP26-1","LP26-2"],"SEGUNDA CARGA, MÁS LARGA"]]);
+});
+test("misma ruta numerada: la 1, venga en el orden que venga; si no, la más larga",()=>{
+  for(const [lista,sale] of [[["MALLOS 1*","MALLOS 2* NO CARGAR"],"MALLOS 1*"],[["ENSANCHE 2","ENSANCHE 1"],"ENSANCHE 1"],
+    [["VARIOS 2ª CARGA","VARIOS 1ª CARGA"],"VARIOS 1ª CARGA"],[["CASTROS 1","CASTROS 2","BELLINI* EUROPEOS"],"CASTROS 1"],
+    [["ROCHESTER*","CENTRO 4*+FILOMATIC+ROCHESTER"],"CENTRO 4*+FILOMATIC+ROCHESTER"],[["","VARIOS127"],"VARIOS127"],[[""],""]])
+    assert.equal(observacionPrincipal(lista),sale);
 });
 test("un camión hecho vuelve a faltar si le entra otra carga",()=>{
   const una=[cargas[1]],hechas=new Set(["LP26-1"]);
