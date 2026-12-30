@@ -1,5 +1,5 @@
 // «Matrículas» (Jose, 30/12): cada camión con los campos que se imprimen en la hoja de carga
-// (repartidor: matrícula, destino y observaciones) y un check de hecho. Solo administración.
+// (repartidor: matrícula y observaciones) y un check de hecho. Solo administración.
 // El check se guarda por carga (visura_muelle_checks): si después entra otra carga para un camión
 // ya marcado, el camión vuelve a «Faltan» con la carga nueva sin marcar.
 import {apodoRepartidor} from "./apodos-repartidores.mjs";
@@ -15,13 +15,13 @@ export function matriculaValida(v){
 export function destinoDe(ajuste,cabecera){
  return limpio(ajuste?.destino||cabecera?.destino).toUpperCase()==="FERROL"?"FERROL":"CORUÑA";
 }
-// Un grupo por matrícula y destino. Las cargas sin matrícula no se incluyen (Jose, 30/12).
-export function agruparMatriculas(cargas,{dia,destino="",hechas=new Set()}){
+// Un grupo por matrícula. Solo Coruña y solo cargas con matrícula (Jose, 30/12).
+export function agruparMatriculas(cargas,{dia,hechas=new Set()}){
  const grupos=new Map();
  for(const c of cargas){
-  if(!c.matricula||c.fecha!==dia||(destino&&c.destino!==destino))continue;
-  const clave=c.matricula+"|"+c.destino;
-  if(!grupos.has(clave))grupos.set(clave,{clave,matricula:c.matricula,destino:c.destino,repartidores:[],cargas:[]});
+  if(!c.matricula||c.fecha!==dia||c.destino!=="CORUÑA")continue;
+  const clave=c.matricula;
+  if(!grupos.has(clave))grupos.set(clave,{matricula:c.matricula,repartidores:[],cargas:[]});
   const g=grupos.get(clave);
   if(c.repartidor&&!g.repartidores.includes(c.repartidor))g.repartidores.push(c.repartidor);
   g.cargas.push({codigo:c.codigo,observaciones:c.observaciones,hecha:hechas.has(c.codigo)});
@@ -32,7 +32,7 @@ export function agruparMatriculas(cargas,{dia,destino="",hechas=new Set()}){
   g.hecha=g.cargas.every(c=>c.hecha);
   g.repartidor=g.repartidores.join(" / ");
  }
- return out.sort((a,b)=>(a.repartidor||"~").localeCompare(b.repartidor||"~","es")||a.clave.localeCompare(b.clave));
+ return out.sort((a,b)=>(a.repartidor||"~").localeCompare(b.repartidor||"~","es")||a.matricula.localeCompare(b.matricula));
 }
 export async function leerMatriculas({client,almacen,ahora=new Date()}){
  const [cargas,cabeceras,ajustes,checks]=await Promise.all([
@@ -61,21 +61,19 @@ export async function guardarCheck({client,codigos,hecha}){
 
 const el=(tag,clase,texto)=>{const e=document.createElement(tag);if(clase)e.className=clase;if(texto!==undefined)e.textContent=texto;return e;};
 export function montarMatriculas({raiz,contexto,textoError=e=>e?.message||String(e),cada=20000}){
- let datos=null,dia="",destino="CORUÑA",serial=0,guardando=0;
+ let datos=null,dia="",serial=0,guardando=0;
  const estado=el("p","status");estado.setAttribute("role","status");estado.setAttribute("aria-live","polite");
  const fecha=el("input");fecha.type="date";fecha.setAttribute("aria-label","Fecha de carga");
- const filtros=el("div","mm-filtros"),lista=el("div","mm-lista"),barra=el("div","mm-barra");
- barra.append(fecha,filtros);raiz.replaceChildren(barra,estado,lista);
+ const lista=el("div","mm-lista"),barra=el("div","mm-barra");
+ barra.append(fecha);raiz.replaceChildren(barra,estado,lista);
  const avisar=(texto="",error=false)=>{estado.textContent=texto;estado.className="status"+(error?" error":"");};
  const visible=()=>!raiz.closest("[hidden]")&&document.visibilityState==="visible";
  fecha.addEventListener("change",()=>{if(!fecha.value)fecha.value=dia;dia=fecha.value;pintar();});
  function tarjeta(g){
   const b=el("button","mm-tarjeta"+(g.hecha?" mm-hecha":""));b.type="button";
   b.setAttribute("role","checkbox");b.setAttribute("aria-checked",g.hecha?"true":g.cargas.some(c=>c.hecha)?"mixed":"false");
-  const cuerpo=el("span","mm-cuerpo"),cabeza=el("span","mm-cabeza");
-  cabeza.append(el("b","mm-matricula",(g.repartidor||"SIN REPARTIDOR")+": "+g.matricula),
-   el("span","mm-destino mm-"+(g.destino==="FERROL"?"ferrol":"coruna"),"DESTINO: "+g.destino));
-  cuerpo.append(cabeza);
+  const cuerpo=el("span","mm-cuerpo");
+  cuerpo.append(el("b","mm-matricula",(g.repartidor||"SIN REPARTIDOR")+": "+g.matricula));
   for(const c of g.cargas){
    const fila=el("span","mm-carga");
    fila.append(el("small","",c.codigo+(c.hecha&&!g.hecha?" · ya marcada":"")),el("span","mm-observaciones"+(c.observaciones?"":" mm-vacia"),(c.observaciones||"Sin observaciones").replace(/\+/g,"+\u200b")));
@@ -88,15 +86,10 @@ export function montarMatriculas({raiz,contexto,textoError=e=>e?.message||String
  }
  function pintar(){
   if(!datos)return;
-  fecha.value=dia;filtros.replaceChildren();
-  for(const d of ["CORUÑA","FERROL"]){
-   const n=agruparMatriculas(datos.cargas,{dia,destino:d}).length;
-   const b=el("button",d===destino?"active":"",(d==="FERROL"?"Ferrol":"Coruña")+" ("+n+")");b.type="button";
-   b.setAttribute("aria-pressed",String(d===destino));b.addEventListener("click",()=>{destino=d;pintar();});filtros.append(b);
-  }
-  const grupos=agruparMatriculas(datos.cargas,{dia,destino,hechas:datos.hechas});
+  fecha.value=dia;
+  const grupos=agruparMatriculas(datos.cargas,{dia,hechas:datos.hechas});
   lista.replaceChildren();
-  if(!grupos.length){lista.append(el("p","muted","No hay matrículas de "+(destino==="FERROL"?"Ferrol":"Coruña")+" con esta fecha."));return;}
+  if(!grupos.length){lista.append(el("p","muted","No hay matrículas de Coruña con esta fecha."));return;}
   for(const [titulo,parte] of [["Faltan",grupos.filter(g=>!g.hecha)],["Hechas",grupos.filter(g=>g.hecha)]]){
    lista.append(el("h2","",titulo+" ("+parte.length+")"));
    if(parte.length)lista.append(...parte.map(tarjeta));else lista.append(el("p","muted",titulo==="Faltan"?"No falta ninguna.":"Todavía ninguna."));
@@ -129,5 +122,5 @@ export function montarMatriculas({raiz,contexto,textoError=e=>e?.message||String
  }
  setInterval(()=>{if(visible())void cargar({silencio:true});},cada);
  document.addEventListener("visibilitychange",()=>{if(visible())void cargar({silencio:true});});
- return {abrir(){datos=null;dia="";destino="CORUÑA";lista.replaceChildren();filtros.replaceChildren();return cargar();}};
+ return {abrir(){datos=null;dia="";lista.replaceChildren();return cargar();}};
 }

@@ -1474,13 +1474,12 @@ body.auth-checking #loginView h1,body.auth-checking #loginView .muted,body.auth-
 /* Matrículas con observaciones y check (0.3.154): mismos rótulos que la hoja de carga impresa. */
 .mm-acceso{margin-top:16px}.mm-acceso .submenu-arrow{margin-left:auto}
 .mm-barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.mm-barra input{border:1px solid #b8c8d9;border-radius:12px;padding:0 12px;min-height:46px;flex:1 1 150px;min-width:0}
-.mm-filtros{display:flex;gap:8px;flex:2 1 220px}.mm-filtros button{flex:1;border:1px solid #0B2647;border-radius:12px;font-weight:650;min-height:46px;background:#eaf3f9;color:#0B2647}.mm-filtros button.active{background:#0B2647;color:#fff}
 .mm-lista{display:grid;gap:10px}.mm-lista h2{margin:12px 0 0}
 .mm-tarjeta{display:flex;gap:12px;align-items:center;width:100%;padding:12px;text-align:left;background:#fff;color:#0B2647;border:2px solid #b8c8d9;border-radius:14px}
 .mm-check{flex:none;width:40px;height:40px;display:grid;place-items:center;border:3px solid #0B2647;border-radius:10px;font-size:26px;font-weight:900;color:#fff}
 .mm-hecha{background:#eaf7ee;border-color:#2c8a4b}.mm-hecha .mm-check{background:#2c8a4b;border-color:#2c8a4b}
-.mm-cuerpo{flex:1;min-width:0;display:grid;gap:8px}.mm-cabeza{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center}
-.mm-matricula{font-size:19px;overflow-wrap:anywhere}.mm-destino{font-size:13px;font-weight:800;padding:3px 9px;border-radius:6px;color:#fff}.mm-coruna{background:#0B2647}.mm-ferrol{background:#a61f2b}
+.mm-cuerpo{flex:1;min-width:0;display:grid;gap:8px}
+.mm-matricula{font-size:19px;overflow-wrap:anywhere}
 .mm-carga{display:grid;gap:3px}.mm-carga small{color:#52697e}
 .mm-observaciones{border:3px solid #111;border-radius:6px;background:#fff;color:#111;padding:6px 10px;font-size:18px;font-weight:900;line-height:1.15;text-align:center;overflow-wrap:anywhere}
 .mm-vacia{border:1px dashed #8a9bab;color:#52697e;font-size:15px;font-weight:500}
