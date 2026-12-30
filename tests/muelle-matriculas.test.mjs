@@ -7,10 +7,10 @@ const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 const carga=(codigo,matricula,mas={})=>({codigo,fecha:"2026-12-31",matricula,destino:"CORUÑA",repartidor:"LEO",observaciones:"OBS "+codigo,...mas});
 const cargas=[carga("LP26-2","0000AAA"),carga("LP26-1","0000AAA"),carga("LP26-3",""),carga("LP26-4",""),carga("LP26-5","1111BBB",{destino:"FERROL"}),carga("LP26-6","0000AAA",{fecha:"2026-12-30"})];
 
-test("un check por camión con todas sus observaciones; las cargas sin matrícula van sueltas al final",()=>{
-  const g=agruparMatriculas(cargas,{dia:"2026-12-31",destino:"CORUÑA",hechas:new Set(["LP26-3"])});
+test("un check por camión con todas sus observaciones; las cargas sin matrícula no salen",()=>{
+  const g=agruparMatriculas(cargas,{dia:"2026-12-31",destino:"CORUÑA",hechas:new Set(["LP26-1"])});
   assert.deepEqual(g.map(x=>[x.matricula,x.hecha,x.cargas.map(c=>c.observaciones)]),
-    [["0000AAA",false,["OBS LP26-1","OBS LP26-2"]],["",true,["OBS LP26-3"]],["",false,["OBS LP26-4"]]]);
+    [["0000AAA",false,["OBS LP26-1","OBS LP26-2"]]]);
 });
 test("un camión hecho vuelve a faltar si le entra otra carga",()=>{
   const una=[cargas[1]],hechas=new Set(["LP26-1"]);

@@ -15,12 +15,12 @@ export function matriculaValida(v){
 export function destinoDe(ajuste,cabecera){
  return limpio(ajuste?.destino||cabecera?.destino).toUpperCase()==="FERROL"?"FERROL":"CORUÑA";
 }
-// Un grupo por matrícula y destino; cada carga sin matrícula va sola.
+// Un grupo por matrícula y destino. Las cargas sin matrícula no se incluyen (Jose, 30/12).
 export function agruparMatriculas(cargas,{dia,destino="",hechas=new Set()}){
  const grupos=new Map();
  for(const c of cargas){
-  if(c.fecha!==dia||(destino&&c.destino!==destino))continue;
-  const clave=(c.matricula||c.codigo)+"|"+c.destino;
+  if(!c.matricula||c.fecha!==dia||(destino&&c.destino!==destino))continue;
+  const clave=c.matricula+"|"+c.destino;
   if(!grupos.has(clave))grupos.set(clave,{clave,matricula:c.matricula,destino:c.destino,repartidores:[],cargas:[]});
   const g=grupos.get(clave);
   if(c.repartidor&&!g.repartidores.includes(c.repartidor))g.repartidores.push(c.repartidor);
@@ -32,7 +32,7 @@ export function agruparMatriculas(cargas,{dia,destino="",hechas=new Set()}){
   g.hecha=g.cargas.every(c=>c.hecha);
   g.repartidor=g.repartidores.join(" / ");
  }
- return out.sort((a,b)=>Number(!a.matricula)-Number(!b.matricula)||(a.repartidor||"~").localeCompare(b.repartidor||"~","es")||a.clave.localeCompare(b.clave));
+ return out.sort((a,b)=>(a.repartidor||"~").localeCompare(b.repartidor||"~","es")||a.clave.localeCompare(b.clave));
 }
 export async function leerMatriculas({client,almacen,ahora=new Date()}){
  const [cargas,cabeceras,ajustes,checks]=await Promise.all([
@@ -73,7 +73,7 @@ export function montarMatriculas({raiz,contexto,textoError=e=>e?.message||String
   const b=el("button","mm-tarjeta"+(g.hecha?" mm-hecha":""));b.type="button";
   b.setAttribute("role","checkbox");b.setAttribute("aria-checked",g.hecha?"true":g.cargas.some(c=>c.hecha)?"mixed":"false");
   const cuerpo=el("span","mm-cuerpo"),cabeza=el("span","mm-cabeza");
-  cabeza.append(el("b","mm-matricula",(g.repartidor||"SIN REPARTIDOR")+": "+(g.matricula||"Sin matrícula")),
+  cabeza.append(el("b","mm-matricula",(g.repartidor||"SIN REPARTIDOR")+": "+g.matricula),
    el("span","mm-destino mm-"+(g.destino==="FERROL"?"ferrol":"coruna"),"DESTINO: "+g.destino));
   cuerpo.append(cabeza);
   for(const c of g.cargas){
@@ -96,7 +96,7 @@ export function montarMatriculas({raiz,contexto,textoError=e=>e?.message||String
   }
   const grupos=agruparMatriculas(datos.cargas,{dia,destino,hechas:datos.hechas});
   lista.replaceChildren();
-  if(!grupos.length){lista.append(el("p","muted","No hay cargas de "+(destino==="FERROL"?"Ferrol":"Coruña")+" con esta fecha."));return;}
+  if(!grupos.length){lista.append(el("p","muted","No hay matrículas de "+(destino==="FERROL"?"Ferrol":"Coruña")+" con esta fecha."));return;}
   for(const [titulo,parte] of [["Faltan",grupos.filter(g=>!g.hecha)],["Hechas",grupos.filter(g=>g.hecha)]]){
    lista.append(el("h2","",titulo+" ("+parte.length+")"));
    if(parte.length)lista.append(...parte.map(tarjeta));else lista.append(el("p","muted",titulo==="Faltan"?"No falta ninguna.":"Todavía ninguna."));
@@ -111,7 +111,7 @@ export function montarMatriculas({raiz,contexto,textoError=e=>e?.message||String
    if(datos!==actuales)return;
    for(const c of codigos)hecha?datos.hechas.add(c):datos.hechas.delete(c);
    avisar();
-  }catch(error){avisar("No se ha guardado "+(g.matricula||g.cargas[0].codigo)+": "+textoError(error)+". Vuelve a pulsarla.",true);}
+  }catch(error){avisar("No se ha guardado "+g.matricula+": "+textoError(error)+". Vuelve a pulsarla.",true);}
   finally{guardando--;pintar();}
  }
  async function cargar({silencio=false}={}){

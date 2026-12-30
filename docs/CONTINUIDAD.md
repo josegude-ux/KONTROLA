@@ -1129,3 +1129,4 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 - Botón «Matrículas» en el inicio: repartidor, matrícula, destino y observaciones como en la hoja impresa, y un check por camión (pedido por Jose, solo para su usuario). Módulo `src/muelle-matriculas.mjs`.
 - El check se guarda por carga: una carga que entra después devuelve el camión a «Faltan».
 - Migración `20261230220000_visura_muelle_matriculas.sql`: tabla nueva; cada usuario solo ve sus checks.
+- Las cargas sin matrícula en el PDF («Huecos») no se incluyen (Jose).
