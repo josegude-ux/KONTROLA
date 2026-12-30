@@ -30,6 +30,8 @@ export function agruparMatriculas(cargas,{dia,hechas=new Set()}){
  for(const g of out){
   g.cargas.sort((a,b)=>a.codigo.localeCompare(b.codigo,"es",{numeric:true}));
   g.hecha=g.cargas.every(c=>c.hecha);
+  // Con varias cargas se muestra solo la observación más larga (Jose, 30/12).
+  g.observaciones=g.cargas.reduce((l,c)=>c.observaciones.length>l.length?c.observaciones:l,"");
   g.repartidor=g.repartidores.join(" / ");
  }
  return out.sort((a,b)=>(a.repartidor||"~").localeCompare(b.repartidor||"~","es")||a.matricula.localeCompare(b.matricula));
@@ -74,11 +76,10 @@ export function montarMatriculas({raiz,contexto,textoError=e=>e?.message||String
   b.setAttribute("role","checkbox");b.setAttribute("aria-checked",g.hecha?"true":g.cargas.some(c=>c.hecha)?"mixed":"false");
   const cuerpo=el("span","mm-cuerpo");
   cuerpo.append(el("b","mm-matricula",(g.repartidor||"SIN REPARTIDOR")+": "+g.matricula));
-  for(const c of g.cargas){
-   const fila=el("span","mm-carga");
-   fila.append(el("small","",c.codigo+(c.hecha&&!g.hecha?" · ya marcada":"")),el("span","mm-observaciones"+(c.observaciones?"":" mm-vacia"),(c.observaciones||"Sin observaciones").replace(/\+/g,"+\u200b")));
-   cuerpo.append(fila);
-  }
+  const n=g.cargas.length,sin=g.cargas.filter(c=>!c.hecha).length;
+  if(n>1)cuerpo.append(el("small","",n+" cargas"+(sin&&sin<n?" · "+(sin===1?"1 sin marcar":sin+" sin marcar"):"")));
+  // El hueco invisible tras cada «+» deja partir la línea ahí y no a mitad de palabra.
+  cuerpo.append(el("span","mm-observaciones"+(g.observaciones?"":" mm-vacia"),(g.observaciones||"Sin observaciones").replace(/\+/g,"+\u200b")));
   const caja=el("span","mm-check",g.hecha?"✓":"");caja.setAttribute("aria-hidden","true");
   b.append(caja,cuerpo);
   b.addEventListener("click",()=>{void marcar(g,b);});

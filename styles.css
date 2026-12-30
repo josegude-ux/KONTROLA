@@ -1480,6 +1480,6 @@ body.auth-checking #loginView h1,body.auth-checking #loginView .muted,body.auth-
 .mm-hecha{background:#eaf7ee;border-color:#2c8a4b}.mm-hecha .mm-check{background:#2c8a4b;border-color:#2c8a4b}
 .mm-cuerpo{flex:1;min-width:0;display:grid;gap:8px}
 .mm-matricula{font-size:19px;overflow-wrap:anywhere}
-.mm-carga{display:grid;gap:3px}.mm-carga small{color:#52697e}
+.mm-cuerpo small{color:#52697e}
 .mm-observaciones{border:3px solid #111;border-radius:6px;background:#fff;color:#111;padding:6px 10px;font-size:18px;font-weight:900;line-height:1.15;text-align:center;overflow-wrap:anywhere}
 .mm-vacia{border:1px dashed #8a9bab;color:#52697e;font-size:15px;font-weight:500}
