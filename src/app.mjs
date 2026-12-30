@@ -916,8 +916,13 @@ async function openChecklist(){
   }
   if(user?.id!==accountId||$("controlChecklistView").hidden)return;
   // Ficha de artículo (ubicaciones y existencias del último inventario de INVENTA): solo lectura.
-  let fichaArticulo=null;
-  if(client){const {crearFichaArticulo}=await import("./ficha-articulo.mjs");fichaArticulo=crearFichaArticulo({client});}
+  let fichaArticulo=null,nombres=null;
+  if(client){
+   // Nombres escritos por el administrador: los ven todos, solo él los cambia.
+   const [{crearFichaArticulo},{crearNombres}]=await Promise.all([import("./ficha-articulo.mjs"),import("./nombres-articulo.mjs")]);
+   nombres=crearNombres({client,storage:localStorage,editable:profile?.rol==="administrador"});
+   fichaArticulo=crearFichaArticulo({client,nombres});
+  }
   if(user?.id!==accountId||$("controlChecklistView").hidden)return;
   // Fotos al revisar la carga (voluntarias): en el servidor, visibles en todos los aparatos.
   let fotos=null;
@@ -925,7 +930,7 @@ async function openChecklist(){
   if(user?.id!==accountId||$("controlChecklistView").hidden)return;
   const archivadas=await (await import("./almacen-cargas.mjs")).cargasArchivadas(scope);
   if(user?.id!==accountId||$("controlChecklistView").hidden)return;
-  checklistUi=createChecklistUI($("controlChecklistRoot"),scope,localStorage,{incidencias,preparacion,iniciarEnPanel,verificacion,fichaArticulo,servidor,errores,elegirPreparador,fotos,archivadas});
+  checklistUi=createChecklistUI($("controlChecklistRoot"),scope,localStorage,{incidencias,preparacion,iniciarEnPanel,verificacion,fichaArticulo,servidor,errores,elegirPreparador,fotos,archivadas,nombres});
  }catch(error){global("No se pudo abrir la verificación: "+String(error?.message||error),"error");}
 }
 $("openReview").addEventListener("click",()=>{void openChecklist();});

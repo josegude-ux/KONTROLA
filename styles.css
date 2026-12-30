@@ -1469,3 +1469,9 @@ body.auth-checking #loginView h1,body.auth-checking #loginView .muted,body.auth-
 .cc-correo-dlg .cc-correo-dia{display:block;margin:8px 0}
 .cc-correo-dlg .cc-correo-dia select{display:block;width:100%;min-height:48px;margin-top:4px;font-size:16px}
 .cc-correo-dlg button:disabled{opacity:.5}
+/* Nombre del artículo escrito por el administrador (ficha de Control de Cargas) */
+.cc-ficha .cc-nombre{margin:12px 0 8px}
+.cc-ficha .cc-nombre p{margin:0 0 8px}
+.cc-ficha .cc-nombre form{display:grid;gap:8px}
+.cc-ficha .cc-nombre input{width:100%;box-sizing:border-box;font-size:17px;padding:10px}
+.cc-ficha .cc-nombre button{width:100%;min-height:44px}
