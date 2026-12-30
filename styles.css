@@ -370,6 +370,7 @@ footer{padding:18px;text-align:center;background:#fff;border-top:1px solid #e6e8
 .prepara-resultado-lista{display:grid;gap:9px;max-height:58vh;overflow:auto}
 .prepara-resultado{border:1px solid #ccd8e5;border-radius:12px;padding:12px;display:grid;gap:4px;background:#f8fbff;overflow-wrap:anywhere}
 .prepara-resultado strong{color:#0b2647}.prepara-resultado .muted{font-size:.9rem}
+.prepara-clientes{display:grid;gap:6px;border-left:3px solid #0b2647;padding-left:10px;margin:4px 0}.prepara-cliente a{white-space:nowrap}
 .prepara-resultado .prepara-ficha{justify-self:start;margin-top:4px;min-height:40px}
 .prepara-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:16px}
 .prepara-form label{display:grid;gap:7px;font-weight:650;min-width:0}
@@ -377,7 +378,7 @@ footer{padding:18px;text-align:center;background:#fff;border-top:1px solid #e6e8
 .prepara-form .actions{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}
 .prepara-preview{background:#f5f9fe;border:1px solid #d2deec;border-radius:12px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 .prepara-preview:empty{display:none}
-@media(max-width:650px){.prepara-search-line button,.prepara-form .actions button{width:100%}.prepara-resultado-lista{max-height:48vh}}
+@media(max-width:650px){.prepara-search-line button:not(.vs-borrar),.prepara-form .actions button{width:100%}.prepara-resultado-lista{max-height:48vh}}
 .prepara-fecha-line{display:grid;grid-template-columns:1fr 1fr;align-items:end}
 .prepara-fecha-line .search-wrap{grid-column:1/-1}
 @media(max-width:650px){.prepara-fecha-line button{width:100%}}
@@ -1469,6 +1470,19 @@ body.auth-checking #loginView h1,body.auth-checking #loginView .muted,body.auth-
 .cc-correo-dlg .cc-correo-dia{display:block;margin:8px 0}
 .cc-correo-dlg .cc-correo-dia select{display:block;width:100%;min-height:48px;margin-top:4px;font-size:16px}
 .cc-correo-dlg button:disabled{opacity:.5}
+
+/* Matrículas con observaciones y check (0.3.154): mismos rótulos que la hoja de carga impresa. */
+.mm-acceso{margin-top:16px}.mm-acceso .submenu-arrow{margin-left:auto}
+.mm-barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.mm-barra input{border:1px solid #b8c8d9;border-radius:12px;padding:0 12px;min-height:46px;flex:1 1 150px;min-width:0}
+.mm-lista{display:grid;gap:10px}.mm-lista h2{margin:12px 0 0}
+.mm-tarjeta{display:flex;gap:12px;align-items:center;width:100%;padding:12px;text-align:left;background:#fff;color:#0B2647;border:2px solid #b8c8d9;border-radius:14px}
+.mm-check{flex:none;width:40px;height:40px;display:grid;place-items:center;border:3px solid #0B2647;border-radius:10px;font-size:26px;font-weight:900;color:#fff}
+.mm-hecha{background:#eaf7ee;border-color:#2c8a4b}.mm-hecha .mm-check{background:#2c8a4b;border-color:#2c8a4b}
+.mm-cuerpo{flex:1;min-width:0;display:grid;gap:8px}
+.mm-matricula{font-size:19px;overflow-wrap:anywhere}
+.mm-cuerpo small{color:#52697e}
+.mm-observaciones{border:3px solid #111;border-radius:6px;background:#fff;color:#111;padding:6px 10px;font-size:18px;font-weight:900;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.mm-vacia{border:1px dashed #8a9bab;color:#52697e;font-size:15px;font-weight:500}
 /* Nombre del artículo escrito por el administrador (ficha de Control de Cargas) */
 .cc-ficha .cc-nombre{margin:12px 0 8px}
 .cc-ficha .cc-nombre p{margin:0 0 8px}

@@ -4,8 +4,9 @@ import {mountEtiquetasCarga,imprimirEnMarco,esIosInstalada} from "./etiquetas-ca
 import {mountInformeLacteos} from "./informe-lacteos-ui.mjs";
 import {fechaAlmacen} from "./business-date.mjs";
 import {fechaOperativa,fechaCargaAcreditada,fechaRecepcionAcreditada,verificablesHoy,sinFechaVerificables,pendientesRecepcion,resetJornada} from "./control-cargas-jornada.mjs";
-import {articulosDeCargas,buscarArticulosDeCargas,ubicacionesEnCargas,validarVistaPreviaMovimiento} from "./prepara-consulta.mjs";
+import {articulosDeCargas,buscarArticulosDeCargas,lugarDeFila,cantidadEnCarga,ubicacionesEnCargas,validarVistaPreviaMovimiento} from "./prepara-consulta.mjs";
 import {diaDeTrabajo} from "./control-cargas-preparacion.mjs";
+import {montarMatriculas} from "./muelle-matriculas.mjs";
 import {filtrarArchivoLogico} from "./archive-view.mjs";
 import {claveParaEntrar,necesitaClaveNueva,validarClaveNueva} from "./primer-acceso.mjs";
 import {SUPABASE_URL,SUPABASE_KEY,PDF_BUCKET,APP_VERSION} from "./config.mjs";
@@ -16,7 +17,8 @@ import {crearMatrizPasillos,crearListadoPasillosA4,etiquetaUnidad} from "./aisle
 import {generarPdfHojas} from "./print-pdf.mjs";
 import {filtrarHistorial,resumenHistorial,formatoFechaCarga,csvHistorial,htmlResumenHistorial} from "./history.mjs";
 import {createAdminController} from "./admin.mjs";
-import {parsePdfFile} from "./pdf.mjs";
+import {parsePdfFile,leerPaginasPdf} from "./pdf.mjs";
+import {subirFacturas,consultarClientes,textoClientes} from "./facturas-cliente.mjs";
 import {publicarPdfEnServidor} from "./preparacion-publicacion.mjs";
 import {cargasCabeceraPendiente,cabeceraLeida,cabeceraSinMetadatos,cargaHuecosPendientes} from "./legacy-header.mjs";
 import {capacidadDeCarga,evaluarHuecosCamion} from "./palet-viabilidad.mjs";
@@ -140,6 +142,7 @@ async function authorize(authUser){
   visible($("recepcionIncidenciasAdmin"),ownProfile.rol==="administrador");
   visible($("importLoadsShortcut"),ownProfile.rol==="administrador");
   visible($("preparacionControlHorario"),ownProfile.rol==="administrador");
+  visible($("openMatriculas"),ownProfile.rol==="administrador");
   document.body.classList.remove("auth-checking");
   visible($("loginView"),false);visible($("shell"),true);switchView("homeView");
   await loadWarehouses();
@@ -670,7 +673,50 @@ async function abrirFichaArticulo(product){
     await crearFichaArticulo({client,almacen:selectedWarehouse||"COR_01_COR"})(product);
   }catch(error){global("No se pudo abrir la ficha: "+errorText(error),"error");}
 }
+// Clientes de cada resultado, según los PDF de facturas guardados en el servidor. Espera a que se deje
+// de escribir y descarta la respuesta si la búsqueda ya ha cambiado.
+let clientesSerial=0;
+async function pintarClientes(filas){
+  const serial=++clientesSerial,warehouse=selectedWarehouse,userId=user?.id;
+  if(!client||!filas.length)return;
+  await new Promise(resolve=>setTimeout(resolve,300));
+  if(serial!==clientesSerial)return;
+  let datos=null,fallo="";
+  try{datos=await consultarClientes({client,almacen:warehouse,filas:filas.map(f=>f.r)});}
+  catch(error){fallo="Clientes: no se pudieron consultar ("+errorText(error)+").";}
+  if(serial!==clientesSerial||!validRequest(warehouse,userId))return;
+  for(const {r,caja} of filas){
+    const porSku=datos?.get(r.carga);
+    const {aviso,lineas}=fallo?{aviso:fallo,lineas:[]}:textoClientes(porSku&&(porSku.get(r.sku)||[]),cantidadEnCarga(articulosCargas,r),r.unidad);
+    caja.replaceChildren();
+    for(const c of lineas){
+      const p=document.createElement("span");p.className="prepara-cliente";
+      const nombre=document.createElement("b");nombre.textContent=c.nombre;
+      p.append(nombre," · "+c.cantidad);
+      if(c.telefono){
+        const tel=document.createElement("a");tel.href="tel:"+c.telefono.replace(/[^+\d]/g,"");tel.textContent=c.telefono;
+        p.append(" · ",tel);
+      }
+      caja.appendChild(p);
+    }
+    if(aviso){const p=document.createElement("span");p.className="muted";p.textContent=aviso;caja.appendChild(p);}
+  }
+}
+let subiendoFacturas=false;
+$("articulosFacturas").addEventListener("change",async()=>{
+  const input=$("articulosFacturas"),archivos=[...(input.files||[])];
+  if(!archivos.length||subiendoFacturas||!client)return;
+  subiendoFacturas=true;input.disabled=true;
+  try{
+    const r=await subirFacturas({client,almacen:selectedWarehouse,archivos,leerPaginas:leerPaginasPdf,
+      confirmar:texto=>window.confirm(texto),progreso:texto=>status("articulosFacturasEstado",texto)});
+    status("articulosFacturasEstado",r.texto,r.error?"error":"ok");
+    if(r.guardadas)renderConsultaArticulos();
+  }catch(error){status("articulosFacturasEstado","No se pudieron subir los PDF: "+errorText(error),"error");}
+  finally{subiendoFacturas=false;input.disabled=false;input.value="";}
+});
 function renderConsultaArticulos(){
+  clientesSerial++;
   const list=$("articulosResultados");list.replaceChildren();
   const query=$("articulosBuscar").value.trim();
   if(query.length<2)return;
@@ -680,18 +726,22 @@ function renderConsultaArticulos(){
   const summary=document.createElement("p");summary.className="muted";
   summary.textContent=records.length+" coincidencia(s)"+(fecha?" en cargas del "+formatoFechaCarga(fecha):" en todas las fechas")+(records.length===80?" (máximo 80 por búsqueda)":"")+". Cantidades de carga, NO existencias.";
   list.appendChild(summary);
+  const hoy=fechaAlmacen(),conClientes=[];
   for(const r of records){
     const div=document.createElement("article");div.className="prepara-resultado";
     const title=document.createElement("strong");title.textContent=r.sku+" · "+(r.descripcion||"Sin descripción");
-    const place=document.createElement("span");place.textContent="Ubicación en carga: "+(r.ubicacion||"No indicada");
+    const place=document.createElement("span");place.textContent=lugarDeFila({...r,repartidor:apodosEquipo(r.repartidor)},hoy);
+    const caja=document.createElement("div");caja.className="prepara-clientes";conClientes.push({r,caja});
+    if(r.carga){const espera=document.createElement("span");espera.className="muted";espera.textContent="Buscando clientes…";caja.appendChild(espera);}
     const meta=document.createElement("span");meta.className="muted";
     meta.textContent="Carga "+(r.carga||"—")+(r.fecha?" ("+formatoFechaCarga(r.fecha)+")":"")+" · Cantidad en carga: "+(r.cantidadCarga===null?"No disponible":fmt(r.cantidadCarga))+" "+r.unidad;
     // Ficha de existencias (último inventario de INVENTA, solo lectura), la misma de la verificación.
     const ficha=document.createElement("button");ficha.type="button";ficha.className="secondary prepara-ficha";
     ficha.textContent="Ver ubicaciones y existencias";
     ficha.addEventListener("click",()=>{void abrirFichaArticulo({sku:r.sku,description:r.descripcion,location:r.ubicacion,unit:r.unidad});});
-    div.append(title,place,meta,ficha);list.appendChild(div);
+    div.append(title,place,meta,caja,ficha);list.appendChild(div);
   }
+  void pintarClientes(conClientes);
 }
 function renderOrigenesMovimiento(){
   const selector=$("movimientoOrigenArticulo"),prev=selector.value;selector.replaceChildren();
@@ -950,6 +1000,13 @@ $("prueba3Fullscreen").addEventListener("click",()=>{
 });
 $("controlEnPreparacion").addEventListener("click",()=>openReviewMenu("controlCargasFlujosView"));
 $("controlEnRecepcion").addEventListener("click",()=>openControlRecepcion());
+let matriculas=null;
+$("openMatriculas").addEventListener("click",()=>{
+  if(profile?.rol!=="administrador"||!switchView("matriculasView"))return;
+  matriculas??=montarMatriculas({raiz:$("matriculasRoot"),contexto:()=>({client,almacen:"COR_01_COR"}),textoError:errorText});
+  void matriculas.abrir();
+});
+$("backFromMatriculas").addEventListener("click",()=>switchView("homeView"));
 $("backFromControlFlujos").addEventListener("click",()=>switchView("homeView"));
 $("backFromControlRecepcion").addEventListener("click",()=>switchView("controlCargasFlujosView"));
 $("resetReviewDay").addEventListener("click",()=>{
@@ -1006,6 +1063,7 @@ $("globalBack").addEventListener("click",()=>{
     controlCargasFlujosView:"backFromControlFlujos",
     controlRecepcionView:"backFromControlRecepcion",
     recepcionCierreLabView:"labVolverRecepcion",
+    matriculasView:"backFromMatriculas",
     loadsView:"backFromLoads",
     detailView:"backToLoads",
     reviewLoadsView:"backFromReviewLoads",

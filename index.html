@@ -71,6 +71,7 @@
         <button id="openCargas" class="feature feature-lilac visura-a-card va-purpura" type="button"><span class="va-photo" aria-hidden="true" style="background-image:url('./assets/maquetacion-a/foto-operaciones-sin-texto.webp')"></span><span class="va-gradient" aria-hidden="true"></span><span class="va-body"><span class="va-heading"><span class="va-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4a3 3 0 0 1 6 0M9 11l1.5 1.5L13 10M9 17h6"/></svg></span><b>Operaciones</b></span><small>Cargas del turno: marca las controladas y haz el cierre del día</small><span class="va-arrow" aria-hidden="true">→</span></span></button>
         <button id="openAdmin" class="feature feature-cream visura-a-card va-ambar" type="button" hidden><span class="va-photo" aria-hidden="true" style="background-image:url('./assets/maquetacion-a/foto-administracion-sin-texto.webp')"></span><span class="va-gradient" aria-hidden="true"></span><span class="va-body"><span class="va-heading"><span class="va-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4l.7 2.4 2 1 2.4-1 2.6 3-1.4 2 0 2.2 1.4 2-2.6 3-2.4-1-2 1L14 20h-4l-.7-2.4-2-1-2.4 1-2.6-3 1.4-2V10l-1.4-2 2.6-3 2.4 1 2-1Z"/><circle cx="12" cy="11" r="3"/></svg></span><b>Administración</b></span><small>Publica documentos y supervisa las operaciones</small><span class="va-arrow" aria-hidden="true">→</span></span></button>
       </div>
+      <button id="openMatriculas" type="button" class="submenu-card mm-acceso" hidden><span class="submenu-icon" aria-hidden="true">🚚</span><span><b>Matrículas</b><small>Observaciones de cada camión y check de los que ya están hechos</small></span><span class="submenu-arrow" aria-hidden="true">›</span></button>
       <section class="panel"><div class="line"><h2>Mi actividad</h2><select id="homeWarehouse" class="warehouse-select" aria-label="Almacén activo"></select></div><div id="operatorSummary" class="facts"></div><div class="home-summary-bottom"><p id="operatorSummaryStatus" class="status" role="status" aria-live="polite"></p><button id="refreshHomeSummary" type="button" class="secondary">Actualizar</button></div></section>
     </section>
     <!-- PREPARA 15 · Submenú REAL. Maquetación A R1/L1, ningún handler ni ID modificado. -->
@@ -119,6 +120,8 @@
           <button id="articulosFechaHoy" type="button" class="secondary">Día de trabajo</button>
           <button id="articulosFechaTodas" type="button" class="secondary">Todas las fechas</button>
         </div>
+        <label class="search-wrap" for="articulosFacturas">Subir los PDF de facturas de las cargas, para ver qué clientes llevan cada artículo<input type="file" id="articulosFacturas" accept="application/pdf,.pdf" multiple></label>
+        <p id="articulosFacturasEstado" role="status" aria-live="polite" class="status"></p>
         <p id="articulosEstado" role="status" aria-live="polite" class="status"></p>
         <div id="articulosResultados" class="prepara-resultado-lista" aria-live="polite"></div>
       </section>
@@ -255,6 +258,10 @@
       </div>
       <p class="hint">Este menú reúne funciones existentes. El picking y las regularizaciones se realizan en Business Central.</p>
       </details>
+    </section>
+    <section id="matriculasView" class="view" hidden>
+      <div class="page-heading"><button id="backFromMatriculas" class="back-button" type="button">← Volver al inicio</button><p class="eyebrow">VISURA PREPARA / MATRÍCULAS</p><h1>Matrículas</h1></div>
+      <section class="panel" id="matriculasRoot"></section>
     </section>
     <section id="controlChecklistView" class="view" hidden><div class="page-heading"><button id="backFromChecklist" class="back-button" type="button">← Volver</button><p class="eyebrow">VISURA PREPARA / CONTROL DE CARGAS</p><h1>Verificación física de cargas</h1></div><section class="panel" id="controlChecklistRoot" aria-live="polite"></section></section>
     <section id="cargasHistoryView" class="view" hidden>

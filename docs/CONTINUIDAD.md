@@ -1119,5 +1119,17 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 ### 2026-12-28 — 0.3.152: dibujo de los palés de 4463MGT
 - 4463MGT (Camión de 8 palés): (también 4528MGC y 0357MLS) el europeo E1, del mismo tamaño que E2 y E3, se junta al P6 y el hueco queda atrás, junto a la puerta (dicho por Jose).
 
+### 2026-12-30 — 0.3.153: clientes de cada artículo en Consulta de artículos
+- Se suben ahí mismo los PDF de facturas de cada carga («LPxx-xxxxx DOC») y bajo cada artículo salen sus clientes, cantidad y teléfono (pedido por Jose). Módulo `src/facturas-cliente.mjs`.
+- No se guardan NIF, precios ni firmas; los envases no cuentan. Se retira a los 90 días.
+- Migración `20261230200000_visura_facturas_clientes.sql`: tabla y dos funciones nuevas.
+- En una carga preparada, o llegado su día, la ubicación es el camión.
+
+### 2026-12-30 — 0.3.154: matrículas con observaciones y check (solo administración)
+- Botón «Matrículas» en el inicio: repartidor, matrícula y observaciones como en la hoja impresa, y un check por camión (pedido por Jose, solo para su usuario). Módulo `src/muelle-matriculas.mjs`.
+- El check se guarda por carga: una carga que entra después devuelve el camión a «Faltan».
+- Migración `20261230220000_visura_muelle_matriculas.sql`: tabla nueva; cada usuario solo ve sus checks.
+- Las cargas sin matrícula en el PDF («Huecos») y las de Ferrol no se incluyen (Jose). Si un camión lleva varias, sale una sola observación: la «1» si son la misma ruta numerada y, si no, la más larga; el check las marca todas.
+
 ### 2026-12-30 — 0.3.155: nombres de artículo escritos por el administrador
 - Desde la ficha del artículo en Control de Cargas, el administrador escribe el nombre que se ve al revisar (src/nombres-articulo.mjs, tabla visura_articulo_nombres). Se ve en todos los aparatos; sin nombre propio sale el del ERP. No admite el mismo nombre en dos artículos. Datos guardados y correos mantienen la descripción original; el buscador admite ambas.
