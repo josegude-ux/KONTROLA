@@ -18,12 +18,29 @@ export function articulosDeCargas(cargas = [], almacen = "") {
         cantidadCarga: Number.isFinite(Number(p.qty)) && Number(p.qty) >= 0 ? Number(p.qty) : null,
         unidad: clean(p.unit).slice(0, 40),
         carga: codigoCarga.slice(0, 80),
-        fecha: fechaCarga
+        fecha: fechaCarga,
+        matricula: clean(carga.matricula).slice(0, 20),
+        repartidor: clean(carga.repartidor).slice(0, 120),
+        preparada: Boolean(carga.preparacion_fin)
       });
       if (rows.length >= 10000) return rows;
     }
   }
   return rows;
+}
+
+// Dónde está el artículo: una vez preparada la carga (o llegado su día), en el camión (Jose, 30/12/2026).
+export function lugarDeFila(r, hoy = "") {
+  const camion = "camión " + (r.matricula || "sin matrícula") + (r.repartidor ? " (" + r.repartidor + ")" : "");
+  if (r.preparada || (r.fecha && hoy && r.fecha <= hoy)) return "Ubicación: " + camion;
+  return "Ubicación en almacén: " + (r.ubicacion || "no indicada") + " · Irá en el " + camion;
+}
+
+// Cantidad total de un artículo en su carga (puede salir de varias ubicaciones).
+export function cantidadEnCarga(rows, {carga, sku}) {
+  const suyas = (Array.isArray(rows) ? rows : []).filter(r => r.carga === carga && r.sku === sku);
+  if (!suyas.length || suyas.some(r => r.cantidadCarga === null)) return null;
+  return Math.round(suyas.reduce((t, r) => t + r.cantidadCarga, 0) * 1000) / 1000;
 }
 
 // Filtro por fecha de carga (aaaa-mm-dd). Sin fecha: todas las cargas visibles.

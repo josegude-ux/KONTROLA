@@ -1118,3 +1118,9 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 
 ### 2026-12-28 — 0.3.152: dibujo de los palés de 4463MGT
 - 4463MGT (Camión de 8 palés): (también 4528MGC y 0357MLS) el europeo E1, del mismo tamaño que E2 y E3, se junta al P6 y el hueco queda atrás, junto a la puerta (dicho por Jose).
+
+### 2026-12-30 — 0.3.153: clientes de cada artículo en Consulta de artículos
+- Se suben ahí mismo los PDF de facturas de cada carga («LPxx-xxxxx DOC») y bajo cada artículo salen sus clientes, cantidad y teléfono (pedido por Jose). Módulo `src/facturas-cliente.mjs`.
+- No se guardan NIF, precios ni firmas; los envases no cuentan. Se retira a los 90 días.
+- Migración `20261230200000_visura_facturas_clientes.sql`: tabla y dos funciones nuevas.
+- En una carga preparada, o llegado su día, la ubicación es el camión.
