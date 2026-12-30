@@ -6,6 +6,7 @@ import {fechaAlmacen} from "./business-date.mjs";
 import {fechaOperativa,fechaCargaAcreditada,fechaRecepcionAcreditada,verificablesHoy,sinFechaVerificables,pendientesRecepcion,resetJornada} from "./control-cargas-jornada.mjs";
 import {articulosDeCargas,buscarArticulosDeCargas,lugarDeFila,cantidadEnCarga,ubicacionesEnCargas,validarVistaPreviaMovimiento} from "./prepara-consulta.mjs";
 import {diaDeTrabajo} from "./control-cargas-preparacion.mjs";
+import {montarMatriculas} from "./muelle-matriculas.mjs";
 import {filtrarArchivoLogico} from "./archive-view.mjs";
 import {claveParaEntrar,necesitaClaveNueva,validarClaveNueva} from "./primer-acceso.mjs";
 import {SUPABASE_URL,SUPABASE_KEY,PDF_BUCKET,APP_VERSION} from "./config.mjs";
@@ -141,6 +142,7 @@ async function authorize(authUser){
   visible($("recepcionIncidenciasAdmin"),ownProfile.rol==="administrador");
   visible($("importLoadsShortcut"),ownProfile.rol==="administrador");
   visible($("preparacionControlHorario"),ownProfile.rol==="administrador");
+  visible($("openMatriculas"),ownProfile.rol==="administrador");
   document.body.classList.remove("auth-checking");
   visible($("loginView"),false);visible($("shell"),true);switchView("homeView");
   await loadWarehouses();
@@ -993,6 +995,13 @@ $("prueba3Fullscreen").addEventListener("click",()=>{
 });
 $("controlEnPreparacion").addEventListener("click",()=>openReviewMenu("controlCargasFlujosView"));
 $("controlEnRecepcion").addEventListener("click",()=>openControlRecepcion());
+let matriculas=null;
+$("openMatriculas").addEventListener("click",()=>{
+  if(profile?.rol!=="administrador"||!switchView("matriculasView"))return;
+  matriculas??=montarMatriculas({raiz:$("matriculasRoot"),contexto:()=>({client,almacen:"COR_01_COR"}),textoError:errorText});
+  void matriculas.abrir();
+});
+$("backFromMatriculas").addEventListener("click",()=>switchView("homeView"));
 $("backFromControlFlujos").addEventListener("click",()=>switchView("homeView"));
 $("backFromControlRecepcion").addEventListener("click",()=>switchView("controlCargasFlujosView"));
 $("resetReviewDay").addEventListener("click",()=>{
@@ -1049,6 +1058,7 @@ $("globalBack").addEventListener("click",()=>{
     controlCargasFlujosView:"backFromControlFlujos",
     controlRecepcionView:"backFromControlRecepcion",
     recepcionCierreLabView:"labVolverRecepcion",
+    matriculasView:"backFromMatriculas",
     loadsView:"backFromLoads",
     detailView:"backToLoads",
     reviewLoadsView:"backFromReviewLoads",
