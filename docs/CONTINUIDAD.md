@@ -1130,3 +1130,6 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 - El check se guarda por carga: una carga que entra después devuelve el camión a «Faltan».
 - Migración `20261230220000_visura_muelle_matriculas.sql`: tabla nueva; cada usuario solo ve sus checks.
 - Las cargas sin matrícula en el PDF («Huecos») y las de Ferrol no se incluyen (Jose). Si un camión lleva varias, sale una sola observación: la «1» si son la misma ruta numerada y, si no, la más larga; el check las marca todas.
+
+### 2026-12-30 — 0.3.155: nombres de artículo escritos por el administrador
+- Desde la ficha del artículo en Control de Cargas, el administrador escribe el nombre que se ve al revisar (src/nombres-articulo.mjs, tabla visura_articulo_nombres). Se ve en todos los aparatos; sin nombre propio sale el del ERP. No admite el mismo nombre en dos artículos. Datos guardados y correos mantienen la descripción original; el buscador admite ambas.

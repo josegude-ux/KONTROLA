@@ -1483,3 +1483,9 @@ body.auth-checking #loginView h1,body.auth-checking #loginView .muted,body.auth-
 .mm-cuerpo small{color:#52697e}
 .mm-observaciones{border:3px solid #111;border-radius:6px;background:#fff;color:#111;padding:6px 10px;font-size:18px;font-weight:900;line-height:1.15;text-align:center;overflow-wrap:anywhere}
 .mm-vacia{border:1px dashed #8a9bab;color:#52697e;font-size:15px;font-weight:500}
+/* Nombre del artículo escrito por el administrador (ficha de Control de Cargas) */
+.cc-ficha .cc-nombre{margin:12px 0 8px}
+.cc-ficha .cc-nombre p{margin:0 0 8px}
+.cc-ficha .cc-nombre form{display:grid;gap:8px}
+.cc-ficha .cc-nombre input{width:100%;box-sizing:border-box;font-size:17px;padding:10px}
+.cc-ficha .cc-nombre button{width:100%;min-height:44px}

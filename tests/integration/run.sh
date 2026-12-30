@@ -49,6 +49,7 @@ done
 "${PSQL[@]}" -f tests/integration/lacteos.sql >/tmp/kontrola-lacteos.log
 "${PSQL[@]}" -f tests/integration/facturas.sql >/tmp/kontrola-facturas.log
 "${PSQL[@]}" -f tests/integration/muelle.sql >/tmp/kontrola-muelle.log
+"${PSQL[@]}" -f tests/integration/nombres.sql >/tmp/kontrola-nombres.log
 tests/integration/concurrency.sh "$DB"
 grep -q "KONTROLA_INTEGRATION_OK" /tmp/kontrola-workflow.log
 grep -q "KONTROLA_REVISION_OK" /tmp/kontrola-revisions.log
@@ -64,7 +65,8 @@ grep -q "VISURA_P3_FOTOS_OK" /tmp/kontrola-fotos.log
 grep -q "VISURA_LACTEOS_OK" /tmp/kontrola-lacteos.log
 grep -q "VISURA_FACTURAS_OK" /tmp/kontrola-facturas.log
 grep -q "VISURA_MUELLE_OK" /tmp/kontrola-muelle.log
+grep -q "VISURA_NOMBRES_OK" /tmp/kontrola-nombres.log
 # Propuesta de archivo: ejecutar SOLO en base aislada tras las pruebas principales.
 "${PSQL[@]}" -f tests/integration/archive.sql >/tmp/kontrola-archivo.log
 grep -q "KONTROLA_ARCHIVE_OK" /tmp/kontrola-archivo.log
-echo "KONTROLA_DATABASE_OK migrations=$(ls supabase/migrations/*.sql | wc -l | tr -d ' ') workflow=passed revisions=passed stats=passed ajustes=passed incidencias=passed impresiones=passed verificacion=passed ficha=passed cabeceras=passed errores=passed fotos=passed lacteos=passed facturas=passed muelle=passed concurrency=passed archive=passed"
+echo "KONTROLA_DATABASE_OK migrations=$(ls supabase/migrations/*.sql | wc -l | tr -d ' ') workflow=passed revisions=passed stats=passed ajustes=passed incidencias=passed impresiones=passed verificacion=passed ficha=passed cabeceras=passed errores=passed fotos=passed lacteos=passed facturas=passed muelle=passed nombres=passed concurrency=passed archive=passed"

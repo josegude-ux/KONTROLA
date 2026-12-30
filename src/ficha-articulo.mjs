@@ -2,6 +2,7 @@
 // Al tocar un artículo se ven sus ubicaciones y existencias según el último
 // «Diario de inventario físico de almacén» del ERP subido en INVENTA.
 // SOLO LECTURA (RPC visura_ficha_articulo): es una foto del día del diario, no stock en tiempo real.
+import {mensajeError} from "./nombres-articulo.mjs";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=v=>{const n=Number(v);return Number.isFinite(n)?n:0;};
 const cantidad=n=>num(n).toLocaleString("es-ES",{maximumFractionDigits:3});
@@ -89,22 +90,55 @@ export function htmlFicha(f,product={}){
   plegado("camion","Ver ubicaciones en camiones")+plegado("devolucion","Ver devoluciones, mermas y liquidación");
 }
 
+// Apartado de la ficha para cambiar el nombre que se ve al revisar (solo administrador).
+function ponerNombre(caja,product,nombres,alCambiarNombre){
+ const pintar=()=>{
+  const propio=nombres.propio(product);
+  caja.innerHTML=(propio?'<p>En la revisión sale como <b>'+esc(propio)+'</b></p>':"")+
+   (nombres.editable?'<button type="button" class="cc-nombre-abrir">✎ Cambiar nombre</button>':"");
+  const abrir=caja.querySelector(".cc-nombre-abrir");
+  if(abrir)abrir.onclick=editar;
+ };
+ const editar=()=>{
+  const propio=nombres.propio(product);
+  caja.innerHTML='<form><label>Nombre en la revisión<input type="text" maxlength="80" autocomplete="off" autocapitalize="characters" value="'+esc(propio||String(product.description||"").split("**?**").join(" ").replace(/\s+/g," ").trim())+'"></label>'+
+   '<p class="cc-ficha-aviso" role="alert" hidden></p><button type="submit" class="cc-nombre-guardar">Guardar nombre</button>'+
+   (propio?'<button type="button" class="cc-nombre-original">Volver al nombre original</button>':"")+'</form>';
+  const campo=caja.querySelector("input"),aviso=caja.querySelector("[role=alert]"),botones=caja.querySelectorAll("button");
+  const guardar=async valor=>{
+   botones.forEach(b=>{b.disabled=true;});aviso.hidden=true;
+   try{await nombres.guardar(product,valor);pintar();alCambiarNombre?.();}
+   catch(error){aviso.textContent=mensajeError(error);aviso.hidden=false;botones.forEach(b=>{b.disabled=false;});}
+  };
+  caja.querySelector("form").onsubmit=e=>{
+   e.preventDefault();
+   if(campo.value.trim().length<2){aviso.textContent="Escribe el nombre.";aviso.hidden=false;return;}
+   void guardar(campo.value);
+  };
+  const original=caja.querySelector(".cc-nombre-original");
+  if(original)original.onclick=()=>void guardar("");
+  campo.focus();
+ };
+ pintar();
+}
+
 // Abre la ficha en un diálogo. consultar(sku) devuelve el JSON de visura_ficha_articulo.
-export function crearFichaArticulo({client,almacen="COR_01_COR",consultar=null}={}){
+export function crearFichaArticulo({client,almacen="COR_01_COR",consultar=null,nombres=null}={}){
  const pedir=consultar||(async sku=>{
   const {data,error}=await client.rpc("visura_ficha_articulo",{p_almacen:almacen,p_sku:sku});
   if(error)throw error;return data;
  });
- return async function abrir(product){
+ return async function abrir(product,{alCambiarNombre=null}={}){
   const sku=String(product?.sku||"").trim();
   if(!sku)return;
   const dlg=document.createElement("dialog");dlg.className="cc-pick cc-ficha";
   dlg.setAttribute("aria-label","Ficha de "+sku);
   dlg.innerHTML='<div class="cc-ficha-cuerpo"><div class="cc-ficha-sku">'+esc(sku)+'</div><h3>'+esc(product.description||"Artículo")+'</h3>'+
-   '<p class="cc-ficha-cargando">Consultando inventario…</p></div><button type="button" class="p3-cancel">Cerrar</button>';
+   '<p class="cc-ficha-cargando">Consultando inventario…</p></div><div class="cc-nombre"></div><button type="button" class="p3-cancel">Cerrar</button>';
   dlg.querySelector(".p3-cancel").onclick=()=>dlg.close();
   dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close();});
   dlg.addEventListener("close",()=>dlg.remove(),{once:true});
+  if(nombres)ponerNombre(dlg.querySelector(".cc-nombre"),product,nombres,alCambiarNombre);
   document.body.append(dlg);dlg.showModal();
   const cuerpo=dlg.querySelector(".cc-ficha-cuerpo");
   try{
