@@ -5,6 +5,7 @@ import {combinarCargas} from "./control-cargas-servidor.mjs";
 import {sincronizable} from "./control-cargas-verificacion-sync.mjs";
 import {pedirIncidencia,textoError} from "./errores-preparacion.mjs";
 import {admiteFotos} from "./fotos-carga.mjs";
+import {nombreCorto,nombresCarga} from "./nombre-corto.mjs";
 import {abrirCorreoFotos} from "./correo-fotos.mjs";
 import {diasDeCargas,diaDeTrabajo,diaDeCarga,fechaHoy,esDelDia,filaPreparacion,estadoTarjeta,ordenarPorEstado} from "./control-cargas-preparacion.mjs";
 
@@ -36,13 +37,20 @@ export function matriculaDe(load){
  return [load?.plate,load?.matricula,String(load?.truck||"").replace(/^CR/i,"")].map(v=>String(v||"").trim())
   .find(v=>/\d/.test(v)&&!/^huecos/i.test(v))||"";
 }
+// Nombre corto en pantalla (src/nombre-corto.mjs); la descripción original de la carga no se toca.
+const nombresPorCarga=new WeakMap();
+function nombreDe(load,index){
+ const products=load?.products||[];
+ if(!nombresPorCarga.has(products))nombresPorCarga.set(products,nombresCarga(products));
+ return nombresPorCarga.get(products)[index]||"";
+}
 const MODE_KEY="visura_prepara_verificacion_modo_v1";
 // Buscador de artículos dentro de una carga: descripción, código o ubicación, sin tildes ni mayúsculas.
 const normalizar=v=>String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es-ES").trim();
 export function articuloCoincide(product,termino){
  const palabras=normalizar(termino).split(/\s+/).filter(Boolean);
  if(!palabras.length)return true;
- const texto=normalizar([product?.description,product?.sku,product?.location].join(" "));
+ const texto=normalizar([product?.description,nombreCorto(product?.description),product?.sku,product?.location].join(" "));
  return palabras.every(p=>texto.includes(p));
 }
 export function createChecklistUI(root,scope,storage=localStorage,{incidencias=null,preparacion=null,iniciarEnPanel=null,verificacion=null,fichaArticulo=null,servidor=null,errores=null,elegirPreparador=null,fotos=null,archivadas=[]}={}){
@@ -379,7 +387,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
     const p=load.products[action.line]||{};
     const valid=allowed&&canRevertHistory(review,index);
     const time=Number.isFinite(Date.parse(action.at||""))?new Date(action.at).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}):"Hora no disponible";
-    return '<div class="cc-history-entry"><span class="cc-history-label"><b>'+esc(p.description||p.sku||"Artículo")+'</b>'+
+    return '<div class="cc-history-entry"><span class="cc-history-label"><b>'+esc(nombreDe(load,action.line)||p.sku||"Artículo")+'</b>'+
      '<small>'+esc(time)+' · '+esc(names[action.from]||"Pendiente")+' → '+esc(names[action.to]||"Pendiente")+'</small></span>'+
      '<button type="button" data-history-revert="'+index+'" '+(valid?"":'disabled title="La acción ya no es la última de este artículo, no es recuperable o la revisión está cerrada"')+
      '>Revertir</button></div>';
@@ -395,7 +403,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
   }
   const prior=previousState(current.review,auditIndex);
   if(!prior){message("No se puede recuperar el estado anterior con seguridad.");return;}
-  const name=load.products[action.line]?.description||"este artículo";
+  const name=nombreDe(load,action.line)||"este artículo";
   if(!confirm('¿Revertir la última acción de '+name+' al estado '+({ok:"Correcto",incident:"Incidencia",pending:"Pendiente"}[prior.status])+'?'))return;
   // Confirmación humana: volver a leer y verificar tras el diálogo.
   const fresh=getReview(storage,scope,load);
@@ -410,7 +418,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
   if(filter!=="all"&&state!==filter)return "";
   const enabled=allowed&&!review.closedAt;
   const checked=state==="ok",incident=state==="incident";
-  const description=product.description||"Sin descripción";
+  const description=nombreDe(load,index)||"Sin descripción";
   const quantity=String(product.qty??"—")+(product.unit?" "+String(product.unit):"");
   const attrs=enabled?"":" disabled";
   const err=mapaErrores(load).get(index);
@@ -470,7 +478,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
     '<div class="cc-single-position">Artículo '+(items.findIndex(item=>item.index===active.index)+1)+' de '+items.length+'</div>'+
     // 17/12 Jose: primero la cantidad; luego la descripción (grande) y, secundarios, ubicación y código.
     '<div class="cc-single-quantity">'+esc(quantity)+'</div>'+
-    '<div class="cc-single-description">'+esc(product.description||"Sin descripción")+'</div>'+
+    '<div class="cc-single-description">'+esc(nombreDe(load,active.index)||"Sin descripción")+'</div>'+
     '<div class="cc-single-secondary"><span class="cc-single-location">'+esc(product.location||"SIN UBICACIÓN")+'</span>'+
      (product.sku?' <span class="cc-single-sku">'+esc(product.sku)+'</span>':"")+'</div>'+
     (fichaArticulo&&product.sku?'<button type="button" class="cc-single-ficha" data-ficha="'+active.index+'">Ver ubicaciones y existencias</button>':"")+'</section>'+
@@ -521,7 +529,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
     :'<p class="cc-final-ok">No hay pendientes ni incidencias. Revisión preparada para cerrar.</p>';
   const detail=incidents.map(({product,index,record})=>
    '<article class="cc-final-incident"><div class="cc-final-incident-text">'+
-   '<strong>'+esc(product.description||product.sku||"Artículo")+'</strong>'+
+   '<strong>'+esc(nombreDe(load,index)||product.sku||"Artículo")+'</strong>'+
    '<small>Esperado: '+esc(product.qty)+" "+esc(product.unit||"")+' · Comprobado: '+esc(record.actualQty)+'</small>'+
    (record.note?'<p>'+esc(record.note)+'</p>':"")+'</div>'+
    (editable?'<div class="cc-final-incident-actions">'+
@@ -531,7 +539,7 @@ export function createChecklistUI(root,scope,storage=localStorage,{incidencias=n
   ).join("");
   const registrados=[...mapaErrores(load).entries()].filter(([,e])=>!e.anulado).sort((a,b)=>a[0]-b[0]);
   const listaErrores=errores?'<h4>Errores de preparación registrados</h4>'+(registrados.length?registrados.map(([index,e])=>
-   '<article class="cc-final-incident"><div class="cc-final-incident-text"><strong>'+esc(load.products[index]?.description||load.products[index]?.sku||"Artículo")+'</strong>'+
+   '<article class="cc-final-incident"><div class="cc-final-incident-text"><strong>'+esc(nombreDe(load,index)||load.products[index]?.sku||"Artículo")+'</strong>'+
    '<small>'+esc(textoError(e))+(review.lines[index]?.status==="ok"?" · corregido":"")+'</small></div>'+
    (editable?'<div class="cc-final-incident-actions"><button type="button" data-final-anular="'+index+'">Anular (marcado por error)</button></div>':"")+'</article>').join("")
    :'<p class="cc-final-no-incidents">Ningún error registrado en esta carga.</p>'):"";

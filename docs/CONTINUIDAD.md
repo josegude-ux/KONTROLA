@@ -1118,3 +1118,6 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 
 ### 2026-12-28 — 0.3.152: dibujo de los palés de 4463MGT
 - 4463MGT (Camión de 8 palés): (también 4528MGC y 0357MLS) el europeo E1, del mismo tamaño que E2 y E3, se junta al P6 y el hueco queda atrás, junto a la puerta (dicho por Jose).
+
+### 2026-12-30 — 0.3.155: nombres de artículo más cortos en la revisión
+- Solo presentación en Control de Cargas (src/nombre-corto.mjs): vidrio retornable, NR, PET, lata, barril y BIB. NR/PET/lata conservan las unidades porque hay artículos iguales en cajas distintas. Vino y destilados, sin cambios. Los datos guardados, la ficha y los correos mantienen la descripción original; el buscador admite ambas.
