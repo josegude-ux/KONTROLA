@@ -1,4 +1,6 @@
 -- VISURA PREPARA 0.3.153 · Clientes de cada artículo en «Consulta de artículos» (OK de Jose 30/12/2026).
+-- Aplicada en Supabase control-cargas-movil el 30/12/2026 por el editor SQL: NO figura en
+-- supabase_migrations.schema_migrations. NO volver a aplicar en producción.
 -- Guarda, una vez por carga, los clientes y artículos del PDF de facturas. Sin NIF, precios ni firmas.
 -- Al guardar una carga se retiran de ESTA tabla las de más de 90 días.
 -- Tabla y funciones NUEVAS: no cambia tablas, políticas ni funciones existentes.
