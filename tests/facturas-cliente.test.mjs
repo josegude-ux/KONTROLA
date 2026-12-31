@@ -28,8 +28,19 @@ test("suma por cliente sin duplicar, separa abonos y deja fuera envases, NIF y p
   const [c,...resto]=agruparPorCarga(leerFacturas([...paginas,...paginas]));
   assert.equal(resto.length,0);
   assert.deepEqual(c,{codigo:"LP26-90001",fecha:"2026-12-30",documentos:3,problemas:[],
-    clientes:[{codigo:"CLI0000001",nombre:"BAR UNO",telefono:"600000001"},{codigo:"CLI0000002",nombre:"BAR DOS",telefono:"981.66259"}],
+    clientes:[{codigo:"CLI0000001",nombre:"BAR UNO",direccion:"CALLE 1",telefono:"600000001"},{codigo:"CLI0000002",nombre:"BAR DOS",direccion:"CALLE 1",telefono:"981.66259"}],
     lineas:[{c:0,s:"PRD0000001",d:"VINO 75CL CAJA 6U",q:6,a:0},{c:0,s:"PRD0000002",d:"AGUA 50CL",q:1012,a:1},{c:1,s:"PRD0000001",d:"VINO 75CL",q:0,a:2}]});
+});
+test("última página con solo totales, código de otro proveedor en cajas y dirección sin contacto",()=>{
+  const total=[...copia(9,{...A,pag:2,filas:[]}),...copia(430,{...A,pag:2,filas:[]})].filter(i=>!/^(Código|Descripción|Cant\.|Precio U\.)$/.test(i.text));
+  const otro=pagina(3,{num:"CP 2612009",cli:"CLI0000003",nombre:"BAR TRES",filas:[["31004","LECHE PET 1,5L CAJA 6U","132,00"]]});
+  for(const [y,a,b] of [[94,"CALLE 1","ANA"],[105,"","CALLE MAYOR 3"],[116,"","15001 A CORUÑA"]])for(const x0 of [9,430]){
+    const i=otro.items.find(i=>a&&i.y===y&&i.x===x0+155);if(i)i.text=b;else otro.items.push({x:x0+155,y,text:b});}
+  const suyo=pagina(4,{num:"FP26-9",cli:"CLI0000003",nombre:"BAR TRES",filas:[["PRD0000031","LECHE PET 1,5L CAJA 6U","2,00"]]});
+  const [c]=agruparPorCarga(leerFacturas([pagina(1,{...A,filas:[["PRD0000001","VINO 75CL","5,00"]],fin:false}),{number:2,width:842,items:total},otro,suyo]));
+  assert.deepEqual(c.problemas,[]);
+  assert.deepEqual(c.lineas.map(l=>[l.c,l.s,l.q]),[[0,"PRD0000001",5],[1,"PRD0000031",24]]);
+  assert.equal(c.clientes[1].direccion,"CALLE MAYOR 3, 15001 A CORUÑA");
 });
 test("no da por bueno un PDF con páginas que faltan",()=>{
   for(const p of [[paginas[0]],[paginas[1]]])assert.match(agruparPorCarga(leerFacturas(p))[0].problemas[0],/faltan páginas de FP26-1/);

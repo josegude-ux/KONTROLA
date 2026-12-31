@@ -89,14 +89,14 @@ export function crearErrores({client,storage,scope,almacen="COR_01_COR",avisar=(
 // Ventana para anotar la incidencia: cantidad encontrada, tipo de fallo y motivo (opcional).
 // Devuelve {cantidad,tipo,motivo,nota} o null si se cancela.
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-export function pedirIncidencia(product,previo=null,{alHacerFoto=null}={}){
+export function pedirIncidencia(product,previo=null,{alHacerFoto=null,sinMotivo=false}={}){
  return new Promise(resolve=>{
   const dlg=document.createElement("dialog");dlg.className="p3-pick cc-pick cc-error-dlg";
   const pedida=Number(product?.qty);
   dlg.innerHTML='<h3>Incidencia</h3><p><b>'+esc(product?.description||product?.sku||"Artículo")+'</b><br>Pedido en la hoja: <b>'+esc(product?.qty)+' '+esc(product?.unit||"")+'</b></p>'+
    '<label>Cantidad buena encontrada<input type="text" inputmode="decimal" autocomplete="off" data-cant value="'+esc(previo?.cantidad??"")+'"></label>'+
    '<fieldset class="cc-err-grupo"><legend>Tipo de fallo</legend>'+TIPOS.map(([v,t])=>'<button type="button" data-tipo="'+v+'" aria-pressed="false">'+t+'</button>').join("")+'</fieldset>'+
-   '<fieldset class="cc-err-grupo"><legend>¿Por qué? (si lo sabes)</legend>'+MOTIVOS.map(([v,t])=>'<button type="button" data-motivo="'+v+'" aria-pressed="false">'+t+'</button>').join("")+'</fieldset>'+
+   (sinMotivo?"":'<fieldset class="cc-err-grupo"><legend>¿Por qué? (si lo sabes)</legend>'+MOTIVOS.map(([v,t])=>'<button type="button" data-motivo="'+v+'" aria-pressed="false">'+t+'</button>').join("")+'</fieldset>')+
    '<label>Observaciones (opcional)<input type="text" maxlength="1000" autocomplete="off" data-nota value="'+esc(previo?.nota||"")+'"></label>'+
    '<p class="cc-err-aviso" role="alert"></p>'+
    '<div class="cc-err-guardar"><button type="button" class="cc-err-ok">Guardar incidencia</button>'+(alHacerFoto?'<button type="button" class="cc-err-foto">📷 Guardar y hacer foto</button>':"")+'</div><button type="button" class="p3-cancel">Cancelar</button>';

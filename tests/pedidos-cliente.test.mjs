@@ -1,0 +1,50 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {armarPedidos,crearPedidos,borrarCopias,COPIA} from "../src/pedidos-cliente.mjs";
+const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
+const datos={codigo:"LP26-1",clientes:[{codigo:"CLI1",nombre:"BAR UNO"},{codigo:"CLI2",nombre:"BAR DOS"}],unidades:{P1:"CAJA"},
+  lineas:[{c:0,s:"P1",d:"VINO",q:5,a:0},{c:0,s:"P2",d:"AGUA",q:2,a:1},{c:1,s:"P1",d:"VINO",q:0,a:3}],
+  marcas:[{c:"CLI1",s:"P1",e:"ok",p:5,en:"2026-12-31T08:00:00Z"},{c:"CLI1",s:"P2",e:"ok",p:9,en:"2026-12-31T08:00:00Z"}]};
+const memoria=()=>{const o={};Object.defineProperties(o,{getItem:{value:k=>o[k]??null},setItem:{value:(k,v)=>{o[k]=String(v);}},removeItem:{value:k=>{delete o[k];}}});return o;};
+
+test("separa abonos, no arrastra marcas de otra cantidad y vale la marca más reciente",()=>{
+  const [a,b]=armarPedidos(datos);
+  assert.deepEqual(a.articulos.map(x=>[x.sku,x.unit,x.estado]),[["P1","CAJA","ok"],["P2","","pendiente"]]);
+  assert.equal(a.completo,false);assert.equal(a.abonos.length,1);
+  assert.equal(b.articulos.length,0);assert.equal(b.completo,false);
+  const op=(en,m)=>[{codigo:"LP26-1",cliente:"CLI1",en,marcas:[m]}];
+  assert.equal(armarPedidos(datos,op("2026-12-31T07:00:00Z",{s:"P1",p:5,e:"pendiente"}))[0].hechos,1);
+  const c=armarPedidos(datos,op("2026-12-31T09:00:00Z",{s:"P2",p:2,e:"incidencia",n:1,t:"falta"}))[0];
+  assert.ok(c.completo);assert.equal(c.incidencias,1);assert.equal(c.articulos[1].cantidad,1);
+});
+test("sin red la marca queda en el aparato, sobrevive al cierre y se envía después",async()=>{
+  const storage=memoria();let red=false;const llegadas=[];
+  const client={rpc:async(n,p)=>{if(!red)return {error:{message:"TypeError: Load failed"}};llegadas.push([n,p.p_cliente,p.p_en]);return {data:n==="visura_pedidos_carga"?datos:1,error:null};}};
+  const x={client,storage,usuario:"u"},a=crearPedidos(x);
+  a.marcar("LP26-1","CLI1",[{s:"P1",p:5,e:"ok"}],"2026-12-31T09:00:00Z");
+  assert.ok((await a.enviar()).error);assert.equal(a.pendientes(),1);
+  const b=crearPedidos(x);assert.equal(b.colaDe("LP26-1").length,1);
+  await assert.rejects(b.carga("LP26-1"));
+  red=true;assert.equal((await b.enviar()).error,null);assert.equal(crearPedidos(x).pendientes(),0);
+  assert.deepEqual(llegadas[0],["visura_pedidos_marcar","CLI1","2026-12-31T09:00:00Z"]);
+  await b.carga("LP26-1");red=false;assert.equal((await b.carga("LP26-1")).sinRed,true);
+  red=true;b.marcar("LP26-1","CLI1",[{s:"P2",p:2,e:"ok"}],"2026-12-31T10:00:00Z");await b.enviar();red=false;
+  assert.equal(armarPedidos((await b.carga("LP26-1")).datos)[0].hechos,2,"lo ya enviado sigue marcado sin cobertura");
+  assert.ok(Object.keys(storage).some(k=>k.startsWith(COPIA)));borrarCopias(storage);assert.ok(!Object.keys(storage).some(k=>k.startsWith(COPIA)));
+});
+test("solo se descarta lo que el servidor rechaza; con la sesión caducada se conserva, y sin sitio se avisa",async()=>{
+  let error={code:"PGRST301",message:"JWT expired"};
+  const p=crearPedidos({client:{rpc:async()=>({error})},storage:{getItem:()=>null,setItem(){throw Error("QuotaExceeded");},removeItem(){}},usuario:"u"});
+  p.marcar("LP26-1","CLI1",[{s:"P1",p:5,e:"ok"}]);assert.equal(p.guardada(),false);
+  await p.enviar();assert.equal(p.pendientes(),1);
+  error={code:"22023",message:"MARCAS_INVALIDAS"};
+  assert.equal((await p.enviar()).perdidas,1);assert.equal(p.pendientes(),0);
+});
+test("solo administración, borra datos al salir y funciona instalado",()=>{
+  assert.match(read("index.html"),/id="openPedidos"[^>]*hidden/);
+  const app=read("src/app.mjs");
+  assert.ok(app.includes('visible($("openPedidos"),ownProfile.rol==="administrador");'));
+  assert.ok(app.includes("pedidos?.cerrar();borrarCopias(localStorage);"));
+  assert.ok(read("sw.js").includes('"./src/pedidos-cliente.mjs"'));
+});

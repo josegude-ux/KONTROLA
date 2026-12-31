@@ -1,5 +1,5 @@
 // Clientes de cada artículo en «Consulta de artículos» (Jose, 30/12/2026), a partir del PDF de facturas
-// y albaranes de cada carga («LPxx-xxxxx DOC»). Solo se guardan cliente, teléfono, artículos y cantidades:
+// y albaranes de cada carga («LPxx-xxxxx DOC»). Solo se guardan cliente, dirección de entrega, teléfono, artículos y cantidades:
 // nunca NIF, precios, formas de pago ni firmas. Los envases no son mercancía y no cuentan.
 const limpiar=t=>String(t??"").replace(/\s+/g," ").trim();
 const redondear=n=>Math.round(n*1000)/1000;
@@ -10,6 +10,17 @@ function numeroEs(t){
   return /^-?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?$/.test(s)?Number(s.replace(/\./g,"").replace(",",".")):null;
 }
 
+// Dirección de entrega: calle y población, sin provincia, país ni persona de contacto. El contacto va a
+// veces entre el nombre y la calle; se quita si es una línea sin números ni tipo de vía o lleva un móvil.
+const RE_VIA=/^(?:C\/|CL\b|CALLE|R[UÚ]A|AVD?A?\b|AVENIDA|PLA?Z?A\b|PRAZA|PASEO|RONDA|LUGAR|LG\b|LG\/|URB|TRAV|C?R?TRA|CARRETERA|MERCADO|POL|PARROQUIA|CC\b|CENTRO)/i;
+function direccionDe(textos,nombre){
+  const cp=textos.findIndex(t=>/^\d{5}\s+\S/.test(t));
+  if(cp<0)return textos.filter(t=>!/^(?:ESPAÑA|(?:LA |A )?CORUÑA)$/i.test(t)).join(", ");
+  const calle=textos.slice(0,cp).filter(t=>t!==nombre);
+  if(calle.length>1&&(/\d{9}/.test(calle[0])||!/\d/.test(calle[0])&&!RE_VIA.test(calle[0])))calle.shift();
+  return [...calle,textos[cp]].join(", ");
+}
+
 // Lee una copia del documento. Cada página trae la factura dos veces, una al lado de la otra.
 function leerCopia(items,x0){
   const uno=re=>items.find(i=>re.test(limpiar(i.text)));
@@ -17,20 +28,25 @@ function leerCopia(items,x0){
   const cab=uno(/^C[oó]digo$/i),cant=uno(/^Cant\.?$/i),precio=uno(/^Precio/i),desc=uno(/^Descripci[oó]n$/i);
   const tipo=uno(/^(?:FACTURA|ALBAR[AÁ]N|ABONO)[^:]*:/i),entrega=uno(/Cliente:\s*CLI\d+/i),fecha=uno(/^\d{2}\/\d{2}\/\d{4}$/);
   const carga=debajo(/^Carga$/i).toUpperCase(),pagina=Number(limpiar(uno(/^P[aá]g\.\s*\d+$/i)?.text).match(/\d+/)?.[0]);
-  const numero=tipo?limpiar(items.filter(i=>Math.abs(i.y-tipo.y)<=2&&i.x>=tipo.x).sort((a,b)=>a.x-b.x).map(i=>i.text).join(" ")).match(/\b[A-Z]{1,5}\d{2}-\d+\b/)?.[0]:"";
-  if(!cab||!cant||!precio||!desc||!tipo)return null;
+  const numero=tipo?limpiar(items.filter(i=>Math.abs(i.y-tipo.y)<=2&&i.x>=tipo.x).sort((a,b)=>a.x-b.x).map(i=>i.text).join(" ")).match(/\b[A-Z]{1,5}(?:\d{2}-\d+| \d{5,})\b/)?.[0]:"";
+  // La última página puede traer solo los totales, sin la tabla de artículos.
+  const sinTabla=!cab&&!cant&&!precio&&!desc;
+  if(!tipo||!sinTabla&&(!cab||!cant||!precio||!desc))return null;
   const problemas=[];
   if(!RE_CARGA.test(carga))problemas.push("no se lee el número de carga");
   if(!numero||!pagina||!fecha)problemas.push("no se lee la cabecera de una factura");
   const codigo=limpiar(entrega?.text).match(/CLI\d+/i)?.[0]?.toUpperCase()||"";
-  // Bajo «Dirección entrega»: nombre del local, dirección y, al final, el teléfono.
-  const bloque=entrega?items.filter(i=>limpiar(i.text)&&i.x>=entrega.x-6&&i.y>entrega.y+4&&i.y<cab.y-65).sort((a,b)=>a.y-b.y||a.x-b.x):[];
+  // Bajo «Dirección entrega»: nombre del local, contacto, dirección y, al final, el teléfono.
+  const bloque=entrega?items.filter(i=>limpiar(i.text)&&i.x>=entrega.x-6&&i.y>entrega.y+4&&i.y<entrega.y+68).sort((a,b)=>a.y-b.y||a.x-b.x):[];
   const nombre=limpiar(bloque[0]?.text);
-  const telefono=limpiar(bloque.filter(i=>/^\+?[\d .]{8,18}$/.test(limpiar(i.text))).at(-1)?.text);
+  const esTelefono=i=>/^\+?[\d .]{8,18}$/.test(limpiar(i.text));
+  const telefono=limpiar(bloque.filter(esTelefono).at(-1)?.text);
+  const direccion=direccionDe(bloque.slice(1).filter(i=>!esTelefono(i)).map(i=>limpiar(i.text)),nombre);
   if(!codigo||!nombre)problemas.push("no se lee el cliente de "+(numero||"una factura"));
-  const pie=items.filter(i=>i.y>cab.y&&/^ABONOS \/ CARGOS$|^CLA$|^Base Im/i.test(limpiar(i.text))).sort((a,b)=>a.y-b.y)[0];
-  const zona=items.filter(i=>i.y>cab.y+4&&i.y<(pie?pie.y-4:Infinity)&&limpiar(i.text));
-  const filas=zona.filter(i=>i.x<x0+30&&/^PRD\d{5,}$/i.test(limpiar(i.text))).sort((a,b)=>a.y-b.y);
+  const pie=items.filter(i=>i.y>(cab?.y??entrega?.y??0)&&/^ABONOS \/ CARGOS$|^CLA$|^Base Im/i.test(limpiar(i.text))).sort((a,b)=>a.y-b.y)[0];
+  if(sinTabla&&!pie)problemas.push("no se lee la tabla de artículos de "+(numero||"una factura"));
+  const zona=sinTabla?[]:items.filter(i=>i.y>cab.y+4&&i.y<(pie?pie.y-4:Infinity)&&limpiar(i.text));
+  const filas=zona.filter(i=>i.x<x0+30&&/^(?:PRD\d{5,}|\d{3,12})$/i.test(limpiar(i.text))).sort((a,b)=>a.y-b.y);
   const lineas=[];
   filas.forEach((f,n)=>{
     const s=limpiar(f.text).toUpperCase(),hasta=(filas[n+1]?.y??f.y+22)-3;
@@ -38,10 +54,14 @@ function leerCopia(items,x0){
     const d=limpiar(zona.filter(i=>i.x>f.x+30&&i.x<cant.x-12&&i.y>=f.y-3&&i.y<hasta).sort((a,b)=>a.y-b.y||a.x-b.x).map(i=>i.text).join(" "));
     const q=numeroEs(zona.find(i=>Math.abs(i.y-f.y)<=3&&i.x>=cant.x-12&&i.x<precio.x)?.text);
     if(q===null){problemas.push("no se lee la cantidad de "+s);return;}
-    if(!/^ENVASES?\b/i.test(d)&&q)lineas.push({s,d:d.slice(0,300),q});
+    if(/^ENVASES?\b/i.test(d)||!q)return;
+    // Los albaranes por cuenta de otro proveedor (código sin PRD) cuentan unidades sueltas, no cajas.
+    const caja=/^\d/.test(s)?Number(d.match(/\b(?:CAJA|PACK) (\d{1,3})U\b/i)?.[1]):0;
+    if(caja>1&&q%caja){problemas.push("la cantidad de "+d+" no da cajas completas");return;}
+    lineas.push({s,d:d.slice(0,300),q:caja>1?q/caja:q});
   });
   return {carga,numero,pagina,fecha:limpiar(fecha?.text).split("/").reverse().join("-"),matricula:debajo(/^Matr[ií]cula$/i),
-    codigo,nombre:nombre.slice(0,200),telefono:telefono.slice(0,30),lineas,problemas,fin:!!pie};
+    codigo,nombre:nombre.slice(0,200),direccion:direccion.slice(0,200),telefono:telefono.slice(0,30),lineas,problemas,fin:!!pie};
 }
 
 // Páginas de uno o varios PDF → páginas de factura leídas, sin repetir ninguna.
@@ -49,7 +69,8 @@ export function leerFacturas(pages){
   const vistas=new Map();
   for(const page of pages||[]){
     const items=(page?.items||[]).filter(i=>limpiar(i?.text));
-    const inicios=items.filter(i=>/^C[oó]digo$/i.test(limpiar(i.text))).map(i=>i.x).sort((a,b)=>a-b);
+    const titulo=re=>items.filter(i=>re.test(limpiar(i.text)));
+    const cabeceras=titulo(/^C[oó]digo$/i),inicios=(cabeceras.length?cabeceras:titulo(/^Carga$/i)).map(i=>i.x).sort((a,b)=>a-b);
     inicios.forEach((x,n)=>{
       const hoja=leerCopia(items.filter(i=>i.x>=x-6&&i.x<(inicios[n+1]??Infinity)-6),x);
       if(!hoja)return;
@@ -58,6 +79,16 @@ export function leerFacturas(pages){
     });
   }
   return [...vistas.values()];
+}
+
+// El mismo artículo puede venir con el código del proveedor y con el nuestro: vale el nuestro.
+function unirCodigos(c){
+  const nuestro=new Map(c.lineas.filter(l=>/^PRD/.test(l.s)).map(l=>[l.d,l.s])),lineas=[];
+  for(const l of c.lineas){
+    const s=/^PRD/.test(l.s)?l.s:nuestro.get(l.d)||l.s,x=lineas.find(y=>y.c===l.c&&y.s===s);
+    if(x){x.q=redondear(x.q+l.q);x.a=redondear(x.a+l.a);}else lineas.push({...l,s});
+  }
+  c.lineas=lineas;
 }
 
 // Junta las páginas por carga. Con problemas no se guarda: mejor avisar que enseñar datos a medias.
@@ -72,7 +103,7 @@ export function agruparPorCarga(hojas){
     if(!c.docs.has(doc))c.docs.set(doc,{numero:h.numero,paginas:new Set(),fin:false});
     const d=c.docs.get(doc);d.paginas.add(h.pagina);d.fin||=h.fin;
     let n=c.clientes.findIndex(x=>x.codigo===h.codigo);
-    if(n<0)n=c.clientes.push({codigo:h.codigo,nombre:h.nombre,telefono:h.telefono})-1;
+    if(n<0)n=c.clientes.push({codigo:h.codigo,nombre:h.nombre,direccion:h.direccion,telefono:h.telefono})-1;
     for(const l of h.lineas){
       let x=c.lineas.find(y=>y.c===n&&y.s===l.s);
       if(!x){x={c:n,s:l.s,d:l.d,q:0,a:0};c.lineas.push(x);}
@@ -80,6 +111,7 @@ export function agruparPorCarga(hojas){
     }
   }
   return [...cargas.values()].map(({docs,...c})=>{
+    unirCodigos(c);
     for(const d of docs.values())if(!d.fin||Math.max(...d.paginas)!==d.paginas.size)c.problemas.push("faltan páginas de "+d.numero);
     if(!c.lineas.length&&!c.problemas.length)c.problemas.push("no trae mercancía");
     return {...c,documentos:docs.size,problemas:[...new Set(c.problemas)]};
@@ -105,7 +137,7 @@ export async function subirFacturas({client,almacen,archivos,leerPaginas,confirm
     progreso("Guardando "+nombre+"…");
     const {problemas,...carga}=c;
     const enviar=async forzar=>{
-      const {data,error}=await client.rpc("visura_facturas_guardar",{p_almacen:almacen,p_carga:carga,p_forzar:forzar});
+      const {data,error}=await client.rpc("visura_pedidos_guardar",{p_almacen:almacen,p_carga:carga,p_forzar:forzar});
       if(error)throw error;return data;
     };
     try{
