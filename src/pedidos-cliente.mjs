@@ -101,9 +101,17 @@ export function crearPedidos({client,storage,usuario}){
    if(c){c.orden=orden;c.ordenEn=en;try{storage.setItem(CACHE,JSON.stringify(guardadas));}catch{}}
   },
   async dia(almacen,fecha){
-   const {data,error}=await client.rpc("visura_pedidos_dia",{p_almacen:almacen,p_fecha:fecha});
-   if(error)throw error;
-   return data||[];
+   let r;
+   try{r=await client.rpc("visura_pedidos_dia",{p_almacen:almacen,p_fecha:fecha});}catch(error){r={error};}
+   if(r.error){
+    // Sin cobertura, la lista del último día consultado: si no, no se podría llegar a las cargas guardadas.
+    let copia=null;try{copia=JSON.parse(storage.getItem(CACHE+":dia")||"null");}catch{}
+    if(sinRed(r.error)&&copia?.fecha===fecha&&copia.almacen===almacen)return {cargas:copia.cargas,sinRed:true};
+    throw r.error;
+   }
+   const cargas=r.data||[];
+   try{storage.setItem(CACHE+":dia",JSON.stringify({almacen,fecha,cargas}));}catch{}
+   return {cargas,sinRed:false};
   },
   // La última copia de las tres últimas cargas abiertas queda en el aparato para verlas sin cobertura.
   // El buscador lee todas las del día y no debe echar de la copia a las abiertas (guardar:false).
@@ -135,7 +143,9 @@ const el=(tag,clase,texto)=>{const e=document.createElement(tag);if(clase)e.clas
 const boton=(clase,texto,alPulsar)=>{const b=el("button",clase,texto);b.type="button";b.addEventListener("click",alPulsar);return b;};
 const enlaceTel=t=>{const a=el("a","pc-tel","📞 "+t);a.href="tel:"+t.replace(/[^+\d]/g,"");return a;};
 
-export function montarPedidos({raiz,contexto,subir,textoError=e=>e?.message||String(e),cada=20000}){
+// subir: solo administración. precargar: guarda las cargas del día (si son 3 o menos) sin tener que abrirlas,
+// para el repartidor. alCambiar(enRaiz): avisa de si queda algún paso atrás dentro de la pantalla.
+export function montarPedidos({raiz,contexto,subir=null,precargar=false,alCambiar=()=>{},textoError=e=>e?.message||String(e),cada=20000}){
  let almacen="",pedidos=null,nombres=null,dia="",cargas=null,carga=null,datos=null,cliente=null,modo="lista",cursor=0,serial=0,subiendo=false,pintado="";
  // Buscador: datos de cada carga del día, que solo se piden al buscar y se repiten si la carga ha cambiado.
  let indice=new Map(),indexando=false,texto="",desdeBusqueda=false;
@@ -207,9 +217,9 @@ export function montarPedidos({raiz,contexto,subir,textoError=e=>e?.message||Str
   const etiqueta=el("label","pc-subir",subiendo?"Subiendo…":"Subir PDF de facturas"),archivo=el("input");
   archivo.type="file";archivo.accept="application/pdf,.pdf";archivo.multiple=true;archivo.disabled=subiendo;
   archivo.addEventListener("change",()=>{void subirPdf([...archivo.files]);});
-  etiqueta.append(archivo);barra.append(fecha,etiqueta);
+  etiqueta.append(archivo);barra.append(fecha);if(subir)barra.append(etiqueta);
   const caja=el("div","mm-lista"),con=(cargas||[]).filter(c=>c.pdf),sin=(cargas||[]).filter(c=>!c.pdf);
-  if(cargas&&!con.length)caja.append(el("p","muted","No hay pedidos con esta fecha. Sube los PDF de facturas («LPxx-xxxxx DOC») de las cargas."));
+  if(cargas&&!con.length)caja.append(el("p","muted",subir?"No hay pedidos con esta fecha. Sube los PDF de facturas («LPxx-xxxxx DOC») de las cargas.":"No tienes pedidos con esta fecha."));
   for(const c of [...con].sort((a,b)=>reparto(a).localeCompare(reparto(b),"es")||a.codigo.localeCompare(b.codigo))){
    const b=boton("pc-tarjeta"+(c.articulos&&c.hechos===c.articulos?" pc-hecha":""),undefined,()=>abrirCarga(c.codigo));
    b.append(el("b","mm-matricula",reparto(c)));
@@ -217,7 +227,7 @@ export function montarPedidos({raiz,contexto,subir,textoError=e=>e?.message||Str
    b.append(el("small","",c.codigo+" · "+c.clientes+(c.clientes===1?" cliente":" clientes")+" · "+c.hechos+"/"+c.articulos+" artículos"+(c.incidencias?" · ⚠ "+c.incidencias:"")));
    caja.append(b);
   }
-  if(sin.length)caja.append(el("p","muted","Sin PDF de facturas: "+sin.map(c=>c.codigo).join(", ")));
+  if(sin.length)caja.append(el("p","muted",(subir?"Sin PDF de facturas: ":"Todavía sin pedidos: ")+sin.map(c=>c.codigo).join(", ")));
   cuerpo.replaceChildren(barra,caja);
  }
  async function subirPdf(archivos){
@@ -381,6 +391,7 @@ export function montarPedidos({raiz,contexto,subir,textoError=e=>e?.message||Str
   if(!forzar&&clave===pintado)return;
   pintado=clave;
   if(carga&&datos)ordenando?verOrden():cliente?verProductos():verClientes();else if(!carga)verCargas();
+  alCambiar(!carga);
   buscador.hidden=!!cliente||!!ordenando||(carga?!datos:!conPdf().length&&!texto);
   buscador.placeholder=carga?"Buscar cliente en esta carga":"Buscar cliente en todas las cargas";
   buscador.setAttribute("aria-label",buscador.placeholder);
@@ -406,9 +417,19 @@ export function montarPedidos({raiz,contexto,subir,textoError=e=>e?.message||Str
     else if(!silencio||estado.classList.contains("error")&&!p.pendientes())avisar();
    }else{
     const r=await p.dia(almacen,dia);if(mio!==serial||p!==pedidos)return;
-    cargas=r;pintar(!silencio);if(!silencio)avisar();void indexar();
+    cargas=r.cargas;pintar(!silencio);
+    if(r.sinRed)avisar("Sin conexión: se ve lo último que se cargó en este aparato.",true);
+    else{if(!silencio||estado.classList.contains("error")&&!p.pendientes())avisar();void indexar();if(precargar)void guardarCargas(p);}
    }
   }catch(error){if(mio===serial&&p===pedidos){if(!carga)pintar(true);avisar("No se ha podido actualizar: "+(sinRed(error)?"no hay conexión":textoError(error))+".",true);}}
+ }
+ const precargadas=new Map();
+ async function guardarCargas(p){
+  if(conPdf().length>3)return;
+  for(const c of conPdf()){
+   if(precargadas.get(c.codigo)===firma(c)||p!==pedidos)continue;
+   try{const r=await p.carga(c.codigo);if(!r.sinRed)precargadas.set(c.codigo,firma(c));}catch{}
+  }
  }
  // Un paso atrás dentro de la pantalla. false = ya estaba en la lista de cargas.
  function atras(){
@@ -431,6 +452,6 @@ export function montarPedidos({raiz,contexto,subir,textoError=e=>e?.message||Str
    nombres?.descargar().then(cambio=>{if(cambio)pintar(true);}).catch(()=>{});
    return refrescar();
   },
-  cerrar(){serial++;pedidos=nombres=null;cargas=carga=datos=cliente=null;indice=new Map();desdeBusqueda=false;ordenando=null;ponerTexto("");buscador.hidden=true;avisar();cuerpo.replaceChildren();}
+  cerrar(){serial++;precargadas.clear();pedidos=nombres=null;cargas=carga=datos=cliente=null;indice=new Map();desdeBusqueda=false;ordenando=null;ponerTexto("");buscador.hidden=true;avisar();cuerpo.replaceChildren();}
  };
 }

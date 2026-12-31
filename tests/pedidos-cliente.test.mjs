@@ -45,7 +45,7 @@ test("solo administración, borra datos al salir y funciona instalado",()=>{
   assert.match(read("index.html"),/id="openPedidos"[^>]*hidden/);
   const app=read("src/app.mjs");
   assert.ok(app.includes('visible($("openPedidos"),ownProfile.rol==="administrador");'));
-  assert.ok(app.includes("pedidos?.cerrar();borrarCopias(localStorage);"));
+  assert.ok(app.includes("if(!conservar){borrarCopias(localStorage);"));
   assert.ok(read("sw.js").includes('"./src/pedidos-cliente.mjs"'));
 });
 test("el buscador no distingue acentos ni orden, mira la dirección y no ocupa la copia del aparato",async()=>{
@@ -78,4 +78,17 @@ test("el orden se guarda sin red, se envía después y sin el servidor nuevo no 
   red=true;await p.enviar();assert.equal(p.pendientes(),0);
   assert.deepEqual(llegadas.at(-1)[1].p_clientes,["CLI2","CLI1"]);
   nuevo=false;assert.ok(!(await crearPedidos({client,storage:memoria(),usuario:"u"}).carga("LP26-1")).datos.conOrden);
+});
+test("sin cobertura se ve la lista del día ya consultado, y al salir se borra",async()=>{
+  const storage=memoria();let red=true;
+  const p=crearPedidos({client:{rpc:async()=>red?{data:[{codigo:"LP26-1"}],error:null}:{error:{message:"Failed to fetch"}}},storage,usuario:"u"});
+  await p.dia("A","2026-12-31");red=false;
+  assert.deepEqual(await p.dia("A","2026-12-31"),{cargas:[{codigo:"LP26-1"}],sinRed:true});
+  await assert.rejects(p.dia("A","2027-01-04"));
+  borrarCopias(storage);assert.deepEqual(Object.keys(storage),[]);
+});
+test("el repartidor no puede abrir otra pantalla ni subir PDF",()=>{
+  const app=read("src/app.mjs");
+  assert.ok(app.includes('if(esRepartidor()&&id!=="settingsView")id="pedidosView";'));
+  assert.ok(app.includes("subir:esRepartidor()?null:"));
 });

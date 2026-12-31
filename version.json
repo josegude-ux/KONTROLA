@@ -1,4 +1,4 @@
 {
-  "version": "0.3.158",
-  "notes": "VISURA PREPARA 0.3.158: orden de reparto de los clientes en Pedidos por cliente."
+  "version": "0.3.159",
+  "notes": "VISURA PREPARA 0.3.159: acceso para repartidores, solo con sus pedidos por cliente."
 }
