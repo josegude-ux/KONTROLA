@@ -89,31 +89,32 @@ export function crearErrores({client,storage,scope,almacen="COR_01_COR",avisar=(
 // Ventana para anotar la incidencia: cantidad encontrada, tipo de fallo y motivo (opcional).
 // Devuelve {cantidad,tipo,motivo,nota} o null si se cancela.
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-export function pedirIncidencia(product,previo=null,{alHacerFoto=null,sinMotivo=false}={}){
+export function pedirIncidencia(product,previo=null,{alHacerFoto=null,sinMotivo=false,tipos=TIPOS.map(t=>t[0])}={}){
  return new Promise(resolve=>{
   const dlg=document.createElement("dialog");dlg.className="p3-pick cc-pick cc-error-dlg";
   const pedida=Number(product?.qty);
   dlg.innerHTML='<h3>Incidencia</h3><p><b>'+esc(product?.description||product?.sku||"Artículo")+'</b><br>Pedido en la hoja: <b>'+esc(product?.qty)+' '+esc(product?.unit||"")+'</b></p>'+
    '<label>Cantidad buena encontrada<input type="text" inputmode="decimal" autocomplete="off" data-cant value="'+esc(previo?.cantidad??"")+'"></label>'+
-   '<fieldset class="cc-err-grupo"><legend>Tipo de fallo</legend>'+TIPOS.map(([v,t])=>'<button type="button" data-tipo="'+v+'" aria-pressed="false">'+t+'</button>').join("")+'</fieldset>'+
+   '<fieldset class="cc-err-grupo"><legend>Tipo de fallo</legend>'+TIPOS.filter(([v])=>tipos.includes(v)).map(([v,t])=>'<button type="button" data-tipo="'+v+'" aria-pressed="false">'+t+'</button>').join("")+'</fieldset>'+
    (sinMotivo?"":'<fieldset class="cc-err-grupo"><legend>¿Por qué? (si lo sabes)</legend>'+MOTIVOS.map(([v,t])=>'<button type="button" data-motivo="'+v+'" aria-pressed="false">'+t+'</button>').join("")+'</fieldset>')+
    '<label>Observaciones (opcional)<input type="text" maxlength="1000" autocomplete="off" data-nota value="'+esc(previo?.nota||"")+'"></label>'+
    '<p class="cc-err-aviso" role="alert"></p>'+
    '<div class="cc-err-guardar"><button type="button" class="cc-err-ok">Guardar incidencia</button>'+(alHacerFoto?'<button type="button" class="cc-err-foto">📷 Guardar y hacer foto</button>':"")+'</div><button type="button" class="p3-cancel">Cancelar</button>';
-  let tipo=previo?.tipo||"",tipoManual=Boolean(previo?.tipo&&!["falta","sobra"].includes(previo.tipo)),motivo=previo?.motivo||"",valor=null;
+  let tipo=tipos.includes(previo?.tipo)?previo.tipo:"",tipoManual=Boolean(tipo&&!["falta","sobra"].includes(tipo)),motivo=previo?.motivo||"",valor=null;
   const $=s=>dlg.querySelector(s);
   const pintar=()=>{
    dlg.querySelectorAll("[data-tipo]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tipo===tipo)));
    dlg.querySelectorAll("[data-motivo]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.motivo===motivo)));
   };
   const cantidad=()=>{const t=$("[data-cant]").value.trim().replace(",",".");return /^\d+(?:\.\d+)?$/.test(t)?Number(t):null;};
-  $("[data-cant]").addEventListener("input",()=>{const c=cantidad();if(c!==null&&!tipoManual){tipo=tipoPorCantidad(pedida,c);pintar();}});
+  $("[data-cant]").addEventListener("input",()=>{const c=cantidad();if(c!==null&&!tipoManual){tipo=tipoPorCantidad(pedida,c);if(!tipos.includes(tipo))tipo="";pintar();}});
   dlg.querySelectorAll("[data-tipo]").forEach(b=>b.onclick=()=>{tipo=b.dataset.tipo;tipoManual=!["falta","sobra"].includes(tipo);pintar();});
   dlg.querySelectorAll("[data-motivo]").forEach(b=>b.onclick=()=>{motivo=b.dataset.motivo;pintar();});
   const guardar=()=>{
    const c=cantidad(),aviso=$(".cc-err-aviso");
    if(c===null){aviso.textContent="Escribe la cantidad encontrada.";return;}
    if(c===pedida){aviso.textContent="La cantidad es la misma que pide la hoja: no es una incidencia.";return;}
+   if(c>pedida&&!tipos.includes("sobra")){aviso.textContent="Es más de lo pedido. Lo que sobra se apunta al terminar el reparto.";return;}
    if(!tipo)tipo=tipoPorCantidad(pedida,c);
    if(tipo==="falta"&&c>pedida||tipo==="sobra"&&c<pedida){aviso.textContent="La cantidad no cuadra con «"+nombreTipo(tipo)+"».";return;}
    valor={cantidad:c,tipo,motivo,nota:$("[data-nota]").value.trim()};dlg.close();return true;

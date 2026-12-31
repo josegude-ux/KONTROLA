@@ -1154,3 +1154,8 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 
 ### 2026-12-31 — 0.3.160: resumen de incidencias del día en «Pedidos por cliente»
 - Lista de lo marcado con ⚠, por repartidor y cliente. Pedido por Jose. Cada repartidor ve solo lo de sus cargas (lo limita el servidor). Sin cambios de servidor.
+
+### 2026-12-31 — 0.3.161: lo que sobra al terminar el reparto
+- En «Pedidos por cliente» la incidencia de un artículo solo puede ser «Falta» o «Roto»: el repartidor no sabe lo que sobra hasta acabar. Pedido por Jose. La verificación de cargas conserva todos los tipos.
+- Con todos los clientes comprobados se pregunta si sobra mercancía y se compara con lo que faltó. También sale en el resumen de incidencias del día.
+- Migración `20261231170000_visura_pedidos_sobrantes.sql`: tabla `visura_pedidos_sobrantes` y dos funciones.
