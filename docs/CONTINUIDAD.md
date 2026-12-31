@@ -1146,3 +1146,8 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 ### 2026-12-31 — 0.3.158: orden de reparto en «Pedidos por cliente»
 - «Ordenar para el reparto»: pulsar los clientes en orden, o mover uno a su puesto. Pedido por Jose.
 - Migración `20261231130000_visura_pedidos_orden.sql` (tabla `visura_pedidos_orden` y dos funciones). Una carga sin orden propone el de otras con clientes en común. Si el servidor no la tiene aplicada, el botón no sale.
+
+### 2026-12-31 — 0.3.159: acceso para repartidores
+- Una cuenta de `visura_repartidores` (no está en `usuarios_app`) solo ve «Pedidos por cliente» y solo las cargas en las que sale como repartidor. No sube PDF. Pedido por Jose para Ponte.
+- Migración `20261231150000_visura_repartidores.sql`. Alta: cuenta en auth.users + fila con sus nombres tal como los deja `visura_nombre_reparto`.
+- Sus cargas del día se guardan solas en el aparato; la app se puede abrir sin cobertura mientras la sesión siga vigente.

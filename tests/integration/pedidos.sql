@@ -34,5 +34,31 @@ do $$begin perform public.visura_pedidos_ordenar('LP26-81001',array['CLI1']);rai
 do $$begin perform public.visura_pedidos_dia('COR_01_COR',current_date);raise exception 'NO_DEBE';exception when insufficient_privilege then null;end$$;
 do $$begin perform public.visura_pedidos_carga('LP26-81001');raise exception 'NO_DEBE';exception when insufficient_privilege then null;end$$;
 do $$begin perform public.visura_pedidos_marcar('LP26-81001','CLI1','[{"s":"PRD0000001","p":6,"e":"ok"}]');raise exception 'NO_DEBE';exception when insufficient_privilege then null;end$$;
+-- Repartidor: solo sus cargas y nada más de VISURA
+reset role;
+insert into auth.users(id,email) values('00000000-0000-0000-0000-000000000009','reparto@example.test');
+insert into public.visura_repartidores(usuario_id,nombre,almacen,nombres) values('00000000-0000-0000-0000-000000000009','PEPE','COR_01_COR',array['JOSE PEREZ']);
+select test.assert(public.visura_nombre_reparto('DC3 José  Pérez-Gómez')='JOSE PEREZ GOMEZ','normaliza el nombre');
+insert into public.kontrola_cargas(codigo,fecha,repartidor,referencias,productos,documento_ruta,documento_hash,publicado_por,almacen,estado)
+ select c,current_date,r,k.referencias,k.productos,'documentos/'||c||'/'||md5(c)||md5(c)||'.pdf',md5(c)||md5(c),k.publicado_por,'COR_01_COR','publicada'
+ from (values('LP26-81001','DC3 JOSÉ PEREZ GOMEZ'),('LP26-81002','JOSE PEREZOSO')) v(c,r),(select * from public.kontrola_cargas limit 1) k;
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000009',false);
+select test.assert(public.visura_repartidor_perfil()->>'nombre'='PEPE','perfil');
+select test.assert((select jsonb_agg(e->>'codigo') from jsonb_array_elements(public.visura_pedidos_dia('COR_01_COR',current_date)) e)='["LP26-81001"]','solo sus cargas');
+select test.assert(public.visura_pedidos_marcar('LP26-81001','CLI1','[{"s":"PRD0000001","p":6,"e":"ok"}]')=1 and public.visura_pedidos_carga('LP26-81001')->>'codigo'='LP26-81001','trabaja en su carga');
+select test.assert(public.visura_pedidos_ordenar('LP26-81001',array['CLI1','CLI2']),'ordena su carga');
+select test.assert(public.visura_pedidos_orden_leer('LP26-81001')->'orden'='["CLI1","CLI2"]','lee su orden');
+do $$begin perform public.visura_pedidos_carga('LP26-81002');raise exception 'NO_DEBE';exception when insufficient_privilege then null;end$$;
+do $$begin perform public.visura_pedidos_marcar('LP26-81002','CLI1','[{"s":"PRD0000001","p":5,"e":"ok"}]');raise exception 'NO_DEBE';exception when insufficient_privilege then null;end$$;
+do $$begin perform public.visura_pedidos_orden_leer('LP26-81002');raise exception 'NO_DEBE';exception when insufficient_privilege then null;end$$;
+do $$begin perform public.visura_pedidos_ordenar('LP26-81002',array['CLI1']);raise exception 'NO_DEBE';exception when insufficient_privilege then null;end$$;
+do $$begin perform public.visura_pedidos_guardar('COR_01_COR',pg_temp.ped(5));raise exception 'NO_DEBE';exception when insufficient_privilege then null;end$$;
+do $$begin perform public.visura_pedidos_dia('COR_02_NAR',current_date);raise exception 'NO_DEBE';exception when insufficient_privilege then null;end$$;
+select test.assert((select count(*) from public.kontrola_cargas)=0 and (select count(*) from public.kontrola_mi_perfil())=0,'no ve nada más');
+reset role;
+update public.visura_repartidores set activo=false;
+set role authenticated;
+do $$begin perform public.visura_pedidos_carga('LP26-81001');raise exception 'NO_DEBE';exception when insufficient_privilege then null;end$$;
 reset role;
 select 'VISURA_PEDIDOS_OK';

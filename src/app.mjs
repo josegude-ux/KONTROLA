@@ -49,13 +49,15 @@ const validRequest=(warehouse,userId)=>selectedWarehouse===warehouse&&user?.id==
 const errorText=e=>{const msg=String(e?.message||e||"Error");if(/relation .* does not exist|schema cache|could not find the function|PGRST202|PGRST205/i.test(msg))return "KONTROLA aún no tiene instalada la migración de base de datos. Contacta con administración.";return msg;};
 const escapeHtml=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function switchView(id,{force=false}={}){
+  // El repartidor solo tiene «Pedidos por cliente» y Ajustes; el servidor tampoco le da nada más.
+  if(esRepartidor()&&id!=="settingsView")id="pedidosView";
   if(!force&&(busy||opening)){
     global("Hay una operación en curso. Espera a que termine antes de cambiar de pantalla.","error");
     return false;
   }
   for(const element of document.querySelectorAll(".view"))visible(element,element.id===id);
   // El único botón visible de retorno se mantiene en la barra superior fija.
-  $("globalBack").hidden=id==="homeView";
+  $("globalBack").hidden=id==="homeView"||(esRepartidor()&&id==="pedidosView"&&pedidosEnRaiz);
   if(id!=="detailView")stopPreparationClock();
   global();
   window.scrollTo({top:0,behavior:"instant"});
@@ -81,11 +83,28 @@ window.addEventListener("popstate",()=>{
   // La vuelta desde Hojas de carga puede tardar un instante (lo confirma el panel).
   setTimeout(()=>{const ahora=document.querySelector("#shell .view:not([hidden])")?.id;if(ahora&&ahora!=="homeView")armarAtrasNavegador(ahora);},450);
 });
-let pedidos=null;
-function loggedOut(message=""){
+let pedidos=null,pedidosEnRaiz=true;
+const esRepartidor=()=>profile?.rol==="repartidor";
+const PERFIL_REPARTIDOR="visura_repartidor_v1";
+// Cuenta de repartidor: no está en usuarios_app. Se recuerda para poder abrir la app sin cobertura.
+async function perfilRepartidor(authUser){
+  let r;
+  try{r=await client.rpc("visura_repartidor_perfil");}catch(error){r={error};}
+  if(r.error)throw r.error;
+  if(r.data?.id!==authUser.id)return null;
+  const perfil={...r.data,rol:"repartidor",activo:true};
+  try{localStorage.setItem(PERFIL_REPARTIDOR,JSON.stringify(perfil));}catch{}
+  return perfil;
+}
+function repartidorGuardado(authUser){
+  try{const p=JSON.parse(localStorage.getItem(PERFIL_REPARTIDOR)||"null");return p?.id===authUser.id?p:null;}catch{return null;}
+}
+// conservar: sin conexión con el servidor la sesión sigue; no se borran los pedidos guardados en el aparato.
+function loggedOut(message="",{conservar=false}={}){
   desmontarControlHorario();
   checklistUi?.clear?.();checklistUi=null;
-  pedidos?.cerrar();borrarCopias(localStorage);
+  pedidos?.cerrar();pedidos=null;$("pedidosRoot").replaceChildren();
+  if(!conservar){borrarCopias(localStorage);try{localStorage.removeItem(PERFIL_REPARTIDOR);}catch{}}
   const cargasFrame=$("prueba3Frame");if(cargasFrame){cargasFrame.src="about:blank";delete cargasFrame.dataset.scope;}
   const r5Frame=$("preparacionR5Frame");if(r5Frame){r5Frame.src="about:blank";delete r5Frame.dataset.scope;delete r5Frame.dataset.accountId;delete r5Frame.dataset.warehouse;}
   const r5Status=$("preparacionR5Status");if(r5Status)r5Status.textContent="Motor R5 LAB pendiente de apertura.";
@@ -122,10 +141,13 @@ function loggedOut(message=""){
   status("authMessage",message,message?"error":"");
 }
 async function authorize(authUser){
-  const {data,error}=await client.rpc("kontrola_mi_perfil");
-  if(error)throw error;
-  const ownProfile=Array.isArray(data)?data[0]:data;
-  if(!ownProfile?.activo||ownProfile.id!==authUser.id||!["operario","responsable","administrador"].includes(ownProfile.rol))throw Error("Cuenta no habilitada. Solicita acceso a administración.");
+  const {data,error}=await client.rpc("kontrola_mi_perfil").then(r=>r,error=>({error}));
+  let ownProfile=Array.isArray(data)?data[0]:data;
+  if(error){
+    ownProfile=falloDeRed(error)?repartidorGuardado(authUser):null;
+    if(!ownProfile)throw error;
+  }else if(!ownProfile)ownProfile=await perfilRepartidor(authUser);
+  if(!ownProfile?.activo||ownProfile.id!==authUser.id||!["operario","responsable","administrador","repartidor"].includes(ownProfile.rol))throw Error("Cuenta no habilitada. Solicita acceso a administración.");
   if(necesitaClaveNueva(authUser)){
     // Primer acceso: no se entra en la app hasta elegir contraseña propia.
     document.body.classList.remove("auth-checking");
@@ -150,6 +172,7 @@ async function authorize(authUser){
   visible($("openPedidos"),ownProfile.rol==="administrador");
   document.body.classList.remove("auth-checking");
   visible($("loginView"),false);visible($("shell"),true);switchView("homeView");
+  if(esRepartidor()){renderConnection();abrirPedidos();return;}
   await loadWarehouses();
   await refreshOperatorDashboard().catch(()=>{});
 }
@@ -284,12 +307,12 @@ async function initialize(){
     const {data,error}=await usuarioGuardado(client);
     if(error && !/session missing|auth session missing/i.test(error.message||""))throw error;
     if(data?.user) {
-      try{await authorize(data.user)}catch(e){loggedOut(falloDeRed(e)?"Sin conexión con el servidor. Tu sesión sigue guardada: comprueba la cobertura y vuelve a abrir VISURA.":errorText(e));}
+      try{await authorize(data.user)}catch(e){loggedOut(falloDeRed(e)?"Sin conexión con el servidor. Tu sesión sigue guardada: comprueba la cobertura y vuelve a abrir VISURA.":errorText(e),{conservar:falloDeRed(e)});}
     } else loggedOut();
     client.auth.onAuthStateChange((event,session)=>{
       if(event==="SIGNED_OUT"||!session)loggedOut();
     });
-  }catch(e){loggedOut("No se ha podido conectar con Supabase: "+errorText(e));}
+  }catch(e){loggedOut("No se ha podido conectar con Supabase: "+errorText(e),{conservar:falloDeRed(e)});}
 }
 $("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -1014,12 +1037,16 @@ $("openMatriculas").addEventListener("click",()=>{
 $("backFromMatriculas").addEventListener("click",()=>switchView("homeView"));
 // Pedidos de entrega por cliente (Jose, 31/12): primero lo prueba él; los repartidores, más adelante.
 $("openPedidos").addEventListener("click",()=>{
-  if(profile?.rol!=="administrador"||!client||!switchView("pedidosView"))return;
-  pedidos??=montarPedidos({raiz:$("pedidosRoot"),textoError:errorText,
-    contexto:()=>({client,almacen:"COR_01_COR",storage:localStorage,usuario:user.id,nombres:crearNombres({client,storage:localStorage})}),
-    subir:(archivos,progreso)=>subirFacturas({client,almacen:"COR_01_COR",archivos,leerPaginas:leerPaginasPdf,confirmar:texto=>window.confirm(texto),progreso})});
-  void pedidos.abrir();
+  if(profile?.rol==="administrador"&&client&&switchView("pedidosView"))abrirPedidos();
 });
+function abrirPedidos(){
+  const almacen=esRepartidor()?profile.almacen:"COR_01_COR";
+  pedidos??=montarPedidos({raiz:$("pedidosRoot"),textoError:errorText,precargar:esRepartidor(),
+    alCambiar:enRaiz=>{pedidosEnRaiz=enRaiz;if(esRepartidor()&&!$("pedidosView").hidden)$("globalBack").hidden=enRaiz;},
+    contexto:()=>({client,almacen,storage:localStorage,usuario:user.id,nombres:crearNombres({client,storage:localStorage,almacen})}),
+    subir:esRepartidor()?null:(archivos,progreso)=>subirFacturas({client,almacen:"COR_01_COR",archivos,leerPaginas:leerPaginasPdf,confirmar:texto=>window.confirm(texto),progreso})});
+  void pedidos.abrir();
+}
 $("backFromPedidos").addEventListener("click",()=>{if(!pedidos?.atras())switchView("homeView");});
 $("backFromControlFlujos").addEventListener("click",()=>switchView("homeView"));
 $("backFromControlRecepcion").addEventListener("click",()=>switchView("controlCargasFlujosView"));
@@ -1680,11 +1707,12 @@ $("logout").addEventListener("click",async()=>{
   }
 });
 function renderConnection(){
-  const target=$("connectionStatus");target.textContent=navigator.onLine?"En línea":"Sin conexión · no se guardará";
+  const target=$("connectionStatus");target.textContent=navigator.onLine?"En línea":esRepartidor()?"Sin conexión":"Sin conexión · no se guardará";
   target.className="connection-status"+(navigator.onLine?"":" offline");
 }
 window.addEventListener("online",()=>{
-  renderConnection();global("Conexión recuperada. Actualiza la pantalla para recuperar el trabajo guardado.","success");
+  renderConnection();if(esRepartidor())return;
+  global("Conexión recuperada. Actualiza la pantalla para recuperar el trabajo guardado.","success");
   if(user)refreshOperatorDashboard().catch(()=>{});
 });
 document.addEventListener("visibilitychange",()=>{
@@ -1693,7 +1721,7 @@ document.addEventListener("visibilitychange",()=>{
     if(currentPreparation?.active)renderPreparationClock();
   }
 });
-window.addEventListener("offline",()=>{renderConnection();global("Sin conexión. KONTROLA no confirmará operaciones hasta recuperar la red.","error");});
+window.addEventListener("offline",()=>{renderConnection();if(!esRepartidor())global("Sin conexión. KONTROLA no confirmará operaciones hasta recuperar la red.","error");});
 renderConnection();
 if(!RECEPCION_LAB&&"serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{});
 initialize();
