@@ -6,7 +6,7 @@
 import {apodoRepartidor} from "./apodos-repartidores.mjs";
 import {matriculaValida,observacionPrincipal} from "./muelle-matriculas.mjs";
 import {diaDeTrabajo} from "./control-cargas-preparacion.mjs";
-import {pedirIncidencia,nombreTipo} from "./errores-preparacion.mjs";
+import {pedirIncidencia,nombreTipo,textoError as textoIncidencia} from "./errores-preparacion.mjs";
 
 export const COLA="visura_pedidos_cola_v1:",COPIA="visura_pedidos_copia_v1:";
 const sinRed=e=>/failed to fetch|fetch failed|network|timeout|load failed|aborted/i.test(String(e?.message||e));
@@ -61,6 +61,9 @@ export function coincide(cliente,texto){
  const donde=plano(cliente.nombre+" "+(cliente.direccion||""));
  return plano(texto).split(" ").every(p=>donde.includes(p));
 }
+
+// Clientes con alguna incidencia, cada uno solo con los artículos que la tienen.
+export const conIncidencias=pedidos=>pedidos.filter(c=>c.incidencias).map(c=>({...c,malos:c.articulos.filter(a=>a.estado==="incidencia")}));
 
 export function crearPedidos({client,storage,usuario}){
  const KEY=COLA+usuario,CACHE=COPIA+usuario;
@@ -148,7 +151,7 @@ const enlaceTel=t=>{const a=el("a","pc-tel","📞 "+t);a.href="tel:"+t.replace(/
 export function montarPedidos({raiz,contexto,subir=null,precargar=false,alCambiar=()=>{},textoError=e=>e?.message||String(e),cada=20000}){
  let almacen="",pedidos=null,nombres=null,dia="",cargas=null,carga=null,datos=null,cliente=null,modo="lista",cursor=0,serial=0,subiendo=false,pintado="";
  // Buscador: datos de cada carga del día, que solo se piden al buscar y se repiten si la carga ha cambiado.
- let indice=new Map(),indexando=false,texto="",desdeBusqueda=false;
+ let indice=new Map(),indexando=false,texto="",desdeBusqueda=false,resumen=false;
  // Orden de reparto que se está cambiando: {codigos,tocar,inicial}. tocar = lista de los ya pulsados, o null.
  let ordenando=null;
  const estado=el("p","status");estado.setAttribute("role","status");estado.setAttribute("aria-live","polite");
@@ -170,9 +173,11 @@ export function montarPedidos({raiz,contexto,subir=null,precargar=false,alCambia
  const buscando=()=>plano(texto).length>1;
  const firma=c=>JSON.stringify([c.clientes,c.articulos,c.hechos,c.incidencias]);
  const conPdf=()=>(cargas||[]).filter(c=>c.pdf);
+ // Para el resumen bastan las cargas con incidencias (o que las tenían, o con marcas aún sin enviar).
+ const conAvisos=()=>conPdf().filter(c=>c.incidencias||indice.has(c.codigo)||pedidos.colaDe(c.codigo).length);
  async function indexar(){
-  if(indexando||!pedidos||carga||!buscando())return;
-  const p=pedidos,mio=indice,faltan=conPdf().filter(c=>mio.get(c.codigo)?.firma!==firma(c));
+  if(indexando||!pedidos||carga||!(buscando()||resumen))return;
+  const p=pedidos,mio=indice,faltan=(resumen?conAvisos():conPdf()).filter(c=>mio.get(c.codigo)?.firma!==firma(c));
   if(!faltan.length)return;
   indexando=true;pintar();
   await Promise.all(faltan.map(async c=>{
@@ -209,8 +214,33 @@ export function montarPedidos({raiz,contexto,subir=null,precargar=false,alCambia
   cuerpo.replaceChildren(caja);
  }
 
+ // ── Resumen de incidencias del día, por repartidor y cliente ──
+ function verResumen(){
+  const cab=el("div","pc-cabecera");cab.append(el("h2","","Incidencias del "+dia.split("-").reverse().join("/")));
+  const caja=el("div","mm-lista"),miran=conAvisos(),sinLeer=miran.filter(c=>!indice.has(c.codigo));let total=0,clientes=0,grupo="";
+  for(const c of [...miran].sort((a,b)=>reparto(a).localeCompare(reparto(b),"es")||a.codigo.localeCompare(b.codigo))){
+   const d=indice.get(c.codigo)?.datos;if(!d)continue;
+   const orden=ordenReparto(d,pedidos.colaDe(c.codigo)).codigos;
+   const malos=conIncidencias(armarPedidos(d,pedidos.colaDe(c.codigo))).sort((a,b)=>orden.indexOf(a.codigo)-orden.indexOf(b.codigo));
+   for(const x of malos){
+    if(grupo!==reparto(c)){grupo=reparto(c);caja.append(el("h2","",grupo));}
+    const b=boton("pc-tarjeta pc-aviso",undefined,()=>{desdeBusqueda=true;abrirCarga(c.codigo,x.codigo,d);});
+    b.append(el("b","pc-nombre",x.nombre),el("small","",c.codigo+(x.direccion?" · "+x.direccion:"")));
+    for(const a of x.malos)b.append(el("span","pc-malo",nombreDe(a)+": "+textoIncidencia({tipo:a.tipo,cantidad_pedida:a.qty,cantidad_encontrada:a.cantidad})+(a.nota?" · "+a.nota:"")));
+    caja.append(b);total+=x.malos.length;clientes++;
+   }
+  }
+  if(indexando&&sinLeer.length)cab.append(el("p","muted","Cargando…"));
+  else{
+   cab.append(el("p","muted",total?total+(total===1?" artículo":" artículos")+" en "+clientes+(clientes===1?" cliente":" clientes")+". Solo sale lo que ya se ha marcado con ⚠.":"No hay ninguna incidencia marcada."));
+   if(sinLeer.length)cab.append(el("p","status error","No se ha podido leer: "+sinLeer.map(c=>c.codigo).join(", ")));
+  }
+  cuerpo.replaceChildren(cab,caja);
+ }
+
  // ── Pantalla 1: cargas del día ──
  function verCargas(){
+  if(cargas&&resumen){verResumen();return;}
   if(cargas&&buscando()){verResultados();return;}
   const barra=el("div","mm-barra"),fecha=el("input");fecha.type="date";fecha.value=dia;fecha.setAttribute("aria-label","Fecha de carga");
   fecha.addEventListener("change",()=>{if(!fecha.value){fecha.value=dia;return;}dia=fecha.value;cargas=null;indice=new Map();void refrescar();});
@@ -219,6 +249,10 @@ export function montarPedidos({raiz,contexto,subir=null,precargar=false,alCambia
   archivo.addEventListener("change",()=>{void subirPdf([...archivo.files]);});
   etiqueta.append(archivo);barra.append(fecha);if(subir)barra.append(etiqueta);
   const caja=el("div","mm-lista"),con=(cargas||[]).filter(c=>c.pdf),sin=(cargas||[]).filter(c=>!c.pdf);
+  if(con.length){
+   const n=con.reduce((t,c)=>t+c.incidencias,0);
+   barra.append(boton("pc-resumen"+(n?" pc-aviso":""),"⚠ Incidencias del día ("+n+")",()=>{resumen=true;ponerTexto("");pintar(true);arriba();void indexar();}));
+  }
   if(cargas&&!con.length)caja.append(el("p","muted",subir?"No hay pedidos con esta fecha. Sube los PDF de facturas («LPxx-xxxxx DOC») de las cargas.":"No tienes pedidos con esta fecha."));
   for(const c of [...con].sort((a,b)=>reparto(a).localeCompare(reparto(b),"es")||a.codigo.localeCompare(b.codigo))){
    const b=boton("pc-tarjeta"+(c.articulos&&c.hechos===c.articulos?" pc-hecha":""),undefined,()=>abrirCarga(c.codigo));
@@ -387,12 +421,12 @@ export function montarPedidos({raiz,contexto,subir=null,precargar=false,alCambia
  }
 
  function pintar(forzar=false){
-  const clave=JSON.stringify([carga,cliente,modo,cursor,dia,cargas,carga&&datos&&[lista(),puestosDe(),datos.conOrden],texto,indexando,ordenando]);
+  const clave=JSON.stringify([carga,cliente,modo,cursor,dia,cargas,carga&&datos&&[lista(),puestosDe(),datos.conOrden],texto,indexando,ordenando,resumen]);
   if(!forzar&&clave===pintado)return;
   pintado=clave;
   if(carga&&datos)ordenando?verOrden():cliente?verProductos():verClientes();else if(!carga)verCargas();
-  alCambiar(!carga);
-  buscador.hidden=!!cliente||!!ordenando||(carga?!datos:!conPdf().length&&!texto);
+  alCambiar(!carga&&!resumen);
+  buscador.hidden=!!cliente||(resumen&&!carga)||!!ordenando||(carga?!datos:!conPdf().length&&!texto);
   buscador.placeholder=carga?"Buscar cliente en esta carga":"Buscar cliente en todas las cargas";
   buscador.setAttribute("aria-label",buscador.placeholder);
  }
@@ -437,6 +471,7 @@ export function montarPedidos({raiz,contexto,subir=null,precargar=false,alCambia
   if(cliente&&desdeBusqueda){desdeBusqueda=false;cliente=carga=datos=null;avisar();pintar(true);arriba();void refrescar();return true;}
   if(cliente){cliente=null;avisar();pintar(true);arriba();return true;}
   if(carga){carga=null;datos=null;ponerTexto("");pintar(true);arriba();void refrescar();return true;}
+  if(resumen){resumen=false;pintar(true);arriba();return true;}
   return false;
  }
  const refrescarSolo=()=>{if(pedidos&&!subiendo&&!ordenando&&visible()&&!document.querySelector("dialog[open]"))void refrescar({silencio:true});};
@@ -448,10 +483,10 @@ export function montarPedidos({raiz,contexto,subir=null,precargar=false,alCambia
   atras,
   abrir(){
    const x=contexto();almacen=x.almacen;nombres=x.nombres;pedidos=crearPedidos(x);
-   dia=diaDeTrabajo(new Date());cargas=carga=datos=cliente=null;indice=new Map();desdeBusqueda=false;ordenando=null;ponerTexto("");buscador.hidden=true;
+   dia=diaDeTrabajo(new Date());cargas=carga=datos=cliente=null;indice=new Map();desdeBusqueda=resumen=false;ordenando=null;ponerTexto("");buscador.hidden=true;
    nombres?.descargar().then(cambio=>{if(cambio)pintar(true);}).catch(()=>{});
    return refrescar();
   },
-  cerrar(){serial++;precargadas.clear();pedidos=nombres=null;cargas=carga=datos=cliente=null;indice=new Map();desdeBusqueda=false;ordenando=null;ponerTexto("");buscador.hidden=true;avisar();cuerpo.replaceChildren();}
+  cerrar(){serial++;precargadas.clear();pedidos=nombres=null;cargas=carga=datos=cliente=null;indice=new Map();desdeBusqueda=resumen=false;ordenando=null;ponerTexto("");buscador.hidden=true;avisar();cuerpo.replaceChildren();}
  };
 }

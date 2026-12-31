@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {armarPedidos,coincide,ordenReparto,crearPedidos,borrarCopias,COPIA} from "../src/pedidos-cliente.mjs";
+import {armarPedidos,coincide,ordenReparto,conIncidencias,crearPedidos,borrarCopias,COPIA} from "../src/pedidos-cliente.mjs";
 const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 const datos={codigo:"LP26-1",clientes:[{codigo:"CLI1",nombre:"BAR UNO"},{codigo:"CLI2",nombre:"BAR DOS"}],unidades:{P1:"CAJA"},
   lineas:[{c:0,s:"P1",d:"VINO",q:5,a:0},{c:0,s:"P2",d:"AGUA",q:2,a:1},{c:1,s:"P1",d:"VINO",q:0,a:3}],
@@ -91,4 +91,10 @@ test("el repartidor no puede abrir otra pantalla ni subir PDF",()=>{
   const app=read("src/app.mjs");
   assert.ok(app.includes('if(esRepartidor()&&id!=="settingsView")id="pedidosView";'));
   assert.ok(app.includes("subir:esRepartidor()?null:"));
+});
+test("el resumen solo lleva los artículos con incidencia vigente, también lo pendiente de enviar",()=>{
+  const op={codigo:"LP26-1",cliente:"CLI1",en:"2026-12-31T09:00:00Z",marcas:[{s:"P2",p:2,e:"incidencia",n:1,t:"falta",o:"rota"}]};
+  const [c,...resto]=conIncidencias(armarPedidos(datos,[op]));
+  assert.equal(resto.length,0);assert.deepEqual(c.malos.map(a=>[a.sku,a.qty,a.cantidad,a.tipo,a.nota]),[["P2",2,1,"falta","rota"]]);
+  assert.deepEqual(conIncidencias(armarPedidos(datos)),[]);
 });

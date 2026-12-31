@@ -1518,6 +1518,8 @@ body.auth-checking #loginView h1,body.auth-checking #loginView .muted,body.auth-
 .pc-quitar{min-height:44px;padding:0 10px;border:0;background:none;color:#163f5d;font-weight:800;text-decoration:underline}
 .pc-todo{width:100%;min-height:54px;border:0;border-radius:12px;background:#227348;color:#fff;font-size:18px;font-weight:900}
 .pc-fin{display:grid;gap:10px;text-align:center;font-size:20px;color:#227348}
+.pc-resumen{flex:1 1 100%;min-height:46px;border:2px solid #b8c8d9;border-radius:12px;background:#fff;color:#0B2647;font-weight:800}.pc-resumen.pc-aviso{background:#fff2ea;border-color:#d8835a;color:#8a3a17}
+.pc-malo{padding-top:4px;border-top:1px solid #ecc1aa;font-size:15px;color:#8a3a17;overflow-wrap:anywhere}
 .pc-ordenar{min-height:46px;border:2px solid #b8c8d9;border-radius:12px;background:#fff;color:#0B2647;font-weight:800}
 .pc-orden{display:flex;align-items:center;gap:8px;width:100%;min-height:60px;padding:6px 8px;border:1px solid #c4d3e0;border-radius:10px;background:#f7f9fb;color:#14253f;text-align:left}
 .pc-orden.pc-puesto{background:#edf8f1;border-color:#2c8a4b}
