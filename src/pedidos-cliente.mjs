@@ -1,0 +1,287 @@
+// «Pedidos por cliente» (Jose, 31/12/2026): el repartidor abre su carga, ve sus clientes con la dirección
+// y, al pulsar uno, sus productos con el mismo formato que la comprobación de cargas.
+// Sale del PDF de facturas («LPxx-xxxxx DOC») que se guarda con facturas-cliente.mjs. De momento, solo
+// administración. Lo marcado se guarda en el servidor (visura_pedidos_marcas); sin cobertura queda en el
+// aparato y se envía al recuperarla. Vale la marca más reciente.
+import {apodoRepartidor} from "./apodos-repartidores.mjs";
+import {matriculaValida,observacionPrincipal} from "./muelle-matriculas.mjs";
+import {diaDeTrabajo} from "./control-cargas-preparacion.mjs";
+import {pedirIncidencia,nombreTipo} from "./errores-preparacion.mjs";
+
+export const COLA="visura_pedidos_cola_v1:",COPIA="visura_pedidos_copia_v1:";
+const sinRed=e=>/failed to fetch|fetch failed|network|timeout|load failed|aborted/i.test(String(e?.message||e));
+// Rechazadas de verdad (el cliente o el artículo ya no están en el PDF): reintentar no sirve.
+const rechazada=e=>["22023","23503"].includes(String(e?.code||""));
+const num=n=>Number(n).toLocaleString("es-ES",{maximumFractionDigits:3});
+
+// Clientes con sus artículos y lo marcado. Una marca hecha con otra cantidad (PDF cambiado) no vale.
+export function armarPedidos(datos,cola=[]){
+ const marcas=new Map();
+ const poner=(c,m,en)=>{const k=c+"|"+m.s,v=marcas.get(k);if(!v||Date.parse(en)>=Date.parse(v.en))marcas.set(k,{...m,en});};
+ for(const m of datos?.marcas||[])poner(m.c,m,m.en);
+ for(const op of cola)if(op.codigo===datos?.codigo)for(const m of op.marcas)poner(op.cliente,m,op.en);
+ return (datos?.clientes||[]).map((c,i)=>{
+  const articulos=[],abonos=[];
+  for(const l of datos.lineas||[]){
+   if(l.c!==i)continue;
+   const base={sku:l.s,description:l.d,unit:datos.unidades?.[l.s]||""};
+   if(l.a>0)abonos.push({...base,qty:l.a});
+   if(!(l.q>0))continue;
+   const m=marcas.get(c.codigo+"|"+l.s),vale=m&&m.e!=="pendiente"&&Number(m.p)===Number(l.q);
+   articulos.push({...base,qty:l.q,estado:vale?m.e:"pendiente",cantidad:vale&&m.e==="incidencia"?Number(m.n):null,tipo:vale?m.t||"":"",nota:vale?m.o||"":""});
+  }
+  const hechos=articulos.filter(a=>a.estado!=="pendiente").length;
+  return {...c,articulos,abonos,hechos,incidencias:articulos.filter(a=>a.estado==="incidencia").length,completo:articulos.length>0&&hechos===articulos.length};
+ });
+}
+
+export function crearPedidos({client,storage,usuario}){
+ const KEY=COLA+usuario,CACHE=COPIA+usuario;
+ let cola=[],enviando=null,guardada=true;
+ try{const v=JSON.parse(storage.getItem(KEY)||"[]");if(Array.isArray(v))cola=v;}catch{}
+ const recordar=()=>{try{cola.length?storage.setItem(KEY,JSON.stringify(cola)):storage.removeItem(KEY);guardada=true;}catch{guardada=false;}};
+ const copias=()=>{try{const v=JSON.parse(storage.getItem(CACHE)||"[]");return Array.isArray(v)?v:[];}catch{return [];}};
+ // Envía por orden. Devuelve {error,perdidas}: sin red o con la sesión caducada se queda en la cola.
+ function enviar(){
+  return enviando??=(async()=>{
+   let error=null,perdidas=0;
+   while(cola.length){
+    const op=cola[0];let e;
+    try{({error:e}=await client.rpc("visura_pedidos_marcar",{p_codigo:op.codigo,p_cliente:op.cliente,p_marcas:op.marcas,p_en:op.en}));}catch(x){e=x;}
+    if(e&&!rechazada(e)){error=e;break;}
+    if(e)perdidas++;
+    cola=cola.filter(x=>x!==op);recordar();
+   }
+   return {error,perdidas};
+  })().finally(()=>{enviando=null;});
+ }
+ return {
+  enviar,
+  pendientes:()=>cola.length,
+  // false: el aparato no tiene sitio y lo no enviado se perdería al cerrar la app.
+  guardada:()=>guardada,
+  colaDe:codigo=>cola.filter(o=>o.codigo===codigo),
+  marcar(codigo,cliente,marcas,en=new Date().toISOString()){
+   cola=[...cola,{codigo,cliente,marcas,en}];recordar();
+   // También en la copia: una vez enviada sale de la cola y, sin cobertura, no debe volver a pendiente.
+   const guardadas=copias(),c=guardadas.find(x=>x.codigo===codigo);
+   if(c){c.marcas=[...c.marcas||[],...marcas.map(m=>({c:cliente,...m,en}))];try{storage.setItem(CACHE,JSON.stringify(guardadas));}catch{}}
+  },
+  async dia(almacen,fecha){
+   const {data,error}=await client.rpc("visura_pedidos_dia",{p_almacen:almacen,p_fecha:fecha});
+   if(error)throw error;
+   return data||[];
+  },
+  // La última copia de las tres últimas cargas abiertas queda en el aparato para verlas sin cobertura.
+  async carga(codigo){
+   let r;
+   try{r=await client.rpc("visura_pedidos_carga",{p_codigo:codigo});}catch(error){r={error};}
+   if(r.error){
+    const copia=sinRed(r.error)&&copias().find(c=>c.codigo===codigo);
+    if(copia)return {datos:copia,sinRed:true};
+    throw r.error;
+   }
+   try{storage.setItem(CACHE,JSON.stringify([r.data,...copias().filter(c=>c.codigo!==codigo)].slice(0,3)));}catch{}
+   return {datos:r.data,sinRed:false};
+  }
+ };
+}
+// Al cerrar sesión no quedan clientes en el aparato (lo pendiente de enviar solo lleva códigos).
+export function borrarCopias(storage){
+ try{for(const k of Object.keys(storage))if(k.startsWith(COPIA))storage.removeItem(k);}catch{}
+}
+
+const el=(tag,clase,texto)=>{const e=document.createElement(tag);if(clase)e.className=clase;if(texto!==undefined)e.textContent=texto;return e;};
+const boton=(clase,texto,alPulsar)=>{const b=el("button",clase,texto);b.type="button";b.addEventListener("click",alPulsar);return b;};
+const enlaceTel=t=>{const a=el("a","pc-tel","📞 "+t);a.href="tel:"+t.replace(/[^+\d]/g,"");return a;};
+
+export function montarPedidos({raiz,contexto,subir,textoError=e=>e?.message||String(e),cada=20000}){
+ let almacen="",pedidos=null,nombres=null,dia="",cargas=null,carga=null,datos=null,cliente=null,modo="lista",cursor=0,serial=0,subiendo=false,pintado="";
+ const estado=el("p","status");estado.setAttribute("role","status");estado.setAttribute("aria-live","polite");
+ const cuerpo=el("div","pc-cuerpo");raiz.replaceChildren(estado,cuerpo);
+ const avisar=(texto="",error=false)=>{estado.textContent=texto;estado.className="status"+(error?" error":"");};
+ const visible=()=>!raiz.closest("[hidden]")&&document.visibilityState==="visible";
+ const nombreDe=a=>nombres?.de(a)||a.description||a.sku;
+ const cantidadDe=a=>num(a.qty)+(a.unit?" "+a.unit:"");
+ const lista=()=>armarPedidos(datos,pedidos.colaDe(carga));
+ const reparto=c=>{const r=apodoRepartidor(c.repartidor),m=matriculaValida(c.matricula);return (r||"SIN REPARTIDOR")+(m?": "+m:"");};
+ const arriba=()=>window.scrollTo({top:0,behavior:"instant"});
+
+ // ── Pantalla 1: cargas del día ──
+ function verCargas(){
+  const barra=el("div","mm-barra"),fecha=el("input");fecha.type="date";fecha.value=dia;fecha.setAttribute("aria-label","Fecha de carga");
+  fecha.addEventListener("change",()=>{if(!fecha.value){fecha.value=dia;return;}dia=fecha.value;cargas=null;void refrescar();});
+  const etiqueta=el("label","pc-subir",subiendo?"Subiendo…":"Subir PDF de facturas"),archivo=el("input");
+  archivo.type="file";archivo.accept="application/pdf,.pdf";archivo.multiple=true;archivo.disabled=subiendo;
+  archivo.addEventListener("change",()=>{void subirPdf([...archivo.files]);});
+  etiqueta.append(archivo);barra.append(fecha,etiqueta);
+  const caja=el("div","mm-lista"),con=(cargas||[]).filter(c=>c.pdf),sin=(cargas||[]).filter(c=>!c.pdf);
+  if(cargas&&!con.length)caja.append(el("p","muted","No hay pedidos con esta fecha. Sube los PDF de facturas («LPxx-xxxxx DOC») de las cargas."));
+  for(const c of [...con].sort((a,b)=>reparto(a).localeCompare(reparto(b),"es")||a.codigo.localeCompare(b.codigo))){
+   const b=boton("pc-tarjeta"+(c.articulos&&c.hechos===c.articulos?" pc-hecha":""),undefined,()=>abrirCarga(c.codigo));
+   b.append(el("b","mm-matricula",reparto(c)));
+   const o=observacionPrincipal([c.observaciones].filter(Boolean));if(o)b.append(el("span","pc-obs",o));
+   b.append(el("small","",c.codigo+" · "+c.clientes+(c.clientes===1?" cliente":" clientes")+" · "+c.hechos+"/"+c.articulos+" artículos"+(c.incidencias?" · ⚠ "+c.incidencias:"")));
+   caja.append(b);
+  }
+  if(sin.length)caja.append(el("p","muted","Sin PDF de facturas: "+sin.map(c=>c.codigo).join(", ")));
+  cuerpo.replaceChildren(barra,caja);
+ }
+ async function subirPdf(archivos){
+  if(!archivos.length||subiendo)return;
+  subiendo=true;pintar(true);
+  try{const r=await subir(archivos,t=>avisar(t));await refrescar();avisar(r.texto,r.error);}
+  catch(error){avisar("No se han podido subir los PDF: "+textoError(error),true);}
+  finally{subiendo=false;pintar(true);}
+ }
+
+ // ── Pantalla 2: clientes de la carga ──
+ function verClientes(){
+  const info=(cargas||[]).find(c=>c.codigo===carga),todos=lista();
+  const cab=el("div","pc-cabecera");cab.append(el("h2","",info?reparto(info):carga),el("small","",carga+(info?.observaciones?" · "+info.observaciones:"")));
+  const caja=el("div","mm-lista");
+  const grupos=[["Faltan",todos.filter(c=>c.articulos.length&&!c.completo)],["Preparados",todos.filter(c=>c.completo)],["Solo abono",todos.filter(c=>!c.articulos.length)]];
+  for(const [titulo,parte] of grupos){
+   if(!parte.length&&titulo==="Solo abono")continue;
+   caja.append(el("h2","",titulo+" ("+parte.length+")"));
+   for(const c of parte){
+    const b=boton("pc-tarjeta"+(c.incidencias?" pc-aviso":c.completo?" pc-hecha":""),undefined,()=>{cliente=c.codigo;cursor=0;avisar();pintar(true);arriba();});
+    b.append(el("b","pc-nombre",c.nombre),el("span","pc-direccion",c.direccion||"Sin dirección en el PDF"));
+    const partes=[];if(c.articulos.length)partes.push(c.hechos+"/"+c.articulos.length+(c.articulos.length===1?" artículo":" artículos"));
+    if(c.incidencias)partes.push("⚠ "+c.incidencias+(c.incidencias===1?" incidencia":" incidencias"));if(c.abonos.length)partes.push("lleva abono");
+    b.append(el("small","",partes.join(" · ")));caja.append(b);
+   }
+  }
+  cuerpo.replaceChildren(cab,caja);
+ }
+
+ // ── Pantalla 3: productos del cliente ──
+ function verProductos(){
+  const c=lista().find(x=>x.codigo===cliente);
+  if(!c){cliente=null;verClientes();avisar("Ese cliente ya no está en el PDF de la carga.",true);return;}
+  const cab=el("div","pc-cabecera pc-fija");
+  cab.append(el("h2","",c.nombre),el("span","pc-direccion",c.direccion||"Sin dirección en el PDF"));
+  if(c.telefono)cab.append(enlaceTel(c.telefono));
+  if(c.articulos.length){
+   cab.append(el("strong","pc-progreso",c.hechos+"/"+c.articulos.length+" comprobados"+(c.incidencias?" · "+c.incidencias+(c.incidencias===1?" incidencia":" incidencias"):"")));
+   const vistas=el("div","pc-vistas");vistas.setAttribute("role","group");vistas.setAttribute("aria-label","Vista");
+   for(const [v,t] of [["lista","Lista"],["uno","Uno a uno"]]){const b=boton("",t,()=>{modo=v;cursor=0;pintar(true);});b.setAttribute("aria-pressed",String(modo===v));vistas.append(b);}
+   cab.append(vistas);
+  }
+  const caja=el("div",modo==="uno"?"pc-uno":"pc-filas");
+  if(modo==="uno"&&c.articulos.length)unoAUno(caja,c);else for(const a of c.articulos)caja.append(fila(c,a));
+  cuerpo.replaceChildren(cab,caja);
+  const faltan=c.articulos.filter(a=>a.estado==="pendiente");
+  if(faltan.length&&modo==="lista")cuerpo.append(boton("pc-todo","✓ Pedido completo",()=>{
+   if(confirm("¿Marcar como correctos los "+faltan.length+" artículos que faltan de "+c.nombre+"?"))marcar(c,faltan.map(a=>({s:a.sku,p:a.qty,e:"ok"})));}));
+  if(c.completo){
+   const fin=el("div","pc-fin");fin.append(el("strong","",c.incidencias?"Pedido comprobado, con incidencias":"✓ Pedido completo"),boton("pc-todo","Volver a los clientes",()=>{atras();}));cuerpo.append(fin);
+  }
+  if(c.abonos.length){
+   const ab=el("div","pc-abonos");ab.append(el("h3","","Abono en factura (no se entrega)"));
+   for(const a of c.abonos)ab.append(el("p","",cantidadDe(a)+" · "+nombreDe(a)));cuerpo.append(ab);
+  }
+  ajustar();
+ }
+ function fila(c,a){
+  const f=el("div","pc-fila pc-"+a.estado),linea=el("div","pc-linea");
+  const inc=boton("pc-inc","⚠",()=>{void incidencia(c,a);});inc.setAttribute("aria-label","Incidencia de "+nombreDe(a));
+  const ok=boton("pc-cant",(a.estado==="ok"?"✓ ":"")+cantidadDe(a),()=>marcar(c,[{s:a.sku,p:a.qty,e:a.estado==="ok"?"pendiente":"ok"}]));
+  ok.setAttribute("aria-pressed",String(a.estado==="ok"));ok.setAttribute("aria-label",(a.estado==="ok"?"Deshacer correcto: ":"Marcar correcto: ")+nombreDe(a)+" · "+cantidadDe(a));
+  linea.append(inc,el("span","pc-desc",nombreDe(a)),ok);f.append(linea);
+  if(a.estado==="incidencia")f.append(notaDe(c,a));
+  return f;
+ }
+ function notaDe(c,a){
+  const p=el("p","pc-nota","Hay "+num(a.cantidad)+" · "+(nombreTipo(a.tipo)||"Incidencia")+(a.nota?" · "+a.nota:"")+" ");
+  p.append(boton("pc-quitar","Quitar",()=>marcar(c,[{s:a.sku,p:a.qty,e:"pendiente"}])));return p;
+ }
+ function unoAUno(caja,c){
+  // Primero lo que falta; si no falta nada, se repasa todo.
+  const orden=c.completo?c.articulos:c.articulos.filter(a=>a.estado==="pendiente");
+  cursor=(cursor%orden.length+orden.length)%orden.length;
+  const a=orden[cursor],t=el("section","pc-tarjeta-uno pc-"+a.estado);
+  t.append(el("small","",(c.completo?"Artículo ":"Falta ")+(cursor+1)+" de "+orden.length),el("strong","pc-uno-cant",cantidadDe(a)),el("b","pc-uno-desc",nombreDe(a)),el("small","",a.sku));
+  if(a.estado==="incidencia")t.append(notaDe(c,a));
+  const nav=el("div","pc-nav");nav.append(boton("","← Anterior",()=>{cursor--;pintar(true);}),boton("","Saltar →",()=>{cursor++;pintar(true);}));
+  const acc=el("div","pc-acciones");
+  acc.append(boton("pc-uno-ok",a.estado==="ok"?"Deshacer ✓":"✓ Correcto",e=>{
+   // Un doble toque no debe dar por bueno el artículo siguiente sin verlo.
+   if(e.timeStamp-ultimo<400)return;ultimo=e.timeStamp;marcar(c,[{s:a.sku,p:a.qty,e:a.estado==="ok"?"pendiente":"ok"}]);}),boton("pc-uno-inc","⚠ Incidencia",()=>{void incidencia(c,a);}));
+  caja.append(t,nav,acc);
+ }
+ let ultimo=-1000;
+ // Letra más pequeña si el nombre no cabe en una línea y, si aun así no cabe, dos líneas.
+ function ajustar(){
+  for(const d of cuerpo.querySelectorAll(".pc-desc")){
+   d.style.fontSize="";d.classList.remove("pc-larga");
+   let s=parseFloat(getComputedStyle(d).fontSize);
+   while(d.scrollWidth>d.clientWidth&&s>12)d.style.fontSize=(s-=.5)+"px";
+   if(d.scrollWidth>d.clientWidth)d.classList.add("pc-larga");
+  }
+ }
+ async function incidencia(c,a){
+  const r=await pedirIncidencia({...a,description:nombreDe(a)},a.estado==="incidencia"?a:null,{sinMotivo:true});
+  if(r&&pedidos)marcar(c,[{s:a.sku,p:a.qty,e:"incidencia",n:r.cantidad,t:r.tipo,o:r.nota}]);
+ }
+ function marcar(c,marcas){
+  const p=pedidos,en=new Date().toISOString();p.marcar(carga,c.codigo,marcas,en);serial++;
+  datos.marcas=[...datos.marcas||[],...marcas.map(m=>({c:c.codigo,...m,en}))];pintar(true);void enviar(p);
+ }
+ async function enviar(p=pedidos){
+  const {error,perdidas}=await p.enviar();
+  if(p!==pedidos)return;
+  if(error)avisar(p.guardada()?"Sin enviar: "+(sinRed(error)?"no hay conexión":textoError(error))+". Queda guardado en este aparato y se enviará solo.":
+   "Sin enviar y sin sitio en este aparato: no cierres la app hasta tener conexión.",true);
+  else if(perdidas){await refrescar({silencio:true});avisar("Hay marcas que ya no corresponden al PDF actual. Revisa el pedido.",true);}
+  else if(estado.textContent.startsWith("Sin enviar"))avisar();
+ }
+
+ function pintar(forzar=false){
+  const clave=JSON.stringify([carga,cliente,modo,cursor,dia,cargas,carga&&datos&&lista()]);
+  if(!forzar&&clave===pintado)return;
+  pintado=clave;
+  if(carga&&datos)cliente?verProductos():verClientes();else if(!carga)verCargas();
+ }
+ function abrirCarga(codigo){carga=codigo;cliente=null;datos=null;cuerpo.replaceChildren();arriba();void refrescar();}
+ async function refrescar({silencio=false}={}){
+  const mio=++serial,p=pedidos;
+  if(!p)return;
+  if(!silencio)avisar("Cargando…");
+  if(p.pendientes())await enviar(p);
+  if(mio!==serial||p!==pedidos)return;
+  try{
+   if(carga){
+    const r=await p.carga(carga);if(mio!==serial||p!==pedidos)return;
+    if(!r.datos?.codigo)throw Error("esta carga ya no tiene PDF de facturas");
+    datos=r.datos;pintar(!silencio);
+    if(r.sinRed)avisar("Sin conexión: se ve lo último que se cargó en este aparato.",true);
+    else if(!silencio||estado.classList.contains("error")&&!p.pendientes())avisar();
+   }else{
+    const r=await p.dia(almacen,dia);if(mio!==serial||p!==pedidos)return;
+    cargas=r;pintar(!silencio);if(!silencio)avisar();
+   }
+  }catch(error){if(mio===serial&&p===pedidos){if(!carga)pintar(true);avisar("No se ha podido actualizar: "+(sinRed(error)?"no hay conexión":textoError(error))+".",true);}}
+ }
+ // Un paso atrás dentro de la pantalla. false = ya estaba en la lista de cargas.
+ function atras(){
+  if(cliente){cliente=null;avisar();pintar(true);arriba();return true;}
+  if(carga){carga=null;datos=null;pintar(true);arriba();void refrescar();return true;}
+  return false;
+ }
+ const refrescarSolo=()=>{if(pedidos&&!subiendo&&visible()&&!document.querySelector("dialog[open]"))void refrescar({silencio:true});};
+ setInterval(refrescarSolo,cada);
+ document.addEventListener("visibilitychange",refrescarSolo);
+ window.addEventListener("online",refrescarSolo);
+ window.addEventListener("resize",()=>{if(cliente&&visible())ajustar();});
+ return {
+  atras,
+  abrir(){
+   const x=contexto();almacen=x.almacen;nombres=x.nombres;pedidos=crearPedidos(x);
+   dia=diaDeTrabajo(new Date());cargas=carga=datos=cliente=null;
+   nombres?.descargar().then(cambio=>{if(cambio)pintar(true);}).catch(()=>{});
+   return refrescar();
+  },
+  cerrar(){serial++;pedidos=nombres=null;cargas=carga=datos=cliente=null;avisar();cuerpo.replaceChildren();}
+ };
+}

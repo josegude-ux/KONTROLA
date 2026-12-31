@@ -7,6 +7,8 @@ import {fechaOperativa,fechaCargaAcreditada,fechaRecepcionAcreditada,verificable
 import {articulosDeCargas,buscarArticulosDeCargas,lugarDeFila,cantidadEnCarga,ubicacionesEnCargas,validarVistaPreviaMovimiento} from "./prepara-consulta.mjs";
 import {diaDeTrabajo} from "./control-cargas-preparacion.mjs";
 import {montarMatriculas} from "./muelle-matriculas.mjs";
+import {montarPedidos,borrarCopias} from "./pedidos-cliente.mjs";
+import {crearNombres} from "./nombres-articulo.mjs";
 import {filtrarArchivoLogico} from "./archive-view.mjs";
 import {claveParaEntrar,necesitaClaveNueva,validarClaveNueva} from "./primer-acceso.mjs";
 import {SUPABASE_URL,SUPABASE_KEY,PDF_BUCKET,APP_VERSION} from "./config.mjs";
@@ -79,9 +81,11 @@ window.addEventListener("popstate",()=>{
   // La vuelta desde Hojas de carga puede tardar un instante (lo confirma el panel).
   setTimeout(()=>{const ahora=document.querySelector("#shell .view:not([hidden])")?.id;if(ahora&&ahora!=="homeView")armarAtrasNavegador(ahora);},450);
 });
+let pedidos=null;
 function loggedOut(message=""){
   desmontarControlHorario();
   checklistUi?.clear?.();checklistUi=null;
+  pedidos?.cerrar();borrarCopias(localStorage);
   const cargasFrame=$("prueba3Frame");if(cargasFrame){cargasFrame.src="about:blank";delete cargasFrame.dataset.scope;}
   const r5Frame=$("preparacionR5Frame");if(r5Frame){r5Frame.src="about:blank";delete r5Frame.dataset.scope;delete r5Frame.dataset.accountId;delete r5Frame.dataset.warehouse;}
   const r5Status=$("preparacionR5Status");if(r5Status)r5Status.textContent="Motor R5 LAB pendiente de apertura.";
@@ -143,6 +147,7 @@ async function authorize(authUser){
   visible($("importLoadsShortcut"),ownProfile.rol==="administrador");
   visible($("preparacionControlHorario"),ownProfile.rol==="administrador");
   visible($("openMatriculas"),ownProfile.rol==="administrador");
+  visible($("openPedidos"),ownProfile.rol==="administrador");
   document.body.classList.remove("auth-checking");
   visible($("loginView"),false);visible($("shell"),true);switchView("homeView");
   await loadWarehouses();
@@ -1007,6 +1012,15 @@ $("openMatriculas").addEventListener("click",()=>{
   void matriculas.abrir();
 });
 $("backFromMatriculas").addEventListener("click",()=>switchView("homeView"));
+// Pedidos de entrega por cliente (Jose, 31/12): primero lo prueba él; los repartidores, más adelante.
+$("openPedidos").addEventListener("click",()=>{
+  if(profile?.rol!=="administrador"||!client||!switchView("pedidosView"))return;
+  pedidos??=montarPedidos({raiz:$("pedidosRoot"),textoError:errorText,
+    contexto:()=>({client,almacen:"COR_01_COR",storage:localStorage,usuario:user.id,nombres:crearNombres({client,storage:localStorage})}),
+    subir:(archivos,progreso)=>subirFacturas({client,almacen:"COR_01_COR",archivos,leerPaginas:leerPaginasPdf,confirmar:texto=>window.confirm(texto),progreso})});
+  void pedidos.abrir();
+});
+$("backFromPedidos").addEventListener("click",()=>{if(!pedidos?.atras())switchView("homeView");});
 $("backFromControlFlujos").addEventListener("click",()=>switchView("homeView"));
 $("backFromControlRecepcion").addEventListener("click",()=>switchView("controlCargasFlujosView"));
 $("resetReviewDay").addEventListener("click",()=>{
@@ -1064,6 +1078,7 @@ $("globalBack").addEventListener("click",()=>{
     controlRecepcionView:"backFromControlRecepcion",
     recepcionCierreLabView:"labVolverRecepcion",
     matriculasView:"backFromMatriculas",
+    pedidosView:"backFromPedidos",
     loadsView:"backFromLoads",
     detailView:"backToLoads",
     reviewLoadsView:"backFromReviewLoads",

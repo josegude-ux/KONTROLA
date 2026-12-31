@@ -1133,3 +1133,9 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 
 ### 2026-12-30 — 0.3.155: nombres de artículo escritos por el administrador
 - Desde la ficha del artículo en Control de Cargas, el administrador escribe el nombre que se ve al revisar (src/nombres-articulo.mjs, tabla visura_articulo_nombres). Se ve en todos los aparatos; sin nombre propio sale el del ERP. No admite el mismo nombre en dos artículos. Datos guardados y correos mantienen la descripción original; el buscador admite ambas.
+
+### 2026-12-31 — 0.3.156: pedidos de entrega por cliente (solo administración)
+- Botón «Pedidos por cliente»: cargas del día → clientes con dirección y teléfono → productos con el formato de la comprobación (lista o uno a uno). Pedido por Jose para los repartidores; primero lo prueba él. Módulo `src/pedidos-cliente.mjs`.
+- Sale del PDF de facturas («DOC»), sacado la víspera. El lector admite ahora páginas con solo totales y albaranes por cuenta de otro proveedor (código sin PRD, cantidades en unidades sueltas que se pasan a cajas).
+- Migración `20261231100000_visura_pedidos_cliente.sql`: dirección en las facturas y tabla `visura_pedidos_marcas`. La marca guarda la cantidad pedida: si el PDF cambia, el artículo vuelve a pendiente. Sin cobertura, cola en el aparato.
+- Para abrirlo a repartidores hace falta un acceso que solo vea su carga: el rol «operario» ve todas.
