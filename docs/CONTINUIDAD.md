@@ -1151,3 +1151,6 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 - Una cuenta de `visura_repartidores` (no está en `usuarios_app`) solo ve «Pedidos por cliente» y solo las cargas en las que sale como repartidor. No sube PDF. Pedido por Jose para Ponte.
 - Migración `20261231150000_visura_repartidores.sql`. Alta: cuenta en auth.users + fila con sus nombres tal como los deja `visura_nombre_reparto`.
 - Sus cargas del día se guardan solas en el aparato; la app se puede abrir sin cobertura mientras la sesión siga vigente.
+
+### 2026-12-31 — 0.3.160: resumen de incidencias del día en «Pedidos por cliente»
+- Lista de lo marcado con ⚠, por repartidor y cliente. Pedido por Jose. Cada repartidor ve solo lo de sus cargas (lo limita el servidor). Sin cambios de servidor.
