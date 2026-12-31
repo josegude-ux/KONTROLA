@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {armarPedidos,crearPedidos,borrarCopias,COPIA} from "../src/pedidos-cliente.mjs";
+import {armarPedidos,coincide,crearPedidos,borrarCopias,COPIA} from "../src/pedidos-cliente.mjs";
 const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 const datos={codigo:"LP26-1",clientes:[{codigo:"CLI1",nombre:"BAR UNO"},{codigo:"CLI2",nombre:"BAR DOS"}],unidades:{P1:"CAJA"},
   lineas:[{c:0,s:"P1",d:"VINO",q:5,a:0},{c:0,s:"P2",d:"AGUA",q:2,a:1},{c:1,s:"P1",d:"VINO",q:0,a:3}],
@@ -47,4 +47,11 @@ test("solo administración, borra datos al salir y funciona instalado",()=>{
   assert.ok(app.includes('visible($("openPedidos"),ownProfile.rol==="administrador");'));
   assert.ok(app.includes("pedidos?.cerrar();borrarCopias(localStorage);"));
   assert.ok(read("sw.js").includes('"./src/pedidos-cliente.mjs"'));
+});
+test("el buscador no distingue acentos ni orden, mira la dirección y no ocupa la copia del aparato",async()=>{
+  const c={nombre:"CAFÉ-BAR O'PEÑASCO",direccion:"RÚA REAL 12, 15003 A CORUÑA"};
+  for(const t of ["cafe","penasco cafe","real 12","BAR coruña",""])assert.ok(coincide(c,t),t);
+  assert.ok(!coincide(c,"cafe lugo"));
+  const storage=memoria(),p=crearPedidos({client:{rpc:async()=>({data:datos,error:null})},storage,usuario:"u"});
+  await p.carga("LP26-1",{guardar:false});assert.deepEqual(Object.keys(storage),[]);
 });

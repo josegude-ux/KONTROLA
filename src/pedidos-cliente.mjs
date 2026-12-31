@@ -35,6 +35,13 @@ export function armarPedidos(datos,cola=[]){
  });
 }
 
+const plano=t=>String(t??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+// Todas las palabras escritas, en cualquier orden, en el nombre o la dirección. Sin distinguir acentos ni mayúsculas.
+export function coincide(cliente,texto){
+ const donde=plano(cliente.nombre+" "+(cliente.direccion||""));
+ return plano(texto).split(" ").every(p=>donde.includes(p));
+}
+
 export function crearPedidos({client,storage,usuario}){
  const KEY=COLA+usuario,CACHE=COPIA+usuario;
  let cola=[],enviando=null,guardada=true;
@@ -73,7 +80,8 @@ export function crearPedidos({client,storage,usuario}){
    return data||[];
   },
   // La última copia de las tres últimas cargas abiertas queda en el aparato para verlas sin cobertura.
-  async carga(codigo){
+  // El buscador lee todas las del día y no debe echar de la copia a las abiertas (guardar:false).
+  async carga(codigo,{guardar=true}={}){
    let r;
    try{r=await client.rpc("visura_pedidos_carga",{p_codigo:codigo});}catch(error){r={error};}
    if(r.error){
@@ -81,7 +89,7 @@ export function crearPedidos({client,storage,usuario}){
     if(copia)return {datos:copia,sinRed:true};
     throw r.error;
    }
-   try{storage.setItem(CACHE,JSON.stringify([r.data,...copias().filter(c=>c.codigo!==codigo)].slice(0,3)));}catch{}
+   if(guardar)try{storage.setItem(CACHE,JSON.stringify([r.data,...copias().filter(c=>c.codigo!==codigo)].slice(0,3)));}catch{}
    return {datos:r.data,sinRed:false};
   }
  };
@@ -97,8 +105,15 @@ const enlaceTel=t=>{const a=el("a","pc-tel","📞 "+t);a.href="tel:"+t.replace(/
 
 export function montarPedidos({raiz,contexto,subir,textoError=e=>e?.message||String(e),cada=20000}){
  let almacen="",pedidos=null,nombres=null,dia="",cargas=null,carga=null,datos=null,cliente=null,modo="lista",cursor=0,serial=0,subiendo=false,pintado="";
+ // Buscador: datos de cada carga del día, que solo se piden al buscar y se repiten si la carga ha cambiado.
+ let indice=new Map(),indexando=false,texto="",desdeBusqueda=false;
  const estado=el("p","status");estado.setAttribute("role","status");estado.setAttribute("aria-live","polite");
- const cuerpo=el("div","pc-cuerpo");raiz.replaceChildren(estado,cuerpo);
+ const cuerpo=el("div","pc-cuerpo");
+ const buscador=el("input","pc-buscar");buscador.type="search";buscador.autocomplete="off";buscador.enterKeyHint="search";
+ buscador.addEventListener("input",()=>{texto=buscador.value;pintar(true);void indexar();});
+ buscador.addEventListener("keydown",e=>{if(e.key==="Enter")buscador.blur();});
+ const ponerTexto=t=>{texto=buscador.value=t;};
+ raiz.replaceChildren(estado,buscador,cuerpo);
  const avisar=(texto="",error=false)=>{estado.textContent=texto;estado.className="status"+(error?" error":"");};
  const visible=()=>!raiz.closest("[hidden]")&&document.visibilityState==="visible";
  const nombreDe=a=>nombres?.de(a)||a.description||a.sku;
@@ -107,10 +122,53 @@ export function montarPedidos({raiz,contexto,subir,textoError=e=>e?.message||Str
  const reparto=c=>{const r=apodoRepartidor(c.repartidor),m=matriculaValida(c.matricula);return (r||"SIN REPARTIDOR")+(m?": "+m:"");};
  const arriba=()=>window.scrollTo({top:0,behavior:"instant"});
 
+ const buscando=()=>plano(texto).length>1;
+ const firma=c=>JSON.stringify([c.clientes,c.articulos,c.hechos,c.incidencias]);
+ const conPdf=()=>(cargas||[]).filter(c=>c.pdf);
+ async function indexar(){
+  if(indexando||!pedidos||carga||!buscando())return;
+  const p=pedidos,mio=indice,faltan=conPdf().filter(c=>mio.get(c.codigo)?.firma!==firma(c));
+  if(!faltan.length)return;
+  indexando=true;pintar();
+  await Promise.all(faltan.map(async c=>{
+   try{const {datos}=await p.carga(c.codigo,{guardar:false});if(datos?.codigo)mio.set(c.codigo,{firma:firma(c),datos});}catch{}
+  }));
+  indexando=false;
+  // Mientras tanto se ha cambiado de fecha, de sesión o se ha subido un PDF: empezar de nuevo.
+  if(mio!==indice)return indexar();
+  if(!carga)pintar(true);
+ }
+ function tarjetaCliente(c,alPulsar,reparte){
+  const b=boton("pc-tarjeta"+(c.incidencias?" pc-aviso":c.completo?" pc-hecha":""),undefined,alPulsar);
+  b.append(el("b","pc-nombre",c.nombre),el("span","pc-direccion",c.direccion||"Sin dirección en el PDF"));
+  if(reparte)b.append(el("span","pc-obs",reparte));
+  const partes=[];if(c.articulos.length)partes.push(c.hechos+"/"+c.articulos.length+(c.articulos.length===1?" artículo":" artículos"));
+  if(c.incidencias)partes.push("⚠ "+c.incidencias+(c.incidencias===1?" incidencia":" incidencias"));if(c.abonos.length)partes.push(c.articulos.length?"lleva abono":"solo abono");
+  b.append(el("small","",partes.join(" · ")));return b;
+ }
+ // Clientes de todas las cargas de la fecha que coinciden con lo escrito.
+ function verResultados(){
+  const caja=el("div","mm-lista"),salen=[];
+  for(const c of conPdf()){
+   const d=indice.get(c.codigo)?.datos;
+   if(d)for(const x of armarPedidos(d,pedidos.colaDe(c.codigo)))if(coincide(x,texto))salen.push([x,c,d]);
+  }
+  salen.sort((a,b)=>a[0].nombre.localeCompare(b[0].nombre,"es"));
+  const sinLeer=conPdf().filter(c=>!indice.has(c.codigo)),fecha=dia.split("-").reverse().join("/");
+  if(indexando&&sinLeer.length)caja.append(el("p","muted","Buscando…"));
+  else{
+   caja.append(el("p","muted",(salen.length===1?"1 cliente":salen.length+" clientes")+" en las cargas del "+fecha));
+   if(sinLeer.length)caja.append(el("p","status error","No se ha podido buscar en: "+sinLeer.map(c=>c.codigo).join(", ")));
+  }
+  for(const [x,c,d] of salen)caja.append(tarjetaCliente(x,()=>{desdeBusqueda=true;abrirCarga(c.codigo,x.codigo,d);},reparto(c)+" · "+c.codigo));
+  cuerpo.replaceChildren(caja);
+ }
+
  // ── Pantalla 1: cargas del día ──
  function verCargas(){
+  if(cargas&&buscando()){verResultados();return;}
   const barra=el("div","mm-barra"),fecha=el("input");fecha.type="date";fecha.value=dia;fecha.setAttribute("aria-label","Fecha de carga");
-  fecha.addEventListener("change",()=>{if(!fecha.value){fecha.value=dia;return;}dia=fecha.value;cargas=null;void refrescar();});
+  fecha.addEventListener("change",()=>{if(!fecha.value){fecha.value=dia;return;}dia=fecha.value;cargas=null;indice=new Map();void refrescar();});
   const etiqueta=el("label","pc-subir",subiendo?"Subiendo…":"Subir PDF de facturas"),archivo=el("input");
   archivo.type="file";archivo.accept="application/pdf,.pdf";archivo.multiple=true;archivo.disabled=subiendo;
   archivo.addEventListener("change",()=>{void subirPdf([...archivo.files]);});
@@ -132,12 +190,12 @@ export function montarPedidos({raiz,contexto,subir,textoError=e=>e?.message||Str
   subiendo=true;pintar(true);
   try{const r=await subir(archivos,t=>avisar(t));await refrescar();avisar(r.texto,r.error);}
   catch(error){avisar("No se han podido subir los PDF: "+textoError(error),true);}
-  finally{subiendo=false;pintar(true);}
+  finally{subiendo=false;indice=new Map();pintar(true);}
  }
 
  // ── Pantalla 2: clientes de la carga ──
  function verClientes(){
-  const info=(cargas||[]).find(c=>c.codigo===carga),todos=lista();
+  const info=(cargas||[]).find(c=>c.codigo===carga),todos=lista().filter(c=>!plano(texto)||coincide(c,texto));
   const cab=el("div","pc-cabecera");cab.append(el("h2","",info?reparto(info):carga),el("small","",carga+(info?.observaciones?" · "+info.observaciones:"")));
   const caja=el("div","mm-lista");
   const grupos=[["Faltan",todos.filter(c=>c.articulos.length&&!c.completo)],["Preparados",todos.filter(c=>c.completo)],["Solo abono",todos.filter(c=>!c.articulos.length)]];
@@ -145,11 +203,7 @@ export function montarPedidos({raiz,contexto,subir,textoError=e=>e?.message||Str
    if(!parte.length&&titulo==="Solo abono")continue;
    caja.append(el("h2","",titulo+" ("+parte.length+")"));
    for(const c of parte){
-    const b=boton("pc-tarjeta"+(c.incidencias?" pc-aviso":c.completo?" pc-hecha":""),undefined,()=>{cliente=c.codigo;cursor=0;avisar();pintar(true);arriba();});
-    b.append(el("b","pc-nombre",c.nombre),el("span","pc-direccion",c.direccion||"Sin dirección en el PDF"));
-    const partes=[];if(c.articulos.length)partes.push(c.hechos+"/"+c.articulos.length+(c.articulos.length===1?" artículo":" artículos"));
-    if(c.incidencias)partes.push("⚠ "+c.incidencias+(c.incidencias===1?" incidencia":" incidencias"));if(c.abonos.length)partes.push("lleva abono");
-    b.append(el("small","",partes.join(" · ")));caja.append(b);
+    caja.append(tarjetaCliente(c,()=>{cliente=c.codigo;cursor=0;avisar();pintar(true);arriba();}));
    }
   }
   cuerpo.replaceChildren(cab,caja);
@@ -158,7 +212,7 @@ export function montarPedidos({raiz,contexto,subir,textoError=e=>e?.message||Str
  // ── Pantalla 3: productos del cliente ──
  function verProductos(){
   const c=lista().find(x=>x.codigo===cliente);
-  if(!c){cliente=null;verClientes();avisar("Ese cliente ya no está en el PDF de la carga.",true);return;}
+  if(!c){cliente=null;desdeBusqueda=false;ponerTexto("");verClientes();avisar("Ese cliente ya no está en el PDF de la carga.",true);return;}
   const cab=el("div","pc-cabecera pc-fija");
   cab.append(el("h2","",c.nombre),el("span","pc-direccion",c.direccion||"Sin dirección en el PDF"));
   if(c.telefono)cab.append(enlaceTel(c.telefono));
@@ -238,12 +292,20 @@ export function montarPedidos({raiz,contexto,subir,textoError=e=>e?.message||Str
  }
 
  function pintar(forzar=false){
-  const clave=JSON.stringify([carga,cliente,modo,cursor,dia,cargas,carga&&datos&&lista()]);
+  const clave=JSON.stringify([carga,cliente,modo,cursor,dia,cargas,carga&&datos&&lista(),texto,indexando]);
   if(!forzar&&clave===pintado)return;
   pintado=clave;
   if(carga&&datos)cliente?verProductos():verClientes();else if(!carga)verCargas();
+  buscador.hidden=!!cliente||(carga?!datos:!conPdf().length&&!texto);
+  buscador.placeholder=carga?"Buscar cliente en esta carga":"Buscar cliente en todas las cargas";
+  buscador.setAttribute("aria-label",buscador.placeholder);
  }
- function abrirCarga(codigo){carga=codigo;cliente=null;datos=null;cuerpo.replaceChildren();arriba();void refrescar();}
+ function abrirCarga(codigo,suCliente=null,yaLeidos=null){
+  carga=codigo;cliente=suCliente;datos=yaLeidos;cursor=0;buscador.blur();
+  if(!suCliente)ponerTexto("");
+  if(datos)pintar(true);else{buscador.hidden=true;cuerpo.replaceChildren();}
+  arriba();void refrescar();
+ }
  async function refrescar({silencio=false}={}){
   const mio=++serial,p=pedidos;
   if(!p)return;
@@ -254,19 +316,20 @@ export function montarPedidos({raiz,contexto,subir,textoError=e=>e?.message||Str
    if(carga){
     const r=await p.carga(carga);if(mio!==serial||p!==pedidos)return;
     if(!r.datos?.codigo)throw Error("esta carga ya no tiene PDF de facturas");
-    datos=r.datos;pintar(!silencio);
+    datos=r.datos;if(indice.has(carga))indice.get(carga).datos=datos;pintar(!silencio);
     if(r.sinRed)avisar("Sin conexión: se ve lo último que se cargó en este aparato.",true);
     else if(!silencio||estado.classList.contains("error")&&!p.pendientes())avisar();
    }else{
     const r=await p.dia(almacen,dia);if(mio!==serial||p!==pedidos)return;
-    cargas=r;pintar(!silencio);if(!silencio)avisar();
+    cargas=r;pintar(!silencio);if(!silencio)avisar();void indexar();
    }
   }catch(error){if(mio===serial&&p===pedidos){if(!carga)pintar(true);avisar("No se ha podido actualizar: "+(sinRed(error)?"no hay conexión":textoError(error))+".",true);}}
  }
  // Un paso atrás dentro de la pantalla. false = ya estaba en la lista de cargas.
  function atras(){
+  if(cliente&&desdeBusqueda){desdeBusqueda=false;cliente=carga=datos=null;avisar();pintar(true);arriba();void refrescar();return true;}
   if(cliente){cliente=null;avisar();pintar(true);arriba();return true;}
-  if(carga){carga=null;datos=null;pintar(true);arriba();void refrescar();return true;}
+  if(carga){carga=null;datos=null;ponerTexto("");pintar(true);arriba();void refrescar();return true;}
   return false;
  }
  const refrescarSolo=()=>{if(pedidos&&!subiendo&&visible()&&!document.querySelector("dialog[open]"))void refrescar({silencio:true});};
@@ -278,10 +341,10 @@ export function montarPedidos({raiz,contexto,subir,textoError=e=>e?.message||Str
   atras,
   abrir(){
    const x=contexto();almacen=x.almacen;nombres=x.nombres;pedidos=crearPedidos(x);
-   dia=diaDeTrabajo(new Date());cargas=carga=datos=cliente=null;
+   dia=diaDeTrabajo(new Date());cargas=carga=datos=cliente=null;indice=new Map();desdeBusqueda=false;ponerTexto("");buscador.hidden=true;
    nombres?.descargar().then(cambio=>{if(cambio)pintar(true);}).catch(()=>{});
    return refrescar();
   },
-  cerrar(){serial++;pedidos=nombres=null;cargas=carga=datos=cliente=null;avisar();cuerpo.replaceChildren();}
+  cerrar(){serial++;pedidos=nombres=null;cargas=carga=datos=cliente=null;indice=new Map();desdeBusqueda=false;ponerTexto("");buscador.hidden=true;avisar();cuerpo.replaceChildren();}
  };
 }

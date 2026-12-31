@@ -1139,3 +1139,6 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 - Sale del PDF de facturas («DOC»), sacado la víspera. El lector admite ahora páginas con solo totales y albaranes por cuenta de otro proveedor (código sin PRD, cantidades en unidades sueltas que se pasan a cajas).
 - Migración `20261231100000_visura_pedidos_cliente.sql`: dirección en las facturas y tabla `visura_pedidos_marcas`. La marca guarda la cantidad pedida: si el PDF cambia, el artículo vuelve a pendiente. Sin cobertura, cola en el aparato.
 - Para abrirlo a repartidores hace falta un acceso que solo vea su carga: el rol «operario» ve todas.
+
+### 2026-12-31 — 0.3.157: buscador de clientes en «Pedidos por cliente»
+- Busca por nombre o dirección en todas las cargas de la fecha, y dentro de una carga abierta. Pedido por Jose. Sin cambios de servidor: los datos de cada carga se piden al empezar a buscar.
