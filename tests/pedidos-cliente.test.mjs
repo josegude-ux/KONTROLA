@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {armarPedidos,coincide,ordenReparto,conIncidencias,crearPedidos,borrarCopias,COPIA} from "../src/pedidos-cliente.mjs";
+import {armarPedidos,coincide,ordenReparto,conIncidencias,sobraDe,faltasDe,repartoTerminado,crearPedidos,borrarCopias,COPIA} from "../src/pedidos-cliente.mjs";
 const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 const datos={codigo:"LP26-1",clientes:[{codigo:"CLI1",nombre:"BAR UNO"},{codigo:"CLI2",nombre:"BAR DOS"}],unidades:{P1:"CAJA"},
   lineas:[{c:0,s:"P1",d:"VINO",q:5,a:0},{c:0,s:"P2",d:"AGUA",q:2,a:1},{c:1,s:"P1",d:"VINO",q:0,a:3}],
@@ -97,4 +97,34 @@ test("el resumen solo lleva los artículos con incidencia vigente, también lo p
   const [c,...resto]=conIncidencias(armarPedidos(datos,[op]));
   assert.equal(resto.length,0);assert.deepEqual(c.malos.map(a=>[a.sku,a.qty,a.cantidad,a.tipo,a.nota]),[["P2",2,1,"falta","rota"]]);
   assert.deepEqual(conIncidencias(armarPedidos(datos)),[]);
+});
+test("al terminar, lo que sobra se cruza con lo que faltó; lo roto no cuenta como falta",()=>{
+  const d={codigo:"LP26-1",clientes:[{codigo:"A",nombre:"BAR A"},{codigo:"B",nombre:"BAR B"},{codigo:"C",nombre:"SOLO ABONO"}],
+    lineas:[{c:0,s:"P1",d:"VINO",q:5,a:0},{c:1,s:"P1",d:"VINO",q:2,a:0},{c:1,s:"P2",d:"AGUA",q:3,a:0},{c:2,s:"P2",d:"AGUA",q:0,a:1}]};
+  const m=(cliente,s,p,n,t)=>({codigo:"LP26-1",cliente,en:"2026-12-31T09:00:00Z",marcas:[{s,p,e:"incidencia",n,t}]});
+  const cola=[m("A","P1",5,3.5,"falta"),m("B","P1",2,1,"falta")];
+  assert.equal(repartoTerminado(armarPedidos(d,cola)),false);
+  cola.push(m("B","P2",3,2,"roto"));
+  const pedidos=armarPedidos(d,cola);assert.equal(repartoTerminado(pedidos),true);assert.equal(repartoTerminado([]),false);
+  assert.deepEqual(faltasDe(pedidos).map(f=>[f.sku,f.total,f.clientes]),[["P1",2.5,[{nombre:"BAR A",n:1.5},{nombre:"BAR B",n:1}]]]);
+});
+test("lo que sobra se guarda sin red, vale lo más reciente y «no sobra nada» no es lo mismo que no haberlo dicho",async()=>{
+  const storage=memoria(),guardado={};let red=true,nuevo=true;
+  const client={rpc:async(n,p)=>{if(!red)return {error:{message:"Load failed"}};
+    if(n==="visura_pedidos_sobrantes_guardar"){guardado[p.p_codigo]={lista:p.p_lista,en:p.p_en};return {data:true,error:null};}
+    if(n==="visura_pedidos_sobrantes_leer")return nuevo?{data:guardado,error:null}:{data:null,error:{code:"PGRST202"}};
+    if(n==="visura_pedidos_dia")return {data:[{codigo:"LP26-1",pdf:true}],error:null};
+    return {data:n==="visura_pedidos_carga"?structuredClone(datos):true,error:null};}};
+  const p=crearPedidos({client,storage,usuario:"u"});
+  const a=(await p.carga("LP26-1")).datos;assert.equal(a.conSobra,true);assert.equal(sobraDe(a),null);
+  red=false;p.sobrar("LP26-1",[{s:"P1",d:"VINO",q:1}],"2026-12-31T09:00:00Z");p.sobrar("LP26-1",[],"2026-12-31T10:00:00Z");
+  assert.ok((await p.enviar()).error);assert.deepEqual(sobraDe(a,p.colaDe("LP26-1")).lista,[]);
+  assert.deepEqual(sobraDe((await p.carga("LP26-1")).datos).lista,[]);
+  red=true;await p.enviar();assert.equal(p.pendientes(),0);assert.deepEqual(guardado["LP26-1"].lista,[]);
+  assert.deepEqual((await p.dia("A","2026-12-31")).cargas[0].sobra,[]);
+  nuevo=false;assert.ok(!(await p.dia("A","2026-12-31")).cargas[0].conSobra);
+});
+test("el repartidor solo puede poner falta o roto; la verificación conserva todos los tipos",()=>{
+  assert.ok(read("src/pedidos-cliente.mjs").includes('tipos:["falta","roto"]'));
+  assert.ok(!read("src/control-cargas-checklist-ui.mjs").includes("tipos:["));
 });

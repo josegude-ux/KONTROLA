@@ -65,6 +65,24 @@ export function coincide(cliente,texto){
 // Clientes con alguna incidencia, cada uno solo con los artículos que la tienen.
 export const conIncidencias=pedidos=>pedidos.filter(c=>c.incidencias).map(c=>({...c,malos:c.articulos.filter(a=>a.estado==="incidencia")}));
 
+// Lo que ha sobrado al terminar el reparto: {lista:[{s,d,q}],en} o null si aún no lo ha dicho. Lista vacía = no sobra nada.
+export function sobraDe(datos,cola=[]){
+ let r=datos?.sobra?{lista:datos.sobra,en:datos.sobraEn||0}:null;
+ for(const op of cola)if(op.sobra&&op.codigo===datos?.codigo&&(!r||Date.parse(op.en)>=Date.parse(r.en)))r={lista:op.sobra,en:op.en};
+ return r;
+}
+// Lo que se marcó como falta en los clientes, por artículo. Lo roto no puede aparecer después.
+export function faltasDe(pedidos){
+ const m=new Map();
+ for(const c of pedidos)for(const a of c.articulos){
+  if(a.estado!=="incidencia"||a.tipo==="roto"||!(a.cantidad<a.qty))continue;
+  const f=m.get(a.sku)||{sku:a.sku,description:a.description,unit:a.unit,total:0,clientes:[]},n=Math.round((a.qty-a.cantidad)*1000)/1000;
+  f.total=Math.round((f.total+n)*1000)/1000;f.clientes.push({nombre:c.nombre,n});m.set(a.sku,f);
+ }
+ return [...m.values()];
+}
+export const repartoTerminado=pedidos=>pedidos.some(c=>c.articulos.length)&&pedidos.every(c=>!c.articulos.length||c.completo);
+
 export function crearPedidos({client,storage,usuario}){
  const KEY=COLA+usuario,CACHE=COPIA+usuario;
  let cola=[],enviando=null,guardada=true;
@@ -78,6 +96,7 @@ export function crearPedidos({client,storage,usuario}){
    while(cola.length){
     const op=cola[0];let e;
     try{({error:e}=await(op.orden?client.rpc("visura_pedidos_ordenar",{p_codigo:op.codigo,p_clientes:op.orden,p_en:op.en}):
+     op.sobra?client.rpc("visura_pedidos_sobrantes_guardar",{p_codigo:op.codigo,p_lista:op.sobra,p_en:op.en}):
      client.rpc("visura_pedidos_marcar",{p_codigo:op.codigo,p_cliente:op.cliente,p_marcas:op.marcas,p_en:op.en})));}catch(x){e=x;}
     if(e&&!rechazada(e)){error=e;break;}
     if(e)perdidas++;
@@ -103,6 +122,11 @@ export function crearPedidos({client,storage,usuario}){
    const guardadas=copias(),c=guardadas.find(x=>x.codigo===codigo);
    if(c){c.orden=orden;c.ordenEn=en;try{storage.setItem(CACHE,JSON.stringify(guardadas));}catch{}}
   },
+  sobrar(codigo,lista,en=new Date().toISOString()){
+   cola=[...cola.filter(o=>!(o.sobra&&o.codigo===codigo&&o!==cola[0])),{codigo,sobra:lista,en}];recordar();
+   const guardadas=copias(),c=guardadas.find(x=>x.codigo===codigo);
+   if(c){c.sobra=lista;c.sobraEn=en;try{storage.setItem(CACHE,JSON.stringify(guardadas));}catch{}}
+  },
   async dia(almacen,fecha){
    let r;
    try{r=await client.rpc("visura_pedidos_dia",{p_almacen:almacen,p_fecha:fecha});}catch(error){r={error};}
@@ -112,15 +136,21 @@ export function crearPedidos({client,storage,usuario}){
     if(sinRed(r.error)&&copia?.fecha===fecha&&copia.almacen===almacen)return {cargas:copia.cargas,sinRed:true};
     throw r.error;
    }
-   const cargas=r.data||[];
+   let cargas=r.data||[];
+   const con=cargas.filter(c=>c.pdf).map(c=>c.codigo);
+   if(con.length){
+    let s;try{s=await client.rpc("visura_pedidos_sobrantes_leer",{p_codigos:con});}catch{}
+    // conSobra: se ha podido leer. Sin ello no se dice nada de lo que sobra.
+    if(s?.data)cargas=cargas.map(c=>c.pdf?{...c,conSobra:true,sobra:s.data[c.codigo]?.lista||null,sobraEn:s.data[c.codigo]?.en||null}:c);
+   }
    try{storage.setItem(CACHE+":dia",JSON.stringify({almacen,fecha,cargas}));}catch{}
    return {cargas,sinRed:false};
   },
   // La última copia de las tres últimas cargas abiertas queda en el aparato para verlas sin cobertura.
   // El buscador lee todas las del día y no debe echar de la copia a las abiertas (guardar:false).
   async carga(codigo,{guardar=true}={}){
-   let r,o=null;
-   try{[r,o]=await Promise.all([client.rpc("visura_pedidos_carga",{p_codigo:codigo}),guardar?client.rpc("visura_pedidos_orden_leer",{p_codigo:codigo}):null]);}catch(error){r={error};}
+   let r,o=null,s=null;
+   try{[r,o,s]=await Promise.all([client.rpc("visura_pedidos_carga",{p_codigo:codigo}),guardar?client.rpc("visura_pedidos_orden_leer",{p_codigo:codigo}):null,guardar?client.rpc("visura_pedidos_sobrantes_leer",{p_codigos:[codigo]}):null]);}catch(error){r={error};}
    if(r.error){
     const copia=sinRed(r.error)&&copias().find(c=>c.codigo===codigo);
     if(copia)return {datos:copia,sinRed:true};
@@ -130,7 +160,9 @@ export function crearPedidos({client,storage,usuario}){
    if(guardar&&r.data?.codigo){
     const antes=copias().find(c=>c.codigo===codigo);
     r.data={...r.data,...(o?.data?{conOrden:true,orden:o.data.orden,ordenEn:o.data.en,previos:o.data.previos}:
-     antes?.conOrden?{conOrden:true,orden:antes.orden,ordenEn:antes.ordenEn,previos:antes.previos}:{})};
+     antes?.conOrden?{conOrden:true,orden:antes.orden,ordenEn:antes.ordenEn,previos:antes.previos}:{}),
+     ...(s?.data?{conSobra:true,sobra:s.data[codigo]?.lista||null,sobraEn:s.data[codigo]?.en||null}:
+     antes?.conSobra?{conSobra:true,sobra:antes.sobra,sobraEn:antes.sobraEn}:{})};
    }
    if(guardar)try{storage.setItem(CACHE,JSON.stringify([r.data,...copias().filter(c=>c.codigo!==codigo)].slice(0,3)));}catch{}
    return {datos:r.data,sinRed:false};
@@ -154,6 +186,8 @@ export function montarPedidos({raiz,contexto,subir=null,precargar=false,alCambia
  let indice=new Map(),indexando=false,texto="",desdeBusqueda=false,resumen=false;
  // Orden de reparto que se está cambiando: {codigos,tocar,inicial}. tocar = lista de los ya pulsados, o null.
  let ordenando=null;
+ // Lo que sobra al terminar, mientras se apunta: {lista:[{s,d,q}],inicial}.
+ let sobrando=null;
  const estado=el("p","status");estado.setAttribute("role","status");estado.setAttribute("aria-live","polite");
  const cuerpo=el("div","pc-cuerpo");
  const buscador=el("input","pc-buscar");buscador.type="search";buscador.autocomplete="off";buscador.enterKeyHint="search";
@@ -174,7 +208,7 @@ export function montarPedidos({raiz,contexto,subir=null,precargar=false,alCambia
  const firma=c=>JSON.stringify([c.clientes,c.articulos,c.hechos,c.incidencias]);
  const conPdf=()=>(cargas||[]).filter(c=>c.pdf);
  // Para el resumen bastan las cargas con incidencias (o que las tenían, o con marcas aún sin enviar).
- const conAvisos=()=>conPdf().filter(c=>c.incidencias||indice.has(c.codigo)||pedidos.colaDe(c.codigo).length);
+ const conAvisos=()=>conPdf().filter(c=>c.incidencias||sobraDe(c,pedidos.colaDe(c.codigo))?.lista.length||indice.has(c.codigo)||pedidos.colaDe(c.codigo).length);
  async function indexar(){
   if(indexando||!pedidos||carga||!(buscando()||resumen))return;
   const p=pedidos,mio=indice,faltan=(resumen?conAvisos():conPdf()).filter(c=>mio.get(c.codigo)?.firma!==firma(c));
@@ -217,11 +251,12 @@ export function montarPedidos({raiz,contexto,subir=null,precargar=false,alCambia
  // ── Resumen de incidencias del día, por repartidor y cliente ──
  function verResumen(){
   const cab=el("div","pc-cabecera");cab.append(el("h2","","Incidencias del "+dia.split("-").reverse().join("/")));
-  const caja=el("div","mm-lista"),miran=conAvisos(),sinLeer=miran.filter(c=>!indice.has(c.codigo));let total=0,clientes=0,grupo="";
+  const caja=el("div","mm-lista"),miran=conAvisos(),sinLeer=miran.filter(c=>!indice.has(c.codigo));let total=0,clientes=0,sobran=0,grupo="";
   for(const c of [...miran].sort((a,b)=>reparto(a).localeCompare(reparto(b),"es")||a.codigo.localeCompare(b.codigo))){
    const d=indice.get(c.codigo)?.datos;if(!d)continue;
    const orden=ordenReparto(d,pedidos.colaDe(c.codigo)).codigos;
    const malos=conIncidencias(armarPedidos(d,pedidos.colaDe(c.codigo))).sort((a,b)=>orden.indexOf(a.codigo)-orden.indexOf(b.codigo));
+   const sobra=sobraDe(c,pedidos.colaDe(c.codigo));
    for(const x of malos){
     if(grupo!==reparto(c)){grupo=reparto(c);caja.append(el("h2","",grupo));}
     const b=boton("pc-tarjeta pc-aviso",undefined,()=>{desdeBusqueda=true;abrirCarga(c.codigo,x.codigo,d);});
@@ -229,10 +264,17 @@ export function montarPedidos({raiz,contexto,subir=null,precargar=false,alCambia
     for(const a of x.malos)b.append(el("span","pc-malo",nombreDe(a)+": "+textoIncidencia({tipo:a.tipo,cantidad_pedida:a.qty,cantidad_encontrada:a.cantidad})+(a.nota?" · "+a.nota:"")));
     caja.append(b);total+=x.malos.length;clientes++;
    }
+   if(sobra?.lista.length){
+    if(grupo!==reparto(c)){grupo=reparto(c);caja.append(el("h2","",grupo));}
+    const b=boton("pc-tarjeta pc-sobra",undefined,()=>abrirCarga(c.codigo));
+    b.append(el("b","pc-nombre","Sobró al terminar"),el("small","",c.codigo));lineasSobra(b,sobra.lista,d,c.codigo);caja.append(b);sobran+=sobra.lista.length;
+   }else if(sobra&&malos.length)caja.append(el("p","muted",c.codigo+": reparto terminado, no sobró nada."));
   }
   if(indexando&&sinLeer.length)cab.append(el("p","muted","Cargando…"));
   else{
    cab.append(el("p","muted",total?total+(total===1?" artículo":" artículos")+" en "+clientes+(clientes===1?" cliente":" clientes")+". Solo sale lo que ya se ha marcado con ⚠.":"No hay ninguna incidencia marcada."));
+   if(sobran)cab.append(el("p","muted",sobran===1?"Al terminar sobró 1 artículo.":"Al terminar sobraron "+sobran+" artículos."));
+   if(conPdf().some(c=>!c.conSobra))cab.append(el("p","status error","No se ha podido leer lo que sobró en los repartos."));
    if(sinLeer.length)cab.append(el("p","status error","No se ha podido leer: "+sinLeer.map(c=>c.codigo).join(", ")));
   }
   cuerpo.replaceChildren(cab,caja);
@@ -258,7 +300,7 @@ export function montarPedidos({raiz,contexto,subir=null,precargar=false,alCambia
    const b=boton("pc-tarjeta"+(c.articulos&&c.hechos===c.articulos?" pc-hecha":""),undefined,()=>abrirCarga(c.codigo));
    b.append(el("b","mm-matricula",reparto(c)));
    const o=observacionPrincipal([c.observaciones].filter(Boolean));if(o)b.append(el("span","pc-obs",o));
-   b.append(el("small","",c.codigo+" · "+c.clientes+(c.clientes===1?" cliente":" clientes")+" · "+c.hechos+"/"+c.articulos+" artículos"+(c.incidencias?" · ⚠ "+c.incidencias:"")));
+   b.append(el("small","",c.codigo+" · "+c.clientes+(c.clientes===1?" cliente":" clientes")+" · "+c.hechos+"/"+c.articulos+" artículos"+(c.incidencias?" · ⚠ "+c.incidencias:"")+textoSobra(c)));
    caja.append(b);
   }
   if(sin.length)caja.append(el("p","muted",(subir?"Sin PDF de facturas: ":"Todavía sin pedidos: ")+sin.map(c=>c.codigo).join(", ")));
@@ -283,6 +325,7 @@ export function montarPedidos({raiz,contexto,subir=null,precargar=false,alCambia
    if(orden.puestos.length&&(!orden.guardado||nuevos))cab.append(el("p","muted",(orden.guardado?"":"Colocados como la última vez. Si hoy cambia algo, pulsa «Ordenar». ")+
     (nuevos?(nuevos===1?"Hay 1 cliente sin colocar, al final.":"Hay "+nuevos+" clientes sin colocar, al final."):"")));
   }
+  const zona=avisoSobra();if(zona)cab.append(zona);
   const caja=el("div","mm-lista");
   const grupos=[["Faltan",todos.filter(c=>c.articulos.length&&!c.completo)],["Preparados",todos.filter(c=>c.completo)],["Solo abono",todos.filter(c=>!c.articulos.length)]];
   for(const [titulo,parte] of grupos){
@@ -338,6 +381,79 @@ export function montarPedidos({raiz,contexto,subir=null,precargar=false,alCambia
   avisar("Orden guardado.");pintar(true);arriba();void enviar(p);
  }
 
+ // ── Al terminar el reparto: ¿sobra mercancía? Se compara con lo que faltó en los clientes ──
+ const sobra=()=>sobraDe(datos,pedidos.colaDe(carga));
+ const textoSobra=c=>{const s=sobraDe(c,pedidos.colaDe(c.codigo));return s?s.lista.length?" · sobra "+s.lista.length:" · no sobra nada":"";};
+ const nombreSobra=x=>x.s?nombreDe({sku:x.s,description:x.d}):x.d;
+ const unidadDe=(d,sku)=>{const u=sku&&d.unidades?.[sku];return u?" "+u:"";};
+ const faltoA=f=>f.clientes.map(c=>c.nombre+(f.clientes.length>1?" ("+num(c.n)+")":"")).join(", ");
+ function lineasSobra(caja,lista,d,codigo){
+  const faltas=faltasDe(armarPedidos(d,pedidos.colaDe(codigo)));
+  for(const x of lista){
+   const f=x.s&&faltas.find(y=>y.sku===x.s),s=el("span","pc-malo",num(x.q)+unidadDe(d,x.s)+" · "+nombreSobra(x));
+   s.append(el("small","",f?"Faltó "+num(f.total)+" en "+faltoA(f)+(x.q>f.total?". Sobra más de lo que faltó.":x.q<f.total?". Sin aparecer: "+num(Math.round((f.total-x.q)*1000)/1000)+".":""):"No consta que faltara en ningún cliente."));
+   caja.append(s);
+  }
+ }
+ function avisoSobra(){
+  const s=sobra();
+  if(!datos.conSobra||!s&&!repartoTerminado(lista()))return null;
+  const z=el("div","pc-fin pc-zona");
+  if(!s){z.append(el("strong","","Reparto terminado"),el("p","","¿Sobra alguna mercancía en el camión?"),
+   boton("pc-todo","No sobra nada",()=>guardarSobra([])),boton("pc-ordenar","Sí, apuntar lo que sobra",empezarSobra));return z;}
+  z.append(el("strong","",s.lista.length?"Sobró al terminar":"✓ No sobró nada"));
+  lineasSobra(z,s.lista,datos,carga);z.append(boton("pc-ordenar","Cambiar",empezarSobra));return z;
+ }
+ function empezarSobra(){
+  const l=(sobra()?.lista||[]).map(x=>({...x}));ponerTexto("");avisar();
+  sobrando={lista:l,inicial:JSON.stringify(l)};pintar(true);arriba();
+ }
+ function verSobra(){
+  const x=sobrando,faltas=faltasDe(lista()),cab=el("div","pc-cabecera"),caja=el("div","pc-filas");
+  cab.append(el("h2","","¿Qué ha sobrado?"),el("p","muted","Pon la cantidad de lo que queda en el camión. Si no está en la lista, búscalo arriba."));
+  const poner=(art,q)=>{
+   const v=x.lista.find(y=>y.s===art.s&&(art.s||y.d===art.d));
+   if(!(q>0))x.lista=x.lista.filter(y=>y!==v);else if(v)v.q=q;else x.lista.push({...art,q});
+   pintar(true);
+  };
+  const filaDe=(art,falta)=>{
+   const v=x.lista.find(y=>y.s===art.s&&(art.s||y.d===art.d)),q=v?.q||0,nombre=nombreSobra(art);
+   const f=el("div","pc-orden"+(q?" pc-puesto":"")),quien=el("span","pc-quien");
+   quien.append(el("b","",nombre),el("small","",falta?"Faltó "+num(falta.total)+unidadDe(datos,art.s)+" en "+faltoA(falta):art.s?(datos.unidades?.[art.s]||art.s):"Escrito a mano"));
+   const n=el("input","pc-num");n.type="text";n.inputMode="decimal";n.autocomplete="off";n.value=q?String(q).replace(".",","):"";n.placeholder="0";n.setAttribute("aria-label","Cantidad que sobra de "+nombre);
+   n.addEventListener("change",()=>{const t=n.value.trim().replace(",",".");if(t&&!/^\d{1,5}(\.\d{1,3})?$/.test(t)){avisar("Escribe la cantidad con números.",true);n.value=q||"";return;}avisar();poner(art,Number(t));});
+   const menos=boton("pc-flecha","−",()=>poner(art,Math.max(0,q-1))),mas=boton("pc-flecha","+",()=>poner(art,q+1));
+   menos.disabled=!q;menos.setAttribute("aria-label","Quitar uno de "+nombre);mas.setAttribute("aria-label","Añadir uno de "+nombre);
+   f.append(quien,menos,n,mas);caja.append(f);
+  };
+  const corto=t=>String(t||"").slice(0,300);
+  if(buscando()){
+   const vistos=new Map();for(const l of datos.lineas||[])if(!vistos.has(l.s))vistos.set(l.s,{s:l.s,d:corto(l.d||l.s)});
+   const palabras=plano(texto).split(" "),salen=[...vistos.values()].filter(a=>{const donde=plano(nombreSobra(a)+" "+a.d+" "+a.s);return palabras.every(p=>donde.includes(p));});
+   caja.append(el("h2","","En esta carga ("+salen.length+")"));
+   for(const a of salen.slice(0,40))filaDe(a,faltas.find(f=>f.sku===a.s));
+   if(salen.length>40)caja.append(el("p","muted","Hay más: escribe algo más del nombre."));
+   const mano=corto(texto.trim());
+   caja.append(boton("pc-ordenar","No es de esta carga: añadir «"+mano+"»",()=>{ponerTexto("");buscador.blur();if(x.lista.some(y=>!y.s&&y.d===mano))pintar(true);else poner({s:"",d:mano},1);}));
+   caja.append(boton("pc-ordenar","Volver a lo apuntado",()=>{ponerTexto("");buscador.blur();pintar(true);}));
+  }else{
+   if(faltas.length)caja.append(el("h2","","Faltó en algún cliente"));
+   for(const f of faltas)filaDe({s:f.sku,d:corto(f.description||f.sku)},f);
+   const otros=x.lista.filter(y=>!y.s||!faltas.some(f=>f.sku===y.s));
+   if(otros.length)caja.append(el("h2","","Otros artículos"));
+   for(const y of otros)filaDe({s:y.s,d:y.d});
+   if(!faltas.length&&!otros.length)caja.append(el("p","muted","No se marcó ninguna falta. Busca arriba el artículo que ha sobrado."));
+  }
+  const pie=el("div","pc-pie");
+  pie.append(boton("pc-todo",x.lista.length?"Guardar lo que sobra ("+x.lista.length+")":"Guardar: no sobra nada",()=>guardarSobra(sobrando.lista)));
+  cuerpo.replaceChildren(cab,caja,pie);
+ }
+ function guardarSobra(l){
+  const en=new Date().toISOString(),p=pedidos;
+  p.sobrar(carga,l,en);datos.sobra=l;datos.sobraEn=en;sobrando=null;ponerTexto("");serial++;
+  avisar(l.length?"Guardado lo que sobra.":"Guardado: no sobra nada.");pintar(true);arriba();void enviar(p);
+ }
+
  // ── Pantalla 3: productos del cliente ──
  function verProductos(){
   const c=lista().find(x=>x.codigo===cliente);
@@ -358,7 +474,8 @@ export function montarPedidos({raiz,contexto,subir=null,precargar=false,alCambia
   if(faltan.length&&modo==="lista")cuerpo.append(boton("pc-todo","✓ Pedido completo",()=>{
    if(confirm("¿Marcar como correctos los "+faltan.length+" artículos que faltan de "+c.nombre+"?"))marcar(c,faltan.map(a=>({s:a.sku,p:a.qty,e:"ok"})));}));
   if(c.completo){
-   const fin=el("div","pc-fin");fin.append(el("strong","",c.incidencias?"Pedido comprobado, con incidencias":"✓ Pedido completo"),boton("pc-todo","Volver a los clientes",()=>{atras();}));cuerpo.append(fin);
+   const fin=el("div","pc-fin");fin.append(el("strong","",c.incidencias?"Pedido comprobado, con incidencias":"✓ Pedido completo"),datos.conSobra&&repartoTerminado(lista())&&!sobra()?boton("pc-todo","Era el último: ¿sobra algo?",()=>{cliente=null;desdeBusqueda=false;empezarSobra();}):
+    boton("pc-todo","Volver a los clientes",()=>{atras();}));cuerpo.append(fin);
   }
   if(c.abonos.length){
    const ab=el("div","pc-abonos");ab.append(el("h3","","Abono en factura (no se entrega)"));
@@ -404,7 +521,7 @@ export function montarPedidos({raiz,contexto,subir=null,precargar=false,alCambia
   }
  }
  async function incidencia(c,a){
-  const r=await pedirIncidencia({...a,description:nombreDe(a)},a.estado==="incidencia"?a:null,{sinMotivo:true});
+  const r=await pedirIncidencia({...a,description:nombreDe(a)},a.estado==="incidencia"?a:null,{sinMotivo:true,tipos:["falta","roto"]});
   if(r&&pedidos)marcar(c,[{s:a.sku,p:a.qty,e:"incidencia",n:r.cantidad,t:r.tipo,o:r.nota}]);
  }
  function marcar(c,marcas){
@@ -421,13 +538,13 @@ export function montarPedidos({raiz,contexto,subir=null,precargar=false,alCambia
  }
 
  function pintar(forzar=false){
-  const clave=JSON.stringify([carga,cliente,modo,cursor,dia,cargas,carga&&datos&&[lista(),puestosDe(),datos.conOrden],texto,indexando,ordenando,resumen]);
+  const clave=JSON.stringify([carga,cliente,modo,cursor,dia,cargas,carga&&datos&&[lista(),puestosDe(),datos.conOrden,datos.conSobra,sobra()],texto,indexando,ordenando,sobrando,resumen]);
   if(!forzar&&clave===pintado)return;
   pintado=clave;
-  if(carga&&datos)ordenando?verOrden():cliente?verProductos():verClientes();else if(!carga)verCargas();
+  if(carga&&datos)ordenando?verOrden():sobrando?verSobra():cliente?verProductos():verClientes();else if(!carga)verCargas();
   alCambiar(!carga&&!resumen);
   buscador.hidden=!!cliente||(resumen&&!carga)||!!ordenando||(carga?!datos:!conPdf().length&&!texto);
-  buscador.placeholder=carga?"Buscar cliente en esta carga":"Buscar cliente en todas las cargas";
+  buscador.placeholder=sobrando?"Buscar artículo que ha sobrado":carga?"Buscar cliente en esta carga":"Buscar cliente en todas las cargas";
   buscador.setAttribute("aria-label",buscador.placeholder);
  }
  function abrirCarga(codigo,suCliente=null,yaLeidos=null){
@@ -467,6 +584,7 @@ export function montarPedidos({raiz,contexto,subir=null,precargar=false,alCambia
  }
  // Un paso atrás dentro de la pantalla. false = ya estaba en la lista de cargas.
  function atras(){
+  if(sobrando){if(JSON.stringify(sobrando.lista)===sobrando.inicial||confirm("¿Salir sin guardar lo que sobra?")){sobrando=null;ponerTexto("");avisar();pintar(true);arriba();}return true;}
   if(ordenando){if(!ordenCambiado()||confirm("¿Salir sin guardar el orden?")){ordenando=null;pintar(true);arriba();}return true;}
   if(cliente&&desdeBusqueda){desdeBusqueda=false;cliente=carga=datos=null;avisar();pintar(true);arriba();void refrescar();return true;}
   if(cliente){cliente=null;avisar();pintar(true);arriba();return true;}
@@ -474,7 +592,7 @@ export function montarPedidos({raiz,contexto,subir=null,precargar=false,alCambia
   if(resumen){resumen=false;pintar(true);arriba();return true;}
   return false;
  }
- const refrescarSolo=()=>{if(pedidos&&!subiendo&&!ordenando&&visible()&&!document.querySelector("dialog[open]"))void refrescar({silencio:true});};
+ const refrescarSolo=()=>{if(pedidos&&!subiendo&&!ordenando&&!sobrando&&visible()&&!document.querySelector("dialog[open]"))void refrescar({silencio:true});};
  setInterval(refrescarSolo,cada);
  document.addEventListener("visibilitychange",refrescarSolo);
  window.addEventListener("online",refrescarSolo);
@@ -483,10 +601,10 @@ export function montarPedidos({raiz,contexto,subir=null,precargar=false,alCambia
   atras,
   abrir(){
    const x=contexto();almacen=x.almacen;nombres=x.nombres;pedidos=crearPedidos(x);
-   dia=diaDeTrabajo(new Date());cargas=carga=datos=cliente=null;indice=new Map();desdeBusqueda=resumen=false;ordenando=null;ponerTexto("");buscador.hidden=true;
+   dia=diaDeTrabajo(new Date());cargas=carga=datos=cliente=null;indice=new Map();desdeBusqueda=resumen=false;ordenando=sobrando=null;ponerTexto("");buscador.hidden=true;
    nombres?.descargar().then(cambio=>{if(cambio)pintar(true);}).catch(()=>{});
    return refrescar();
   },
-  cerrar(){serial++;precargadas.clear();pedidos=nombres=null;cargas=carga=datos=cliente=null;indice=new Map();desdeBusqueda=resumen=false;ordenando=null;ponerTexto("");buscador.hidden=true;avisar();cuerpo.replaceChildren();}
+  cerrar(){serial++;precargadas.clear();pedidos=nombres=null;cargas=carga=datos=cliente=null;indice=new Map();desdeBusqueda=resumen=false;ordenando=sobrando=null;ponerTexto("");buscador.hidden=true;avisar();cuerpo.replaceChildren();}
  };
 }

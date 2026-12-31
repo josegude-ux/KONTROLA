@@ -55,10 +55,22 @@ do $$begin perform public.visura_pedidos_orden_leer('LP26-81002');raise exceptio
 do $$begin perform public.visura_pedidos_ordenar('LP26-81002',array['CLI1']);raise exception 'NO_DEBE';exception when insufficient_privilege then null;end$$;
 do $$begin perform public.visura_pedidos_guardar('COR_01_COR',pg_temp.ped(5));raise exception 'NO_DEBE';exception when insufficient_privilege then null;end$$;
 do $$begin perform public.visura_pedidos_dia('COR_02_NAR',current_date);raise exception 'NO_DEBE';exception when insufficient_privilege then null;end$$;
+-- Lo que sobra al terminar
+select test.assert(public.visura_pedidos_sobrantes_leer(array['LP26-81001'])='{}','aún no ha dicho si sobra');
+select test.assert(public.visura_pedidos_sobrantes_guardar('LP26-81001','[]'),'no sobra nada');
+select test.assert(public.visura_pedidos_sobrantes_leer(array['LP26-81001'])#>'{LP26-81001,lista}'='[]','queda dicho que no sobra');
+select test.assert(public.visura_pedidos_sobrantes_guardar('LP26-81001','[{"s":"31004","d":"LECHE","q":1,"x":"no"},{"d":"OTRO","q":0.5}]'),'apunta lo que sobra');
+select test.assert(not public.visura_pedidos_sobrantes_guardar('LP26-81001','[]',now()-interval '1 hour'),'lo antiguo que llega tarde no pisa');
+select test.assert(public.visura_pedidos_sobrantes_leer(array['LP26-81001','LP26-81002'])#>'{LP26-81001,lista}'='[{"s":"31004","d":"LECHE","q":1},{"s":"","d":"OTRO","q":0.5}]','solo campos conocidos');
+do $$begin perform public.visura_pedidos_sobrantes_guardar('LP26-81002','[]');raise exception 'NO_DEBE';exception when insufficient_privilege then null;end$$;
+do $$begin perform public.visura_pedidos_sobrantes_guardar('LP26-81001','[{"s":"31004","d":"LECHE","q":0}]');raise exception 'NO_DEBE';exception when invalid_parameter_value then null;end$$;
+do $$begin perform public.visura_pedidos_sobrantes_guardar('LP26-81001','[{"s":"31004","d":"LECHE","q":"1"}]');raise exception 'NO_DEBE';exception when invalid_parameter_value then null;end$$;
+do $$begin perform 1 from public.visura_pedidos_sobrantes;raise exception 'NO_DEBE';exception when insufficient_privilege then null;end$$;
 select test.assert((select count(*) from public.kontrola_cargas)=0 and (select count(*) from public.kontrola_mi_perfil())=0,'no ve nada más');
 reset role;
 update public.visura_repartidores set activo=false;
 set role authenticated;
+select test.assert(public.visura_pedidos_sobrantes_leer(array['LP26-81001'])='{}','dado de baja no ve lo que sobró');
 do $$begin perform public.visura_pedidos_carga('LP26-81001');raise exception 'NO_DEBE';exception when insufficient_privilege then null;end$$;
 reset role;
 select 'VISURA_PEDIDOS_OK';
