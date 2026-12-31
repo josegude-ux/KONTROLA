@@ -1142,3 +1142,7 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 
 ### 2026-12-31 — 0.3.157: buscador de clientes en «Pedidos por cliente»
 - Busca por nombre o dirección en todas las cargas de la fecha, y dentro de una carga abierta. Pedido por Jose. Sin cambios de servidor: los datos de cada carga se piden al empezar a buscar.
+
+### 2026-12-31 — 0.3.158: orden de reparto en «Pedidos por cliente»
+- «Ordenar para el reparto»: pulsar los clientes en orden, o mover uno a su puesto. Pedido por Jose.
+- Migración `20261231130000_visura_pedidos_orden.sql` (tabla `visura_pedidos_orden` y dos funciones). Una carga sin orden propone el de otras con clientes en común. Si el servidor no la tiene aplicada, el botón no sale.

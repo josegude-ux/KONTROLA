@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {armarPedidos,coincide,crearPedidos,borrarCopias,COPIA} from "../src/pedidos-cliente.mjs";
+import {armarPedidos,coincide,ordenReparto,crearPedidos,borrarCopias,COPIA} from "../src/pedidos-cliente.mjs";
 const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 const datos={codigo:"LP26-1",clientes:[{codigo:"CLI1",nombre:"BAR UNO"},{codigo:"CLI2",nombre:"BAR DOS"}],unidades:{P1:"CAJA"},
   lineas:[{c:0,s:"P1",d:"VINO",q:5,a:0},{c:0,s:"P2",d:"AGUA",q:2,a:1},{c:1,s:"P1",d:"VINO",q:0,a:3}],
@@ -54,4 +54,28 @@ test("el buscador no distingue acentos ni orden, mira la dirección y no ocupa l
   assert.ok(!coincide(c,"cafe lugo"));
   const storage=memoria(),p=crearPedidos({client:{rpc:async()=>({data:datos,error:null})},storage,usuario:"u"});
   await p.carga("LP26-1",{guardar:false});assert.deepEqual(Object.keys(storage),[]);
+});
+test("orden de reparto: el guardado manda; si no hay, el de otros días, y los nuevos al final",()=>{
+  const d=x=>({codigo:"LP26-1",clientes:["A","B","C","D","E"].map(codigo=>({codigo})),...x});
+  assert.deepEqual(ordenReparto(d({})),{guardado:false,puestos:[],codigos:["A","B","C","D","E"]});
+  const o=ordenReparto(d({previos:[["C","X","A"],["D","A","B"]]}));
+  assert.deepEqual(o.codigos,["C","D","A","B","E"]);assert.equal(o.guardado,false);assert.equal(o.puestos.length,4);
+  const g=d({orden:["E","Z","B"],ordenEn:"2026-12-31T08:00:00Z",previos:[["A","B"]]});
+  assert.deepEqual(ordenReparto(g).codigos,["E","B","A","C","D"]);
+  assert.equal(ordenReparto(g,[{codigo:"LP26-1",orden:["D"],en:"2026-12-31T09:00:00Z"}]).codigos[0],"D");
+  assert.equal(ordenReparto(g,[{codigo:"LP26-1",orden:["D"],en:"2026-12-31T07:00:00Z"}]).codigos[0],"E");
+});
+test("el orden se guarda sin red, se envía después y sin el servidor nuevo no se ofrece",async()=>{
+  const storage=memoria(),llegadas=[];let red=true,nuevo=true;
+  const client={rpc:async(n,p)=>{if(!red)return {error:{message:"Load failed"}};llegadas.push([n,p]);
+    if(n==="visura_pedidos_orden_leer")return nuevo?{data:{orden:null,en:null,previos:[["CLI2","CLI1"]]},error:null}:{data:null,error:{code:"PGRST202"}};
+    return {data:n==="visura_pedidos_carga"?structuredClone(datos):true,error:null};}};
+  const p=crearPedidos({client,storage,usuario:"u"});
+  assert.equal((await p.carga("LP26-1")).datos.previos.length,1);
+  red=false;p.ordenar("LP26-1",["CLI1","CLI2"]);p.ordenar("LP26-1",["CLI2","CLI1"]);
+  assert.ok((await p.enviar()).error);assert.equal(armarPedidos(datos,p.colaDe("LP26-1")).length,2);
+  assert.deepEqual(ordenReparto((await p.carga("LP26-1")).datos).puestos,["CLI2","CLI1"]);
+  red=true;await p.enviar();assert.equal(p.pendientes(),0);
+  assert.deepEqual(llegadas.at(-1)[1].p_clientes,["CLI2","CLI1"]);
+  nuevo=false;assert.ok(!(await crearPedidos({client,storage:memoria(),usuario:"u"}).carga("LP26-1")).datos.conOrden);
 });

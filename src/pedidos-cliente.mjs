@@ -19,7 +19,7 @@ export function armarPedidos(datos,cola=[]){
  const marcas=new Map();
  const poner=(c,m,en)=>{const k=c+"|"+m.s,v=marcas.get(k);if(!v||Date.parse(en)>=Date.parse(v.en))marcas.set(k,{...m,en});};
  for(const m of datos?.marcas||[])poner(m.c,m,m.en);
- for(const op of cola)if(op.codigo===datos?.codigo)for(const m of op.marcas)poner(op.cliente,m,op.en);
+ for(const op of cola)if(op.codigo===datos?.codigo)for(const m of op.marcas||[])poner(op.cliente,m,op.en);
  return (datos?.clientes||[]).map((c,i)=>{
   const articulos=[],abonos=[];
   for(const l of datos.lineas||[]){
@@ -35,6 +35,26 @@ export function armarPedidos(datos,cola=[]){
  });
 }
 
+// Orden de reparto de la carga. guardado: puesto en esta carga; si no, el de otros días (previos).
+// Los clientes sin puesto van al final, en el orden del PDF.
+export function ordenReparto(datos,cola=[]){
+ const codigos=(datos?.clientes||[]).map(c=>c.codigo),hay=new Set(codigos);
+ let orden=datos?.orden||null,en=datos?.ordenEn||0;
+ for(const op of cola)if(op.orden&&op.codigo===datos?.codigo&&(!orden||Date.parse(op.en)>=Date.parse(en))){orden=op.orden;en=op.en;}
+ let puestos=[];
+ if(orden)puestos=orden.filter(c=>hay.has(c));
+ else for(const previo of datos?.previos||[]){
+  // Se parte del que más clientes comparte; los demás solo colocan a los que falten, detrás de su anterior.
+  const suyos=previo.filter(c=>hay.has(c));
+  suyos.forEach((c,i)=>{
+   if(puestos.includes(c))return;
+   const antes=puestos.indexOf(suyos[i-1]),despues=puestos.indexOf(suyos.slice(i+1).find(x=>puestos.includes(x)));
+   puestos.splice(antes>=0?antes+1:despues>=0?despues:puestos.length,0,c);
+  });
+ }
+ const con=new Set(puestos);
+ return {guardado:!!orden,puestos,codigos:[...puestos,...codigos.filter(c=>!con.has(c))]};
+}
 const plano=t=>String(t??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 // Todas las palabras escritas, en cualquier orden, en el nombre o la dirección. Sin distinguir acentos ni mayúsculas.
 export function coincide(cliente,texto){
@@ -54,7 +74,8 @@ export function crearPedidos({client,storage,usuario}){
    let error=null,perdidas=0;
    while(cola.length){
     const op=cola[0];let e;
-    try{({error:e}=await client.rpc("visura_pedidos_marcar",{p_codigo:op.codigo,p_cliente:op.cliente,p_marcas:op.marcas,p_en:op.en}));}catch(x){e=x;}
+    try{({error:e}=await(op.orden?client.rpc("visura_pedidos_ordenar",{p_codigo:op.codigo,p_clientes:op.orden,p_en:op.en}):
+     client.rpc("visura_pedidos_marcar",{p_codigo:op.codigo,p_cliente:op.cliente,p_marcas:op.marcas,p_en:op.en})));}catch(x){e=x;}
     if(e&&!rechazada(e)){error=e;break;}
     if(e)perdidas++;
     cola=cola.filter(x=>x!==op);recordar();
@@ -74,6 +95,11 @@ export function crearPedidos({client,storage,usuario}){
    const guardadas=copias(),c=guardadas.find(x=>x.codigo===codigo);
    if(c){c.marcas=[...c.marcas||[],...marcas.map(m=>({c:cliente,...m,en}))];try{storage.setItem(CACHE,JSON.stringify(guardadas));}catch{}}
   },
+  ordenar(codigo,orden,en=new Date().toISOString()){
+   cola=[...cola.filter(o=>!(o.orden&&o.codigo===codigo&&o!==cola[0])),{codigo,orden,en}];recordar();
+   const guardadas=copias(),c=guardadas.find(x=>x.codigo===codigo);
+   if(c){c.orden=orden;c.ordenEn=en;try{storage.setItem(CACHE,JSON.stringify(guardadas));}catch{}}
+  },
   async dia(almacen,fecha){
    const {data,error}=await client.rpc("visura_pedidos_dia",{p_almacen:almacen,p_fecha:fecha});
    if(error)throw error;
@@ -82,12 +108,18 @@ export function crearPedidos({client,storage,usuario}){
   // La última copia de las tres últimas cargas abiertas queda en el aparato para verlas sin cobertura.
   // El buscador lee todas las del día y no debe echar de la copia a las abiertas (guardar:false).
   async carga(codigo,{guardar=true}={}){
-   let r;
-   try{r=await client.rpc("visura_pedidos_carga",{p_codigo:codigo});}catch(error){r={error};}
+   let r,o=null;
+   try{[r,o]=await Promise.all([client.rpc("visura_pedidos_carga",{p_codigo:codigo}),guardar?client.rpc("visura_pedidos_orden_leer",{p_codigo:codigo}):null]);}catch(error){r={error};}
    if(r.error){
     const copia=sinRed(r.error)&&copias().find(c=>c.codigo===codigo);
     if(copia)return {datos:copia,sinRed:true};
     throw r.error;
+   }
+   // conOrden: el servidor ya sabe guardar el orden. Si falla esa lectura, se conserva lo último visto.
+   if(guardar&&r.data?.codigo){
+    const antes=copias().find(c=>c.codigo===codigo);
+    r.data={...r.data,...(o?.data?{conOrden:true,orden:o.data.orden,ordenEn:o.data.en,previos:o.data.previos}:
+     antes?.conOrden?{conOrden:true,orden:antes.orden,ordenEn:antes.ordenEn,previos:antes.previos}:{})};
    }
    if(guardar)try{storage.setItem(CACHE,JSON.stringify([r.data,...copias().filter(c=>c.codigo!==codigo)].slice(0,3)));}catch{}
    return {datos:r.data,sinRed:false};
@@ -107,6 +139,8 @@ export function montarPedidos({raiz,contexto,subir,textoError=e=>e?.message||Str
  let almacen="",pedidos=null,nombres=null,dia="",cargas=null,carga=null,datos=null,cliente=null,modo="lista",cursor=0,serial=0,subiendo=false,pintado="";
  // Buscador: datos de cada carga del día, que solo se piden al buscar y se repiten si la carga ha cambiado.
  let indice=new Map(),indexando=false,texto="",desdeBusqueda=false;
+ // Orden de reparto que se está cambiando: {codigos,tocar,inicial}. tocar = lista de los ya pulsados, o null.
+ let ordenando=null;
  const estado=el("p","status");estado.setAttribute("role","status");estado.setAttribute("aria-live","polite");
  const cuerpo=el("div","pc-cuerpo");
  const buscador=el("input","pc-buscar");buscador.type="search";buscador.autocomplete="off";buscador.enterKeyHint="search";
@@ -118,6 +152,7 @@ export function montarPedidos({raiz,contexto,subir,textoError=e=>e?.message||Str
  const visible=()=>!raiz.closest("[hidden]")&&document.visibilityState==="visible";
  const nombreDe=a=>nombres?.de(a)||a.description||a.sku;
  const cantidadDe=a=>num(a.qty)+(a.unit?" "+a.unit:"");
+ const puestosDe=()=>ordenReparto(datos,pedidos.colaDe(carga));
  const lista=()=>armarPedidos(datos,pedidos.colaDe(carga));
  const reparto=c=>{const r=apodoRepartidor(c.repartidor),m=matriculaValida(c.matricula);return (r||"SIN REPARTIDOR")+(m?": "+m:"");};
  const arriba=()=>window.scrollTo({top:0,behavior:"instant"});
@@ -138,9 +173,9 @@ export function montarPedidos({raiz,contexto,subir,textoError=e=>e?.message||Str
   if(mio!==indice)return indexar();
   if(!carga)pintar(true);
  }
- function tarjetaCliente(c,alPulsar,reparte){
+ function tarjetaCliente(c,alPulsar,reparte,puesto){
   const b=boton("pc-tarjeta"+(c.incidencias?" pc-aviso":c.completo?" pc-hecha":""),undefined,alPulsar);
-  b.append(el("b","pc-nombre",c.nombre),el("span","pc-direccion",c.direccion||"Sin dirección en el PDF"));
+  b.append(el("b","pc-nombre",(puesto?puesto+". ":"")+c.nombre),el("span","pc-direccion",c.direccion||"Sin dirección en el PDF"));
   if(reparte)b.append(el("span","pc-obs",reparte));
   const partes=[];if(c.articulos.length)partes.push(c.hechos+"/"+c.articulos.length+(c.articulos.length===1?" artículo":" artículos"));
   if(c.incidencias)partes.push("⚠ "+c.incidencias+(c.incidencias===1?" incidencia":" incidencias"));if(c.abonos.length)partes.push(c.articulos.length?"lleva abono":"solo abono");
@@ -195,18 +230,68 @@ export function montarPedidos({raiz,contexto,subir,textoError=e=>e?.message||Str
 
  // ── Pantalla 2: clientes de la carga ──
  function verClientes(){
-  const info=(cargas||[]).find(c=>c.codigo===carga),todos=lista().filter(c=>!plano(texto)||coincide(c,texto));
+  const info=(cargas||[]).find(c=>c.codigo===carga),orden=puestosDe();
+  const todos=lista().filter(c=>!plano(texto)||coincide(c,texto)).sort((a,b)=>orden.codigos.indexOf(a.codigo)-orden.codigos.indexOf(b.codigo));
   const cab=el("div","pc-cabecera");cab.append(el("h2","",info?reparto(info):carga),el("small","",carga+(info?.observaciones?" · "+info.observaciones:"")));
+  if(datos.conOrden&&datos.clientes.length>1){
+   cab.append(boton("pc-ordenar","↕ Ordenar para el reparto",empezarOrden));
+   const nuevos=orden.codigos.length-orden.puestos.length;
+   if(orden.puestos.length&&(!orden.guardado||nuevos))cab.append(el("p","muted",(orden.guardado?"":"Colocados como la última vez. Si hoy cambia algo, pulsa «Ordenar». ")+
+    (nuevos?(nuevos===1?"Hay 1 cliente sin colocar, al final.":"Hay "+nuevos+" clientes sin colocar, al final."):"")));
+  }
   const caja=el("div","mm-lista");
   const grupos=[["Faltan",todos.filter(c=>c.articulos.length&&!c.completo)],["Preparados",todos.filter(c=>c.completo)],["Solo abono",todos.filter(c=>!c.articulos.length)]];
   for(const [titulo,parte] of grupos){
    if(!parte.length&&titulo==="Solo abono")continue;
    caja.append(el("h2","",titulo+" ("+parte.length+")"));
    for(const c of parte){
-    caja.append(tarjetaCliente(c,()=>{cliente=c.codigo;cursor=0;avisar();pintar(true);arriba();}));
+    caja.append(tarjetaCliente(c,()=>{cliente=c.codigo;cursor=0;avisar();pintar(true);arriba();},undefined,orden.puestos.indexOf(c.codigo)+1));
    }
   }
   cuerpo.replaceChildren(cab,caja);
+ }
+
+ // ── Ordenar: pulsar los clientes en el orden de reparto, o mover uno a su puesto ──
+ function empezarOrden(){
+  const o=puestosDe();ponerTexto("");avisar();
+  ordenando={codigos:o.codigos,tocar:o.puestos.length?null:[],inicial:JSON.stringify(o.codigos)};
+  pintar(true);arriba();
+ }
+ const ordenFinal=()=>ordenando.tocar?[...ordenando.tocar,...ordenando.codigos.filter(c=>!ordenando.tocar.includes(c))]:ordenando.codigos;
+ const ordenCambiado=()=>ordenando.tocar?ordenando.tocar.length>0:JSON.stringify(ordenando.codigos)!==ordenando.inicial;
+ function verOrden(){
+  const x=ordenando,por=new Map(datos.clientes.map(c=>[c.codigo,c])),n=x.codigos.length;
+  const cab=el("div","pc-cabecera");cab.append(el("h2","","Orden de reparto"));
+  const vistas=el("div","pc-vistas");
+  for(const [toca,t] of [[true,"Pulsar en orden"],[false,"Mover uno"]]){
+   const b=boton("",t,()=>{if(toca===!!x.tocar)return;x.codigos=ordenFinal();x.tocar=toca?[]:null;pintar(true);});
+   b.setAttribute("aria-pressed",String(toca===!!x.tocar));vistas.append(b);
+  }
+  cab.append(vistas,el("p","muted",x.tocar?"Pulsa los clientes en el orden en que los vas a servir. Si te equivocas, pulsa otra vez para quitarle el número.":
+   "Toca el número y elige su puesto, o usa las flechas."));
+  const caja=el("div","pc-filas");
+  x.codigos.forEach((codigo,i)=>{
+   const c=por.get(codigo),datosDe=el("span","pc-quien");datosDe.append(el("b","",c.nombre),el("small","",c.direccion||""));
+   if(x.tocar){
+    const v=x.tocar.indexOf(codigo),b=boton("pc-orden"+(v>=0?" pc-puesto":""),undefined,()=>{v>=0?x.tocar.splice(v,1):x.tocar.push(codigo);pintar(true);});
+    b.setAttribute("aria-pressed",String(v>=0));b.append(el("span","pc-num",v>=0?String(v+1):""),datosDe);caja.append(b);return;
+   }
+   const mover=a=>{x.codigos.splice(i,1);x.codigos.splice(a,0,codigo);pintar(true);};
+   const f=el("div","pc-orden"),s=el("select","pc-num");s.setAttribute("aria-label","Puesto de "+c.nombre);
+   for(let k=0;k<n;k++){const o=el("option","",String(k+1));o.value=k;s.append(o);}
+   s.value=i;s.addEventListener("change",()=>mover(Number(s.value)));
+   const sube=boton("pc-flecha","▲",()=>mover(i-1)),baja=boton("pc-flecha","▼",()=>mover(i+1));
+   sube.disabled=!i;baja.disabled=i===n-1;sube.setAttribute("aria-label","Subir "+c.nombre);baja.setAttribute("aria-label","Bajar "+c.nombre);
+   f.append(s,datosDe,sube,baja);caja.append(f);
+  });
+  const pie=el("div","pc-pie"),falta=x.tocar?n-x.tocar.length:0;
+  const guardar=boton("pc-todo",falta&&falta<n?"Guardar (faltan "+falta+", al final)":"Guardar orden",guardarOrden);guardar.disabled=!!x.tocar&&falta===n;
+  pie.append(guardar);cuerpo.replaceChildren(cab,caja,pie);
+ }
+ function guardarOrden(){
+  const orden=ordenFinal(),en=new Date().toISOString(),p=pedidos;
+  p.ordenar(carga,orden,en);datos.orden=orden;datos.ordenEn=en;ordenando=null;serial++;
+  avisar("Orden guardado.");pintar(true);arriba();void enviar(p);
  }
 
  // ── Pantalla 3: productos del cliente ──
@@ -292,11 +377,11 @@ export function montarPedidos({raiz,contexto,subir,textoError=e=>e?.message||Str
  }
 
  function pintar(forzar=false){
-  const clave=JSON.stringify([carga,cliente,modo,cursor,dia,cargas,carga&&datos&&lista(),texto,indexando]);
+  const clave=JSON.stringify([carga,cliente,modo,cursor,dia,cargas,carga&&datos&&[lista(),puestosDe(),datos.conOrden],texto,indexando,ordenando]);
   if(!forzar&&clave===pintado)return;
   pintado=clave;
-  if(carga&&datos)cliente?verProductos():verClientes();else if(!carga)verCargas();
-  buscador.hidden=!!cliente||(carga?!datos:!conPdf().length&&!texto);
+  if(carga&&datos)ordenando?verOrden():cliente?verProductos():verClientes();else if(!carga)verCargas();
+  buscador.hidden=!!cliente||!!ordenando||(carga?!datos:!conPdf().length&&!texto);
   buscador.placeholder=carga?"Buscar cliente en esta carga":"Buscar cliente en todas las cargas";
   buscador.setAttribute("aria-label",buscador.placeholder);
  }
@@ -327,12 +412,13 @@ export function montarPedidos({raiz,contexto,subir,textoError=e=>e?.message||Str
  }
  // Un paso atrás dentro de la pantalla. false = ya estaba en la lista de cargas.
  function atras(){
+  if(ordenando){if(!ordenCambiado()||confirm("¿Salir sin guardar el orden?")){ordenando=null;pintar(true);arriba();}return true;}
   if(cliente&&desdeBusqueda){desdeBusqueda=false;cliente=carga=datos=null;avisar();pintar(true);arriba();void refrescar();return true;}
   if(cliente){cliente=null;avisar();pintar(true);arriba();return true;}
   if(carga){carga=null;datos=null;ponerTexto("");pintar(true);arriba();void refrescar();return true;}
   return false;
  }
- const refrescarSolo=()=>{if(pedidos&&!subiendo&&visible()&&!document.querySelector("dialog[open]"))void refrescar({silencio:true});};
+ const refrescarSolo=()=>{if(pedidos&&!subiendo&&!ordenando&&visible()&&!document.querySelector("dialog[open]"))void refrescar({silencio:true});};
  setInterval(refrescarSolo,cada);
  document.addEventListener("visibilitychange",refrescarSolo);
  window.addEventListener("online",refrescarSolo);
@@ -341,10 +427,10 @@ export function montarPedidos({raiz,contexto,subir,textoError=e=>e?.message||Str
   atras,
   abrir(){
    const x=contexto();almacen=x.almacen;nombres=x.nombres;pedidos=crearPedidos(x);
-   dia=diaDeTrabajo(new Date());cargas=carga=datos=cliente=null;indice=new Map();desdeBusqueda=false;ponerTexto("");buscador.hidden=true;
+   dia=diaDeTrabajo(new Date());cargas=carga=datos=cliente=null;indice=new Map();desdeBusqueda=false;ordenando=null;ponerTexto("");buscador.hidden=true;
    nombres?.descargar().then(cambio=>{if(cambio)pintar(true);}).catch(()=>{});
    return refrescar();
   },
-  cerrar(){serial++;pedidos=nombres=null;cargas=carga=datos=cliente=null;indice=new Map();desdeBusqueda=false;ponerTexto("");buscador.hidden=true;avisar();cuerpo.replaceChildren();}
+  cerrar(){serial++;pedidos=nombres=null;cargas=carga=datos=cliente=null;indice=new Map();desdeBusqueda=false;ordenando=null;ponerTexto("");buscador.hidden=true;avisar();cuerpo.replaceChildren();}
  };
 }
