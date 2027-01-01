@@ -12,7 +12,8 @@ const cards = [
   ["openPreparation", "Preparación", "assets/maquetacion-a/foto-preparacion-sin-texto.webp"],
   ["openReview", "Control de Cargas", "assets/maquetacion-a/foto-control-cargas-sin-texto.webp"],
   ["openCargas", "Operaciones", "assets/maquetacion-a/foto-operaciones-sin-texto.webp"],
-  ["openAdmin", "Administración", "assets/maquetacion-a/foto-administracion-sin-texto.webp"]
+  ["openAdmin", "Administración", "assets/maquetacion-a/foto-administracion-sin-texto.webp"],
+  ["openPedidos", "Pedidos por cliente", "assets/maquetacion-a/foto-pedidos-sin-texto.webp"]
 ];
 const cardOf = id => {
   const card = html.match(new RegExp(`<button id="${id}"[\\s\\S]*?</button>`))?.[0];
@@ -32,12 +33,12 @@ for (const [id, label, image] of cards) {
     assert.ok(sw.includes(JSON.stringify(`./${src}`)), `Imagen no precargada: ${src}`);
   });
 }
-test("el menú conserva las cuatro acciones distintas", () => {
-  assert.equal(new Set(cards.map(([id]) => id)).size, 4);
+test("el menú conserva las cinco acciones distintas", () => {
+  assert.equal(new Set(cards.map(([id]) => id)).size, 5);
   for (const [id] of cards) assert.equal(html.split(`id="${id}"`).length - 1, 1);
 });
 
-test("acciones de las cuatro tarjetas siguen conectadas a controladores originales", () => {
+test("acciones de las cinco tarjetas siguen conectadas a controladores originales", () => {
   const app = readFileSync(resolve(root, "src/app.mjs"), "utf8");
   const bindings = [
     ["openPreparation", 'switchView("preparacionMenuView")'],
@@ -60,7 +61,7 @@ test("administración permanece oculta por defecto hasta autorizar su visibilida
   assert.match(card, /\shidden(?:\s|>)/, "Administración no debe mostrarse antes de validar permisos");
 });
 
-test("las ilustraciones de las cuatro funciones son distintas y están optimizadas", () => {
+test("las ilustraciones de las cinco funciones son distintas y están optimizadas", () => {
   const sources = cards.map(([id]) => {
     const card = html.match(new RegExp(`<button id="${id}"[\\s\\S]*?</button>`))?.[0];
     assert.ok(card, `Falta la tarjeta ${id}`);
@@ -68,10 +69,10 @@ test("las ilustraciones de las cuatro funciones son distintas y están optimizad
     assert.ok(src?.endsWith(".webp"), `Se requiere WEBP en ${id}`);
     return src;
   });
-  assert.equal(new Set(sources).size, 4, "No se deben reutilizar imágenes entre tarjetas");
+  assert.equal(new Set(sources).size, 5, "No se deben reutilizar imágenes entre tarjetas");
 });
 
-test("la precarga PWA conserva las cuatro ilustraciones para uso sin conexión", () => {
+test("la precarga PWA conserva las cinco ilustraciones para uso sin conexión", () => {
   const assets = sw.match(/const ASSETS=(\[[^;]+\]);/)?.[1];
   assert.ok(assets, "No se encuentra la lista de precarga");
   for (const [id] of cards) {
@@ -100,7 +101,7 @@ test("las ilustraciones decorativas no se anuncian como contenido funcional", ()
 });
 
 
-test("las cuatro imagenes oficiales son WEBP validos y optimizados", () => {
+test("las cinco imagenes oficiales son WEBP validos y optimizados", () => {
   for (const [id, , image] of cards) {
     const match = html.match(new RegExp(`<button id="${id}"[\\s\\S]*?</button>`));
     const src = photoOf(match?.[0]||"");

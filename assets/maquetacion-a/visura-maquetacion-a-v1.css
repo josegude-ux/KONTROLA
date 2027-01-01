@@ -78,3 +78,9 @@
 
 /* Seguridad de ocultación: nunca convertir un botón hidden en visible con estilos. */
 #homeView .visura-a-card[hidden]{display:none!important}
+
+/* Pedidos por cliente: el repartidor y las cajas van de la mitad al borde derecho; el color se retira antes. */
+#homeView .visura-a-card.va-verde .va-photo{background-position:right 20%}
+#homeView .visura-a-card.va-verde .va-gradient{background:linear-gradient(90deg,var(--va-start) 0%,var(--va-start) 32%,color-mix(in srgb,var(--va-start) 94%,transparent) 44%,color-mix(in srgb,var(--va-start) 55%,transparent) 62%,transparent 78%)}
+@media(min-width:601px){#homeView .visura-a-card.va-verde .va-photo{left:40%;background-position:right 30%}
+ #homeView .visura-a-card.va-verde .va-gradient{background:linear-gradient(90deg,var(--va-start) 0%,var(--va-start) 41%,color-mix(in srgb,var(--va-start) 55%,transparent) 62%,transparent 78%)}}
