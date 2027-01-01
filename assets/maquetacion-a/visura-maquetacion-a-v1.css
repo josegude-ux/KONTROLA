@@ -18,6 +18,7 @@
 #homeView .visura-a-card.va-rojo,#cargasMenuView .visura-a-card.va-rojo{--va-start:#a00717}
 #homeView .visura-a-card.va-azul,#cargasMenuView .visura-a-card.va-azul{--va-start:#073b72}
 #homeView .visura-a-card.va-purpura,#cargasMenuView .visura-a-card.va-purpura{--va-start:#512b79}
+#homeView .visura-a-card.va-verde{--va-start:#0b5a36}
 #homeView .visura-a-card.va-ambar,#cargasMenuView .visura-a-card.va-ambar{--va-start:#956000}
 #homeView .visura-a-card .va-photo,#cargasMenuView .visura-a-card .va-photo{
   position:absolute;inset:0;display:block;background-size:cover;background-position:64% center;
