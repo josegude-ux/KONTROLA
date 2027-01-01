@@ -18,6 +18,7 @@
 #homeView .visura-a-card.va-rojo,#cargasMenuView .visura-a-card.va-rojo{--va-start:#a00717}
 #homeView .visura-a-card.va-azul,#cargasMenuView .visura-a-card.va-azul{--va-start:#073b72}
 #homeView .visura-a-card.va-purpura,#cargasMenuView .visura-a-card.va-purpura{--va-start:#512b79}
+#homeView .visura-a-card.va-verde{--va-start:#0b5a36}
 #homeView .visura-a-card.va-ambar,#cargasMenuView .visura-a-card.va-ambar{--va-start:#956000}
 #homeView .visura-a-card .va-photo,#cargasMenuView .visura-a-card .va-photo{
   position:absolute;inset:0;display:block;background-size:cover;background-position:64% center;
@@ -77,3 +78,9 @@
 
 /* Seguridad de ocultación: nunca convertir un botón hidden en visible con estilos. */
 #homeView .visura-a-card[hidden]{display:none!important}
+
+/* Pedidos por cliente: el repartidor y las cajas van de la mitad al borde derecho; el color se retira antes. */
+#homeView .visura-a-card.va-verde .va-photo{background-position:right 20%}
+#homeView .visura-a-card.va-verde .va-gradient{background:linear-gradient(90deg,var(--va-start) 0%,var(--va-start) 32%,color-mix(in srgb,var(--va-start) 94%,transparent) 44%,color-mix(in srgb,var(--va-start) 55%,transparent) 62%,transparent 78%)}
+@media(min-width:601px){#homeView .visura-a-card.va-verde .va-photo{left:40%;background-position:right 30%}
+ #homeView .visura-a-card.va-verde .va-gradient{background:linear-gradient(90deg,var(--va-start) 0%,var(--va-start) 41%,color-mix(in srgb,var(--va-start) 55%,transparent) 62%,transparent 78%)}}

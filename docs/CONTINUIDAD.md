@@ -1159,3 +1159,6 @@ Plan acordado y siguientes fases: [PLAN_NAVEGACION_MODULAR.md](PLAN_NAVEGACION_M
 - En «Pedidos por cliente» la incidencia de un artículo solo puede ser «Falta» o «Roto»: el repartidor no sabe lo que sobra hasta acabar. Pedido por Jose. La verificación de cargas conserva todos los tipos.
 - Con todos los clientes comprobados se pregunta si sobra mercancía y se compara con lo que faltó. También sale en el resumen de incidencias del día.
 - Migración `20261231170000_visura_pedidos_sobrantes.sql`: tabla `visura_pedidos_sobrantes` y dos funciones.
+
+### 2027-01-01 — 0.3.162: tarjeta con foto para «Pedidos por cliente»
+- Pasa de botón al final del inicio a tarjeta verde entre Operaciones y Administración. Foto de Jose, recortada por la derecha. Sigue visible solo para administración.
